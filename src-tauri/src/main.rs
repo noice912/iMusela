@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod overlays;
 mod tray;
 
 use std::sync::{mpsc, Mutex};
@@ -9,7 +10,7 @@ use app_core::{
     settings::{self, Settings},
     state::State,
 };
-use tauri::{Manager, RunEvent};
+use tauri::{Manager, RunEvent, WindowEvent};
 
 /// Settings held in managed state for the rest of the app.
 pub struct SettingsState(pub Mutex<Settings>);
@@ -26,6 +27,7 @@ fn main() {
             let settings = settings::load(&path);
             app.manage(MediaState(Mutex::new(State::new(settings.followed_source.clone()))));
             app.manage(SettingsState(Mutex::new(settings)));
+            app.manage(overlays::Overlays::default());
             tray::install(app)?;
 
             // One thread folds media events into the state and refreshes the tray.
@@ -41,6 +43,9 @@ fn main() {
                         let followed_changed = state.update(sessions);
                         followed_changed || before != tray::session_labels(&state)
                     };
+                    // Every event re-checks the lights, so a display plugged in
+                    // or removed is picked up without a timer of our own.
+                    overlays::sync(&handle);
                     if changed {
                         tray::refresh(&handle);
                     }
@@ -51,11 +56,13 @@ fn main() {
         .build(tauri::generate_context!())
         .expect("failed to build the app");
 
-    app.run(|_app, event| {
+    app.run(|app, event| match event {
         // The app lives in the tray with zero windows; only an explicit exit
         // (code is Some) from the Quit item may end it.
-        if let RunEvent::ExitRequested { code: None, api, .. } = event {
-            api.prevent_exit();
+        RunEvent::ExitRequested { code: None, api, .. } => api.prevent_exit(),
+        RunEvent::WindowEvent { event: WindowEvent::ScaleFactorChanged { .. }, .. } => {
+            overlays::sync(app)
         }
+        _ => {}
     });
 }

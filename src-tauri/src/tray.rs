@@ -1,23 +1,27 @@
 use app_core::{
-    media::{Session, SourceApp},
-    settings,
+    displays::Display,
+    media::{source_app_from_id, Session, SourceApp},
+    settings::{self, Settings},
     state::State,
 };
 use tauri::{
     menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu},
     tray::TrayIconBuilder,
-    App, AppHandle, Manager,
+    App, AppHandle, Manager, Wry,
 };
 
-use crate::{MediaState, SettingsState};
+use crate::{overlays, MediaState, SettingsState};
 
 const TRAY_ID: &str = "main";
 const QUIT_ID: &str = "quit";
 const AUTOMATIC_ID: &str = "auto";
 const SOURCE_PREFIX: &str = "src:";
+const LIGHT_ID: &str = "light";
+const DISPLAY_PREFIX: &str = "disp:";
 
-/// Adds the tray icon with the source chooser and Quit. The tooltip is the product name from config.
-/// Needs `MediaState` to be managed already.
+/// Adds the tray icon with the source chooser, the light switches and Quit.
+/// The tooltip is the product name from config. Needs `MediaState` and
+/// `SettingsState` to be managed already.
 pub fn install(app: &App) -> tauri::Result<()> {
     let menu = build_menu(app.handle())?;
 
@@ -28,9 +32,13 @@ pub fn install(app: &App) -> tauri::Result<()> {
             if id == QUIT_ID {
                 app.exit(0);
             } else if id == AUTOMATIC_ID {
-                choose(app, None);
+                choose_source(app, None);
             } else if let Some(source) = id.strip_prefix(SOURCE_PREFIX) {
-                choose(app, Some(source.to_string()));
+                choose_source(app, Some(source.to_string()));
+            } else if id == LIGHT_ID {
+                change_settings(app, |s| s.light_on = !s.light_on);
+            } else if let Some(display) = id.strip_prefix(DISPLAY_PREFIX) {
+                change_settings(app, |s| toggle(&mut s.displays_off, display));
             }
         });
     if let Some(icon) = app.default_window_icon() {
@@ -65,60 +73,104 @@ pub fn session_labels(state: &State) -> Vec<(String, String)> {
         .collect()
 }
 
-/// The user picked a source (`None` is Automatic): remember it, save it, refresh.
-fn choose(app: &AppHandle, choice: Option<String>) {
+/// The user picked a source (`None` is Automatic).
+fn choose_source(app: &AppHandle, choice: Option<String>) {
     if let Ok(mut state) = app.state::<MediaState>().0.lock() {
         state.set_user_choice(choice.clone());
     }
-    let snapshot = {
-        let settings_state = app.state::<SettingsState>();
-        let Ok(mut current) = settings_state.0.lock() else {
-            return;
-        };
-        current.followed_source = choice;
+    change_settings(app, |s| s.followed_source = choice);
+}
+
+/// Applies a change to the settings, saves them, and brings the lights and the
+/// menu in line. The lights and menu are refreshed even if saving fails.
+fn change_settings(app: &AppHandle, change: impl FnOnce(&mut Settings)) {
+    let snapshot = app.state::<SettingsState>().0.lock().ok().map(|mut current| {
+        change(&mut current);
         current.clone()
-    };
-    if let Ok(dir) = app.path().app_config_dir() {
-        if let Err(err) = settings::save(&dir.join("settings.json"), &snapshot) {
-            eprintln!("could not save settings: {err}");
+    });
+    if let (Some(snapshot), Ok(dir)) = (snapshot, app.path().app_config_dir()) {
+        if let Err(error) = settings::save(&dir.join("settings.json"), &snapshot) {
+            eprintln!("could not save settings: {error}");
         }
     }
+    overlays::sync(app);
     refresh(app);
 }
 
-fn build_menu(app: &AppHandle) -> tauri::Result<Menu<tauri::Wry>> {
-    let media = app.state::<MediaState>();
-    let state = media.0.lock().expect("state lock poisoned");
-
-    let following = MenuItem::new(app, following_text(&state), false, None::<&str>)?;
-    let automatic = CheckMenuItem::with_id(
-        app,
-        AUTOMATIC_ID,
-        "Automatic",
-        true,
-        state.user_choice().is_none(),
-        None::<&str>,
-    )?;
-    let mut sources = Vec::new();
-    for session in state.sessions() {
-        sources.push(CheckMenuItem::with_id(
-            app,
-            format!("{SOURCE_PREFIX}{}", session.id),
-            session_label(session),
-            true,
-            state.user_choice() == Some(session.id.as_str()),
-            None::<&str>,
-        )?);
+fn toggle(list: &mut Vec<String>, item: &str) {
+    match list.iter().position(|existing| existing == item) {
+        Some(index) => {
+            list.remove(index);
+        }
+        None => list.push(item.to_string()),
     }
-    drop(state);
+}
 
-    let mut items: Vec<&dyn IsMenuItem<tauri::Wry>> = vec![&automatic];
-    items.extend(sources.iter().map(|s| s as &dyn IsMenuItem<tauri::Wry>));
-    let listen_to = Submenu::with_items(app, "Listen to", true, &items)?;
+fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
+    let (following, listen_to) = {
+        let media = app.state::<MediaState>();
+        let state = media.0.lock().unwrap_or_else(|e| e.into_inner());
+        let following = MenuItem::new(app, following_text(&state), false, None::<&str>)?;
+        (following, listen_menu(app, &state)?)
+    };
+    let settings = app
+        .state::<SettingsState>()
+        .0
+        .lock()
+        .map(|s| s.clone())
+        .unwrap_or_default();
+    let light = light_menu(app, &settings, &overlays::connected_displays(app))?;
 
     let separator = PredefinedMenuItem::separator(app)?;
     let quit = MenuItem::with_id(app, QUIT_ID, "Quit", true, None::<&str>)?;
-    Menu::with_items(app, &[&following, &listen_to, &separator, &quit])
+    Menu::with_items(app, &[&following, &listen_to, &light, &separator, &quit])
+}
+
+fn listen_menu(app: &AppHandle, state: &State) -> tauri::Result<Submenu<Wry>> {
+    let check = |id: String, label: String, enabled: bool, checked: bool| {
+        CheckMenuItem::with_id(app, id, label, enabled, checked, None::<&str>)
+    };
+    let choice = state.user_choice();
+    let mut entries = vec![check(AUTOMATIC_ID.into(), "Automatic".into(), true, choice.is_none())?];
+    for session in state.sessions() {
+        let chosen = choice == Some(session.id.as_str());
+        entries.push(check(source_id(&session.id), session_label(session), true, chosen)?);
+    }
+    // A chosen source that is not running stays visible, so the menu never
+    // looks like nothing is selected.
+    if let Some(id) = choice.filter(|id| !state.sessions().iter().any(|s| s.id == *id)) {
+        let label = format!("{} (not running)", app_name(&source_app_from_id(id)));
+        entries.push(check(source_id(id), label, false, true)?);
+    }
+    let items: Vec<&dyn IsMenuItem<Wry>> = entries.iter().map(|e| e as _).collect();
+    Submenu::with_items(app, "Listen to", true, &items)
+}
+
+fn light_menu(
+    app: &AppHandle,
+    settings: &Settings,
+    displays: &[Display],
+) -> tauri::Result<Submenu<Wry>> {
+    let on = CheckMenuItem::with_id(app, LIGHT_ID, "On", true, settings.light_on, None::<&str>)?;
+    let separator = PredefinedMenuItem::separator(app)?;
+    let mut screens = Vec::new();
+    for (index, display) in displays.iter().enumerate() {
+        screens.push(CheckMenuItem::with_id(
+            app,
+            format!("{DISPLAY_PREFIX}{}", display.id),
+            format!("Screen {} ({} x {})", index + 1, display.width, display.height),
+            settings.light_on,
+            !settings.displays_off.contains(&display.id),
+            None::<&str>,
+        )?);
+    }
+    let mut items: Vec<&dyn IsMenuItem<Wry>> = vec![&on, &separator];
+    items.extend(screens.iter().map(|s| s as &dyn IsMenuItem<Wry>));
+    Submenu::with_items(app, "Light", true, &items)
+}
+
+fn source_id(session_id: &str) -> String {
+    format!("{SOURCE_PREFIX}{session_id}")
 }
 
 fn following_text(state: &State) -> String {

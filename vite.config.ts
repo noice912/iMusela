@@ -2,10 +2,12 @@ import { defineConfig } from "vite";
 import { resolve } from "node:path";
 
 export default defineConfig({
+  // Pages live under src/, so a page at src/light/index.html is served as light/index.html.
+  root: "src",
   clearScreen: false,
   server: { port: 1420, strictPort: true },
   build: {
-    outDir: "dist",
+    outDir: "../dist",
     emptyOutDir: true,
     rollupOptions: {
       input: {
