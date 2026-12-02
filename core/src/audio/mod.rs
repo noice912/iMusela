@@ -8,6 +8,8 @@ use serde::Serialize;
 use crate::media::{Session, SourceApp};
 
 pub mod beat;
+#[cfg(windows)]
+pub mod windows;
 
 pub use beat::BeatDetector;
 
