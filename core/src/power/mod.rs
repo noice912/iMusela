@@ -3,6 +3,10 @@
 //! settings, into what the light and the icon should do. The rules are pure;
 //! the facts come from the operating system through `PowerSource`.
 
+pub mod fullscreen;
+#[cfg(windows)]
+pub mod windows;
+
 use std::sync::mpsc::Sender;
 
 use crate::displays::Display;
