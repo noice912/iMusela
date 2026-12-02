@@ -1,0 +1,129 @@
+//! What the lights are fed: the colours of the song, whether it is playing,
+//! and the beat. The event names and shapes must match `src/lib/events.ts`.
+
+use std::sync::{mpsc, Mutex};
+
+use app_core::{
+    audio::{AudioTap, BeatDetector, BeatFrame},
+    media::Session,
+    palette::{Palette, PaletteFollower},
+};
+use serde::Serialize;
+use tauri::{AppHandle, Emitter, Manager};
+
+use crate::MediaState;
+
+const PALETTE_EVENT: &str = "light:palette";
+const PLAYING_EVENT: &str = "light:playing";
+const BEAT_EVENT: &str = "light:beat";
+
+pub struct Feed {
+    tap: Box<dyn AudioTap + Send + Sync>,
+    now: Mutex<Now>,
+}
+
+struct Now {
+    colours: PaletteFollower,
+    playing: bool,
+    /// The id of the session whose audio is being listened to.
+    listening_to: Option<String>,
+}
+
+/// What a light needs to know when it opens.
+#[derive(Clone, Serialize)]
+pub struct LightState {
+    palette: Palette,
+    playing: bool,
+}
+
+impl Feed {
+    pub fn new(tap: Box<dyn AudioTap + Send + Sync>) -> Feed {
+        Feed {
+            tap,
+            now: Mutex::new(Now {
+                colours: PaletteFollower::new(),
+                playing: false,
+                listening_to: None,
+            }),
+        }
+    }
+}
+
+/// Asked by each light once, as it opens.
+#[tauri::command]
+pub fn light_state(feed: tauri::State<'_, Feed>) -> LightState {
+    let now = feed.now.lock().unwrap_or_else(|e| e.into_inner());
+    LightState { palette: now.colours.palette(), playing: now.playing }
+}
+
+/// Brings the colours, the playing flag and the audio tap in line with the
+/// followed session. Call after every change to the media state, off the main
+/// thread: starting and stopping the tap waits on its capture thread.
+pub fn sync(app: &AppHandle) {
+    let followed: Option<Session> = app
+        .state::<MediaState>()
+        .0
+        .lock()
+        .ok()
+        .and_then(|state| state.followed().cloned());
+    let playing = followed.as_ref().is_some_and(|session| session.playing);
+
+    let feed = app.state::<Feed>();
+    let mut now = feed.now.lock().unwrap_or_else(|e| e.into_inner());
+
+    if let Some(palette) = now.colours.follow(followed.as_ref()) {
+        let _ = app.emit(PALETTE_EVENT, palette);
+    }
+    if now.playing != playing {
+        now.playing = playing;
+        let _ = app.emit(PLAYING_EVENT, playing);
+    }
+
+    let wanted = followed.as_ref().filter(|session| session.playing);
+    if now.listening_to.as_deref() != wanted.map(|session| session.id.as_str()) {
+        feed.tap.stop();
+        now.listening_to = wanted.map(|session| session.id.clone());
+        if let Some(session) = wanted {
+            listen(app, feed.tap.as_ref(), session);
+        }
+    }
+}
+
+/// Starts the tap on the session's app and a thread that turns what it hears
+/// into beat events. The thread ends by itself when the tap stops.
+fn listen(app: &AppHandle, tap: &(dyn AudioTap + Send + Sync), session: &Session) {
+    let (tx, rx) = mpsc::channel::<Vec<f32>>();
+    let rate = match tap.start(tap.process_for(session), tx) {
+        Ok(rate) => rate,
+        Err(error) => {
+            eprintln!("could not listen to the music: {error}");
+            return;
+        }
+    };
+    let app = app.clone();
+    let spawned = std::thread::Builder::new().name("beat".into()).spawn(move || {
+        let mut detector = BeatDetector::new(rate);
+        let mut silent = false;
+        for samples in rx {
+            let frames = detector.push(&samples);
+            let Some(last) = frames.last() else {
+                continue;
+            };
+            // Several frames can arrive at once; the lights only need the
+            // latest loudness and whether a beat landed among them.
+            let frame = BeatFrame {
+                level: last.level,
+                onset: frames.iter().any(|frame| frame.onset),
+            };
+            // One silent frame tells the lights to settle; more would be work for nothing.
+            let quiet = frame.level == 0.0 && !frame.onset;
+            if !(quiet && silent) {
+                let _ = app.emit(BEAT_EVENT, frame);
+            }
+            silent = quiet;
+        }
+    });
+    if let Err(error) = spawned {
+        eprintln!("could not start the beat thread: {error}");
+    }
+}

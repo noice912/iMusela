@@ -1,0 +1,82 @@
+/* Registered as colours so the browser can glide between two palettes. */
+@property --primary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ff8a1f;
+}
+@property --secondary {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffc46b;
+}
+
+html,
+body {
+  margin: 0;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* Fades out over 900 ms on pause and in over 600 ms on play; colours take 1.5 s to change. */
+#light {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  transition:
+    opacity 900ms ease-out,
+    --primary 1.5s linear,
+    --secondary 1.5s linear;
+}
+#light.on {
+  opacity: 1;
+  transition-duration: 600ms, 1.5s, 1.5s;
+}
+#light.still {
+  transition: none;
+}
+
+/* Each edge is a strip as deep as the glow gets on a beat (--reach, set by the
+   page). Only its opacity and scale change from frame to frame, which the
+   graphics card does without redrawing anything. */
+.edge {
+  position: absolute;
+  opacity: 0;
+  will-change: opacity, transform;
+  --glow:
+    var(--secondary) 0%, var(--primary) 18%,
+    color-mix(in srgb, var(--primary) 55%, transparent) 42%,
+    color-mix(in srgb, var(--primary) 20%, transparent) 68%, transparent 100%;
+}
+.top,
+.bottom {
+  left: 0;
+  right: 0;
+  height: var(--reach);
+}
+.left,
+.right {
+  top: 0;
+  bottom: 0;
+  width: var(--reach);
+}
+.top {
+  top: 0;
+  transform-origin: top;
+  background: linear-gradient(to bottom, var(--glow));
+}
+.bottom {
+  bottom: 0;
+  transform-origin: bottom;
+  background: linear-gradient(to top, var(--glow));
+}
+.left {
+  left: 0;
+  transform-origin: left;
+  background: linear-gradient(to right, var(--glow));
+}
+.right {
+  right: 0;
+  transform-origin: right;
+  background: linear-gradient(to left, var(--glow));
+}

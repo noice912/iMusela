@@ -1,11 +1,13 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod feed;
 mod overlays;
 mod tray;
 
 use std::sync::{mpsc, Mutex};
 
 use app_core::{
+    audio::windows::WindowsAudioTap,
     media::{windows::WindowsMediaSource, MediaEvent, MediaSource},
     settings::{self, Settings},
     state::State,
@@ -22,15 +24,18 @@ fn main() {
     let app = tauri::Builder::default()
         // A second launch does nothing visible.
         .plugin(tauri_plugin_single_instance::init(|_app, _args, _cwd| {}))
+        .invoke_handler(tauri::generate_handler![feed::light_state])
         .setup(|app| {
             let path = app.path().app_config_dir()?.join("settings.json");
             let settings = settings::load(&path);
             app.manage(MediaState(Mutex::new(State::new(settings.followed_source.clone()))));
             app.manage(SettingsState(Mutex::new(settings)));
             app.manage(overlays::Overlays::default());
+            app.manage(feed::Feed::new(Box::new(WindowsAudioTap::new())));
             tray::install(app)?;
 
-            // One thread folds media events into the state and refreshes the tray.
+            // One thread folds media events into the state, then brings the
+            // lights, what they are fed and the tray in line with it.
             let (tx, rx) = mpsc::channel();
             WindowsMediaSource::new().subscribe(tx);
             let handle = app.handle().clone();
@@ -43,6 +48,7 @@ fn main() {
                         let followed_changed = state.update(sessions);
                         followed_changed || before != tray::session_labels(&state)
                     };
+                    feed::sync(&handle);
                     // Every event re-checks the lights, so a display plugged in
                     // or removed is picked up without a timer of our own.
                     overlays::sync(&handle);

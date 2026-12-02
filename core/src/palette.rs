@@ -1,6 +1,11 @@
 //! Turns album cover bytes into the two colours of the edge glow.
 
+use std::collections::hash_map::DefaultHasher;
+use std::hash::{Hash, Hasher};
+
 use serde::Serialize;
+
+use crate::media::Session;
 
 #[derive(Clone, Copy, Debug, PartialEq, Serialize)]
 pub struct Rgb(pub u8, pub u8, pub u8);
@@ -180,4 +185,62 @@ fn hsl_to_rgb(h: f32, s: f32, l: f32) -> Rgb {
     };
     let byte = |v: f32| ((v + m) * 255.0).round().clamp(0.0, 255.0) as u8;
     Rgb(byte(r), byte(g), byte(b))
+}
+
+/// Keeps the glow's colours in step with the followed song.
+pub struct PaletteFollower {
+    palette: Palette,
+    /// The source the colours were last taken from.
+    source: Option<String>,
+    /// A fingerprint of the cover the colours came from.
+    cover: Option<u64>,
+}
+
+impl Default for PaletteFollower {
+    fn default() -> Self {
+        Self::new()
+    }
+}
+
+impl PaletteFollower {
+    pub fn new() -> Self {
+        PaletteFollower { palette: Palette::default(), source: None, cover: None }
+    }
+
+    pub fn palette(&self) -> Palette {
+        self.palette
+    }
+
+    /// Takes the followed session (if any) and returns the new colours when they changed.
+    ///
+    /// The cover decides, not the title: the system can report the next song's
+    /// title before its cover. A cover that goes missing keeps the colours it
+    /// left, unless the source itself changed.
+    pub fn follow(&mut self, session: Option<&Session>) -> Option<Palette> {
+        let session = session?;
+        let before = self.palette;
+        let cover = session.track.as_ref().and_then(|track| track.artwork.as_deref());
+        match cover {
+            Some(bytes) => {
+                let fingerprint = fingerprint(bytes);
+                if self.cover != Some(fingerprint) {
+                    self.palette = from_artwork(Some(bytes));
+                    self.cover = Some(fingerprint);
+                }
+            }
+            None if self.source.as_deref() != Some(session.id.as_str()) => {
+                self.palette = Palette::default();
+                self.cover = None;
+            }
+            None => {}
+        }
+        self.source = Some(session.id.clone());
+        (self.palette != before).then_some(self.palette)
+    }
+}
+
+fn fingerprint(bytes: &[u8]) -> u64 {
+    let mut hasher = DefaultHasher::new();
+    bytes.hash(&mut hasher);
+    hasher.finish()
 }

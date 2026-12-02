@@ -10,7 +10,7 @@ use tauri::{
     App, AppHandle, Manager, Wry,
 };
 
-use crate::{overlays, MediaState, SettingsState};
+use crate::{feed, overlays, MediaState, SettingsState};
 
 const TRAY_ID: &str = "main";
 const QUIT_ID: &str = "quit";
@@ -78,6 +78,9 @@ fn choose_source(app: &AppHandle, choice: Option<String>) {
     if let Ok(mut state) = app.state::<MediaState>().0.lock() {
         state.set_user_choice(choice.clone());
     }
+    // Switching what is listened to waits on the audio thread, so it happens off the menu's thread.
+    let handle = app.clone();
+    std::thread::spawn(move || feed::sync(&handle));
     change_settings(app, |s| s.followed_source = choice);
 }
 
