@@ -1,4 +1,4 @@
-use app_core::settings::{load, save, Settings};
+use app_core::settings::{load, save, CalmMode, Settings};
 
 #[test]
 fn missing_file_gives_defaults() {
@@ -17,6 +17,9 @@ fn save_then_load_round_trips() {
         light_on: false,
         displays_off: vec!["DISPLAY1".into()],
         followed_source: Some("spotify".into()),
+        calm: CalmMode::Always,
+        hide_for_fullscreen: false,
+        icon_on: false,
     };
     save(&path, &s).unwrap();
     assert_eq!(load(&path), s);
@@ -43,6 +46,7 @@ fn save_replaces_an_existing_file_and_leaves_no_temp_files() {
         light_on: false,
         displays_off: vec!["D2".into()],
         followed_source: Some("chrome".into()),
+        ..Settings::default()
     };
     save(&path, &second).unwrap();
     assert_eq!(load(&path), second);
@@ -51,4 +55,41 @@ fn save_replaces_an_existing_file_and_leaves_no_temp_files() {
         .map(|e| e.unwrap().file_name())
         .collect();
     assert_eq!(names, vec![std::ffi::OsString::from("settings.json")]);
+}
+
+#[test]
+fn missing_file_gives_the_phase_2_defaults() {
+    let dir = tempfile::tempdir().unwrap();
+    let s = load(&dir.path().join("settings.json"));
+    assert_eq!(s.calm, CalmMode::Auto);
+    assert!(s.hide_for_fullscreen);
+    assert!(s.icon_on);
+}
+
+#[test]
+fn a_file_written_before_phase_2_loads_with_the_new_defaults() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    std::fs::write(
+        &path,
+        r#"{ "light_on": false, "displays_off": ["DISPLAY2"], "followed_source": "Spotify.exe" }"#,
+    )
+    .unwrap();
+    let s = load(&path);
+    assert!(!s.light_on);
+    assert_eq!(s.displays_off, vec!["DISPLAY2".to_string()]);
+    assert_eq!(s.followed_source.as_deref(), Some("Spotify.exe"));
+    assert_eq!(s.calm, CalmMode::Auto);
+    assert!(s.hide_for_fullscreen);
+    assert!(s.icon_on);
+    assert!(!dir.path().join("settings.bad.json").exists());
+}
+
+#[test]
+fn calm_is_saved_as_a_plain_word() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    save(&path, &Settings { calm: CalmMode::Always, ..Settings::default() }).unwrap();
+    let text = std::fs::read_to_string(&path).unwrap();
+    assert!(text.contains(r#""calm": "always""#), "{text}");
 }

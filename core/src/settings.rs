@@ -8,6 +8,20 @@ pub struct Settings {
     pub light_on: bool,
     pub displays_off: Vec<String>,
     pub followed_source: Option<String>,
+    pub calm: CalmMode,
+    pub hide_for_fullscreen: bool,
+    pub icon_on: bool,
+}
+
+/// When the light runs in its calmer, cheaper mode.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum CalmMode {
+    /// On battery or in Energy Saver.
+    #[default]
+    Auto,
+    Always,
+    Never,
 }
 
 impl Default for Settings {
@@ -16,6 +30,9 @@ impl Default for Settings {
             light_on: true,
             displays_off: Vec::new(),
             followed_source: None,
+            calm: CalmMode::Auto,
+            hide_for_fullscreen: true,
+            icon_on: true,
         }
     }
 }
