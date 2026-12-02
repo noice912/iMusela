@@ -4,21 +4,43 @@ mod feed;
 mod overlays;
 mod tray;
 
-use std::sync::{mpsc, Mutex};
+use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
+use std::sync::Mutex;
+use std::time::{Duration, Instant};
 
 use app_core::{
     audio::windows::WindowsAudioTap,
-    media::{windows::WindowsMediaSource, MediaEvent, MediaSource},
+    media::{windows::WindowsMediaSource, MediaEvent, MediaSource, Session},
     settings::{self, Settings},
     state::State,
 };
-use tauri::{Manager, RunEvent, WindowEvent};
+use tauri::{AppHandle, Manager, RunEvent, WindowEvent};
 
 /// Settings held in managed state for the rest of the app.
 pub struct SettingsState(pub Mutex<Settings>);
 
 /// What is playing and which session is followed, shared with the tray.
 pub struct MediaState(pub Mutex<State>);
+
+/// When the app started; the state's clock counts from here.
+struct Clock(Instant);
+
+/// Milliseconds since the app started.
+pub fn now_ms(app: &AppHandle) -> u64 {
+    app.state::<Clock>().0.elapsed().as_millis() as u64
+}
+
+/// What wakes the thread that keeps the lights, the listening and the tray in
+/// line with the state.
+pub enum Wake {
+    /// The system reported new media sessions.
+    Media(Vec<Session>),
+    /// The state was changed elsewhere (the tray); look at it again.
+    Look,
+}
+
+/// Lets other parts of the app wake that thread.
+pub struct Waker(pub Mutex<Sender<Wake>>);
 
 fn main() {
     let app = tauri::Builder::default()
@@ -28,35 +50,29 @@ fn main() {
         .setup(|app| {
             let path = app.path().app_config_dir()?.join("settings.json");
             let settings = settings::load(&path);
+            app.manage(Clock(Instant::now()));
             app.manage(MediaState(Mutex::new(State::new(settings.followed_source.clone()))));
             app.manage(SettingsState(Mutex::new(settings)));
             app.manage(overlays::Overlays::default());
             app.manage(feed::Feed::new(Box::new(WindowsAudioTap::new())));
             tray::install(app)?;
 
-            // One thread folds media events into the state, then brings the
-            // lights, what they are fed and the tray in line with it.
-            let (tx, rx) = mpsc::channel();
-            WindowsMediaSource::new().subscribe(tx);
-            let handle = app.handle().clone();
+            // The system's media events are passed on to one thread, which the
+            // tray can wake too.
+            let (wake_tx, wake_rx) = mpsc::channel();
+            let (media_tx, media_rx) = mpsc::channel();
+            WindowsMediaSource::new().subscribe(media_tx);
+            let forward = wake_tx.clone();
             std::thread::spawn(move || {
-                for MediaEvent::Changed(sessions) in rx {
-                    let changed = {
-                        let media = handle.state::<MediaState>();
-                        let mut state = media.0.lock().expect("state lock poisoned");
-                        let before = tray::session_labels(&state);
-                        let followed_changed = state.update(sessions);
-                        followed_changed || before != tray::session_labels(&state)
-                    };
-                    feed::sync(&handle);
-                    // Every event re-checks the lights, so a display plugged in
-                    // or removed is picked up without a timer of our own.
-                    overlays::sync(&handle);
-                    if changed {
-                        tray::refresh(&handle);
+                for MediaEvent::Changed(sessions) in media_rx {
+                    if forward.send(Wake::Media(sessions)).is_err() {
+                        break;
                     }
                 }
             });
+            app.manage(Waker(Mutex::new(wake_tx)));
+            let handle = app.handle().clone();
+            std::thread::spawn(move || follow(handle, wake_rx));
             Ok(())
         })
         .build(tauri::generate_context!())
@@ -71,4 +87,49 @@ fn main() {
         }
         _ => {}
     });
+}
+
+/// Folds what happens into the state, then brings what the lights are fed, the
+/// lights themselves and the tray in line with it. It sleeps until something
+/// happens; only while the ten seconds after the music stopped are running does
+/// it also wake by itself, once, when they are up.
+fn follow(app: AppHandle, wakes: Receiver<Wake>) {
+    loop {
+        let countdown = app
+            .state::<MediaState>()
+            .0
+            .lock()
+            .ok()
+            .and_then(|state| state.idle_at())
+            .map(|at| at.saturating_sub(now_ms(&app)))
+            .filter(|left| *left > 0);
+        let wake = match countdown {
+            Some(left) => match wakes.recv_timeout(Duration::from_millis(left)) {
+                Ok(wake) => Some(wake),
+                Err(RecvTimeoutError::Timeout) => None,
+                Err(RecvTimeoutError::Disconnected) => return,
+            },
+            None => match wakes.recv() {
+                Ok(wake) => Some(wake),
+                Err(_) => return,
+            },
+        };
+
+        let mut menu_changed = false;
+        if let Some(Wake::Media(sessions)) = wake {
+            let now = now_ms(&app);
+            let media = app.state::<MediaState>();
+            let mut state = media.0.lock().expect("state lock poisoned");
+            let before = tray::session_labels(&state);
+            let followed_changed = state.update(sessions, now);
+            menu_changed = followed_changed || before != tray::session_labels(&state);
+        }
+        feed::sync(&app);
+        // Every wake re-checks the lights, so a display plugged in or removed
+        // is picked up without a timer of our own.
+        overlays::sync(&app);
+        if menu_changed {
+            tray::refresh(&app);
+        }
+    }
 }

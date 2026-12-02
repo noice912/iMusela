@@ -11,7 +11,7 @@ use app_core::{
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
-use crate::MediaState;
+use crate::{now_ms, MediaState};
 
 const PALETTE_EVENT: &str = "light:palette";
 const PLAYING_EVENT: &str = "light:playing";
@@ -57,15 +57,17 @@ pub fn light_state(feed: tauri::State<'_, Feed>) -> LightState {
 }
 
 /// Brings the colours, the playing flag and the audio tap in line with the
-/// followed session. Call after every change to the media state, off the main
-/// thread: starting and stopping the tap waits on its capture thread.
+/// state. Call after every change to the media state and when the app goes
+/// idle, off the main thread: starting and stopping the tap waits on its
+/// capture thread.
 pub fn sync(app: &AppHandle) {
-    let followed: Option<Session> = app
+    let time = now_ms(app);
+    let (followed, listen_to): (Option<Session>, Option<Session>) = app
         .state::<MediaState>()
         .0
         .lock()
-        .ok()
-        .and_then(|state| state.followed().cloned());
+        .map(|state| (state.followed().cloned(), state.listen_to(time).cloned()))
+        .unwrap_or_default();
     let playing = followed.as_ref().is_some_and(|session| session.playing);
 
     let feed = app.state::<Feed>();
@@ -79,7 +81,8 @@ pub fn sync(app: &AppHandle) {
         let _ = app.emit(PLAYING_EVENT, playing);
     }
 
-    let wanted = followed.as_ref().filter(|session| session.playing);
+    // The listening carries on through a short pause and stops when the app goes idle.
+    let wanted = listen_to.as_ref();
     if now.listening_to.as_deref() != wanted.map(|session| session.id.as_str()) {
         feed.tap.stop();
         now.listening_to = wanted.map(|session| session.id.clone());

@@ -10,7 +10,7 @@ use tauri::{
     App, AppHandle, Manager, Wry,
 };
 
-use crate::{feed, overlays, MediaState, SettingsState};
+use crate::{now_ms, overlays, MediaState, SettingsState, Wake, Waker};
 
 const TRAY_ID: &str = "main";
 const QUIT_ID: &str = "quit";
@@ -76,11 +76,12 @@ pub fn session_labels(state: &State) -> Vec<(String, String)> {
 /// The user picked a source (`None` is Automatic).
 fn choose_source(app: &AppHandle, choice: Option<String>) {
     if let Ok(mut state) = app.state::<MediaState>().0.lock() {
-        state.set_user_choice(choice.clone());
+        state.set_user_choice(choice.clone(), now_ms(app));
     }
-    // Switching what is listened to waits on the audio thread, so it happens off the menu's thread.
-    let handle = app.clone();
-    std::thread::spawn(move || feed::sync(&handle));
+    // What is listened to changes on the follow thread; switching waits on the audio thread.
+    if let Ok(waker) = app.state::<Waker>().0.lock() {
+        let _ = waker.send(Wake::Look);
+    }
     change_settings(app, |s| s.followed_source = choice);
 }
 

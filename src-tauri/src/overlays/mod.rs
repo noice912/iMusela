@@ -9,7 +9,7 @@ use tauri::{
     WebviewWindowBuilder,
 };
 
-use crate::{MediaState, SettingsState};
+use crate::{now_ms, MediaState, SettingsState};
 
 #[cfg(windows)]
 mod windows;
@@ -40,7 +40,7 @@ pub fn connected_displays(app: &AppHandle) -> Vec<Display> {
 }
 
 /// Brings the light windows in line with the displays, the settings and whether
-/// a song is playing. Safe to call from any thread, as often as needed.
+/// music is playing (or stopped less than ten seconds ago). Safe to call from any thread, as often as needed.
 pub fn sync(app: &AppHandle) {
     let handle = app.clone();
     let _ = app.run_on_main_thread(move || sync_now(&handle));
@@ -51,7 +51,7 @@ fn sync_now(app: &AppHandle) {
         .state::<MediaState>()
         .0
         .lock()
-        .map(|state| state.followed().is_some_and(|session| session.playing))
+        .map(|state| state.is_active(now_ms(app)))
         .unwrap_or(false);
     let Ok(settings) = app.state::<SettingsState>().0.lock().map(|s| s.clone()) else {
         return;
