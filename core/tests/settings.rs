@@ -33,3 +33,22 @@ fn corrupt_file_gives_defaults_and_is_kept_as_bad() {
     assert!(!path.exists());
     assert_eq!(std::fs::read_to_string(&bad).unwrap(), "{ not json");
 }
+
+#[test]
+fn save_replaces_an_existing_file_and_leaves_no_temp_files() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    save(&path, &Settings::default()).unwrap();
+    let second = Settings {
+        light_on: false,
+        displays_off: vec!["D2".into()],
+        followed_source: Some("chrome".into()),
+    };
+    save(&path, &second).unwrap();
+    assert_eq!(load(&path), second);
+    let names: Vec<_> = std::fs::read_dir(dir.path())
+        .unwrap()
+        .map(|e| e.unwrap().file_name())
+        .collect();
+    assert_eq!(names, vec![std::ffi::OsString::from("settings.json")]);
+}
