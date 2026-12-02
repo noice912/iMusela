@@ -4,3 +4,4 @@ target/
 dist/
 spike/
 .cargo/config.toml
+src-tauri/gen/
