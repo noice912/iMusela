@@ -35,12 +35,19 @@ pub fn load(path: &Path) -> Settings {
     })
 }
 
+/// Writes atomically: to a temporary file beside the target, then renamed over it,
+/// so a crash mid-write never leaves a half-written settings file.
 pub fn save(path: &Path, settings: &Settings) -> io::Result<()> {
     if let Some(dir) = path.parent() {
         fs::create_dir_all(dir)?;
     }
     let text = serde_json::to_string_pretty(settings).map_err(io::Error::other)?;
-    fs::write(path, text)
+    let tmp = path.with_extension("json.tmp");
+    let result = fs::write(&tmp, text).and_then(|()| fs::rename(&tmp, path));
+    if result.is_err() {
+        let _ = fs::remove_file(&tmp);
+    }
+    result
 }
 
 fn quarantine(path: &Path) {
