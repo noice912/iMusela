@@ -56,8 +56,13 @@ impl MediaSource for WindowsMediaSource {
         // after setting up, which keeps its apartment alive; it never wakes.
         thread::spawn(move || {
             init_apartment();
-            let Ok(manager) = request_manager() else {
-                return;
+            let manager = match request_manager() {
+                Ok(manager) => manager,
+                Err(err) => {
+                    eprintln!("media sessions unavailable: {err}");
+                    let _ = tx.send(MediaEvent::Changed(Vec::new()));
+                    return;
+                }
             };
             let shared = Arc::new(Shared {
                 manager,
@@ -72,7 +77,11 @@ impl MediaSource for WindowsMediaSource {
                 refresh(&on_sessions);
                 Ok(())
             });
-            if shared.manager.SessionsChanged(&handler).is_err() {
+            if let Err(err) = shared.manager.SessionsChanged(&handler) {
+                eprintln!("could not watch media sessions: {err}");
+                if let Ok(gate) = shared.gate.lock() {
+                    let _ = gate.tx.send(MediaEvent::Changed(Vec::new()));
+                }
                 return;
             }
             refresh(&shared);
@@ -107,8 +116,8 @@ struct Gate {
 }
 
 /// The change events we hold on one session, removed when the session goes away.
+/// Sessions are told apart by the system object, since two can share a source app id.
 struct Subscription {
-    id: String,
     session: OsSession,
     tokens: [i64; 3],
 }
@@ -135,19 +144,18 @@ fn refresh(shared: &Arc<Shared>) {
     let ids: Vec<String> = current.iter().map(session_id).collect();
 
     gate.subs.retain(|sub| {
-        let keep = ids.contains(&sub.id);
+        let keep = current.contains(&sub.session);
         if !keep {
             sub.remove();
         }
         keep
     });
-    for (session, id) in current.iter().zip(&ids) {
-        if gate.subs.iter().any(|sub| &sub.id == id) {
+    for session in &current {
+        if gate.subs.iter().any(|sub| &sub.session == session) {
             continue;
         }
         if let Some(tokens) = subscribe_session(shared, session) {
             gate.subs.push(Subscription {
-                id: id.clone(),
                 session: session.clone(),
                 tokens,
             });
