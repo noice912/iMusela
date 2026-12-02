@@ -34,34 +34,46 @@ function Read-App([string]$Name) {
   if ($roots.Count -eq 0) { return $null }
   $ids = Get-Tree $roots
   $ps = @(Get-Process -Id $ids -ErrorAction SilentlyContinue)
+  $cpu = @{}; foreach ($p in $ps) { $cpu[$p.Id] = $p.TotalProcessorTime.TotalSeconds }
   $perf = Get-CimInstance Win32_PerfFormattedData_PerfProc_Process -Property IDProcess, WorkingSetPrivate | Where-Object { $ids -contains [int]$_.IDProcess }
   return [pscustomobject]@{
     processes = $ps.Count
     memoryMB  = ($perf | Measure-Object WorkingSetPrivate -Sum).Sum / 1MB
     workingMB = ($ps | Measure-Object WorkingSet64 -Sum).Sum / 1MB
     commitMB  = ($ps | Measure-Object PrivateMemorySize64 -Sum).Sum / 1MB
-    cpuSec    = ($ps | Measure-Object CPU -Sum).Sum
+    cpu       = $cpu
     gpu       = Get-Gpu $ids
     at        = Get-Date
   }
 }
 
 $readings = @{}; foreach ($n in $Names) { $readings[$n] = New-Object System.Collections.Generic.List[object] }
-$rounds = [Math]::Max(2, [int]($Seconds / $Every) + 1)
-for ($i = 0; $i -lt $rounds; $i++) {
+$clock = [System.Diagnostics.Stopwatch]::StartNew()
+$round = 0
+do {
   foreach ($n in $Names) { $r = Read-App $n; if ($r) { $readings[$n].Add($r) } }
-  if ($i -lt $rounds - 1) { Start-Sleep -Seconds $Every }
-}
+  # Reading takes a few seconds itself; wait only for what is left of this round.
+  $round++
+  $left = $round * $Every * 1000 - $clock.ElapsedMilliseconds
+  if ($left -gt 0 -and $clock.ElapsedMilliseconds -lt $Seconds * 1000) { Start-Sleep -Milliseconds ([int]$left) }
+} while ($clock.ElapsedMilliseconds -lt $Seconds * 1000)
 
 foreach ($n in $Names) {
   $list = $readings[$n]
   if ($list.Count -lt 2) { "${n}: not running"; continue }
   $first = $list[0]; $last = $list[$list.Count - 1]
   $span = ($last.at - $first.at).TotalSeconds
-  $cpu = 100 * ($last.cpuSec - $first.cpuSec) / $span / $cores
+  # Processor time is added up per process between one reading and the next,
+  # so a process that starts or ends part-way does not throw the total.
+  $busy = 0.0
+  for ($i = 1; $i -lt $list.Count; $i++) {
+    foreach ($id in $list[$i].cpu.Keys) { if ($list[$i - 1].cpu.ContainsKey($id)) { $busy += $list[$i].cpu[$id] - $list[$i - 1].cpu[$id] } }
+  }
+  $cpu = 100 * $busy / $span / $cores
   [pscustomobject]@{
     app                  = $n
-    processes            = $last.processes
+    processes            = "$(($list | Measure-Object processes -Minimum).Minimum) to $(($list | Measure-Object processes -Maximum).Maximum)"
+    readings             = $list.Count
     memoryAvgMB          = [Math]::Round(($list | Measure-Object memoryMB -Average).Average, 1)
     memoryPeakMB         = [Math]::Round(($list | Measure-Object memoryMB -Maximum).Maximum, 1)
     workingSetSummedMB   = [Math]::Round(($list | Measure-Object workingMB -Average).Average, 1)

@@ -102,3 +102,95 @@ ran. No screenshot was taken.
 - **The rest of the app.** 83 to 88 MB is the light alone. Lyrics, player and
   wallpaper each add a window against the 200 MB working target.
 - **Real audio.** The beat was simulated.
+
+## 2026-12-02: Phase 1 (the edge light, end to end)
+
+**Question:** with the real app following real audio, is it under the memory
+budget (lighter than Apple Music; 200 MB working target), and does it do
+nothing when nothing plays? If it is over, the light moves to native drawing
+before phase 2.
+
+**Answer:** about 85 MB while playing and nothing running but one small
+process when idle. The web view route stays. The side-by-side reading against
+Apple Music is **not done yet**; see "Still to do".
+
+Same machine as above. Release build (`opt-level = "s"`, link-time
+optimisation, stripped); the app's own program file is 6.8 MB and the installer
+is 1.7 MB.
+
+### What ran
+
+The real app, following `core/examples/test_player.rs`: a stand-in music app
+that plays a steady 120-beats-a-minute click track at 3% volume and reports
+itself to Windows as a song with a cover. It was used instead of a real player
+so the readings can be repeated and nobody's music is touched. The app listened
+to that one program's audio, found the beats and drew the light on the one
+connected display. Readings were taken with `tools/measure.ps1` (playing: ten
+readings over about a minute, starting 12 seconds after launch) and
+`spike/check-idle.ps1` (idle: one minute, starting 16 seconds after the music
+stopped).
+
+### Results
+
+| | Playing | Idle (music stopped more than 10 s ago) |
+|---|---|---|
+| Processes | 1 app + 6 WebView2 | 1 app |
+| Memory, private working set (average / peak) | 84.5 / 87.5 MB | not read separately |
+| Memory, working set summed over processes | 362 MB | 35 MB |
+| Memory, committed (private bytes) | 232 MB | 10 MB |
+| CPU, share of whole machine | 0.20% (6% of one of 32 cores) | 0.002% (31 ms in 60 s) |
+| GPU 3D, the app's processes | 0.46% | 0 in six readings |
+| Light windows open | 1 | 0 |
+
+Against the proof: memory is the same (the proof's 83 to 88 MB was already
+almost all browser engine), and capping drawing at 60 a second brought the GPU
+figure from 1.6% to under 0.5% even with real audio analysis added.
+
+With the light switched off in the tray, or its only display switched off, and
+music playing: no WebView2 processes, 15 threads, and 0 ms of processor time
+over 12 seconds (debug build).
+
+### What was checked on screen
+
+By reading a row of pixels at the left edge of the screen while the test
+player ran (no screenshots):
+
+| Check | Result |
+|---|---|
+| The light swells on the beat | a swell every 499 to 500 ms against a 500 ms click track |
+| Depth | strips are 65 px at rest and 130 px on a beat (3% and 6% of 2160); the part visibly different from the desktop reaches about 41 px and 95 to 110 px, because the glow fades to nothing at its inner edge |
+| Fade in on play | about 600 ms |
+| Fade out on pause | about 900 ms; the window stays open |
+| Colours follow the cover | pink edge and blue body for a blue-and-pink cover; glides to green and yellow over about 1.5 s when the cover is swapped |
+| Ten seconds after the music stops | the light window closes and the WebView2 processes exit |
+| Resuming within ten seconds | the same window fades back in |
+| See-through and gone after exit | centre pixel unchanged; no difference left after the app closes |
+
+### Found along the way
+
+- **A cover that arrives after its title was being missed.** The app
+  remembered each song's cover by title, so when a player sent the new title
+  first and the new cover a moment later, the old colours stayed for the whole
+  song. Fixed: the cover is read again whenever the player says the song's
+  details changed.
+- **The app kept listening with the light switched off.** Fixed: no light
+  wanted on any display means no listening.
+
+### Still to do (needs a person)
+
+- **Apple Music side by side.** Apple Music is installed on this machine but
+  was not running. Play a song in it with the app running, then run
+  `powershell -File tools\measure.ps1` and add both rows here. For scale only:
+  Spotify, paused, read 960 MB on the same measure.
+- **Task Manager by eye** with nothing playing: the app should sit at 0% CPU
+  and 0% GPU.
+- **Clicking, dragging and typing through the light**, including on the
+  taskbar.
+- **An hour of normal use** of the installed app.
+
+### Not covered
+
+- More than one display, and a display plugged in or removed while a song
+  plays (picked up at the player's next update, not instantly).
+- Weaker graphics than this machine's.
+- Dense music by ear: the click track is the easy case for finding beats.
