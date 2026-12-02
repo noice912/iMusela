@@ -32,6 +32,10 @@ impl State {
         self.sessions.iter().find(|s| s.id == id)
     }
 
+    pub fn user_choice(&self) -> Option<&str> {
+        self.user_choice.as_deref()
+    }
+
     pub fn sessions(&self) -> &[Session] {
         &self.sessions
     }

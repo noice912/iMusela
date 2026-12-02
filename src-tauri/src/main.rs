@@ -2,13 +2,20 @@
 
 mod tray;
 
-use std::sync::Mutex;
+use std::sync::{mpsc, Mutex};
 
-use app_core::settings::{self, Settings};
+use app_core::{
+    media::{windows::WindowsMediaSource, MediaEvent, MediaSource},
+    settings::{self, Settings},
+    state::State,
+};
 use tauri::{Manager, RunEvent};
 
 /// Settings held in managed state for the rest of the app.
 pub struct SettingsState(pub Mutex<Settings>);
+
+/// What is playing and which session is followed, shared with the tray.
+pub struct MediaState(pub Mutex<State>);
 
 fn main() {
     let app = tauri::Builder::default()
@@ -16,8 +23,29 @@ fn main() {
         .plugin(tauri_plugin_single_instance::init(|_app, _args, _cwd| {}))
         .setup(|app| {
             let path = app.path().app_config_dir()?.join("settings.json");
-            app.manage(SettingsState(Mutex::new(settings::load(&path))));
+            let settings = settings::load(&path);
+            app.manage(MediaState(Mutex::new(State::new(settings.followed_source.clone()))));
+            app.manage(SettingsState(Mutex::new(settings)));
             tray::install(app)?;
+
+            // One thread folds media events into the state and refreshes the tray.
+            let (tx, rx) = mpsc::channel();
+            WindowsMediaSource::new().subscribe(tx);
+            let handle = app.handle().clone();
+            std::thread::spawn(move || {
+                for MediaEvent::Changed(sessions) in rx {
+                    let changed = {
+                        let media = handle.state::<MediaState>();
+                        let mut state = media.0.lock().expect("state lock poisoned");
+                        let before = tray::session_labels(&state);
+                        let followed_changed = state.update(sessions);
+                        followed_changed || before != tray::session_labels(&state)
+                    };
+                    if changed {
+                        tray::refresh(&handle);
+                    }
+                }
+            });
             Ok(())
         })
         .build(tauri::generate_context!())
