@@ -2,3 +2,5 @@
 node_modules/
 target/
 dist/
+spike/
+.cargo/config.toml
