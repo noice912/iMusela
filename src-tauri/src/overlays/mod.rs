@@ -4,12 +4,13 @@
 use std::sync::Mutex;
 
 use app_core::displays::{reconcile, Display, WindowAction};
+use app_core::power::showing;
 use tauri::{
     AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow,
     WebviewWindowBuilder,
 };
 
-use crate::{now_ms, MediaState, SettingsState};
+use crate::{now_ms, power_facts, MediaState, SettingsState};
 
 #[cfg(windows)]
 mod windows;
@@ -39,8 +40,9 @@ pub fn connected_displays(app: &AppHandle) -> Vec<Display> {
         .collect()
 }
 
-/// Brings the light windows in line with the displays, the settings and whether
-/// music is playing (or stopped less than ten seconds ago). Safe to call from any thread, as often as needed.
+/// Brings the light windows in line with the displays, the settings, whether
+/// music is playing (or stopped less than ten seconds ago) and whether
+/// something full screen is in front. Safe to call from any thread, as often as needed.
 pub fn sync(app: &AppHandle) {
     let handle = app.clone();
     let _ = app.run_on_main_thread(move || sync_now(&handle));
@@ -62,7 +64,10 @@ fn sync_now(app: &AppHandle) {
         return;
     };
 
-    for action in reconcile(&connected_displays(app), &open, &settings, active) {
+    // A display with something full screen in front gets no light, as if it
+    // were not there.
+    let displays = showing(&connected_displays(app), &power_facts(app), &settings);
+    for action in reconcile(&displays, &open, &settings, active) {
         match action {
             WindowAction::Open(display) => match open_light(app, &display) {
                 Ok(()) => open.push(display),

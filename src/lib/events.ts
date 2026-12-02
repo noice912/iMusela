@@ -23,6 +23,8 @@ export interface BeatFrame {
 export interface LightState {
   palette: Palette;
   playing: boolean;
+  /** Calm: on battery, in Energy Saver, or because the user chose it. */
+  calm: boolean;
 }
 
 /** What the light should look like right now; asked once when a light opens. */
@@ -40,7 +42,12 @@ export function onPlaying(handler: (playing: boolean) => void): Promise<Unlisten
   return listen<boolean>("light:playing", (event) => handler(event.payload));
 }
 
-/** The music as it plays, up to 60 times a second. Nothing arrives during silence. */
+/** The light went into or out of its calmer mode. */
+export function onCalm(handler: (calm: boolean) => void): Promise<UnlistenFn> {
+  return listen<boolean>("light:calm", (event) => handler(event.payload));
+}
+
+/** The music as it plays, up to 60 times a second (30 in calm, and then without beats). Nothing arrives during silence. */
 export function onBeat(handler: (frame: BeatFrame) => void): Promise<UnlistenFn> {
   return listen<BeatFrame>("light:beat", (event) => handler(event.payload));
 }

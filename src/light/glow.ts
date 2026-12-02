@@ -17,6 +17,9 @@ const SWELL_BRIGHTNESS = 0.2;
 const SMOOTH_MS = 35;
 /** With nothing heard for this long, the music is taken to have stopped. */
 const STALE_MS = 150;
+/** The least time between two drawings: about 60 a second, and 30 in calm. */
+const FULL_FRAME_MS = 13;
+const CALM_FRAME_MS = 30;
 
 export interface Heard {
   level: number;
@@ -49,8 +52,13 @@ export function hear(glow: Glow, heard: Heard, now: number): void {
   if (heard.onset) glow.onsetAt = now;
 }
 
-/** Works out one frame. */
-export function draw(glow: Glow, now: number): Drawing {
+/** Whether it is time to draw again. Calm draws half as often. */
+export function due(lastDrawn: number, now: number, calm: boolean): boolean {
+  return now - lastDrawn >= (calm ? CALM_FRAME_MS : FULL_FRAME_MS);
+}
+
+/** Works out one frame. In calm the glow follows loudness but does not swell on a beat. */
+export function draw(glow: Glow, now: number, calm = false): Drawing {
   const elapsed = glow.drawnAt === null ? 0 : Math.max(0, now - glow.drawnAt);
   glow.drawnAt = now;
 
@@ -59,7 +67,7 @@ export function draw(glow: Glow, now: number): Drawing {
 
   // A beat can be stamped a hair after the frame it is drawn in; that counts as "just now".
   const sinceOnset = Math.max(0, now - glow.onsetAt);
-  const swell = sinceOnset < SWELL_MS ? 1 - sinceOnset / SWELL_MS : 0;
+  const swell = !calm && sinceOnset < SWELL_MS ? 1 - sinceOnset / SWELL_MS : 0;
 
   return {
     depth: REST_DEPTH + (BEAT_DEPTH - REST_DEPTH) * swell,

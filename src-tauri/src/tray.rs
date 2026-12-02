@@ -1,7 +1,7 @@
 use app_core::{
     displays::Display,
     media::{source_app_from_id, Session, SourceApp},
-    settings::{self, Settings},
+    settings::{self, CalmMode, Settings},
     state::State,
 };
 use tauri::{
@@ -18,6 +18,10 @@ const AUTOMATIC_ID: &str = "auto";
 const SOURCE_PREFIX: &str = "src:";
 const LIGHT_ID: &str = "light";
 const DISPLAY_PREFIX: &str = "disp:";
+const CALM_AUTO_ID: &str = "calm:auto";
+const CALM_ALWAYS_ID: &str = "calm:always";
+const CALM_NEVER_ID: &str = "calm:never";
+const STEP_ASIDE_ID: &str = "step-aside";
 
 /// Adds the tray icon with the source chooser, the light switches and Quit.
 /// The tooltip is the product name from config. Needs `MediaState` and
@@ -39,6 +43,14 @@ pub fn install(app: &App) -> tauri::Result<()> {
                 change_settings(app, |s| s.light_on = !s.light_on);
             } else if let Some(display) = id.strip_prefix(DISPLAY_PREFIX) {
                 change_settings(app, |s| toggle(&mut s.displays_off, display));
+            } else if id == CALM_AUTO_ID {
+                change_settings(app, |s| s.calm = CalmMode::Auto);
+            } else if id == CALM_ALWAYS_ID {
+                change_settings(app, |s| s.calm = CalmMode::Always);
+            } else if id == CALM_NEVER_ID {
+                change_settings(app, |s| s.calm = CalmMode::Never);
+            } else if id == STEP_ASIDE_ID {
+                change_settings(app, |s| s.hide_for_fullscreen = !s.hide_for_fullscreen);
             }
         });
     if let Some(icon) = app.default_window_icon() {
@@ -169,8 +181,29 @@ fn light_menu(
             None::<&str>,
         )?);
     }
+    let calm = |id: &str, label: &str, mode: CalmMode| {
+        CheckMenuItem::with_id(app, id, label, true, settings.calm == mode, None::<&str>)
+    };
+    let calm_modes = [
+        calm(CALM_AUTO_ID, "On battery or in Energy Saver", CalmMode::Auto)?,
+        calm(CALM_ALWAYS_ID, "Always", CalmMode::Always)?,
+        calm(CALM_NEVER_ID, "Never", CalmMode::Never)?,
+    ];
+    let calm_items: Vec<&dyn IsMenuItem<Wry>> = calm_modes.iter().map(|m| m as _).collect();
+    let calm_menu = Submenu::with_items(app, "Calm mode", settings.light_on, &calm_items)?;
+    let step_aside = CheckMenuItem::with_id(
+        app,
+        STEP_ASIDE_ID,
+        "Step aside for full screen",
+        settings.light_on,
+        settings.hide_for_fullscreen,
+        None::<&str>,
+    )?;
+    let second_separator = PredefinedMenuItem::separator(app)?;
+
     let mut items: Vec<&dyn IsMenuItem<Wry>> = vec![&on, &separator];
     items.extend(screens.iter().map(|s| s as &dyn IsMenuItem<Wry>));
+    items.extend([&second_separator as &dyn IsMenuItem<Wry>, &calm_menu, &step_aside]);
     Submenu::with_items(app, "Light", true, &items)
 }
 

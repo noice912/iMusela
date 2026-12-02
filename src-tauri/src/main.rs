@@ -11,6 +11,7 @@ use std::time::{Duration, Instant};
 use app_core::{
     audio::windows::WindowsAudioTap,
     media::{windows::WindowsMediaSource, MediaEvent, MediaSource, Session},
+    power::{windows::WindowsPowerSource, PowerFacts, PowerSource},
     settings::{self, Settings},
     state::State,
 };
@@ -21,6 +22,14 @@ pub struct SettingsState(pub Mutex<Settings>);
 
 /// What is playing and which session is followed, shared with the tray.
 pub struct MediaState(pub Mutex<State>);
+
+/// What the system says about power and full screen, as last heard.
+pub struct PowerState(pub Mutex<PowerFacts>);
+
+/// The power facts as last heard; the safe guess when they cannot be read.
+pub fn power_facts(app: &AppHandle) -> PowerFacts {
+    app.state::<PowerState>().0.lock().map(|facts| facts.clone()).unwrap_or_default()
+}
 
 /// When the app started; the state's clock counts from here.
 struct Clock(Instant);
@@ -35,6 +44,8 @@ pub fn now_ms(app: &AppHandle) -> u64 {
 pub enum Wake {
     /// The system reported new media sessions.
     Media(Vec<Session>),
+    /// The power source, Energy Saver or what is full screen changed.
+    Power(PowerFacts),
     /// The state was changed elsewhere (the tray); look at it again.
     Look,
 }
@@ -53,6 +64,7 @@ fn main() {
             app.manage(Clock(Instant::now()));
             app.manage(MediaState(Mutex::new(State::new(settings.followed_source.clone()))));
             app.manage(SettingsState(Mutex::new(settings)));
+            app.manage(PowerState(Mutex::new(PowerFacts::default())));
             app.manage(overlays::Overlays::default());
             app.manage(feed::Feed::new(Box::new(WindowsAudioTap::new())));
             tray::install(app)?;
@@ -66,6 +78,17 @@ fn main() {
             std::thread::spawn(move || {
                 for MediaEvent::Changed(sessions) in media_rx {
                     if forward.send(Wake::Media(sessions)).is_err() {
+                        break;
+                    }
+                }
+            });
+            // So are the system's power and full-screen notices.
+            let (power_tx, power_rx) = mpsc::channel();
+            WindowsPowerSource::new().subscribe(power_tx);
+            let forward = wake_tx.clone();
+            std::thread::spawn(move || {
+                for facts in power_rx {
+                    if forward.send(Wake::Power(facts)).is_err() {
                         break;
                     }
                 }
@@ -116,13 +139,21 @@ fn follow(app: AppHandle, wakes: Receiver<Wake>) {
         };
 
         let mut menu_changed = false;
-        if let Some(Wake::Media(sessions)) = wake {
-            let now = now_ms(&app);
-            let media = app.state::<MediaState>();
-            let mut state = media.0.lock().expect("state lock poisoned");
-            let before = tray::session_labels(&state);
-            let followed_changed = state.update(sessions, now);
-            menu_changed = followed_changed || before != tray::session_labels(&state);
+        match wake {
+            Some(Wake::Media(sessions)) => {
+                let now = now_ms(&app);
+                let media = app.state::<MediaState>();
+                let mut state = media.0.lock().expect("state lock poisoned");
+                let before = tray::session_labels(&state);
+                let followed_changed = state.update(sessions, now);
+                menu_changed = followed_changed || before != tray::session_labels(&state);
+            }
+            Some(Wake::Power(facts)) => {
+                if let Ok(mut current) = app.state::<PowerState>().0.lock() {
+                    *current = facts;
+                }
+            }
+            Some(Wake::Look) | None => {}
         }
         feed::sync(&app);
         // Every wake re-checks the lights, so a display plugged in or removed

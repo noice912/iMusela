@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { BEAT_DEPTH, EDGE_STRENGTH, REST_DEPTH, draw, hear, newGlow, type Glow } from "./glow";
+import { BEAT_DEPTH, EDGE_STRENGTH, REST_DEPTH, draw, due, hear, newGlow, type Glow } from "./glow";
 
 const FRAME = 1000 / 60;
 
@@ -98,5 +98,65 @@ describe("the four edges", () => {
     const { top, bottom, left, right } = EDGE_STRENGTH;
     expect(bottom).toBe(1);
     for (const other of [top, left, right]) expect(other).toBeLessThan(bottom);
+  });
+});
+
+/** How many drawings one second gets on a display that refreshes `hz` times a second. */
+function drawingsInASecond(hz: number, calm: boolean): number {
+  let lastDrawn = -Infinity;
+  let drawn = 0;
+  for (let tick = 0; tick < hz; tick += 1) {
+    const now = (tick * 1000) / hz;
+    if (due(lastDrawn, now, calm)) {
+      lastDrawn = now;
+      drawn += 1;
+    }
+  }
+  return drawn;
+}
+
+describe("calm mode", () => {
+  it("does not swell on a beat: the depth stays at rest", () => {
+    const glow = newGlow();
+    play(glow, 0.5, 0, 500);
+    hear(glow, { level: 0.5, onset: true }, 520);
+    expect(draw(glow, 520, true).depth).toBeCloseTo(REST_DEPTH);
+    expect(draw(glow, 600, true).depth).toBeCloseTo(REST_DEPTH);
+  });
+
+  it("is no brighter on a beat than without one", () => {
+    const withBeat = newGlow();
+    const without = newGlow();
+    play(withBeat, 0.5, 0, 500);
+    play(without, 0.5, 0, 500);
+    hear(withBeat, { level: 0.5, onset: true }, 520);
+    hear(without, { level: 0.5, onset: false }, 520);
+    expect(draw(withBeat, 520, true).brightness).toBeCloseTo(draw(without, 520, true).brightness);
+  });
+
+  it("still gets brighter with loudness", () => {
+    const quiet = newGlow();
+    const loud = newGlow();
+    play(quiet, 0.1, 0, 500);
+    play(loud, 0.9, 0, 500);
+    expect(draw(loud, 520, true).brightness).toBeGreaterThan(draw(quiet, 520, true).brightness + 0.2);
+  });
+
+  it("swells again as soon as calm is over", () => {
+    const glow = newGlow();
+    hear(glow, { level: 0.5, onset: true }, 1000);
+    expect(draw(glow, 1000, false).depth).toBeCloseTo(BEAT_DEPTH);
+  });
+
+  it("draws 30 times a second on a 60 Hz display, against 60 at full", () => {
+    expect(drawingsInASecond(60, false)).toBe(60);
+    expect(drawingsInASecond(60, true)).toBe(30);
+  });
+
+  it("never draws more than 30 times a second on faster displays", () => {
+    for (const hz of [75, 120, 144, 240]) {
+      expect(drawingsInASecond(hz, true)).toBeLessThanOrEqual(30);
+      expect(drawingsInASecond(hz, true)).toBeGreaterThanOrEqual(24);
+    }
   });
 });
