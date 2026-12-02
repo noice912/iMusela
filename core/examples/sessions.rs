@@ -15,13 +15,14 @@ fn main() {
             println!("  app: {:?}  id: {}  playing: {}", s.app, s.id, s.playing);
             match s.track {
                 Some(t) => println!(
-                    "    title: {:?}  artist: {:?}  album: {:?}  duration_ms: {:?}  position_ms: {}  artwork bytes: {}",
+                    "    title: {:?}  artist: {:?}  album: {:?}  duration_ms: {:?}  position_ms: {}  artwork bytes: {} (sum {})",
                     t.title,
                     t.artist,
                     t.album,
                     t.duration_ms,
                     s.position_ms,
-                    t.artwork.map_or(0, |a| a.len())
+                    t.artwork.as_ref().map_or(0, |a| a.len()),
+                    t.artwork.as_ref().map_or(0, |a| a.iter().map(|b| *b as u64).sum::<u64>())
                 ),
                 None => println!("    no track info  position_ms: {}", s.position_ms),
             }

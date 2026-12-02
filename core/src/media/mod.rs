@@ -1,6 +1,7 @@
 //! What is playing on the computer: types, the rule for which session is followed,
 //! and the operating-system source behind them.
 
+use std::collections::HashMap;
 use std::sync::mpsc::Sender;
 
 #[cfg(windows)]
@@ -112,4 +113,54 @@ pub fn pick_followed(
         .filter(|s| s.playing)
         .min_by_key(|s| rank(&s.app))
         .map(|s| s.id.clone())
+}
+
+/// Remembers each source's cover, so it is not read from the system again on
+/// every position update.
+#[derive(Default)]
+pub struct CoverCache {
+    /// By source id: the track the cover belongs to, and the cover.
+    by_source: HashMap<String, (String, Vec<u8>)>,
+}
+
+impl CoverCache {
+    pub fn new() -> Self {
+        Self::default()
+    }
+
+    /// The remembered cover for this source and track, or else whatever `read`
+    /// returns, remembered for next time. A failed read is not remembered.
+    pub fn get_or_read(
+        &mut self,
+        source: &str,
+        track: &str,
+        read: impl FnOnce() -> Option<Vec<u8>>,
+    ) -> Option<Vec<u8>> {
+        if let Some((remembered, cover)) = self.by_source.get(source) {
+            if remembered == track {
+                return Some(cover.clone());
+            }
+        }
+        let cover = read();
+        match &cover {
+            Some(bytes) => {
+                self.by_source.insert(source.to_string(), (track.to_string(), bytes.clone()));
+            }
+            None => {
+                self.by_source.remove(source);
+            }
+        }
+        cover
+    }
+
+    /// The source said its song details changed. The cover may be new even
+    /// when the title is not: players often send the title first.
+    pub fn forget(&mut self, source: &str) {
+        self.by_source.remove(source);
+    }
+
+    /// Drops the covers of sources that are no longer there.
+    pub fn keep_only(&mut self, sources: &[String]) {
+        self.by_source.retain(|source, _| sources.contains(source));
+    }
 }

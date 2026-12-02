@@ -2,7 +2,6 @@
 //! Driven entirely by the system's change events: no polling, no timers.
 
 use std::{
-    collections::HashMap,
     sync::{mpsc::Sender, Arc, Mutex},
     thread,
 };
@@ -18,7 +17,7 @@ use windows::{
     Win32::System::WinRT::{RoInitialize, RO_INIT_MULTITHREADED},
 };
 
-use super::{source_app_from_id, MediaEvent, MediaSource, Session, Track};
+use super::{source_app_from_id, CoverCache, MediaEvent, MediaSource, Session, Track};
 
 /// 100-nanosecond ticks per millisecond.
 const TICKS_PER_MS: i64 = 10_000;
@@ -45,7 +44,7 @@ impl MediaSource for WindowsMediaSource {
             let Ok(manager) = request_manager() else {
                 return Vec::new();
             };
-            snapshot(&manager, &mut HashMap::new())
+            snapshot(&manager, &mut CoverCache::new())
         })
         .join()
         .unwrap_or_default()
@@ -69,7 +68,7 @@ impl MediaSource for WindowsMediaSource {
                 gate: Mutex::new(Gate {
                     tx,
                     subs: Vec::new(),
-                    artwork: HashMap::new(),
+                    covers: CoverCache::new(),
                 }),
             });
             let on_sessions = shared.clone();
@@ -111,8 +110,7 @@ struct Shared {
 struct Gate {
     tx: Sender<MediaEvent>,
     subs: Vec<Subscription>,
-    /// Cover bytes by session id, with the track they belong to.
-    artwork: HashMap<String, (String, Vec<u8>)>,
+    covers: CoverCache,
 }
 
 /// The change events we hold on one session, removed when the session goes away.
@@ -161,7 +159,7 @@ fn refresh(shared: &Arc<Shared>) {
             });
         }
     }
-    gate.artwork.retain(|id, _| ids.contains(id));
+    gate.covers.keep_only(&ids);
     send_snapshot(shared, &mut gate);
 }
 
@@ -172,14 +170,22 @@ fn publish(shared: &Arc<Shared>) {
     }
 }
 
+/// A session's song details changed: its cover may be new, so read it again.
+fn publish_new_details(shared: &Arc<Shared>, id: &str) {
+    if let Ok(mut gate) = shared.gate.lock() {
+        gate.covers.forget(id);
+        send_snapshot(shared, &mut gate);
+    }
+}
+
 fn send_snapshot(shared: &Shared, gate: &mut Gate) {
-    let sessions = snapshot(&shared.manager, &mut gate.artwork);
+    let sessions = snapshot(&shared.manager, &mut gate.covers);
     // The receiver going away means the app is shutting down.
     let _ = gate.tx.send(MediaEvent::Changed(sessions));
 }
 
 fn subscribe_session(shared: &Arc<Shared>, session: &OsSession) -> Option<[i64; 3]> {
-    // One handler per event; each only republishes the snapshot.
+    // One handler per event; these two only republish the snapshot.
     macro_rules! handler {
         () => {{
             let shared = shared.clone();
@@ -189,7 +195,15 @@ fn subscribe_session(shared: &Arc<Shared>, session: &OsSession) -> Option<[i64; 
             })
         }};
     }
-    let props = session.MediaPropertiesChanged(&handler!()).ok()?;
+    let details_changed = {
+        let shared = shared.clone();
+        let id = session_id(session);
+        TypedEventHandler::new(move |_, _| {
+            publish_new_details(&shared, &id);
+            Ok(())
+        })
+    };
+    let props = session.MediaPropertiesChanged(&details_changed).ok()?;
     let playback = match session.PlaybackInfoChanged(&handler!()) {
         Ok(token) => token,
         Err(_) => {
@@ -216,10 +230,7 @@ fn session_id(session: &OsSession) -> String {
 }
 
 /// A fresh reading of every session. Sessions the system fails to read are skipped.
-fn snapshot(
-    manager: &OsManager,
-    artwork: &mut HashMap<String, (String, Vec<u8>)>,
-) -> Vec<Session> {
+fn snapshot(manager: &OsManager, covers: &mut CoverCache) -> Vec<Session> {
     let Ok(list) = manager.GetSessions() else {
         return Vec::new();
     };
@@ -229,18 +240,14 @@ fn snapshot(
         if out.iter().any(|s| s.id == id) {
             continue;
         }
-        if let Some(session) = read_session(&os, id, artwork) {
+        if let Some(session) = read_session(&os, id, covers) {
             out.push(session);
         }
     }
     out
 }
 
-fn read_session(
-    os: &OsSession,
-    id: String,
-    artwork: &mut HashMap<String, (String, Vec<u8>)>,
-) -> Option<Session> {
+fn read_session(os: &OsSession, id: String, covers: &mut CoverCache) -> Option<Session> {
     let playing = os
         .GetPlaybackInfo()
         .and_then(|info| info.PlaybackStatus())
@@ -271,21 +278,9 @@ fn read_session(
             let artist = props.Artist().map(|s| s.to_string()).unwrap_or_default();
             let album = props.AlbumTitle().map(|s| s.to_string()).unwrap_or_default();
             let key = format!("{title}\u{0}{artist}\u{0}{album}");
-            let cover = match artwork.get(&id) {
-                Some((cached_key, bytes)) if *cached_key == key => Some(bytes.clone()),
-                _ => {
-                    let bytes = props.Thumbnail().ok().and_then(|t| read_stream(&t));
-                    match &bytes {
-                        Some(b) => {
-                            artwork.insert(id.clone(), (key, b.clone()));
-                        }
-                        None => {
-                            artwork.remove(&id);
-                        }
-                    }
-                    bytes
-                }
-            };
+            let cover = covers.get_or_read(&id, &key, || {
+                props.Thumbnail().ok().and_then(|t| read_stream(&t))
+            });
             Track {
                 title,
                 artist,
