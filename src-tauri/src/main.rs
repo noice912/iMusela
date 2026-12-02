@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod feed;
+mod icon;
 mod overlays;
 mod tray;
 
@@ -66,6 +67,7 @@ fn main() {
             app.manage(SettingsState(Mutex::new(settings)));
             app.manage(PowerState(Mutex::new(PowerFacts::default())));
             app.manage(overlays::Overlays::default());
+            app.manage(icon::Icon::default());
             app.manage(feed::Feed::new(Box::new(WindowsAudioTap::new())));
             tray::install(app)?;
 
@@ -113,7 +115,7 @@ fn main() {
 }
 
 /// Folds what happens into the state, then brings what the lights are fed, the
-/// lights themselves and the tray in line with it. It sleeps until something
+/// icon, the lights themselves and the tray in line with it. It sleeps until something
 /// happens; only while the ten seconds after the music stopped are running does
 /// it also wake by itself, once, when they are up.
 fn follow(app: AppHandle, wakes: Receiver<Wake>) {
@@ -156,6 +158,7 @@ fn follow(app: AppHandle, wakes: Receiver<Wake>) {
             Some(Wake::Look) | None => {}
         }
         feed::sync(&app);
+        icon::sync(&app);
         // Every wake re-checks the lights, so a display plugged in or removed
         // is picked up without a timer of our own.
         overlays::sync(&app);

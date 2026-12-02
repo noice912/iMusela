@@ -12,7 +12,7 @@ use tauri::{
 
 use crate::{now_ms, overlays, MediaState, SettingsState, Wake, Waker};
 
-const TRAY_ID: &str = "main";
+pub const TRAY_ID: &str = "main";
 const QUIT_ID: &str = "quit";
 const AUTOMATIC_ID: &str = "auto";
 const SOURCE_PREFIX: &str = "src:";
@@ -22,8 +22,9 @@ const CALM_AUTO_ID: &str = "calm:auto";
 const CALM_ALWAYS_ID: &str = "calm:always";
 const CALM_NEVER_ID: &str = "calm:never";
 const STEP_ASIDE_ID: &str = "step-aside";
+const COVER_ICON_ID: &str = "cover-icon";
 
-/// Adds the tray icon with the source chooser, the light switches and Quit.
+/// Adds the tray icon with the source chooser, the light and icon switches and Quit.
 /// The tooltip is the product name from config. Needs `MediaState` and
 /// `SettingsState` to be managed already.
 pub fn install(app: &App) -> tauri::Result<()> {
@@ -51,6 +52,8 @@ pub fn install(app: &App) -> tauri::Result<()> {
                 change_settings(app, |s| s.calm = CalmMode::Never);
             } else if id == STEP_ASIDE_ID {
                 change_settings(app, |s| s.hide_for_fullscreen = !s.hide_for_fullscreen);
+            } else if id == COVER_ICON_ID {
+                change_settings(app, |s| s.icon_on = !s.icon_on);
             }
         });
     if let Some(icon) = app.default_window_icon() {
@@ -138,9 +141,18 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .unwrap_or_default();
     let light = light_menu(app, &settings, &overlays::connected_displays(app))?;
 
+    let cover_icon = CheckMenuItem::with_id(
+        app,
+        COVER_ICON_ID,
+        "Cover as icon",
+        true,
+        settings.icon_on,
+        None::<&str>,
+    )?;
+
     let separator = PredefinedMenuItem::separator(app)?;
     let quit = MenuItem::with_id(app, QUIT_ID, "Quit", true, None::<&str>)?;
-    Menu::with_items(app, &[&following, &listen_to, &light, &separator, &quit])
+    Menu::with_items(app, &[&following, &listen_to, &light, &cover_icon, &separator, &quit])
 }
 
 fn listen_menu(app: &AppHandle, state: &State) -> tauri::Result<Submenu<Wry>> {

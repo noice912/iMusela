@@ -9,13 +9,14 @@ use app_core::{
     audio::{AudioTap, BeatDetector, BeatFrame},
     displays::any_light_wanted,
     media::Session,
+    icon::IconBeat,
     palette::{Palette, PaletteFollower},
-    power::{is_calm, showing},
+    power::{is_calm, showing, IconMode},
 };
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
-use crate::{now_ms, overlays, power_facts, MediaState, SettingsState};
+use crate::{icon, now_ms, overlays, power_facts, MediaState, SettingsState};
 
 const PALETTE_EVENT: &str = "light:palette";
 const PLAYING_EVENT: &str = "light:playing";
@@ -73,6 +74,13 @@ pub fn light_state(feed: tauri::State<'_, Feed>) -> LightState {
     }
 }
 
+/// The colours of the song, for the icon.
+pub fn palette(app: &AppHandle) -> Palette {
+    let feed = app.state::<Feed>();
+    let now = feed.now.lock().unwrap_or_else(|e| e.into_inner());
+    now.colours.palette()
+}
+
 /// Brings the colours, the playing flag, calm and the audio tap in line with
 /// the state. Call after every change to the media state, the settings or the
 /// power facts, and when the app goes idle, off the main thread: starting and stopping the tap waits on its
@@ -107,10 +115,11 @@ pub fn sync(app: &AppHandle) {
 
     // The listening carries on through a short pause and stops when the app
     // goes idle. With every light switched off, or stepped aside for something
-    // full screen, there is nobody to listen for.
+    // full screen, only a beating icon is left to listen for.
     let displays = showing(&overlays::connected_displays(app), &facts, &settings);
     let lights = any_light_wanted(&displays, &settings, true);
-    let wanted = listen_to.as_ref().filter(|_| lights);
+    let beating_icon = icon::mode_now(app) == IconMode::Beating;
+    let wanted = listen_to.as_ref().filter(|_| lights || beating_icon);
     if now.listening_to.as_deref() != wanted.map(|session| session.id.as_str()) {
         feed.tap.stop();
         now.listening_to = wanted.map(|session| session.id.clone());
@@ -141,8 +150,15 @@ fn listen(
         let mut detector = BeatDetector::new(rate);
         let mut silent = false;
         let mut sent_at: Option<Instant> = None;
+        let mut ring = IconBeat::new();
         for samples in rx {
             let frames = detector.push(&samples);
+            // The icon's ring takes every frame and asks for a drawing rarely.
+            for frame in &frames {
+                if let Some(step) = ring.push(*frame) {
+                    icon::beat(&app, step);
+                }
+            }
             let Some(last) = frames.last() else {
                 continue;
             };
