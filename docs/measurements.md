@@ -194,3 +194,51 @@ player ran (no screenshots):
   plays (picked up at the player's next update, not instantly).
 - Weaker graphics than this machine's.
 - Dense music by ear: the click track is the easy case for finding beats.
+
+## 2026-12-02: Phase 2 upfront proof (icon redraws, full-screen notice)
+
+**Questions:** can the icon by the clock be redrawn 15 times a second cheaply,
+and can the app learn that something went full screen without checking on a
+timer?
+
+**Answers:** yes to both, with one part left for a person's eyes.
+
+### Icon redrawn many times a second
+
+Throwaway program: a tray icon (a disc with a ring that swells every 500 ms)
+set again from freshly drawn pixels at a fixed rate for 30 seconds. Processor
+time was read over 20 of those seconds.
+
+| | 15 a second | 30 a second |
+|---|---|---|
+| The program itself | 62 ms (0.31% of one core) | 219 ms (1.09% of one core) |
+| Explorer, which draws the taskbar | 125 ms (0.62% of one core) | 234 ms (1.17% of one core) |
+| Time to hand over one picture (average / worst) | 0.44 / 2.2 ms | 0.41 / 2.0 ms |
+| Redraws that failed | 0 of 448 | 0 of 892 |
+| Drawing objects held by the program, start and end | 7 and 7 | 7 and 7 |
+
+Explorer's figure is an upper bound: with nothing running it used more than
+that by itself in a 15-second baseline (1.3 s), so the icon's share is lost
+in its ordinary activity.
+
+**Not confirmed: that it looks smooth.** Windows put the new icon in the
+hidden-icons overflow, as it does for every new app, so its pixels could not
+be read from the screen. Someone has to drag the icon onto the taskbar and
+look. 15 a second stays the plan.
+
+### Full-screen notice
+
+Throwaway program: a window that is never shown registers with the taskbar
+for its "an app went full screen" notice, then waits. A borderless window
+covering the whole display was opened for two seconds.
+
+| | |
+|---|---|
+| Notice when the window opened | 78 ms after it appeared |
+| Notice when it closed | about 20 ms after it closed |
+| Work done while waiting | none (the program sleeps until Windows sends a message) |
+
+The notice only says "something changed". Which display is covered is worked
+out at that moment by looking at the window in front. Not tried: a real game
+in exclusive full screen, and a browser video going full screen inside a
+window that was already in front.
