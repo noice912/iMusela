@@ -1,0 +1,50 @@
+use std::{fs, io, path::Path};
+
+use serde::{Deserialize, Serialize};
+
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[serde(default)]
+pub struct Settings {
+    pub light_on: bool,
+    pub displays_off: Vec<String>,
+    pub followed_source: Option<String>,
+}
+
+impl Default for Settings {
+    fn default() -> Self {
+        Self {
+            light_on: true,
+            displays_off: Vec::new(),
+            followed_source: None,
+        }
+    }
+}
+
+/// Reads settings from `path`. Never fails: a missing file gives defaults, and a
+/// corrupt file gives defaults after being moved to `settings.bad.json` beside it.
+pub fn load(path: &Path) -> Settings {
+    let Ok(text) = fs::read_to_string(path) else {
+        if path.exists() {
+            quarantine(path);
+        }
+        return Settings::default();
+    };
+    serde_json::from_str(&text).unwrap_or_else(|_| {
+        quarantine(path);
+        Settings::default()
+    })
+}
+
+pub fn save(path: &Path, settings: &Settings) -> io::Result<()> {
+    if let Some(dir) = path.parent() {
+        fs::create_dir_all(dir)?;
+    }
+    let text = serde_json::to_string_pretty(settings).map_err(io::Error::other)?;
+    fs::write(path, text)
+}
+
+fn quarantine(path: &Path) {
+    let bad = path.with_file_name("settings.bad.json");
+    let _ = fs::remove_file(&bad);
+    let _ = fs::rename(path, bad);
+}

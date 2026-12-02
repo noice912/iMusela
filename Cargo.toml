@@ -1,0 +1,4 @@
+[workspace]
+members = ["core", "src-tauri"]
+exclude = ["spike"]
+resolver = "2"
