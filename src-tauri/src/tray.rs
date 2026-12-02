@@ -78,15 +78,11 @@ fn choose_source(app: &AppHandle, choice: Option<String>) {
     if let Ok(mut state) = app.state::<MediaState>().0.lock() {
         state.set_user_choice(choice.clone(), now_ms(app));
     }
-    // What is listened to changes on the follow thread; switching waits on the audio thread.
-    if let Ok(waker) = app.state::<Waker>().0.lock() {
-        let _ = waker.send(Wake::Look);
-    }
     change_settings(app, |s| s.followed_source = choice);
 }
 
-/// Applies a change to the settings, saves them, and brings the lights and the
-/// menu in line. The lights and menu are refreshed even if saving fails.
+/// Applies a change to the settings, saves them, and brings the lights, the
+/// menu and the listening in line. That happens even if saving fails.
 fn change_settings(app: &AppHandle, change: impl FnOnce(&mut Settings)) {
     let snapshot = app.state::<SettingsState>().0.lock().ok().map(|mut current| {
         change(&mut current);
@@ -99,6 +95,11 @@ fn change_settings(app: &AppHandle, change: impl FnOnce(&mut Settings)) {
     }
     overlays::sync(app);
     refresh(app);
+    // What is listened to depends on the settings and the chosen source; that
+    // is brought in line on the follow thread, since it waits on the audio thread.
+    if let Ok(waker) = app.state::<Waker>().0.lock() {
+        let _ = waker.send(Wake::Look);
+    }
 }
 
 fn toggle(list: &mut Vec<String>, item: &str) {

@@ -2,3 +2,10 @@
 members = ["core", "src-tauri"]
 exclude = ["spike"]
 resolver = "2"
+
+# Small and lean: the app's promise is to be lighter than the music app it follows.
+[profile.release]
+opt-level = "s"
+lto = true
+codegen-units = 1
+strip = true

@@ -5,13 +5,14 @@ use std::sync::{mpsc, Mutex};
 
 use app_core::{
     audio::{AudioTap, BeatDetector, BeatFrame},
+    displays::any_light_wanted,
     media::Session,
     palette::{Palette, PaletteFollower},
 };
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
-use crate::{now_ms, MediaState};
+use crate::{now_ms, overlays, MediaState, SettingsState};
 
 const PALETTE_EVENT: &str = "light:palette";
 const PLAYING_EVENT: &str = "light:playing";
@@ -81,8 +82,11 @@ pub fn sync(app: &AppHandle) {
         let _ = app.emit(PLAYING_EVENT, playing);
     }
 
-    // The listening carries on through a short pause and stops when the app goes idle.
-    let wanted = listen_to.as_ref();
+    // The listening carries on through a short pause and stops when the app
+    // goes idle. With every light switched off there is nobody to listen for.
+    let settings = app.state::<SettingsState>().0.lock().map(|s| s.clone()).unwrap_or_default();
+    let lights = any_light_wanted(&overlays::connected_displays(app), &settings, true);
+    let wanted = listen_to.as_ref().filter(|_| lights);
     if now.listening_to.as_deref() != wanted.map(|session| session.id.as_str()) {
         feed.tap.stop();
         now.listening_to = wanted.map(|session| session.id.clone());

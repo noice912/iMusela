@@ -33,11 +33,7 @@ pub fn reconcile(
     settings: &Settings,
     active: bool,
 ) -> Vec<WindowAction> {
-    let wanted: Vec<&Display> = if active && settings.light_on {
-        displays.iter().filter(|d| !settings.displays_off.contains(&d.id)).collect()
-    } else {
-        Vec::new()
-    };
+    let wanted = wanted(displays, settings, active);
 
     let mut actions = Vec::new();
     for display in &wanted {
@@ -55,4 +51,20 @@ pub fn reconcile(
         }
     }
     actions
+}
+
+/// Whether any display should have a light right now. When none should, there
+/// is nobody to show the music to, so nothing needs to listen to it either.
+pub fn any_light_wanted(displays: &[Display], settings: &Settings, active: bool) -> bool {
+    !wanted(displays, settings, active).is_empty()
+}
+
+/// The displays that should have a light: all of them while music plays and
+/// the light is on, minus the ones switched off.
+fn wanted<'a>(displays: &'a [Display], settings: &Settings, active: bool) -> Vec<&'a Display> {
+    if active && settings.light_on {
+        displays.iter().filter(|d| !settings.displays_off.contains(&d.id)).collect()
+    } else {
+        Vec::new()
+    }
 }

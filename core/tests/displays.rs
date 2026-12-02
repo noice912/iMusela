@@ -1,4 +1,4 @@
-use app_core::displays::{reconcile, Display, WindowAction};
+use app_core::displays::{any_light_wanted, reconcile, Display, WindowAction};
 use app_core::settings::Settings;
 
 fn display(id: &str, x: i32) -> Display {
@@ -81,4 +81,32 @@ fn the_light_switched_off_closes_everything_even_while_playing() {
         vec![WindowAction::Close("A".into())]
     );
     assert_eq!(reconcile(&displays, &[], &settings, true), vec![]);
+}
+
+// Listening to the music is only worth it while some display shows a light.
+
+#[test]
+fn a_light_is_wanted_while_playing_with_a_display_switched_on() {
+    let displays = [display("A", 0), display("B", 1920)];
+    assert!(any_light_wanted(&displays, &Settings::default(), true));
+    assert!(any_light_wanted(&displays, &off(&["A"]), true));
+}
+
+#[test]
+fn no_light_is_wanted_when_every_display_is_switched_off() {
+    let displays = [display("A", 0), display("B", 1920)];
+    assert!(!any_light_wanted(&displays, &off(&["A", "B"]), true));
+}
+
+#[test]
+fn no_light_is_wanted_when_the_light_is_switched_off() {
+    let displays = [display("A", 0)];
+    let settings = Settings { light_on: false, ..Settings::default() };
+    assert!(!any_light_wanted(&displays, &settings, true));
+}
+
+#[test]
+fn no_light_is_wanted_when_nothing_plays_or_nothing_is_connected() {
+    assert!(!any_light_wanted(&[display("A", 0)], &Settings::default(), false));
+    assert!(!any_light_wanted(&[], &Settings::default(), true));
 }
