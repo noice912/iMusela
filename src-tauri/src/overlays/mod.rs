@@ -144,6 +144,29 @@ fn sync_now(app: &AppHandle) {
     dress_player(app, &settings, &mut open);
 }
 
+/// Lets the player's window take the keyboard (for its search field), or
+/// makes it leave the keyboard alone again. Safe to call from any thread.
+pub fn set_typing(app: &AppHandle, on: bool) {
+    // A debug build can be told to leave the keyboard alone, so a test never
+    // takes it from someone who is typing.
+    #[cfg(debug_assertions)]
+    if std::env::var_os("APP_NO_KEYBOARD").is_some() {
+        return;
+    }
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        let label = handle
+            .state::<Overlays>()
+            .0
+            .try_lock()
+            .ok()
+            .and_then(|open| open.player.first().map(|at| label_for(&PLAYER, &at.id)));
+        if let Some(window) = label.and_then(|label| handle.get_webview_window(&label)) {
+            typing(&window, on);
+        }
+    });
+}
+
 /// Makes the player's window glass, or plain in calm, and tells the page which.
 fn dress_player(app: &AppHandle, settings: &app_core::settings::Settings, open: &mut Open) {
     let Some(window) =
@@ -262,4 +285,16 @@ fn glass(window: &WebviewWindow, on: bool) -> bool {
 #[cfg(not(windows))]
 fn glass(_window: &WebviewWindow, _on: bool) -> bool {
     false
+}
+
+#[cfg(windows)]
+fn typing(window: &WebviewWindow, on: bool) {
+    windows::typing(window, on);
+}
+
+#[cfg(not(windows))]
+fn typing(window: &WebviewWindow, on: bool) {
+    if on {
+        let _ = window.set_focus();
+    }
 }

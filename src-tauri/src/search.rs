@@ -1,0 +1,232 @@
+//! Search and Continue Playing, for the player page: songs from Apple's public
+//! catalogue, the app's own list of what was listened to, and opening a song
+//! in the app the user listens on. The names and shapes must match
+//! `src/lib/events.ts`.
+
+use std::path::PathBuf;
+use std::sync::{Mutex, OnceLock};
+
+use app_core::{
+    catalog::{itunes::Itunes, FoundSong},
+    history::{self, History, Played},
+    media::{source_app_from_id, SourceApp},
+    open::link_for,
+};
+use serde::Serialize;
+use tauri::{AppHandle, Emitter, Manager};
+
+use crate::{now_ms, overlays, tray, MediaState, SettingsState};
+
+const HISTORY_EVENT: &str = "player:history";
+
+pub struct Search {
+    history: Mutex<History>,
+    /// Where the history is kept; `None` when the system gives no place for it.
+    file: Option<PathBuf>,
+    /// The songs last found, so a pick names one of them by its place and the
+    /// page never hands a link back.
+    found: Mutex<Vec<FoundSong>>,
+    /// Made at the first search, so an app that never searches holds nothing.
+    catalog: OnceLock<Itunes>,
+}
+
+impl Search {
+    /// Reads the history kept beside the settings.
+    pub fn load(app: &AppHandle) -> Search {
+        let file = app.path().app_config_dir().ok().map(|dir| dir.join("history.json"));
+        let history = file.as_deref().map(history::load).unwrap_or_default();
+        Search { history: Mutex::new(history), file, found: Mutex::default(), catalog: OnceLock::new() }
+    }
+}
+
+#[derive(Clone, Serialize)]
+pub struct SongRow {
+    title: String,
+    artist: String,
+    album: String,
+    /// A small picture on Apple's picture servers; empty when there is none.
+    cover: String,
+}
+
+#[derive(Clone, Serialize)]
+pub struct SearchAnswer {
+    songs: Vec<SongRow>,
+    /// True when the catalogue could not be asked (no internet, say).
+    failed: bool,
+}
+
+#[derive(Clone, Serialize)]
+pub struct PlayedRow {
+    title: String,
+    artist: String,
+    /// The app it played in, by name.
+    app: String,
+}
+
+#[derive(Clone, Serialize)]
+pub struct OpenAnswer {
+    opened: bool,
+    /// What to tell the user, in a few words.
+    said: String,
+}
+
+fn played_rows(history: &History) -> Vec<PlayedRow> {
+    history
+        .list()
+        .iter()
+        .map(|song| PlayedRow {
+            title: song.title.clone(),
+            artist: song.artist.clone(),
+            app: tray::app_name(&source_app_from_id(&song.app)),
+        })
+        .collect()
+}
+
+/// Tells the history what is playing, and keeps the file and the page in step
+/// when a song joins it. Call after every change to the media state, off the
+/// main thread.
+pub fn sync(app: &AppHandle) {
+    // Continue Playing is part of the player: with the player off, nothing is noted.
+    let on = app.state::<SettingsState>().0.lock().map(|s| s.player_on).unwrap_or(false);
+    let seen = app.state::<MediaState>().0.lock().ok().and_then(|state| {
+        let session = state.current().filter(|_| on)?;
+        let track = session.track.as_ref()?;
+        let played = Played {
+            title: track.title.clone(),
+            artist: track.artist.clone(),
+            album: track.album.clone(),
+            app: session.id.clone(),
+        };
+        Some((played, session.playing))
+    });
+    let search = app.state::<Search>();
+    let rows = {
+        let mut history = search.history.lock().unwrap_or_else(|e| e.into_inner());
+        if !history.see(now_ms(app), seen.as_ref().map(|(song, playing)| (song, *playing))) {
+            return;
+        }
+        if let Some(file) = &search.file {
+            if let Err(error) = history::save(file, &history) {
+                eprintln!("could not save the history: {error}");
+            }
+        }
+        played_rows(&history)
+    };
+    let _ = app.emit(HISTORY_EVENT, rows);
+}
+
+/// The user pressed Enter in the search field. Only what they typed is sent.
+#[tauri::command(async)]
+pub fn player_search(search: tauri::State<'_, Search>, text: String) -> SearchAnswer {
+    let answer = search.catalog.get_or_init(Itunes::new).songs(&text);
+    let failed = answer.is_err();
+    let songs = answer.unwrap_or_else(|error| {
+        eprintln!("could not search: {error}");
+        Vec::new()
+    });
+    let rows = songs
+        .iter()
+        .map(|song| SongRow {
+            title: song.title.clone(),
+            artist: song.artist.clone(),
+            album: song.album.clone(),
+            cover: song.cover_url.clone(),
+        })
+        .collect();
+    if let Ok(mut found) = search.found.lock() {
+        *found = songs;
+    }
+    SearchAnswer { songs: rows, failed }
+}
+
+/// The user picked the search result at `index`: it is opened in the app they
+/// are listening on.
+#[tauri::command(async)]
+pub fn player_open(app: AppHandle, search: tauri::State<'_, Search>, index: usize) -> OpenAnswer {
+    let Some(song) = search.found.lock().ok().and_then(|found| found.get(index).cloned()) else {
+        return OpenAnswer { opened: false, said: "That song is gone; search again.".into() };
+    };
+    let listening_on = app
+        .state::<MediaState>()
+        .0
+        .lock()
+        .ok()
+        .and_then(|state| state.current().map(|session| session.app.clone()));
+    let Some(listening_on) = listening_on else {
+        return OpenAnswer { opened: false, said: "Nothing is playing.".into() };
+    };
+    open_in(&listening_on, &song.title, &song.artist, Some(&song.page))
+}
+
+/// What was listened to, newest first; asked when the search opens.
+#[tauri::command(async)]
+pub fn player_history(search: tauri::State<'_, Search>) -> Vec<PlayedRow> {
+    search.history.lock().map(|history| played_rows(&history)).unwrap_or_default()
+}
+
+/// The user picked the song at `index` of Continue Playing: it is opened in
+/// the app it played in.
+#[tauri::command(async)]
+pub fn player_resume(search: tauri::State<'_, Search>, index: usize) -> OpenAnswer {
+    let Some(song) = search.history.lock().ok().and_then(|history| history.list().get(index).cloned())
+    else {
+        return OpenAnswer { opened: false, said: "That song is gone.".into() };
+    };
+    open_in(&source_app_from_id(&song.app), &song.title, &song.artist, None)
+}
+
+/// The search field opened or closed: while it is open the player's window
+/// may take the keyboard.
+#[tauri::command(async)]
+pub fn player_typing(app: AppHandle, on: bool) {
+    overlays::set_typing(&app, on);
+}
+
+fn open_in(listening_on: &SourceApp, title: &str, artist: &str, page: Option<&str>) -> OpenAnswer {
+    let listening_on = stand_in(listening_on);
+    let name = tray::app_name(&listening_on);
+    let Some(link) = link_for(&listening_on, title, artist, page) else {
+        return OpenAnswer {
+            opened: false,
+            said: format!("A song cannot be opened in {name} yet. Spotify and Apple Music can."),
+        };
+    };
+    match hand_over(&link) {
+        Ok(()) => OpenAnswer { opened: true, said: format!("Opened in {name}. Press play there.") },
+        Err(error) => {
+            eprintln!("could not open the song: {error}");
+            OpenAnswer { opened: false, said: format!("{name} could not be opened.") }
+        }
+    }
+}
+
+/// A debug build can pretend the song plays in another app (`APP_OPEN_AS` set
+/// to `spotify` or `applemusic`), so opening can be tried with the stand-in player.
+fn stand_in(listening_on: &SourceApp) -> SourceApp {
+    #[cfg(debug_assertions)]
+    match std::env::var("APP_OPEN_AS").as_deref() {
+        Ok("spotify") => return SourceApp::Spotify,
+        Ok("applemusic") => return SourceApp::AppleMusic,
+        _ => {}
+    }
+    listening_on.clone()
+}
+
+/// Hands the link to the system. A debug build writes it to the file named in
+/// `APP_OPEN_LOG` instead, so tests never take over a real player.
+fn hand_over(link: &str) -> Result<(), String> {
+    #[cfg(debug_assertions)]
+    if let Some(log) = std::env::var_os("APP_OPEN_LOG") {
+        use std::io::Write;
+        if !app_core::open::may_open(link) {
+            return Err("not a link this app opens".to_string());
+        }
+        let mut file = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(log)
+            .map_err(|error| error.to_string())?;
+        return writeln!(file, "{link}").map_err(|error| error.to_string());
+    }
+    app_core::open::windows::open(link)
+}

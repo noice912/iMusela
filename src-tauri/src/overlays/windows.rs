@@ -8,8 +8,8 @@ use windows::Win32::Graphics::Dwm::{
 };
 use windows::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
 use windows::Win32::UI::WindowsAndMessaging::{
-    GetWindowLongPtrW, SetWindowLongPtrW, ShowWindow, GWL_EXSTYLE, SW_SHOWNOACTIVATE,
-    WS_EX_APPWINDOW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+    GetWindowLongPtrW, SetForegroundWindow, SetWindowLongPtrW, ShowWindow, GWL_EXSTYLE,
+    SW_SHOWNOACTIVATE, WS_EX_APPWINDOW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
 };
 
 /// Shows the window without giving it keyboard focus and keeps it out of Alt-Tab.
@@ -95,5 +95,31 @@ pub fn glass(window: &WebviewWindow, on: bool) -> bool {
         };
         let set: SetComposition = std::mem::transmute(found);
         set(hwnd, &mut data) != 0 && on
+    }
+}
+
+/// Lets the window take the keyboard and gives it to it, or makes the window
+/// refuse the keyboard again. A window that refuses it cannot be typed into,
+/// so the player allows it only while its search field is open.
+pub fn typing(window: &WebviewWindow, on: bool) {
+    let Ok(hwnd) = window.hwnd() else {
+        return;
+    };
+    let hwnd = HWND(hwnd.0 as _);
+    unsafe {
+        let style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+        let style = if on {
+            style & !(WS_EX_NOACTIVATE.0 as isize)
+        } else {
+            style | WS_EX_NOACTIVATE.0 as isize
+        };
+        SetWindowLongPtrW(hwnd, GWL_EXSTYLE, style);
+        if on {
+            // Allowed because the user has just clicked this window.
+            let _ = SetForegroundWindow(hwnd);
+        }
+    }
+    if on {
+        let _ = window.set_focus();
     }
 }

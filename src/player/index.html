@@ -22,6 +22,12 @@
           <button type="button" role="switch" data-setting="fullscreen"><span>Step aside for full screen</span><i></i></button>
         </section>
         <section id="sources-panel"></section>
+        <section id="search-panel">
+          <input id="search-field" type="text" placeholder="Search for a song, then press Enter" spellcheck="false" autocomplete="off" maxlength="200" />
+          <div id="search-heading"></div>
+          <div id="search-list"></div>
+          <div id="search-said"></div>
+        </section>
       </div>
 
       <div id="bar">
@@ -50,6 +56,11 @@
           <div id="line"><div id="done"></div></div>
           <span id="length"></span>
         </div>
+        <button type="button" id="search-button" data-panel="search" title="Search">
+          <svg viewBox="0 0 24 24">
+            <path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.3 4.3-1.4 1.4-4.3-4.3A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z" />
+          </svg>
+        </button>
         <button type="button" id="settings-button" data-panel="settings" title="Settings">
           <svg viewBox="0 0 24 24">
             <path d="M4 7h9v2H4zM17 7h3v2h-3zM4 15h3v2H4zM11 15h9v2h-9z" />

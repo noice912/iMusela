@@ -1,14 +1,22 @@
 import {
   onPlayerAlbums,
   onPlayerClock,
+  onPlayerHistory,
   onPlayerSettings,
   onPlayerSong,
   onPlayerSources,
   playerCommand,
+  playerHistory,
+  playerOpen,
+  playerResume,
+  playerSearch,
   playerSetting,
   playerShape,
   playerSource,
   playerState,
+  playerTyping,
+  type OpenAnswer,
+  type PlayedSong,
   type PlayerAlbum,
   type PlayerAlbums,
   type PlayerClock,
@@ -21,7 +29,7 @@ import {
 import { layout, nearest } from "./flow";
 import { clock, fraction, fromFraction, untilNextSecond } from "./time";
 
-type Panel = "flow" | "settings" | "sources";
+type Panel = "flow" | "settings" | "sources" | "search";
 
 /** How long the mouse must be away before the player goes back to its handle. */
 const REST_MS = 4000;
@@ -42,6 +50,10 @@ const flow = find("flow");
 const albumTitle = find("album-title");
 const albumYear = find("album-year");
 const sourcesPanel = find("sources-panel");
+const searchField = find<HTMLInputElement>("search-field");
+const searchHeading = find("search-heading");
+const searchList = find("search-list");
+const searchSaid = find("search-said");
 
 let shape: PlayerShape = "handle";
 let panel: Panel = "flow";
@@ -65,14 +77,22 @@ function positionNow(): number {
 // ---- The three shapes ----
 
 function setShape(next: PlayerShape, nextPanel: Panel = panel): void {
+  const searched = searching();
   panel = nextPanel;
   root.dataset.panel = panel;
-  if (next === shape) return;
-  shape = next;
-  root.dataset.shape = shape;
-  void playerShape(shape);
-  // The seek line only runs while it can be seen.
-  drawSeek();
+  if (next !== shape) {
+    shape = next;
+    root.dataset.shape = shape;
+    void playerShape(shape);
+    // The seek line only runs while it can be seen.
+    drawSeek();
+  }
+  if (searching() !== searched) setSearching(!searched);
+}
+
+/** True while the search panel is open: the one time the player takes the keyboard. */
+function searching(): boolean {
+  return shape === "card" && panel === "search";
 }
 
 function openPanel(wanted: Panel): void {
@@ -86,7 +106,13 @@ document.documentElement.addEventListener("mouseenter", () => {
 });
 document.documentElement.addEventListener("mouseleave", () => {
   window.clearTimeout(restTimer);
+  // Someone typing a search is not done because the mouse moved away; the
+  // search closes when they click somewhere else instead.
+  if (searching()) return;
   restTimer = window.setTimeout(() => setShape("handle", "flow"), REST_MS);
+});
+window.addEventListener("blur", () => {
+  if (searching()) setShape("handle", "flow");
 });
 
 for (const button of all("#bar [data-panel]")) {
@@ -249,6 +275,96 @@ function setSources(next: PlayerSources): void {
   );
 }
 
+// ---- Search and Continue Playing ----
+
+let history: PlayedSong[] = [];
+
+function setSearching(on: boolean): void {
+  void playerTyping(on);
+  if (!on) {
+    searchField.blur();
+    return;
+  }
+  searchField.value = "";
+  searchSaid.textContent = "";
+  showHistory();
+  void playerHistory().then((songs) => {
+    history = songs;
+    if (searchField.value === "") showHistory();
+  });
+  // The window needs a moment to be given the keyboard.
+  window.setTimeout(() => searchField.focus(), 80);
+}
+
+/** One row of the list: a picture (or a blank tile), a name, and a line under it. */
+function row(cover: string, name: string, under: string, pick: () => Promise<OpenAnswer>): HTMLElement {
+  const button = document.createElement("button");
+  button.type = "button";
+  const picture = document.createElement(cover ? "img" : "div");
+  if (picture instanceof HTMLImageElement) {
+    picture.src = cover;
+    picture.alt = "";
+    picture.draggable = false;
+  } else {
+    picture.className = "no-cover";
+  }
+  const names = document.createElement("div");
+  names.className = "names";
+  const first = document.createElement("div");
+  const second = document.createElement("div");
+  // Names come from the internet and from other programs: plain text only.
+  first.textContent = name;
+  second.textContent = under;
+  names.append(first, second);
+  button.append(picture, names);
+  button.addEventListener("click", () => {
+    void pick().then((answer) => {
+      searchSaid.textContent = answer.said;
+    });
+  });
+  return button;
+}
+
+function showHistory(): void {
+  searchHeading.textContent = history.length > 0 ? "Continue Playing" : "Nothing listened to yet";
+  searchList.replaceChildren(
+    ...history.map((song, index) =>
+      row("", song.title, [song.artist, song.app].filter(Boolean).join(" \u00b7 "), () => playerResume(index)),
+    ),
+  );
+}
+
+async function search(): Promise<void> {
+  const text = searchField.value.trim();
+  searchSaid.textContent = "";
+  if (text === "") {
+    showHistory();
+    return;
+  }
+  searchHeading.textContent = "Searching\u2026";
+  const answer = await playerSearch(text);
+  // The field may have changed while the answer was on its way.
+  if (searchField.value.trim() !== text) return;
+  searchHeading.textContent = answer.failed
+    ? "Could not search. Is the internet there?"
+    : answer.songs.length === 0
+      ? "Nothing found"
+      : "Songs";
+  searchList.replaceChildren(
+    ...answer.songs.map((song, index) =>
+      row(song.cover, song.title, [song.artist, song.album].filter(Boolean).join(" \u00b7 "), () => playerOpen(index)),
+    ),
+  );
+}
+
+searchField.addEventListener("keydown", (event) => {
+  if (event.key === "Enter") void search();
+  else if (event.key === "Escape") setShape("bar");
+});
+searchField.addEventListener("input", () => {
+  if (searchField.value === "") showHistory();
+});
+
 async function start(): Promise<void> {
   // Listen first, then ask, so nothing that happens in between is missed.
   await Promise.all([
@@ -257,6 +373,10 @@ async function start(): Promise<void> {
     onPlayerAlbums(setAlbums),
     onPlayerSettings(setSettings),
     onPlayerSources(setSources),
+    onPlayerHistory((songs) => {
+      history = songs;
+      if (searching() && searchField.value === "") showHistory();
+    }),
   ]);
   const state = await playerState();
   shape = state.shape;

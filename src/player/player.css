@@ -85,6 +85,7 @@ svg {
   text-overflow: ellipsis;
 }
 #source:hover,
+#search-button:hover,
 #settings-button:hover,
 #transport button:hover {
   background: rgb(255 255 255 / 0.2);
@@ -178,6 +179,7 @@ svg {
   transform-origin: left center;
   transform: scaleX(0);
 }
+#search-button,
 #settings-button {
   flex: none;
   width: 32px;
@@ -200,7 +202,8 @@ svg {
 }
 #player[data-panel="flow"] #flow-panel,
 #player[data-panel="settings"] #settings-panel,
-#player[data-panel="sources"] #sources-panel {
+#player[data-panel="sources"] #sources-panel,
+#player[data-panel="search"] #search-panel {
   display: flex;
   flex-direction: column;
 }
@@ -312,4 +315,79 @@ svg {
 }
 [role="switch"][aria-checked="true"] i::after {
   transform: translateX(16px);
+}
+
+/* ---- Search and Continue Playing ---- */
+#search-panel {
+  box-sizing: border-box;
+  padding: 14px 20px 8px;
+  gap: 6px;
+}
+#search-field {
+  all: unset;
+  box-sizing: border-box;
+  flex: none;
+  width: 100%;
+  padding: 9px 14px;
+  border-radius: 10px;
+  background: rgb(255 255 255 / 0.12);
+  font-size: 14px;
+  cursor: text;
+  user-select: text;
+}
+#search-field::placeholder {
+  color: rgb(255 255 255 / 0.55);
+}
+#search-field:focus {
+  background: rgb(255 255 255 / 0.18);
+}
+#search-heading,
+#search-said {
+  flex: none;
+  min-height: 16px;
+  padding: 0 4px;
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.68);
+}
+#search-list {
+  flex: 1 1 0;
+  min-height: 0;
+  overflow-y: auto;
+  scrollbar-width: thin;
+  scrollbar-color: rgb(255 255 255 / 0.3) transparent;
+}
+#search-list button {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  width: 100%;
+  padding: 5px 8px;
+  border-radius: 8px;
+}
+#search-list button:hover {
+  background: rgb(255 255 255 / 0.1);
+}
+#search-list img,
+#search-list .no-cover {
+  flex: none;
+  width: 36px;
+  height: 36px;
+  border-radius: 5px;
+  background: rgb(255 255 255 / 0.1);
+  object-fit: cover;
+}
+#search-list .names {
+  min-width: 0;
+}
+#search-list .names div {
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+#search-list .names div:first-child {
+  font-weight: 650;
+}
+#search-list .names div:last-child {
+  font-size: 12px;
+  color: rgb(255 255 255 / 0.68);
 }

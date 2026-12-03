@@ -5,6 +5,7 @@ mod icon;
 mod lyrics;
 mod overlays;
 mod player;
+mod search;
 mod tray;
 
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
@@ -67,7 +68,12 @@ fn main() {
             player::player_command,
             player::player_shape,
             player::player_source,
-            player::player_setting
+            player::player_setting,
+            search::player_search,
+            search::player_open,
+            search::player_history,
+            search::player_resume,
+            search::player_typing
         ])
         .setup(|app| {
             let path = app.path().app_config_dir()?.join("settings.json");
@@ -80,6 +86,7 @@ fn main() {
             app.manage(icon::Icon::default());
             app.manage(lyrics::Lyrics::default());
             app.manage(player::Player::default());
+            app.manage(search::Search::load(app.handle()));
             app.manage(feed::Feed::new(Box::new(WindowsAudioTap::new())));
             tray::install(app)?;
 
@@ -173,6 +180,7 @@ fn follow(app: AppHandle, wakes: Receiver<Wake>) {
         icon::sync(&app);
         lyrics::sync(&app);
         player::sync(&app);
+        search::sync(&app);
         // Every wake re-checks the windows, so a display plugged in or removed
         // is picked up without a timer of our own.
         overlays::sync(&app);

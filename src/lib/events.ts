@@ -197,3 +197,61 @@ export function onPlayerSettings(handler: (settings: PlayerSettings) => void): P
 export function onPlayerSources(handler: (sources: PlayerSources) => void): Promise<UnlistenFn> {
   return listen<PlayerSources>("player:sources", (event) => handler(event.payload));
 }
+
+/** A song found by searching. */
+export interface FoundSong {
+  title: string;
+  artist: string;
+  album: string;
+  /** A small picture on Apple's picture servers; empty when there is none. */
+  cover: string;
+}
+
+export interface SearchAnswer {
+  songs: FoundSong[];
+  /** True when the catalogue could not be asked (no internet, say). */
+  failed: boolean;
+}
+
+/** A song that was listened to, for Continue Playing. */
+export interface PlayedSong {
+  title: string;
+  artist: string;
+  /** The app it played in, by name. */
+  app: string;
+}
+
+export interface OpenAnswer {
+  opened: boolean;
+  /** What to tell the user, in a few words. */
+  said: string;
+}
+
+/** Searches for songs. Only `text` leaves the computer, and only when this is called. */
+export function playerSearch(text: string): Promise<SearchAnswer> {
+  return invoke<SearchAnswer>("player_search", { text });
+}
+
+/** Opens the search result at `index` in the app being listened on. */
+export function playerOpen(index: number): Promise<OpenAnswer> {
+  return invoke<OpenAnswer>("player_open", { index });
+}
+
+/** What was listened to, newest first. */
+export function playerHistory(): Promise<PlayedSong[]> {
+  return invoke<PlayedSong[]>("player_history");
+}
+
+/** Opens the song at `index` of Continue Playing in the app it played in. */
+export function playerResume(index: number): Promise<OpenAnswer> {
+  return invoke<OpenAnswer>("player_resume", { index });
+}
+
+/** Says whether the search field is open; only then may the player take the keyboard. */
+export function playerTyping(on: boolean): Promise<void> {
+  return invoke("player_typing", { on });
+}
+
+export function onPlayerHistory(handler: (songs: PlayedSong[]) => void): Promise<UnlistenFn> {
+  return listen<PlayedSong[]>("player:history", (event) => handler(event.payload));
+}
