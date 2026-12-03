@@ -6,3 +6,4 @@ spike/
 .cargo/config.toml
 src-tauri/gen/
 installer/
+.secrets/

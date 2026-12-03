@@ -45,9 +45,9 @@ As in the earlier phases. In addition:
 
 **Files:** `extension/manifest.json`, `extension/background.js`, `extension/report.js`, `extension/sites/{youtube-music,soundcloud,amazon-music}.js`
 
-- [ ] Each site script says where its song is; `report.js` reads the page's media session and sends a report on every change
-- [ ] The background script keeps one connection to the host and passes on reports and search requests
-- [ ] Commit
+- [x] Each site script says where its song is; `report.js` reads the page's media session and sends a report on every change
+- [x] The background script keeps one connection to the host and passes on reports and search requests
+- [x] Commit
 
 ## Task 3: The host and the pipe
 

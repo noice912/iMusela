@@ -73,7 +73,8 @@ pub struct Report {
     pub artist: String,
     pub album: String,
     pub duration_ms: Option<u64>,
-    pub position_ms: u64,
+    /// `None` when the site could not say where in the song it is.
+    pub position_ms: Option<u64>,
     pub playing: bool,
     /// When the report arrived, in milliseconds since 1970.
     pub stamp_ms: u64,
@@ -106,10 +107,9 @@ pub fn parse(bytes: &[u8], stamp_ms: u64) -> Option<Message> {
             let mut position_ms = fields
                 .get("position_ms")
                 .and_then(Value::as_u64)
-                .filter(|&position| position <= MOST_SONG_MS)
-                .unwrap_or(0);
-            if let Some(length) = duration_ms {
-                position_ms = position_ms.min(length);
+                .filter(|&position| position <= MOST_SONG_MS);
+            if let (Some(position), Some(length)) = (position_ms, duration_ms) {
+                position_ms = Some(position.min(length));
             }
             Some(Message::Now(Report {
                 site,
@@ -194,8 +194,10 @@ pub fn merge(mut sessions: Vec<Session>, report: Option<&Report>) -> Vec<Session
                 track.duration_ms = report.duration_ms;
             }
         }
-        tab.position_ms = report.position_ms;
-        tab.position_stamp_ms = Some(report.stamp_ms);
+        if let Some(position) = report.position_ms {
+            tab.position_ms = position;
+            tab.position_stamp_ms = Some(report.stamp_ms);
+        }
     }
     sessions
 }
@@ -204,6 +206,10 @@ pub fn merge(mut sessions: Vec<Session>, report: Option<&Report>) -> Vec<Session
 fn loose(title: &str) -> String {
     title.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
 }
+
+/// Asks every music tab to say afresh what it is playing. Sent when the app
+/// and the browser have just found each other.
+pub const ASK: &str = r#"{"type":"ask"}"#;
 
 /// The message that asks the extension to open the site's search for `words`.
 pub fn search_message(site: Site, words: &str) -> String {

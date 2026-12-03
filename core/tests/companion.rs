@@ -12,7 +12,7 @@ fn report(title: &str) -> Report {
         artist: "Daft Punk".into(),
         album: "Discovery".into(),
         duration_ms: Some(320_000),
-        position_ms: 42_000,
+        position_ms: Some(42_000),
         playing: true,
         stamp_ms: 1_000,
     }
@@ -101,7 +101,7 @@ fn what_a_page_says_is_cut_to_size_and_odd_numbers_are_made_safe() {
     assert_eq!(read.artist.chars().count(), 300);
     assert_eq!(read.album.chars().count(), 300);
     assert_eq!(read.duration_ms, None);
-    assert_eq!(read.position_ms, 0);
+    assert_eq!(read.position_ms, None);
     assert!(!read.playing);
 }
 
@@ -111,7 +111,7 @@ fn a_position_past_the_end_is_held_at_the_end() {
     let Some(Message::Now(read)) = parse(text.as_bytes(), 0) else {
         panic!("not read");
     };
-    assert_eq!(read.position_ms, 1_000);
+    assert_eq!(read.position_ms, Some(1_000));
 }
 
 // ---- Frames ----
@@ -196,6 +196,27 @@ fn a_report_never_lands_on_an_app_that_is_not_a_browser() {
     let spotify = session("Spotify.exe", SourceApp::Spotify, "One More Time", true);
     let merged = merge(vec![spotify.clone()], Some(&report("One More Time")));
     assert_eq!(merged, vec![spotify]);
+}
+
+#[test]
+fn a_site_that_cannot_say_where_the_song_is_leaves_the_browsers_own_position() {
+    let mut tab = chrome("One More Time", true);
+    tab.position_ms = 7_000;
+    tab.position_stamp_ms = Some(500);
+    let unknown = Report { position_ms: None, ..report("One More Time") };
+    let merged = merge(vec![tab], Some(&unknown));
+    assert_eq!(merged[0].app, SourceApp::Browser("YouTube Music".into()));
+    assert_eq!(merged[0].position_ms, 7_000);
+    assert_eq!(merged[0].position_stamp_ms, Some(500));
+}
+
+#[test]
+fn a_missing_position_is_read_as_unknown_not_as_the_start() {
+    let text = r#"{"type":"now","site":"amazon-music","title":"T","artist":"A","position_ms":null,"playing":true}"#;
+    let Some(Message::Now(read)) = parse(text.as_bytes(), 0) else {
+        panic!("not read");
+    };
+    assert_eq!(read.position_ms, None);
 }
 
 // ---- Asking the site to search ----
