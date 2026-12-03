@@ -466,3 +466,49 @@ Two more things came out of it:
 where Windows gives it, paint where it does not. What the blur costs is paid
 inside Windows' own compositor, not in the app's processes, so the app's
 numbers will not show it; this is noted again with the phase's results.
+
+## 2026-12-02: Phase 4 (the desktop player)
+
+Release build, the stand-in player passing for a well-known song at 3% volume, one 3840 x 2160 display at 150%. Light, icon, lyrics and player all on. The app was tied to the stand-in player for the whole run. Measured with `tools/measure.ps1` through `spike/measure-player.ps1`.
+
+### Results
+
+| State | Memory (average / peak) | Processor (of the whole machine) | Graphics card | Processes |
+|---|---|---|---|---|
+| Playing, player at rest (its handle) | 125.5 / 129.9 MB | 0.46% | 0.6% | 9 |
+| Playing, player's card open (nine covers) | 140.4 / 141.1 MB | 0.38% | 0.47% | 9 |
+| Music stopped for ten seconds | 9.1 / 9.1 MB | 0% | 0% | 1 |
+
+Budget: under 200 MB while playing. The player costs about 14 MB at rest and about 29 MB with its card open, over phase 3's 111.7 MB.
+
+### A cost found and removed
+
+The first measurement of the open card read 2.13% of the machine (68% of one core) against 0.82% at rest. The seek line was one long animation from where the song is to its end; a moving line has the whole window drawn sixty times a second, for a movement of a pixel or less a second. The line now moves once a second, together with the time beside it, and only while the bar is in sight. After that the open card reads no more than the player at rest.
+
+### What was checked on screen (stand-in player, through the page's debugging port)
+
+- The window opens as a handle (210 x 12 pixels at 150%), bottom middle, 18 pixels above the taskbar. The mouse coming in makes it the bar (1080 x 96); the cover opens the card (1080 x 510, same bottom edge); the mouse being away four seconds brings back the handle.
+- Play/pause, next, previous and a jump to the middle of the song each arrived at the stand-in player; the title, the playing state, the time and the line followed.
+- Seven albums came back for the artist, in order of year, with the song's album in the middle; clicking another cover brought it to the middle. An artist the catalogue does not know: the song's own cover alone.
+- Switching the lyrics off in the player closed the lyrics window and saved the setting; on again reopened it.
+- The source list shows Automatic and every player, with the followed one marked.
+- Pause, then ten seconds: every window closed. Play again: all three reopened, the player at rest, and the albums were not asked for again.
+- Real glass (blur and rounded corners) with the window never taking focus; in calm mode the page paints its own background instead.
+
+### What the numbers do not show
+
+- The blur itself is drawn by Windows' own compositor (`dwm.exe`), which these numbers do not include.
+- Processor readings varied from run to run by a few tenths of a percent (0.82% and 0.46% for the same state), while the computer was in use for other things.
+
+### Still to do (needs a person)
+
+- Hover and click with the real mouse. During the checks the mouse was not moved for the user; one run did open as the bar because the real mouse happened to be over it, which says real hovering works, but every click was made through the debugging port.
+- Every button against Spotify, Apple Music and a browser tab. No button was ever pressed on a real player.
+- That the keyboard focus stays where it was when the player is clicked.
+- The glass over the user's own wallpaper and over light windows; the handle's size and place by eye.
+- A song of unknown length (a live stream): the seek line should not be there. Covered by tests of the arithmetic, not seen on screen.
+- With two displays: the player follows the screen chosen for the lyrics.
+
+### Not covered
+
+- The list of songs beside the cover flow and playing an album from it: they need the service's own search and queue (phases 5 and 6).

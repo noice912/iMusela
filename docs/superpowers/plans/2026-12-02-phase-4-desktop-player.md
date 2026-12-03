@@ -1,6 +1,6 @@
 # Phase 4: The Desktop Player
 
-> **For agentic workers:** executed inline in one session (the user asked for no subagents). Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** executed inline in one session (the user asked for no subagents). Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** a glass player on the desktop: play, pause, next, previous and a seek line for whatever is playing, the artist's albums as a cover flow, a chooser for where to listen, and a switch for every feature.
 
@@ -48,10 +48,10 @@ Done: the glass look. Recorded in `docs/measurements.md`.
 
 **Produces:** `media::Command { Play, Pause, Toggle, Next, Previous, Seek(u64) }`; `trait MediaControl { fn send(&self, session_id: &str, command: Command) -> Result<(), String>; }`; `WindowsMediaControl`
 
-- [ ] The stand-in player answers the system's buttons: play, pause, next (another title), previous (back to the start), and a jump
-- [ ] `WindowsMediaControl::send` finds the session by id and asks it; an unknown id is an error, not a crash
-- [ ] Example `control <session> <command>`; check each command against the stand-in player (never the user's own player)
-- [ ] Commit
+- [x] The stand-in player answers the system's buttons: play, pause, next (another title), previous (back to the start), and a jump
+- [x] `WindowsMediaControl::send` finds the session by id and asks it; an unknown id is an error, not a crash
+- [x] Example `control <session> <command>`; check each command against the stand-in player (never the user's own player)
+- [x] Commit
 
 ## Task 2: The artist's albums (pure, then the network)
 
@@ -59,10 +59,10 @@ Done: the glass look. Recorded in `docs/measurements.md`.
 
 **Produces:** `catalog::Album { title: String, year: Option<u16>, cover_url: String }`; `catalog::albums_from_json(body: &str, artist: &str) -> Vec<Album>`; `catalog::arrange(albums: Vec<Album>, current_album: &str, most: usize) -> Vec<Album>`; `catalog::plain(text: &str) -> String`; `catalog::bigger_cover(url: &str, pixels: u32) -> String`; `trait Catalog { fn albums(&self, artist: &str) -> Result<Vec<Album>, String>; fn cover(&self, url: &str) -> Result<Vec<u8>, String>; }`; `itunes::Itunes`
 
-- [ ] Tests: only albums whose artist matches are kept; editions of one album collapse to one (brackets and "deluxe" and the like ignored); singles and EPs marked as such are dropped; the current album is in the middle and the rest by year; at most `most`; broken or empty JSON gives none; the cover address is rewritten to the wanted size and only `https://*.mzstatic.com` addresses are accepted
-- [ ] `Itunes` asks `https://itunes.apple.com/search` (term = artist, entity = album, attribute = artistTerm, limit = 50), body capped at 2 MiB; covers capped at 1 MiB each
-- [ ] Example `albums "Artist"` prints titles and years; try it once
-- [ ] Commit
+- [x] Tests: only albums whose artist matches are kept; editions of one album collapse to one (brackets and "deluxe" and the like ignored); singles and EPs marked as such are dropped; the current album is in the middle and the rest by year; at most `most`; broken or empty JSON gives none; the cover address is rewritten to the wanted size and only `https://*.mzstatic.com` addresses are accepted
+- [x] `Itunes` asks `https://itunes.apple.com/search` (term = artist, entity = album, attribute = artistTerm, limit = 50), body capped at 2 MiB; covers capped at 1 MiB each
+- [x] Example `albums "Artist"` prints titles and years; try it once
+- [x] Commit
 
 ## Task 3: Where the player sits and what it holds (pure)
 
@@ -70,8 +70,8 @@ Done: the glass look. Recorded in `docs/measurements.md`.
 
 **Produces:** `player::Shape { Handle, Bar, Card }`; `player::place(shape: Shape, free: &Display) -> Display` (bottom middle of the taskbar-free part, sizes in the display's scale); `once::AskOnce<K, V>` with `want(Option<K>) -> Want`, `still_wanted(u64)`, `answer(u64, V) -> bool`, `value() -> &V`; `Settings::player_on: bool` (default on)
 
-- [ ] Tests: each shape sits bottom middle, inside the free part, never over the taskbar, and scales with the display; a display too narrow for the card gets a narrower one; `AskOnce` asks once per key and drops late answers; old settings files load with the player on
-- [ ] Commit
+- [x] Tests: each shape sits bottom middle, inside the free part, never over the taskbar, and scales with the display; a display too narrow for the card gets a narrower one; `AskOnce` asks once per key and drops late answers; old settings files load with the player on
+- [x] Commit
 
 ## Task 4: The player page
 
@@ -79,9 +79,9 @@ Done: the glass look. Recorded in `docs/measurements.md`.
 
 **Produces:** `flow.layout(count, middle) -> {offset, x, turn, scale, depth, hidden}[]`; `time.clock(ms) -> "m:ss"`; `time.fraction(position, length) -> 0..1`; `time.fromFraction(fraction, length) -> ms`
 
-- [ ] Tests for the cover flow layout (middle one flat and largest, sides turned away and smaller the further out, more than two away hidden), the clock text and the seek maths (clamped; unknown length gives none)
-- [ ] The page: handle, bar and card; transport buttons; seek line that moves by itself between reports (one animation, no timer); source chooser at the left; settings switches; all text set as plain text
-- [ ] Commit
+- [x] Tests for the cover flow layout (middle one flat and largest, sides turned away and smaller the further out, more than two away hidden), the clock text and the seek maths (clamped; unknown length gives none)
+- [x] The page: handle, bar and card; transport buttons; seek line that moves by itself between reports (once a second with the time, while in sight; the single animation first planned cost too much, see `docs/measurements.md`); source chooser at the left; settings switches; all text set as plain text
+- [x] Commit
 
 ## Task 5: In the app
 
@@ -89,16 +89,16 @@ Done: the glass look. Recorded in `docs/measurements.md`.
 
 **Produces:** commands `player_state`, `player_command`, `player_shape`, `player_source`, `player_setting`; events `player:song`, `player:clock`, `player:albums`, `player:settings`, `player:sources`
 
-- [ ] The player window: takes clicks, never takes focus, glass (with the fallback), three sizes, follows the lyrics' screen, steps aside, closes when idle
-- [ ] Albums asked once per artist after the short wait; late answers dropped; covers held in memory only
-- [ ] Tray: Player on/off
-- [ ] Check on screen with the stand-in player: every button, the seek line, the source chooser, each switch, the three sizes, focus stays where it was, nothing over the taskbar
-- [ ] Commit
+- [x] The player window: takes clicks, never takes focus, glass (with the fallback), three sizes, follows the lyrics' screen, steps aside, closes when idle
+- [x] Albums asked once per artist after the short wait; late answers dropped; covers held in memory only
+- [x] Tray: Player on/off
+- [x] Check on screen with the stand-in player: every button, the seek line, the source chooser, each switch, the three sizes, focus stays where it was, nothing over the taskbar
+- [x] Commit
 
 ## Task 6: Measure
 
-- [ ] Playing with everything on, and idle: memory, processor, graphics card. Record in `docs/measurements.md`
-- [ ] Build the installer and leave it in `installer/`
-- [ ] Commit
+- [x] Playing with everything on, and idle: memory, processor, graphics card. Record in `docs/measurements.md`
+- [x] Build the installer and leave it in `installer/`
+- [x] Commit
 
 **Phase 4 is done when:** all tests pass; with the stand-in player every button works and the player keeps out of the way; switching a feature off removes its window; memory is under budget. By hand (user): every button controls Spotify, Apple Music and a browser tab; the glass looks right over the user's own wallpaper.

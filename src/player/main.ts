@@ -55,7 +55,6 @@ let middle = 0;
 
 let restTimer: number | undefined;
 let secondTimer: number | undefined;
-let lineMoving: Animation | undefined;
 
 function positionNow(): number {
   return songClock.playing
@@ -111,37 +110,29 @@ for (const button of all("[data-setting]")) {
 
 // ---- The seek line ----
 
-/** Draws the seek line where the song is, and lets it run by itself from there. */
+/** Draws the seek line and the time where the song is, and keeps them there. */
 function drawSeek(): void {
   window.clearTimeout(secondTimer);
-  lineMoving?.cancel();
-  lineMoving = undefined;
-
   const length = song?.length_ms ?? null;
-  const position = positionNow();
-  const part = fraction(position, length);
   // A song of unknown length has no seek line.
-  seek.hidden = part === null;
-  if (part === null || length === null || shape === "handle") return;
-
+  seek.hidden = fraction(positionNow(), length) === null;
+  if (length === null || seek.hidden || shape === "handle") return;
   lengthText.textContent = clock(length);
-  done.style.transform = `scaleX(${part})`;
-  if (songClock.playing && part < 1) {
-    // One animation to the end of the song; nothing else moves the line.
-    lineMoving = done.animate(
-      [{ transform: `scaleX(${part})` }, { transform: "scaleX(1)" }],
-      { duration: length - position, easing: "linear", fill: "forwards" },
-    );
-  }
   tellTime();
 }
 
-/** Writes the time, and comes back when it changes; only while it can be seen. */
+/**
+ * Writes the time and moves the line, then comes back when the time changes:
+ * once a second, and only while playing and in sight. A line that glides
+ * instead has the whole window drawn sixty times a second (measured in
+ * docs/measurements.md), for a movement of a pixel or less a second.
+ */
 function tellTime(): void {
   const length = song?.length_ms ?? null;
   if (length === null) return;
   const position = Math.min(positionNow(), length);
   elapsed.textContent = clock(position);
+  done.style.transform = `scaleX(${fraction(position, length) ?? 0})`;
   if (songClock.playing && shape !== "handle" && position < length) {
     secondTimer = window.setTimeout(tellTime, untilNextSecond(position) + 4);
   }
