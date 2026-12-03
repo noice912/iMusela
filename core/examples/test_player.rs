@@ -6,8 +6,10 @@
 //!
 //! A step is `play`, `pause`, `cover` (swap to a second cover with other
 //! colours, as a new song would), `seek=20` (jump to 20 seconds in), `song`
-//! (another title, from the start) or a number of seconds to wait. The player
-//! says its song is a minute long and reports where in it it is.
+//! (another title, from the start), `title=`, `artist=`, `album=` and
+//! `length=` (in seconds; to pass for a real song) or a number of seconds to
+//! wait. Unless told otherwise the player says its song is a minute long; it
+//! reports where in it it is.
 //! `0.03 play 20 cover 10 pause 5 play 10` is a typical run; it exits at the end.
 //! With no steps it plays for 30 s.
 
@@ -80,22 +82,23 @@ fn main() -> windows::core::Result<()> {
     // it is a song of a minute and says where in it it is, the way real
     // players do: on play, on pause and after a jump.
     let ticks = |seconds: f64| TimeSpan { Duration: (seconds * 10_000_000.0) as i64 };
-    let report = |position: f64| -> windows::core::Result<()> {
+    let report = |position: f64, length: f64| -> windows::core::Result<()> {
         let timeline = SystemMediaTransportControlsTimelineProperties::new()?;
         timeline.SetStartTime(ticks(0.0))?;
         timeline.SetMinSeekTime(ticks(0.0))?;
-        timeline.SetEndTime(ticks(SONG_SECONDS))?;
-        timeline.SetMaxSeekTime(ticks(SONG_SECONDS))?;
-        timeline.SetPosition(ticks(position.min(SONG_SECONDS)))?;
+        timeline.SetEndTime(ticks(length))?;
+        timeline.SetMaxSeekTime(ticks(length))?;
+        timeline.SetPosition(ticks(position.min(length)))?;
         controls.UpdateTimelineProperties(&timeline)
     };
     // Where the song was when it last started or stopped, and when it started.
     let mut position = 0.0;
     let mut started: Option<Instant> = None;
+    let mut length = SONG_SECONDS;
     let now_at = |position: f64, started: Option<Instant>| {
         position + started.map_or(0.0, |at| at.elapsed().as_secs_f64())
     };
-    report(position)?;
+    report(position, length)?;
 
     let mut showing = 0;
     for step in &steps {
@@ -111,13 +114,13 @@ fn main() -> windows::core::Result<()> {
                 if started.is_none() {
                     started = Some(Instant::now());
                 }
-                report(position)?;
+                report(position, length)?;
             }
             "pause" => {
                 player.Pause()?;
                 controls.SetPlaybackStatus(MediaPlaybackStatus::Paused)?;
                 position = now_at(position, started.take());
-                report(position)?;
+                report(position, length)?;
             }
             // Another song: a new title, from the start.
             "song" => {
@@ -125,13 +128,26 @@ fn main() -> windows::core::Result<()> {
                 started = started.map(|_| Instant::now());
                 shown.MusicProperties()?.SetTitle(&HSTRING::from("Second click track"))?;
                 shown.Update()?;
-                report(position)?;
+                report(position, length)?;
+            }
+            // Pretend to be a real song, to check that its lyrics are found.
+            named if ["title=", "artist=", "album=", "length="].iter().any(|p| named.starts_with(p)) => {
+                let (name, value) = named.split_once('=').unwrap_or((named, ""));
+                let details = shown.MusicProperties()?;
+                match name {
+                    "title" => details.SetTitle(&HSTRING::from(value))?,
+                    "artist" => details.SetArtist(&HSTRING::from(value))?,
+                    "album" => details.SetAlbumTitle(&HSTRING::from(value))?,
+                    _ => length = value.parse().unwrap_or(length),
+                }
+                shown.Update()?;
+                report(now_at(position, started), length)?;
             }
             jump if jump.starts_with("seek=") => match jump["seek=".len()..].parse::<f64>() {
                 Ok(to) => {
                     position = to;
                     started = started.map(|_| Instant::now());
-                    report(position)?;
+                    report(position, length)?;
                 }
                 Err(_) => eprintln!("not a step: {step}"),
             },
@@ -151,7 +167,7 @@ fn main() -> windows::core::Result<()> {
     Ok(())
 }
 
-/// How long the player says its song is.
+/// How long the player says its song is unless told otherwise.
 #[cfg(windows)]
 const SONG_SECONDS: f64 = 60.0;
 

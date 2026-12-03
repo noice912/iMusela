@@ -93,7 +93,7 @@ pub fn sync(app: &AppHandle) {
         let mut now = lyrics.now.lock().unwrap_or_else(|e| e.into_inner());
         // A song that is not playing is not asked about. Lyrics already held
         // stay through a pause, so resuming does not ask again.
-        let wanted = song.clone().filter(|song| active || now.shelf.song() == Some(song));
+        let wanted = song.clone().filter(|song| active || now.shelf.is_for(song));
         let want = now.shelf.want(wanted);
         let moved = now.clock.observe(followed.as_ref(), time, wall_ms());
         let tick = moved.then(|| ClockState {

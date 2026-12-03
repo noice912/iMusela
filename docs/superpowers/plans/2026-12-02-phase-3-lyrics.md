@@ -40,7 +40,7 @@
 ## Proof first
 
 - [x] How Spotify reports position on this machine (read while paused, without touching playback): a report about every five seconds, each with a time stamp. So the clock is "last report plus time since".
-- [ ] One real LRCLIB lookup with the example program.
+- [x] One real LRCLIB lookup with the example program.
 
 ## Task 1: Where the song is now (pure)
 
@@ -50,8 +50,8 @@
 - `Session::position_stamp_ms: Option<u64>` (when the player reported the position, milliseconds since 1970)
 - `PlayClock::new()`, `PlayClock::observe(&mut self, session: Option<&Session>, now_ms: u64, wall_ms: u64) -> bool` (true when the page must be told), `PlayClock::position(&self, now_ms: u64) -> u64`, `PlayClock::playing(&self) -> bool`
 
-- [ ] Tests: runs forward while playing; stands still while paused; a report made 3 seconds ago counts as 3 seconds further on; the same report seen twice does not move the clock; pause and resume with no new report carries on from where it stopped; a seek moves it at once; a new song starts from that song's report; never past the end of the song
-- [ ] Implement, commit
+- [x] Tests: runs forward while playing; stands still while paused; a report made 3 seconds ago counts as 3 seconds further on; the same report seen twice does not move the clock; pause and resume with no new report carries on from where it stopped; a seek moves it at once; a new song starts from that song's report; never past the end of the song
+- [x] Implement, commit
 
 ## Task 2: Reading lyrics and choosing the right ones (pure)
 
@@ -65,9 +65,9 @@
 - `choose<'a>(song: &Song, candidates: &'a [Candidate]) -> Option<&'a Candidate>`
 - `trait LyricsSource { fn find(&self, song: &Song) -> Result<Vec<Line>, String>; }` (an empty list means "none")
 
-- [ ] Tests for `parse`: minutes, seconds and hundredths or thousandths; several times on one line; an offset tag; information tags ignored; out-of-order lines sorted; word-by-word tags removed; empty lines kept as pauses; rubbish gives nothing
-- [ ] Tests for `choose`: Review Focus 1 and 2; no time-stamped lyrics means no match; the closest length wins; a song with no title or no length gives no `Song`
-- [ ] Implement, commit
+- [x] Tests for `parse`: minutes, seconds and hundredths or thousandths; several times on one line; an offset tag; information tags ignored; out-of-order lines sorted; word-by-word tags removed; empty lines kept as pauses; rubbish gives nothing
+- [x] Tests for `choose`: Review Focus 1 and 2; no time-stamped lyrics means no match; the closest length wins; a song with no title or no length gives no `Song`
+- [x] Implement, commit
 
 ## Task 3: Asking LRCLIB
 
@@ -75,18 +75,18 @@
 
 **Produces:** `Lrclib::new() -> Lrclib` implementing `LyricsSource`; `lrclib::candidates_from_json(body: &str) -> Vec<Candidate>` (one record or a list)
 
-- [ ] Tests: one record and a list are both read; a record without time-stamped lyrics has `synced: None`; rubbish gives an empty list
-- [ ] The exact lookup first; when that finds nothing, a search by title and artist filtered with `choose`
-- [ ] Example program: one real lookup of a well-known song; a made-up song gives nothing
-- [ ] Commit
+- [x] Tests: one record and a list are both read; a record without time-stamped lyrics has `synced: None`; rubbish gives an empty list
+- [x] The exact lookup first; when that finds nothing, a search by title and artist filtered with `choose`
+- [x] Example program: one real lookup of a well-known song; a made-up song gives nothing
+- [x] Commit
 
 ## Task 4: The lyrics page
 
 **Files:** `src/lyrics/index.html`, `main.ts`, `lyrics.css`, `lines.ts`, `lines.test.ts`, `src/lib/events.ts`, `vite.config.ts`
 
-- [ ] Tests (`lines.ts`): which line is current at a position (none before the first); how long until the next change; the clock runs between reports and stands still when paused; after a seek backwards the current line is an earlier one
-- [ ] Page: the current line in bold capitals, the two before it fading above; a new line rises in; nothing runs between line changes; dimmed while paused
-- [ ] Commit
+- [x] Tests (`lines.ts`): which line is current at a position (none before the first); how long until the next change; the clock runs between reports and stands still when paused; after a seek backwards the current line is an earlier one
+- [x] Page: the current line in bold capitals, the two before it fading above; a new line rises in; nothing runs between line changes; dimmed while paused
+- [x] Commit
 
 ## Task 5: In the app
 
@@ -94,18 +94,18 @@
 
 **Produces:** `Settings::lyrics_on: bool` (default on), `Settings::lyrics_display: Option<String>`; `displays::lyrics_display(displays, settings, main: Option<&str>, has_lyrics: bool, active: bool) -> Option<Display>`; `displays::reconcile_wanted(wanted, open) -> Vec<WindowAction>`; events `lyrics:lines`, `lyrics:clock`; command `lyrics_state`
 
-- [ ] Tests: the lyrics display is the chosen one, else the main one, else the first; none without lyrics, when switched off or when idle; old settings files load with lyrics on
-- [ ] The app asks once per song (after the short wait), drops an answer that arrives for a song that has already changed, and tells the page
-- [ ] The lyrics window opens only when there are lines, steps aside for full screen, closes when idle
-- [ ] Tray: Lyrics (on/off, and which screen when there are several)
-- [ ] The stand-in player reports a length and a position and can seek
-- [ ] Check on screen with the stand-in player and a lyrics file: lines change at their times, a seek lands within half a second, pause holds, no lyrics means no window
-- [ ] Commit
+- [x] Tests: the lyrics display is the chosen one, else the main one, else the first; none without lyrics, when switched off or when idle; old settings files load with lyrics on
+- [x] The app asks once per song (after the short wait), drops an answer that arrives for a song that has already changed, and tells the page
+- [x] The lyrics window opens only when there are lines, steps aside for full screen, closes when idle
+- [x] Tray: Lyrics (on/off, and which screen when there are several)
+- [x] The stand-in player reports a length and a position and can seek
+- [x] Check on screen with the stand-in player and a lyrics file: lines change at their times, a seek lands within half a second, pause holds, no lyrics means no window
+- [x] Commit
 
 ## Task 6: Measure
 
-- [ ] Playing with lyrics and light, and idle: memory, processor, graphics card. Record in `docs/measurements.md`
-- [ ] Build the installer and leave it in `installer/`
-- [ ] Commit
+- [x] Playing with lyrics and light, and idle: memory, processor, graphics card. Record in `docs/measurements.md`
+- [x] Build the installer and leave it in `installer/`
+- [x] Commit
 
 **Phase 3 is done when:** all tests pass; on screen, lines change within a quarter of a second of their time and a seek re-syncs within half a second; a song with no lyrics shows nothing; memory is under budget. By hand (user): ten real songs across Spotify, Apple Music and a browser tab land within a quarter of a second of the vocal.

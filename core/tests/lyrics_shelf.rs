@@ -115,3 +115,52 @@ fn a_second_answer_for_the_same_asking_is_dropped() {
     assert!(!shelf.answer(first, lines(&["b"])));
     assert_eq!(shelf.lines(), lines(&["a"]).as_slice());
 }
+
+fn with_length(title: &str, duration_ms: u64) -> Song {
+    Song { duration_ms, ..song(title) }
+}
+
+#[test]
+fn a_corrected_length_is_asked_about_again_while_there_are_no_lyrics() {
+    // Players often give the new title first and the new length a moment later.
+    let mut shelf = Shelf::new();
+    let stale = ticket(shelf.want(Some(with_length("One", 180_000))));
+    let right = ticket(shelf.want(Some(with_length("One", 200_000))));
+    assert!(!shelf.answer(stale, lines(&["wrong"])));
+    assert!(shelf.answer(right, lines(&["right"])));
+    assert_eq!(shelf.song().unwrap().duration_ms, 200_000);
+}
+
+#[test]
+fn a_changing_length_does_not_disturb_lyrics_already_found() {
+    let mut shelf = Shelf::new();
+    let first = ticket(shelf.want(Some(with_length("One", 200_000))));
+    shelf.answer(first, lines(&["a"]));
+    assert_eq!(shelf.want(Some(with_length("One", 200_900))), Want::Same);
+    assert_eq!(shelf.want(Some(with_length("One", 260_000))), Want::Same);
+    assert_eq!(shelf.lines(), lines(&["a"]).as_slice());
+}
+
+#[test]
+fn a_length_that_keeps_changing_is_not_asked_about_for_ever() {
+    // A live stream grows by the second; that must not become a request a second.
+    let mut shelf = Shelf::new();
+    let mut asked = 0;
+    for second in 0..600u64 {
+        if let Want::Ask(ticket) = shelf.want(Some(with_length("Live", 60_000 + second * 1000))) {
+            asked += 1;
+            shelf.answer(ticket, Vec::new());
+        }
+    }
+    assert!(asked <= 3, "asked {asked} times");
+}
+
+#[test]
+fn another_song_gets_its_full_number_of_askings() {
+    let mut shelf = Shelf::new();
+    for second in 0..10u64 {
+        shelf.want(Some(with_length("Live", 60_000 + second * 1000)));
+    }
+    assert!(matches!(shelf.want(Some(song("Two"))), Want::Ask(_)));
+    assert!(matches!(shelf.want(Some(with_length("Two", 300_000))), Want::Ask(_)));
+}

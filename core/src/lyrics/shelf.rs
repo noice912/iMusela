@@ -16,6 +16,11 @@ pub enum Want {
     Ask(u64),
 }
 
+/// How often one song may be asked about. Players often give a song's title
+/// first and its length a moment later, which is worth asking again for; a
+/// length that keeps changing, as a live stream's does, is not worth more.
+const MOST_ASKINGS: u8 = 3;
+
 #[derive(Debug, Default)]
 pub struct Shelf {
     song: Option<Song>,
@@ -23,6 +28,8 @@ pub struct Shelf {
     /// The ticket of the latest asking.
     ticket: u64,
     waiting: bool,
+    /// How many times the current song has been asked about.
+    askings: u8,
 }
 
 impl Shelf {
@@ -34,6 +41,15 @@ impl Shelf {
     pub fn want(&mut self, song: Option<Song>) -> Want {
         if self.song == song {
             return Want::Same;
+        }
+        if song.as_ref().is_some_and(|song| self.is_for(song)) {
+            // The same song with another length. Lyrics already found stay.
+            if !self.lines.is_empty() || self.askings >= MOST_ASKINGS {
+                return Want::Same;
+            }
+            self.askings += 1;
+        } else {
+            self.askings = 1;
         }
         self.song = song;
         self.lines.clear();
@@ -62,7 +78,14 @@ impl Shelf {
         true
     }
 
-    /// The song the shelf is for.
+    /// Whether the shelf is for this song, whatever length the player gives it.
+    pub fn is_for(&self, song: &Song) -> bool {
+        self.song.as_ref().is_some_and(|held| {
+            held.title == song.title && held.artist == song.artist && held.album == song.album
+        })
+    }
+
+    /// The song the shelf is for, as it was last asked about.
     pub fn song(&self) -> Option<&Song> {
         self.song.as_ref()
     }

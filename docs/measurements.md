@@ -332,3 +332,101 @@ All with the stand-in player, on the one 3840 x 2160 display:
   a video going full screen inside a browser window that was already in front.
 - A maximised window on a machine whose taskbar hides itself: the code treats
   it as ordinary work, not full screen, but this was not tried.
+
+## 2026-12-02: Phase 3 (lyrics on the desktop)
+
+**Questions:** do the lines change with the song, what does the lyrics window
+cost, and is the app still under its memory budget and still doing nothing
+when nothing plays?
+
+**Answers:** with the stand-in player, a line is on screen within 50 ms of its
+time and a jump in the song is followed within 40 ms. Lyrics add about 28 MB
+while they show and almost no processor or graphics-card work, because the
+page sleeps between lines. With the light and the lyrics both showing the app
+uses about 112 MB, under the 200 MB budget. Idle is still one small process
+doing nothing. How close the lines are to the singing with a real player has
+not been checked; see "Still to do".
+
+Same machine, release build (installer 1.8 MB), `tools/measure.ps1` over 40 to
+50 seconds starting 12 seconds after launch. So that the app finds real
+lyrics, the stand-in player passed for a well-known song (its title, artist,
+album and length; still only the quiet click track as sound).
+
+### Results
+
+| | Memory, average / peak | Processor, share of machine | Graphics card (3D) | Processes |
+|---|---|---|---|---|
+| Light, icon and lyrics | 111.7 / 115.5 MB | 0.45% | 0.65% | 8 |
+| Lyrics only (light and cover icon switched off) | 84.6 / 87.9 MB | 0.06% (1.8% of one core) | 0.02% | 7 |
+| Idle (music stopped more than 10 s ago), after a song with lyrics | 8.1 / 8.4 MB | 0 | 0 | 1 |
+
+For comparison, phase 2 measured the light and icon without lyrics at about
+83 MB, and idle at 5.3 MB. The 3 MB more at idle is the part of Windows that
+makes secure connections, loaded the first time lyrics are asked for, and the
+lyrics of the paused song. One lookup is one or two requests to LRCLIB, made
+0.4 seconds after a song starts and never again for that song.
+
+### What was checked on screen
+
+All with the stand-in player on the one 3840 x 2160 display, reading what the
+lyrics page shows through WebView2's debugging port (`spike/check-lyrics.mjs`)
+and listing the app's windows (`spike/app-windows.ps1`). In a debug build the
+lyrics came from a test file with a line every two seconds.
+
+- **In step.** Each line appeared 0 to 50 ms after its time, over several
+  runs. The two lines before it stay above it, smaller and fainter.
+- **A pause in the singing** (an empty line in the lyrics) clears the screen.
+- **Pause.** The lines stay where they are and dim; on play they carry on from
+  the same place.
+- **A jump.** After jumping from 13 to 30 seconds the right three lines were
+  up 30 to 40 ms later.
+- **Another song.** The old lines went at once; the new song's lines were
+  ready 0.4 seconds later. The window stayed open in between.
+- **Idle.** Ten seconds after the music stopped the lyrics window and the
+  light were both gone. On play they both came back, the lyrics at the right
+  place, without asking LRCLIB again (three runs).
+- **No lyrics, no window.** A song with no lyrics never opened a lyrics
+  window.
+- **Where it sits.** The window is the lower right of the display, above the
+  taskbar: 2380 x 960 on this display, letters 54 px high, white with a dark
+  edge. They were readable over a white web page.
+- **The real service.** In the release build the stand-in player passed for a
+  well-known song. The lyrics window opened 0.9 seconds after the app started,
+  and lines of the expected lengths came up one after another.
+
+### A fault found on the way
+
+Coming back from idle, the light returned but the lyrics window was left half
+made: there, unseen, with an empty page, and the app's main thread stuck. The
+cause was a deadlock that had been possible since phase 1 and that the second
+window made easy to hit: a light that has just opened asks the app for its
+state, which was answered on the main thread and waited for a lock; the
+thread holding that lock was waiting for the main thread to tell it about the
+displays. The displays are now asked about before the lock is taken, and
+pages are answered off the main thread. After the fix the same run passed
+three times in a row.
+
+### What the numbers do not show
+
+- **Real players.** The stand-in player says exactly where its song is.
+  Spotify says where it is about every five seconds, and Apple Music and
+  browsers have not been looked at. The app adds the age of each report to the
+  position, which should keep the lines within a fraction of a second, but
+  that has only been reasoned about, not seen.
+- **The wrong lyrics.** The app only accepts lyrics whose title and artist
+  agree and whose length is within two seconds. Remixes, live versions and
+  songs whose names are written differently by the player and by LRCLIB may
+  get none, or in rare cases a different recording's.
+- **A second display.** The choice of screen for the lyrics is tested as a
+  rule but has not been seen on two real displays.
+
+### Still to do (needs a person)
+
+- [ ] Play ten real songs across Spotify, Apple Music and a browser player:
+      each line should be up within a quarter of a second of the singing.
+- [ ] Jump around in a real song and pause it: the lines should follow within
+      half a second.
+- [ ] Put a video or a game full screen while lyrics show: they should go, and
+      come back afterwards.
+- [ ] Look at the lyrics over a light, a dark and a busy wallpaper.
+- [ ] With two displays: choose the other screen in the tray menu.
