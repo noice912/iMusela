@@ -9,6 +9,7 @@ pub mod shelf;
 use serde::Serialize;
 
 use crate::media::Track;
+use crate::words::{letters_and_digits, without_brackets};
 
 /// A match is only trusted when its length is this close to the song's.
 pub const LENGTH_TOLERANCE_MS: u64 = 2_000;
@@ -100,30 +101,6 @@ fn plain_title(title: &str) -> String {
     }
 }
 
-/// The text with everything in round or square brackets taken out.
-fn without_brackets(text: &str) -> String {
-    let mut out = String::with_capacity(text.len());
-    let mut depth = 0usize;
-    for c in text.chars() {
-        match c {
-            '(' | '[' => depth += 1,
-            ')' | ']' => depth = depth.saturating_sub(1),
-            _ if depth == 0 => out.push(c),
-            _ => {}
-        }
-    }
-    out
-}
-
-fn letters_and_digits(text: &str) -> String {
-    // Apostrophes vanish rather than split a word: "don't" is "dont".
-    let joined = text
-        .chars()
-        .filter(|c| !matches!(c, '\'' | '\u{2019}' | '\u{2018}'))
-        .map(|c| if c.is_alphanumeric() { c } else { ' ' })
-        .collect::<String>();
-    joined.split_whitespace().collect::<Vec<_>>().join(" ")
-}
 
 /// Whether two artist credits name at least one artist in common. Credits
 /// list several artists in many ways ("A, B", "A & B", "A feat. B").

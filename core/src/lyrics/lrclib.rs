@@ -2,60 +2,28 @@
 //! lyrics. One song is asked about at a time; only its title, artist, album
 //! and length are sent.
 
-use std::io::Read;
-use std::sync::Arc;
-use std::time::Duration;
-
 use serde_json::Value;
 
 use super::{choose, lrc, Candidate, Line, LyricsSource, Song};
+use crate::net::Web;
 
 const SITE: &str = "https://lrclib.net";
-/// LRCLIB asks every program to say what it is. Nothing about the user.
-const SENDER: &str = concat!("AppName/", env!("CARGO_PKG_VERSION"));
-const PATIENCE: Duration = Duration::from_secs(8);
 /// The most that is read of one answer. A cut-off answer reads as rubbish,
 /// which means "no lyrics".
 const MOST_BYTES: u64 = 2 * 1024 * 1024;
 
 pub struct Lrclib {
-    /// `None` when this computer's secure connections could not be set up.
-    agent: Option<ureq::Agent>,
+    web: Web,
 }
 
 impl Lrclib {
     pub fn new() -> Lrclib {
-        let agent = native_tls::TlsConnector::new().ok().map(|tls| {
-            ureq::AgentBuilder::new()
-                .tls_connector(Arc::new(tls))
-                .timeout(PATIENCE)
-                .user_agent(SENDER)
-                .build()
-        });
-        Lrclib { agent }
+        Lrclib { web: Web::new() }
     }
 
     /// The body of the answer; empty when LRCLIB says "not found".
     fn ask(&self, path: &str, query: &[(&str, &str)]) -> Result<String, String> {
-        let agent = self.agent.as_ref().ok_or("secure connections are not available")?;
-        let mut request = agent.get(&format!("{SITE}{path}"));
-        for (name, value) in query {
-            request = request.query(name, value);
-        }
-        match request.call() {
-            Ok(answer) => {
-                // An answer is a few thousand letters; anything huge is not lyrics.
-                let mut body = String::new();
-                answer
-                    .into_reader()
-                    .take(MOST_BYTES)
-                    .read_to_string(&mut body)
-                    .map_err(|err| err.to_string())?;
-                Ok(body)
-            }
-            Err(ureq::Error::Status(404, _)) => Ok(String::new()),
-            Err(err) => Err(err.to_string()),
-        }
+        self.web.text(&format!("{SITE}{path}"), query, MOST_BYTES)
     }
 }
 

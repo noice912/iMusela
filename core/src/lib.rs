@@ -1,9 +1,12 @@
 pub mod audio;
+pub mod catalog;
 pub mod displays;
 pub mod icon;
 pub mod lyrics;
 pub mod media;
+pub mod net;
 pub mod palette;
 pub mod power;
 pub mod settings;
 pub mod state;
+pub mod words;

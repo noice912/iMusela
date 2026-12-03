@@ -1,0 +1,160 @@
+//! An artist's albums, for the cover flow. They come from a public music
+//! catalogue; this file is the part that makes sense of an answer, and holds
+//! no network code.
+
+pub mod itunes;
+
+use serde::Serialize;
+use serde_json::Value;
+
+use crate::words::{letters_and_digits, without_brackets};
+
+/// The most albums taken from one answer, and the longest a title may be.
+/// The answer comes from the internet, so neither is left open.
+const MOST_ALBUMS: usize = 100;
+const MOST_TITLE_CHARS: usize = 200;
+
+/// Words that mark the part of a title after a dash as naming an edition.
+const EDITION_WORDS: [&str; 8] =
+    ["edition", "version", "deluxe", "remaster", "expanded", "anniversary", "bonus", "complete"];
+
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct Album {
+    pub title: String,
+    pub year: Option<u16>,
+    /// Where a small picture of the cover is; see `bigger_cover`.
+    pub cover_url: String,
+}
+
+/// Somewhere albums and their covers come from.
+pub trait Catalog {
+    /// The artist's albums, or an empty list when none are known.
+    fn albums(&self, artist: &str) -> Result<Vec<Album>, String>;
+    /// The picture at `url`, as the bytes of an image file.
+    fn cover(&self, url: &str) -> Result<Vec<u8>, String>;
+}
+
+/// The artist to look up for a song credited to `credit`: the first one named.
+/// "A, B" and "A feat. B" give "A"; "A & B" is left whole, since it is as
+/// often one band as two artists.
+pub fn lead_artist(credit: &str) -> String {
+    let lower = credit.to_lowercase();
+    let mut end = credit.len();
+    for marker in [",", " feat. ", " feat ", " ft. ", " featuring "] {
+        if let Some(at) = lower.find(marker) {
+            // Lower-casing can change how many bytes a letter takes; only cut
+            // where the two still line up.
+            if credit.is_char_boundary(at) {
+                end = end.min(at);
+            }
+        }
+    }
+    credit[..end].trim().to_string()
+}
+
+/// The albums by `artist` in a catalogue answer: full albums only, each once
+/// however many editions there are, in the order they came.
+pub fn albums_from_json(body: &str, artist: &str) -> Vec<Album> {
+    let wanted = letters_and_digits(&artist.to_lowercase());
+    if wanted.is_empty() {
+        return Vec::new();
+    }
+    let Ok(answer) = serde_json::from_str::<Value>(body) else {
+        return Vec::new();
+    };
+    let Some(results) = answer.get("results").and_then(Value::as_array) else {
+        return Vec::new();
+    };
+
+    let mut albums: Vec<(String, Album)> = Vec::new();
+    for entry in results {
+        let text = |name: &str| entry.get(name).and_then(Value::as_str).unwrap_or("");
+        let title = text("collectionName").trim();
+        if title.is_empty() || letters_and_digits(&text("artistName").to_lowercase()) != wanted {
+            continue;
+        }
+        if title.ends_with(" - Single") || title.ends_with(" - EP") {
+            continue;
+        }
+        let cover_url = text("artworkUrl100");
+        if !is_apple_picture(cover_url) {
+            continue;
+        }
+        let album = Album {
+            title: title.chars().take(MOST_TITLE_CHARS).collect(),
+            year: text("releaseDate").get(..4).and_then(|year| year.parse().ok()),
+            cover_url: cover_url.to_string(),
+        };
+        let key = same_album_key(&album.title);
+        match albums.iter().position(|(known, _)| *known == key) {
+            // Of several editions the one with the plainest name is kept.
+            Some(at) => {
+                if album.title.chars().count() < albums[at].1.title.chars().count() {
+                    albums[at].1 = album;
+                }
+            }
+            None if albums.len() < MOST_ALBUMS => albums.push((key, album)),
+            None => {}
+        }
+    }
+    albums.into_iter().map(|(_, album)| album).collect()
+}
+
+/// Puts albums in order of year, oldest first (those without a year last),
+/// keeps at most `most` of them and says which one is `current_album`.
+/// The current album always stays in; without one, the newest are kept.
+pub fn arrange(mut albums: Vec<Album>, current_album: &str, most: usize) -> (Vec<Album>, Option<usize>) {
+    albums.sort_by_key(|album| album.year.unwrap_or(u16::MAX));
+    let key = same_album_key(current_album);
+    let current =
+        albums.iter().position(|album| !key.is_empty() && same_album_key(&album.title) == key);
+
+    let extra = albums.len().saturating_sub(most);
+    // The window of `most` albums: around the current one, else at the newest end.
+    let start = match current {
+        Some(at) => at.saturating_sub(most / 2).min(extra),
+        None => extra,
+    };
+    let kept: Vec<Album> = albums.into_iter().skip(start).take(most).collect();
+    let current = current.map(|at| at - start).filter(|at| *at < kept.len());
+    (kept, current)
+}
+
+/// The address of the same cover at `pixels` by `pixels`. An address in a
+/// shape that is not known is returned as it is.
+pub fn bigger_cover(url: &str, pixels: u32) -> String {
+    match url.strip_suffix("100x100bb.jpg") {
+        Some(start) => format!("{start}{pixels}x{pixels}bb.jpg"),
+        None => url.to_string(),
+    }
+}
+
+/// Whether `url` is a secure address on Apple's picture servers. Covers are
+/// fetched by the app itself, so an answer must not be able to send it
+/// anywhere else.
+pub fn is_apple_picture(url: &str) -> bool {
+    let Some(rest) = url.strip_prefix("https://") else {
+        return false;
+    };
+    let host = rest.split(['/', '?', '#']).next().unwrap_or("");
+    host.ends_with(".mzstatic.com")
+        && host.chars().all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '-')
+}
+
+/// What editions of one album have in common: the title without brackets,
+/// without an edition named after a dash, in plain letters.
+fn same_album_key(title: &str) -> String {
+    let lower = title.to_lowercase();
+    let mut cut = without_brackets(&lower);
+    if let Some(at) = cut.find(" - ") {
+        if EDITION_WORDS.iter().any(|word| cut[at..].contains(word)) {
+            cut.truncate(at);
+        }
+    }
+    let plain = letters_and_digits(&cut);
+    if plain.is_empty() {
+        letters_and_digits(&lower)
+    } else {
+        plain
+    }
+}
