@@ -8,7 +8,7 @@
 use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
-use app_core::cast::{find_tv, CastState, Output, Tv};
+use app_core::cast::{cast_parent, find_tv, monitor_device_id, CastState, Output, Tv};
 use tauri::{AppHandle, Emitter};
 
 use crate::overlays;
@@ -232,18 +232,45 @@ fn outputs() -> Vec<Output> {
                     },
                     ..Default::default()
                 };
-                let name = if DisplayConfigGetDeviceInfo(&mut target.header) == 0 {
-                    text(&target.monitorFriendlyDeviceName)
+                let (name, device) = if DisplayConfigGetDeviceInfo(&mut target.header) == 0 {
+                    (text(&target.monitorFriendlyDeviceName), text(&target.monitorDevicePath))
                 } else {
-                    String::new()
+                    (String::new(), String::new())
                 };
-                Output {
-                    source: source_name,
-                    wireless: path.targetInfo.outputTechnology == DISPLAYCONFIG_OUTPUT_TECHNOLOGY_MIRACAST,
-                    name,
-                }
+                // Windows' own Miracast says so; some graphics drivers call a TV
+                // cast to HDMI, and only what it hangs off tells.
+                let wireless = path.targetInfo.outputTechnology == DISPLAYCONFIG_OUTPUT_TECHNOLOGY_MIRACAST
+                    || monitor_device_id(&device).and_then(|id| parent_of(&id)).is_some_and(|parent| cast_parent(&parent));
+                Output { source: source_name, wireless, name }
             })
             .collect()
+    }
+}
+
+/// The id of the device a device hangs off, such as the Wi-Fi Direct
+/// connection a TV cast to hangs off.
+#[cfg(windows)]
+fn parent_of(device: &str) -> Option<String> {
+    use windows::core::PCWSTR;
+    use windows::Win32::Devices::DeviceAndDriverInstallation::{
+        CM_Get_Device_IDW, CM_Get_Parent, CM_Locate_DevNodeW, CM_LOCATE_DEVNODE_NORMAL, CR_SUCCESS,
+    };
+    let wide: Vec<u16> = device.encode_utf16().chain(std::iter::once(0)).collect();
+    unsafe {
+        let mut node = 0u32;
+        if CM_Locate_DevNodeW(&mut node, PCWSTR(wide.as_ptr()), CM_LOCATE_DEVNODE_NORMAL) != CR_SUCCESS {
+            return None;
+        }
+        let mut parent = 0u32;
+        if CM_Get_Parent(&mut parent, node, 0) != CR_SUCCESS {
+            return None;
+        }
+        let mut id = [0u16; 512];
+        if CM_Get_Device_IDW(parent, &mut id, 0) != CR_SUCCESS {
+            return None;
+        }
+        let end = id.iter().position(|&c| c == 0).unwrap_or(id.len());
+        Some(String::from_utf16_lossy(&id[..end]))
     }
 }
 

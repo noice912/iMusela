@@ -1,4 +1,22 @@
-use app_core::cast::{find_tv, CastState, Output, Tv};
+use app_core::cast::{cast_parent, find_tv, monitor_device_id, CastState, Output, Tv};
+
+#[test]
+fn a_monitor_path_gives_its_device_id() {
+    let path = r"\\?\DISPLAY#SAM0A7D#3&259d354&0&UID256#{e6f07b5f-ee97-4a90-b076-33f57bf4eaa7}";
+    assert_eq!(monitor_device_id(path).as_deref(), Some(r"DISPLAY\SAM0A7D\3&259d354&0&UID256"));
+    assert_eq!(monitor_device_id(r"\\?\DISPLAY#GSM5B55#5&13d91af0&0&UID4352").as_deref(), Some(r"DISPLAY\GSM5B55\5&13d91af0&0&UID4352"));
+    assert_eq!(monitor_device_id(""), None);
+    assert_eq!(monitor_device_id(r"\\?\nothing"), None);
+}
+
+#[test]
+fn a_monitor_hanging_off_wifi_direct_is_cast_to() {
+    // A TV cast to that the graphics driver calls HDMI.
+    assert!(cast_parent(r"SWD\WiFiDirect\1E:AF:4A:FF:99:DC#Miracast"));
+    assert!(cast_parent(r"swd\wifidirect\1e:af:4a:ff:99:dc"));
+    assert!(!cast_parent(r"PCI\VEN_10DE&DEV_2782&SUBSYS_40CA1458&REV_A1\4&256a0aa8&0&0008"));
+    assert!(!cast_parent(""));
+}
 
 fn output(source: &str, wireless: bool, name: &str) -> Output {
     Output { source: source.into(), wireless, name: name.into() }

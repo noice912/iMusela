@@ -40,6 +40,29 @@ pub fn find_tv(outputs: &[Output]) -> Tv {
     }
 }
 
+/// The device id of a monitor, from the path Windows gives for it: for
+/// `\\?\DISPLAY#SAM0A7D#3&259d354&0&UID256#{e6f07b5f-...}`, that is
+/// `DISPLAY\SAM0A7D\3&259d354&0&UID256`.
+pub fn monitor_device_id(path: &str) -> Option<String> {
+    let rest = path.strip_prefix(r"\\?\")?;
+    let parts: Vec<&str> = rest.split('#').collect();
+    if parts.len() < 3 {
+        return None;
+    }
+    // The last part, in braces, names the kind of device, not this one.
+    let kept = if parts.last().is_some_and(|last| last.starts_with('{')) { &parts[..parts.len() - 1] } else { &parts[..] };
+    Some(kept.join(r"\"))
+}
+
+/// Whether a monitor whose parent device has this id is a TV cast to. Some
+/// graphics drivers report such a TV as connected by HDMI; what it hangs off
+/// says otherwise: Windows' Wi-Fi Direct connection to it, such as
+/// `SWD\WiFiDirect\1E:AF:4A:FF:99:DC#Miracast`.
+pub fn cast_parent(parent: &str) -> bool {
+    let parent = parent.to_ascii_uppercase();
+    parent.starts_with(r"SWD\WIFIDIRECT\") || parent.ends_with("#MIRACAST")
+}
+
 /// What the big screen shows about casting.
 #[derive(Clone, Debug, PartialEq, serde::Serialize)]
 #[serde(rename_all = "lowercase", tag = "state")]
