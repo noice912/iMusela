@@ -59,6 +59,6 @@ As in the earlier phases. In addition:
 
 ## Task 4: Proof, measure, record
 
-- [ ] On a fresh test profile with the extension loaded and the sound muted: a YouTube Music tab's song, site name and position show in the app
-- [ ] Record what works per site and what is left in `docs/measurements.md`; installer into `installer/`
-- [ ] Commit
+- [x] On a fresh test profile with the extension loaded and the sound muted: a YouTube Music tab's song, site name and position show in the app
+- [x] Record what works per site and what is left in `docs/measurements.md`; installer into `installer/`
+- [x] Commit

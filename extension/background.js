@@ -28,6 +28,8 @@ const MOST_URL = 700;
 
 let port = null;
 let triedAt = 0;
+// Why the line to the app last closed; kept for whoever looks into a fault.
+let problem = '';
 // The tab whose song the app has, and what each music tab last said.
 let current = null;
 const said = new Map();
@@ -45,7 +47,8 @@ function connect() {
   }
   port.onMessage.addListener(fromApp);
   port.onDisconnect.addListener(() => {
-    void chrome.runtime.lastError; // The app is not installed, or it went away.
+    // The app is not installed, or it went away.
+    problem = (chrome.runtime.lastError && chrome.runtime.lastError.message) || 'closed';
     port = null;
   });
   return port;

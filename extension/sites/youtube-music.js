@@ -8,13 +8,15 @@ globalThis.companionSite = {
     const bar = document.querySelector('ytmusic-player-bar');
     if (!bar) return null;
     const title = bar.querySelector('.content-info-wrapper .title');
-    // The line under the title reads "Artist • Album • Year".
+    // Under a song's title: "Artist • Album • Year". Under a music video's:
+    // "Artist • 627M views • 12M likes", which has no album in it.
     const byline = bar.querySelector('.content-info-wrapper .byline');
     const parts = byline && byline.textContent ? byline.textContent.split('•').map((part) => part.trim()) : [];
+    const isSong = parts.length >= 3 && /^\d{4}$/.test(parts[2]);
     return {
       title: title ? title.textContent : '',
       artist: parts[0] || '',
-      album: parts.length > 2 ? parts[1] : '',
+      album: isSong ? parts[1] : '',
     };
   },
 };

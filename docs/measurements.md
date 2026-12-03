@@ -552,3 +552,47 @@ The search panel was measured in the test build, which can be told to leave the 
 
 - Browser players (a song cannot be opened in a tab from here): phase 6.
 - Covers in Continue Playing: the history keeps names only, so its rows have no picture.
+
+## 2026-12-02: Phase 6 (browser companion)
+
+### Proof, on paper
+
+The extension reads only what the page already gives the browser (`navigator.mediaSession` and the page's own player) and sends it, when it changes, to a small host program the browser starts (`companion.exe`, 207 KB in the release build). The host passes it on through a pipe that only this user can open. It checks that the program at the other end is the app installed beside it. With no app running it sleeps on a signal and does nothing. Listening is a tray switch ("Music sites in the browser"), off by default; off means no pipe, no thread and no registry entry.
+
+### Results
+
+| State | Memory | Notes |
+|---|---|---|
+| App listening, no browser connected (test build, before the 10-second rest) | 50.4 MB working set, 13.7 MB private | 48 threads, of which 1 waits for a browser |
+| Host program | 207 KB on disk | started and ended by the browser |
+
+No release-build measurement with a tab playing: the test that would have shown it was cut short (see below), and the user asked to leave SoundCloud for later.
+
+### What was checked on screen (test Edge with its own profile, sound muted, extension loaded unpacked)
+
+- YouTube Music, signed out, "One More Time": the app's player said **YouTube Music** as the source, with the song's title, artist and length (5:21). The source list showed "YouTube Music - One More Time" next to Spotify.
+- Where the song is, sampled side by side every 1.5 s: the app and the tab agreed within 0.1 s. That held while playing, after a jump from 5:05 to 1:00, and after a pause.
+- Search from the player while YouTube Music played: "Searching YouTube Music. Pick the song there." The tab started loading `music.youtube.com/search?q=daft%20punk%20around%20the%20world`.
+- Closing the test browser ended the host program by itself.
+- In Chrome, the extension loaded with the same fixed id through Chrome's automation pipe. Recent Chrome ignores `--load-extension`.
+
+### Found while testing
+
+- **Edge signed the empty test profile in to the computer's Microsoft account by itself** and synced the user's own add-ons into it. The window and its profile were closed and deleted as soon as this was seen. Pages from that account were not read. Later tests used Chrome, which does not do this. Edge may now list one extra synced device for a few minutes.
+- **The YouTube Music line under a music video's title is "Artist • views • likes"**: the view count was being taken as the album. Fixed. An album is now taken only when the third part is a year.
+- A program started through WMI saw a different user registry and could not find the host. Not an app problem; the test launcher was changed.
+
+### Still to do (needs a person)
+
+- Install the extension in your own Chrome or Edge (load unpacked from `extension/`, or from the store once it is published), switch on "Music sites in the browser", play something on YouTube Music, and check that the player says YouTube Music.
+- **SoundCloud: not tried** (left for later at the user's request). Its reading of the player bar was written from the page's structure and never run against a playing song.
+- **Amazon Music: not tried.** It plays only for a signed-in account.
+- A song changing by itself (next in the queue) and a tab closing while the browser stays open: written and covered by the parsing tests, not watched on screen.
+- Two browsers playing music sites at once.
+
+### Not covered
+
+- Queue, likes, playlists and Amazon's lyrics (need signed-in accounts; ruling R37).
+- Continue Playing for a browser site: the history keeps the browser, not the site.
+- Uninstalling does not remove the two registry entries; switch the setting off first. Phase 8.
+- Publishing the extension needs the user's own store account.
