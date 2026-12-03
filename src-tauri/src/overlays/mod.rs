@@ -3,9 +3,11 @@
 
 use std::sync::Mutex;
 
+use std::sync::atomic::{AtomicBool, Ordering};
+
 use app_core::displays::{
-    lyrics_display, lyrics_region, player_display, reconcile, reconcile_wanted, Display,
-    WindowAction,
+    lyrics_display, lyrics_region, player_display, reconcile, reconcile_wanted, stage_display,
+    Display, WindowAction,
 };
 use app_core::power::showing;
 use tauri::{
@@ -13,7 +15,7 @@ use tauri::{
     WebviewWindowBuilder,
 };
 
-use crate::{lyrics, now_ms, player, power_facts, wallpaper, MediaState, SettingsState};
+use crate::{lyrics, now_ms, player, power_facts, wallpaper, MediaState, SettingsState, Wake, Waker};
 
 #[cfg(windows)]
 mod windows;
@@ -30,6 +32,9 @@ struct Kind {
     takes_clicks: bool,
     /// Sits behind the desktop icons instead of over everything.
     behind_icons: bool,
+    /// An ordinary opaque window filling the whole display, full screen, not
+    /// kept over other windows.
+    full: bool,
 }
 
 const LIGHT: Kind = Kind {
@@ -39,6 +44,7 @@ const LIGHT: Kind = Kind {
     one_short: true,
     takes_clicks: false,
     behind_icons: false,
+    full: false,
 };
 const LYRICS: Kind = Kind {
     name: "lyrics",
@@ -47,6 +53,7 @@ const LYRICS: Kind = Kind {
     one_short: false,
     takes_clicks: false,
     behind_icons: false,
+    full: false,
 };
 const PLAYER: Kind = Kind {
     name: "player",
@@ -55,6 +62,7 @@ const PLAYER: Kind = Kind {
     one_short: false,
     takes_clicks: true,
     behind_icons: false,
+    full: false,
 };
 const WALLPAPER: Kind = Kind {
     name: "wallpaper",
@@ -63,7 +71,24 @@ const WALLPAPER: Kind = Kind {
     one_short: false,
     takes_clicks: false,
     behind_icons: true,
+    full: false,
 };
+const STAGE: Kind = Kind {
+    name: "big screen",
+    page: "stage/index.html",
+    label_prefix: "stage-",
+    one_short: false,
+    takes_clicks: true,
+    behind_icons: false,
+    full: true,
+};
+
+/// Whether the big screen is open: it needs the lyrics even with their own window off.
+static STAGE_SHOWING: AtomicBool = AtomicBool::new(false);
+
+pub fn stage_showing() -> bool {
+    STAGE_SHOWING.load(Ordering::Relaxed)
+}
 
 /// The windows that are open right now.
 #[derive(Default)]
@@ -82,6 +107,8 @@ struct Open {
     player_glass: Option<bool>,
     /// The displays that have a wallpaper.
     wallpapers: Vec<Display>,
+    /// The display the big screen fills; one at most.
+    stage: Vec<Display>,
 }
 
 /// Every connected display, in the system's order.
@@ -133,10 +160,28 @@ fn sync_now(app: &AppHandle) {
     let lights = reconcile(&displays, &open.lights, &settings, active);
     apply(app, &LIGHT, lights, &mut open.lights);
 
+    // The big screen stays while it is switched on, playing or not: it is the clock then.
+    let main = app.primary_monitor().ok().flatten().and_then(|monitor| monitor.name().cloned());
+    let stage = stage_display(&connected, &settings, main.as_deref());
+    let stage_id = stage.as_ref().map(|d| d.id.clone());
+    let actions = reconcile_wanted(&stage.into_iter().collect::<Vec<_>>(), &open.stage);
+    apply(app, &STAGE, actions, &mut open.stage);
+    let showing_now = !open.stage.is_empty();
+    if STAGE_SHOWING.swap(showing_now, Ordering::Relaxed) != showing_now {
+        // The lyrics are wanted, or not, from now on.
+        if let Ok(waker) = app.state::<Waker>().0.lock() {
+            let _ = waker.send(Wake::Look);
+        }
+    }
+    let not_stage = |display: &Display| Some(&display.id) != stage_id.as_ref();
+
     // Behind the icons, on every display with nothing full screen in front:
     // there it would only be drawn for nobody to see.
-    let wanted =
-        app_core::wallpaper::wallpaper_displays(&displays, &settings, wallpaper::has_cover(app), active);
+    let wanted: Vec<Display> =
+        app_core::wallpaper::wallpaper_displays(&displays, &settings, wallpaper::has_cover(app), active)
+            .into_iter()
+            .filter(not_stage)
+            .collect();
     let actions = reconcile_wanted(&wanted, &open.wallpapers);
     apply(app, &WALLPAPER, actions, &mut open.wallpapers);
 
@@ -144,10 +189,10 @@ fn sync_now(app: &AppHandle) {
     // An open window stays through the short wait for the next song's lyrics,
     // so it is not closed and opened again at every change of song.
     let has_lyrics = has_lines || (waiting && !open.lyrics.is_empty());
-    let main = app.primary_monitor().ok().flatten().and_then(|monitor| monitor.name().cloned());
     let wanted: Vec<Display> =
         lyrics_display(&connected, &settings, main.as_deref(), has_lyrics, active)
             .filter(|chosen| displays.iter().any(|display| display.id == chosen.id))
+            .filter(not_stage)
             .map(|chosen| lyrics_region(&free_part(app, chosen)))
             .into_iter()
             .collect();
@@ -158,6 +203,7 @@ fn sync_now(app: &AppHandle) {
     let wanted: Vec<Display> =
         player_display(&connected, &settings, main.as_deref(), has_song, active)
             .filter(|chosen| displays.iter().any(|display| display.id == chosen.id))
+            .filter(not_stage)
             .map(|chosen| app_core::player::place(player::shape(app), &free_part(app, chosen)))
             .into_iter()
             .collect();
@@ -177,13 +223,16 @@ pub fn set_typing(app: &AppHandle, on: bool) {
     }
     let handle = app.clone();
     let _ = app.run_on_main_thread(move || {
-        let label = handle
+        let labels: Vec<String> = handle
             .state::<Overlays>()
             .0
             .try_lock()
-            .ok()
-            .and_then(|open| open.player.first().map(|at| label_for(&PLAYER, &at.id)));
-        if let Some(window) = label.and_then(|label| handle.get_webview_window(&label)) {
+            .map(|open| {
+                let player = open.player.iter().map(|at| label_for(&PLAYER, &at.id));
+                player.chain(open.stage.iter().map(|at| label_for(&STAGE, &at.id))).collect()
+            })
+            .unwrap_or_default();
+        for window in labels.iter().filter_map(|label| handle.get_webview_window(label)) {
             typing(&window, on);
         }
     });
@@ -272,9 +321,9 @@ fn label_for(kind: &Kind, display_id: &str) -> String {
 fn open_window(app: &AppHandle, kind: &Kind, area: &Display) -> tauri::Result<()> {
     let window =
         WebviewWindowBuilder::new(app, label_for(kind, &area.id), WebviewUrl::App(kind.page.into()))
-            .transparent(true)
+            .transparent(!kind.full)
             .decorations(false)
-            .always_on_top(!kind.behind_icons)
+            .always_on_top(!kind.behind_icons && !kind.full)
             .skip_taskbar(true)
             .shadow(false)
             .focused(false)
@@ -289,6 +338,17 @@ fn open_window(app: &AppHandle, kind: &Kind, area: &Display) -> tauri::Result<()
         return Ok(());
     }
     place(&window, kind, area)?;
+    if kind.full {
+        // For testing on a computer with one monitor: the big screen opens at
+        // 1920 x 1080 off every monitor, so it never covers the user's screen.
+        #[cfg(debug_assertions)]
+        if std::env::var_os("APP_STAGE_OFFSCREEN").is_some() {
+            window.set_position(PhysicalPosition::new(-12000, 0))?;
+            window.set_size(PhysicalSize::new(1920, 1080))?;
+            return show(&window);
+        }
+        window.set_fullscreen(true)?;
+    }
     if !kind.takes_clicks {
         window.set_ignore_cursor_events(true)?;
     }

@@ -15,7 +15,7 @@ use app_core::{
     picture::data_url,
     player::Shape,
     power::is_calm,
-    settings::Settings,
+    settings::{CalmMode, Settings},
     state::State,
 };
 use serde::Serialize;
@@ -113,6 +113,8 @@ pub struct LookState {
     lyrics: bool,
     icon: bool,
     fullscreen: bool,
+    /// Calm chosen always (the moon on the big screen).
+    calm: bool,
     glass: bool,
 }
 
@@ -210,6 +212,7 @@ fn settings_state(settings: &Settings, glass: bool) -> LookState {
         lyrics: settings.lyrics_on,
         icon: settings.icon_on,
         fullscreen: settings.hide_for_fullscreen,
+        calm: settings.calm == CalmMode::Always,
         glass,
     }
 }
@@ -246,14 +249,15 @@ fn albums_state(now: &Now, album: &str) -> AlbumsState {
     state
 }
 
-/// The song the player shows, if any: the current one while the player is on.
+/// The song the player shows, if any: the current one while the player, or
+/// the big screen, is on.
 fn shown_session(app: &AppHandle, settings: &Settings) -> (Option<Session>, bool, SourcesState) {
     let time = now_ms(app);
     app.state::<MediaState>()
         .0
         .lock()
         .map(|state| {
-            let session = state.current().cloned().filter(|_| settings.player_on);
+            let session = state.current().cloned().filter(|_| settings.player_on || crate::overlays::stage_showing());
             (session, state.is_active(time), sources_state(&state))
         })
         .unwrap_or_default()
@@ -337,6 +341,7 @@ pub fn player_setting(app: AppHandle, name: String, on: bool) {
         "lyrics" => settings.lyrics_on = on,
         "icon" => settings.icon_on = on,
         "fullscreen" => settings.hide_for_fullscreen = on,
+        "calm" => settings.calm = if on { CalmMode::Always } else { CalmMode::Auto },
         _ => {}
     });
 }

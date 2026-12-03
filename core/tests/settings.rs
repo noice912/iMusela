@@ -26,6 +26,8 @@ fn save_then_load_round_trips() {
         companion_on: true,
         wallpaper_on: true,
         welcomed: true,
+        stage_on: false,
+        stage_here: true,
     };
     save(&path, &s).unwrap();
     assert_eq!(load(&path), s);
@@ -174,4 +176,13 @@ fn the_welcome_is_shown_once_and_that_is_remembered() {
     let seen = Settings { welcomed: true, ..Settings::default() };
     save(&path, &seen).unwrap();
     assert!(load(&path).welcomed);
+}
+
+#[test]
+fn the_big_screen_is_on_for_a_second_monitor_but_not_over_the_only_one() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    let fresh = load(&path);
+    assert!(fresh.stage_on);
+    assert!(!fresh.stage_here);
 }

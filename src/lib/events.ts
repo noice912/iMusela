@@ -120,10 +120,12 @@ export interface PlayerSettings {
   lyrics: boolean;
   icon: boolean;
   fullscreen: boolean;
+  /** Calm chosen always. */
+  calm: boolean;
   glass: boolean;
 }
 
-export type PlayerSwitch = "light" | "lyrics" | "icon" | "fullscreen";
+export type PlayerSwitch = "light" | "lyrics" | "icon" | "fullscreen" | "calm";
 
 export interface PlayerSource {
   id: string;
@@ -299,4 +301,20 @@ export function welcomeExtension(): Promise<boolean> {
 
 export function welcomeClose(): Promise<void> {
   return invoke("welcome_close");
+}
+
+/** The big screen's collapse button: it goes away (switched off, or off the only monitor). */
+/** A music video on YouTube, and its picture's shape (width over height). */
+export interface StageVideo {
+  id: string;
+  shape: number;
+}
+
+/** The song's music videos, best first; empty when none were found. */
+export function stageVideo(title: string, artist: string): Promise<StageVideo[]> {
+  return invoke("stage_video", { title, artist });
+}
+
+export function stageClose(): Promise<void> {
+  return invoke("stage_close");
 }

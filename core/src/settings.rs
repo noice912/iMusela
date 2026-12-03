@@ -22,6 +22,11 @@ pub struct Settings {
     pub wallpaper_on: bool,
     /// The first-run welcome has been shown.
     pub welcomed: bool,
+    /// The big screen: the player, cover flow, clock and lyrics filling the
+    /// second monitor.
+    pub stage_on: bool,
+    /// With only one monitor, the big screen covers it (only when asked).
+    pub stage_here: bool,
 }
 
 /// When the light runs in its calmer, cheaper mode.
@@ -50,6 +55,8 @@ impl Default for Settings {
             companion_on: false,
             wallpaper_on: false,
             welcomed: false,
+            stage_on: true,
+            stage_here: false,
         }
     }
 }

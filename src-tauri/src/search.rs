@@ -86,8 +86,10 @@ fn played_rows(history: &History) -> Vec<PlayedRow> {
 /// when a song joins it. Call after every change to the media state, off the
 /// main thread.
 pub fn sync(app: &AppHandle) {
-    // Continue Playing is part of the player: with the player off, nothing is noted.
-    let on = app.state::<SettingsState>().0.lock().map(|s| s.player_on).unwrap_or(false);
+    // Continue Playing is part of the player and the big screen: with both off,
+    // nothing is noted.
+    let on = app.state::<SettingsState>().0.lock().map(|s| s.player_on).unwrap_or(false)
+        || crate::overlays::stage_showing();
     let seen = app.state::<MediaState>().0.lock().ok().and_then(|state| {
         let session = state.current().filter(|_| on)?;
         let track = session.track.as_ref()?;

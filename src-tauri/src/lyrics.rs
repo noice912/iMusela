@@ -83,7 +83,9 @@ pub fn sync(app: &AppHandle) {
         // A paused player is not followed any more, but its song is still the song.
         .map(|state| (state.current().cloned(), state.is_active(time)))
         .unwrap_or_default();
-    let on = app.state::<SettingsState>().0.lock().map(|s| s.lyrics_on).unwrap_or(false);
+    // The big screen shows the lyrics too, even with their own window switched off.
+    let on = app.state::<SettingsState>().0.lock().map(|s| s.lyrics_on).unwrap_or(false)
+        || crate::overlays::stage_showing();
     // Switched off, the lyrics follow nothing: no asking, no clock.
     let followed = followed.filter(|_| on);
     let song = followed.as_ref().and_then(|s| s.track.as_ref()).and_then(Song::from_track);

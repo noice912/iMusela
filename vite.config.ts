@@ -16,6 +16,7 @@ export default defineConfig({
         player: resolve(import.meta.dirname, "src/player/index.html"),
         wallpaper: resolve(import.meta.dirname, "src/wallpaper/index.html"),
         welcome: resolve(import.meta.dirname, "src/welcome/index.html"),
+        stage: resolve(import.meta.dirname, "src/stage/index.html"),
       },
     },
   },

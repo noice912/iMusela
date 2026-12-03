@@ -131,3 +131,17 @@ fn wanted<'a>(displays: &'a [Display], settings: &Settings, active: bool) -> Vec
         Vec::new()
     }
 }
+
+/// The display the big screen fills: the first that is not the main one, or,
+/// with a single display, that one only when asked. `None` when switched off.
+pub fn stage_display(displays: &[Display], settings: &Settings, main: Option<&str>) -> Option<Display> {
+    if !settings.stage_on || displays.is_empty() {
+        return None;
+    }
+    let main = main.filter(|id| displays.iter().any(|d| d.id == *id)).unwrap_or(&displays[0].id);
+    displays
+        .iter()
+        .find(|d| d.id != main)
+        .or_else(|| displays.iter().find(|d| d.id == main).filter(|_| settings.stage_here))
+        .cloned()
+}

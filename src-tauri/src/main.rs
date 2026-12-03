@@ -7,6 +7,7 @@ mod lyrics;
 mod overlays;
 mod player;
 mod search;
+mod stage;
 mod tray;
 mod wallpaper;
 mod welcome;
@@ -63,6 +64,14 @@ pub enum Wake {
 pub struct Waker(pub Mutex<Sender<Wake>>);
 
 fn main() {
+    #[allow(unused_mut)]
+    let mut context = tauri::generate_context!();
+    // For testing beside an installed copy: another identifier gives the test
+    // copy its own settings folder and its own one-copy-at-a-time lock.
+    #[cfg(debug_assertions)]
+    if let Ok(id) = std::env::var("APP_TEST_ID") {
+        context.config_mut().identifier = id;
+    }
     let app = tauri::Builder::default()
         // A second launch does nothing visible.
         .plugin(tauri_plugin_single_instance::init(|_app, _args, _cwd| {}))
@@ -83,7 +92,9 @@ fn main() {
             welcome::welcome_state,
             welcome::welcome_startup,
             welcome::welcome_extension,
-            welcome::welcome_close
+            welcome::welcome_close,
+            stage::stage_close,
+            stage::stage_video
         ])
         .setup(|app| {
             let path = app.path().app_config_dir()?.join("settings.json");
@@ -132,7 +143,7 @@ fn main() {
             welcome::open_if_first_run(app.handle());
             Ok(())
         })
-        .build(tauri::generate_context!())
+        .build(context)
         .expect("failed to build the app");
 
     app.run(|app, event| match event {
