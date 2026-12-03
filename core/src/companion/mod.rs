@@ -8,6 +8,15 @@ use serde_json::{json, Value};
 use crate::media::{Session, SourceApp};
 use crate::open::encoded;
 
+#[cfg(windows)]
+pub mod windows;
+
+/// The name browsers know the host program by.
+pub const HOST_NAME: &str = "dev.appname.companion";
+
+/// The extension that may talk to the host; fixed by the key in its manifest.
+pub const EXTENSION_ID: &str = "mmceoimafpimmcdbhjllnkchpoojgggi";
+
 /// The largest message taken from the extension.
 pub const MOST_FRAME_BYTES: usize = 64 * 1024;
 
@@ -214,4 +223,16 @@ pub const ASK: &str = r#"{"type":"ask"}"#;
 /// The message that asks the extension to open the site's search for `words`.
 pub fn search_message(site: Site, words: &str) -> String {
     json!({ "type": "open", "site": site.key(), "url": site.search_url(words) }).to_string()
+}
+
+/// What tells a browser where the host program is and who may start it.
+pub fn host_manifest(host_path: &str) -> String {
+    json!({
+        "name": HOST_NAME,
+        "description": "Tells the App Name desktop app what a music tab is playing.",
+        "path": host_path,
+        "type": "stdio",
+        "allowed_origins": [format!("chrome-extension://{EXTENSION_ID}/")],
+    })
+    .to_string()
 }
