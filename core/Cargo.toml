@@ -23,4 +23,4 @@ windows = { version = "0.62", features = ["Foundation", "Media_Control", "Storag
 
 # Only the test player example needs these.
 [target.'cfg(windows)'.dev-dependencies]
-windows = { version = "0.62", features = ["Media", "Media_Core", "Media_Playback", "Storage"] }
+windows = { version = "0.62", features = ["Media", "Media_Core", "Media_Playback", "Storage", "Win32_Storage_Xps", "Win32_UI_HiDpi"] }

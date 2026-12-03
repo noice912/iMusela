@@ -123,3 +123,78 @@ pub fn typing(window: &WebviewWindow, on: bool) {
         let _ = window.set_focus();
     }
 }
+
+/// Finds where windows behind the desktop icons go. On Windows 11 24H2 and
+/// later the icons (`SHELLDLL_DefView`) and the wallpaper layer (`WorkerW`)
+/// are both inside `Progman`; earlier, the wallpaper layer is a top-level
+/// `WorkerW` behind the one holding the icons. Returns the parent and the
+/// sibling to go behind (`None`: on top of the parent's children).
+fn desktop_layer() -> Option<(HWND, Option<HWND>)> {
+    use windows::Win32::Foundation::{LPARAM, WPARAM};
+    use windows::Win32::UI::WindowsAndMessaging::{
+        FindWindowExW, FindWindowW, SendMessageTimeoutW, SMTO_NORMAL,
+    };
+    unsafe {
+        let progman = FindWindowW(w!("Progman"), None).ok()?;
+        // Asks Explorer for the wallpaper layer; what it does itself when the
+        // wallpaper slides from one picture to the next.
+        let mut ignored = 0usize;
+        SendMessageTimeoutW(progman, 0x052C, WPARAM(0xD), LPARAM(1), SMTO_NORMAL, 1000, Some(&mut ignored));
+        let icons = FindWindowExW(Some(progman), None, w!("SHELLDLL_DefView"), None).ok();
+        let worker = FindWindowExW(Some(progman), None, w!("WorkerW"), None).ok();
+        if let Some(icons) = icons {
+            let layer = if cfg!(debug_assertions) { std::env::var("APP_WALLPAPER_LAYER").ok() } else { None };
+            let into_worker = layer.as_deref() == Some("worker");
+            return match worker {
+                Some(worker) if into_worker => Some((worker, None)),
+                _ => Some((progman, Some(icons))),
+            };
+        }
+        // Before 24H2: the top-level WorkerW that does not hold the icons.
+        let mut after: Option<HWND> = None;
+        loop {
+            let next = FindWindowExW(None, after, w!("WorkerW"), None).ok()?;
+            if FindWindowExW(Some(next), None, w!("SHELLDLL_DefView"), None).is_err() {
+                return Some((next, None));
+            }
+            after = Some(next);
+        }
+    }
+}
+
+/// Puts the window behind the desktop icons, over `area` (screen pixels), and
+/// shows it without taking the keyboard. Nothing on disk changes: closing the
+/// window is all it takes to bring the user's own wallpaper back.
+pub fn behind_icons(window: &WebviewWindow, area: &app_core::displays::Display) -> tauri::Result<()> {
+    use windows::Win32::Foundation::POINT;
+    use windows::Win32::Graphics::Gdi::ScreenToClient;
+    use windows::Win32::UI::WindowsAndMessaging::{
+        SetParent, SetWindowPos, GWL_STYLE, HWND_TOP, SWP_FRAMECHANGED, SWP_NOACTIVATE,
+        SWP_SHOWWINDOW, WS_CHILD, WS_POPUP,
+    };
+    let hwnd = HWND(window.hwnd()?.0 as _);
+    let (parent, below) = desktop_layer().ok_or(tauri::Error::WindowNotFound)?;
+    unsafe {
+        let style = GetWindowLongPtrW(hwnd, GWL_EXSTYLE);
+        let style = (style | WS_EX_NOACTIVATE.0 as isize | WS_EX_TOOLWINDOW.0 as isize)
+            & !(WS_EX_APPWINDOW.0 as isize);
+        SetWindowLongPtrW(hwnd, GWL_EXSTYLE, style);
+        // A window with a parent must be a child window, not a pop-up: a
+        // pop-up keeps behaving as a window of its own and is not drawn there.
+        let style = GetWindowLongPtrW(hwnd, GWL_STYLE);
+        SetWindowLongPtrW(hwnd, GWL_STYLE, (style | WS_CHILD.0 as isize) & !(WS_POPUP.0 as isize));
+        SetParent(hwnd, Some(parent)).map_err(|_| tauri::Error::WindowNotFound)?;
+        let mut corner = POINT { x: area.x, y: area.y };
+        let _ = ScreenToClient(parent, &mut corner);
+        let _ = SetWindowPos(
+            hwnd,
+            Some(below.unwrap_or(HWND_TOP)),
+            corner.x,
+            corner.y,
+            area.width as i32,
+            area.height as i32,
+            SWP_NOACTIVATE | SWP_SHOWWINDOW | SWP_FRAMECHANGED,
+        );
+    }
+    Ok(())
+}

@@ -24,6 +24,7 @@ fn save_then_load_round_trips() {
         lyrics_display: Some("DISPLAY2".into()),
         player_on: false,
         companion_on: true,
+        wallpaper_on: true,
     };
     save(&path, &s).unwrap();
     assert_eq!(load(&path), s);

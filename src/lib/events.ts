@@ -255,3 +255,23 @@ export function playerTyping(on: boolean): Promise<void> {
 export function onPlayerHistory(handler: (songs: PlayedSong[]) => void): Promise<UnlistenFn> {
   return listen<PlayedSong[]>("player:history", (event) => handler(event.payload));
 }
+
+/** What a wallpaper window shows. */
+export interface WallpaperState {
+  /** The cover made tiny and soft, as a data: address; null without one. */
+  cover: string | null;
+  playing: boolean;
+  calm: boolean;
+  /** Debug builds only: one flat test colour. */
+  test: boolean;
+}
+
+/** What to show; asked once when a wallpaper window opens. */
+export function wallpaperState(): Promise<WallpaperState> {
+  return invoke<WallpaperState>("wallpaper_state");
+}
+
+/** The song, its playing or the calm mode changed. */
+export function onWallpaperState(handler: (state: WallpaperState) => void): Promise<UnlistenFn> {
+  return listen<WallpaperState>("wallpaper:state", (event) => handler(event.payload));
+}

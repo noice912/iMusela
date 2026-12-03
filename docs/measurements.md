@@ -596,3 +596,39 @@ No release-build measurement with a tab playing: the test that would have shown 
 - Continue Playing for a browser site: the history keeps the browser, not the site.
 - Uninstalling does not remove the two registry entries; switch the setting off first. Phase 8.
 - Publishing the extension needs the user's own store account.
+
+## 2026-12-02: Phase 7 (moving wallpaper)
+
+### Proof, part (a): a window behind the desktop icons
+
+The desktop on this build (Windows 11, build 26200) is layered the 24H2 way. Inside `Progman`, the icons (`SHELLDLL_DefView`) sit on top and the wallpaper layer (`WorkerW`) underneath. Another wallpaper program's window is already drawing inside `WorkerW` on this computer.
+
+The check never looks at the screen as a picture. It finds one point where no window stands in front of the desktop, and reads that single pixel with a test window of an odd colour (250, 0, 250) placed under it. A control (the same window as an ordinary one at the bottom of the pile) showed the colour every time, so the check works.
+
+| Where the test window went | Plain window | App's real window (WebView2) |
+|---|---|---|
+| In `Progman`, between the icons and `WorkerW` | not shown | not shown |
+| In `WorkerW`, on top of the other program's window | not shown | not shown |
+| In `Progman`, above the icons (test only) | not shown | not shown |
+
+In every case the window sat where intended, at full size and visible to Windows, and the page painted the colour. Nothing placed inside the desktop's layers reached the screen. The likely reason is the other wallpaper program, which draws the desktop itself. That was not tested by pausing it: it is the user's program.
+
+### Results (test build, stand-in player, only the wallpaper on)
+
+| | Memory | Processor | Graphics card | Processes |
+|---|---|---|---|---|
+| Smooth drift (60 moves a second) | 106.5 MB | 0.98% (31% of one core) | 1.52% | 8 |
+| Stepped drift (4 moves a second), kept | 109.2 MB | 0% | 0.05% | 8 |
+
+The soft cover is the cover at 24×24 pixels, blurred: under 8 KB, made once per song.
+
+### Still to do (needs a person)
+
+- **Pause the other wallpaper program, switch on "Moving wallpaper", play a song, and look at the desktop.** If the cover shows, behind the icons and dimmed, the feature works and can be switched on by default. If it does not, try the test build with `APP_WALLPAPER_LAYER=worker`.
+- With it showing: pause (it should fade out), play (fade in), a full-screen game (it should go), two displays.
+- The open decision on music videos (roadmap phase 7): Apple's moving artwork needs a paid developer key; the YouTube Music video would have to be mirrored from the tab.
+
+### Not covered
+
+- Whether the wallpaper and the other wallpaper program can share the desktop at all.
+- Moving artwork and music videos.

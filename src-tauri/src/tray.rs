@@ -27,6 +27,7 @@ const LYRICS_ID: &str = "lyrics";
 const LYRICS_DISPLAY_PREFIX: &str = "lyr:";
 const PLAYER_ID: &str = "player";
 const COMPANION_ID: &str = "companion";
+const WALLPAPER_ID: &str = "wallpaper";
 
 /// Adds the tray icon with the source chooser, the light, lyrics and icon switches and Quit.
 /// The tooltip is the product name from config. Needs `MediaState` and
@@ -60,6 +61,8 @@ pub fn install(app: &App) -> tauri::Result<()> {
                 change_settings(app, |s| s.icon_on = !s.icon_on);
             } else if id == PLAYER_ID {
                 change_settings(app, |s| s.player_on = !s.player_on);
+            } else if id == WALLPAPER_ID {
+                change_settings(app, |s| s.wallpaper_on = !s.wallpaper_on);
             } else if id == COMPANION_ID {
                 change_settings(app, |s| s.companion_on = !s.companion_on);
             } else if id == LYRICS_ID {
@@ -177,6 +180,15 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         None::<&str>,
     )?;
 
+    let wallpaper = CheckMenuItem::with_id(
+        app,
+        WALLPAPER_ID,
+        "Moving wallpaper",
+        true,
+        settings.wallpaper_on,
+        None::<&str>,
+    )?;
+
     // Needs the browser extension; off until asked for.
     let companion = CheckMenuItem::with_id(
         app,
@@ -192,7 +204,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         app,
         STEP_ASIDE_ID,
         "Step aside for full screen",
-        settings.light_on || settings.lyrics_on || settings.player_on,
+        settings.light_on || settings.lyrics_on || settings.player_on || settings.wallpaper_on,
         settings.hide_for_fullscreen,
         None::<&str>,
     )?;
@@ -202,7 +214,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     Menu::with_items(
         app,
         &[
-            &following, &listen_to, &light, lyrics, &player, &cover_icon, &companion, &step_aside, &separator,
+            &following, &listen_to, &light, lyrics, &player, &wallpaper, &cover_icon, &companion, &step_aside, &separator,
             &quit,
         ],
     )

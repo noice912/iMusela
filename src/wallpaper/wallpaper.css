@@ -1,0 +1,68 @@
+html,
+body {
+  margin: 0;
+  width: 100%;
+  height: 100%;
+  overflow: hidden;
+  background: transparent;
+}
+
+/* Faded in while the song plays, out while it is paused: what is underneath
+   is the user's own wallpaper, which is never touched. */
+#wallpaper {
+  position: fixed;
+  inset: 0;
+  opacity: 0;
+  transition: opacity 1.6s ease;
+}
+#wallpaper.shown {
+  opacity: 1;
+}
+
+/* A tiny picture stretched over the whole display is already soft; the
+   browser's smoothing does the rest. It is larger than the display so that
+   its slow drift never shows an edge. */
+#picture {
+  position: absolute;
+  inset: -12%;
+  background-size: cover;
+  background-position: center;
+  transform: translate3d(0, 0, 0) scale(1.05);
+  /* The drift is a few pixels a second, so four moves a second look smooth
+     and cost a fifteenth of redrawing the whole display sixty times. */
+  animation: drift 64s steps(128) infinite alternate;
+  animation-play-state: paused;
+  will-change: transform;
+}
+#wallpaper.moving #picture {
+  animation-play-state: running;
+}
+
+@keyframes drift {
+  0% {
+    transform: translate3d(-3%, -2%, 0) scale(1.05) rotate(-1deg);
+  }
+  50% {
+    transform: translate3d(2%, 3%, 0) scale(1.12) rotate(0.6deg);
+  }
+  100% {
+    transform: translate3d(3%, -2%, 0) scale(1.07) rotate(1.2deg);
+  }
+}
+
+/* Dimmed, so icons and the player stay easy to read. */
+#dim {
+  position: absolute;
+  inset: 0;
+  background: rgb(0 0 0 / 0.32);
+}
+
+#wallpaper.test #picture {
+  inset: 0;
+  animation: none;
+  transform: none;
+  background: rgb(250 0 250);
+}
+#wallpaper.test #dim {
+  display: none;
+}

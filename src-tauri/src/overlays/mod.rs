@@ -13,7 +13,7 @@ use tauri::{
     WebviewWindowBuilder,
 };
 
-use crate::{lyrics, now_ms, player, power_facts, MediaState, SettingsState};
+use crate::{lyrics, now_ms, player, power_facts, wallpaper, MediaState, SettingsState};
 
 #[cfg(windows)]
 mod windows;
@@ -28,6 +28,8 @@ struct Kind {
     one_short: bool,
     /// Whether the mouse can use it. The others let every click through.
     takes_clicks: bool,
+    /// Sits behind the desktop icons instead of over everything.
+    behind_icons: bool,
 }
 
 const LIGHT: Kind = Kind {
@@ -36,6 +38,7 @@ const LIGHT: Kind = Kind {
     label_prefix: "light-",
     one_short: true,
     takes_clicks: false,
+    behind_icons: false,
 };
 const LYRICS: Kind = Kind {
     name: "lyrics",
@@ -43,6 +46,7 @@ const LYRICS: Kind = Kind {
     label_prefix: "lyrics-",
     one_short: false,
     takes_clicks: false,
+    behind_icons: false,
 };
 const PLAYER: Kind = Kind {
     name: "player",
@@ -50,6 +54,15 @@ const PLAYER: Kind = Kind {
     label_prefix: "player-",
     one_short: false,
     takes_clicks: true,
+    behind_icons: false,
+};
+const WALLPAPER: Kind = Kind {
+    name: "wallpaper",
+    page: "wallpaper/index.html",
+    label_prefix: "wallpaper-",
+    one_short: false,
+    takes_clicks: false,
+    behind_icons: true,
 };
 
 /// The windows that are open right now.
@@ -67,6 +80,8 @@ struct Open {
     player: Vec<Display>,
     /// Whether the player's window was last made glass; `None` without a window.
     player_glass: Option<bool>,
+    /// The displays that have a wallpaper.
+    wallpapers: Vec<Display>,
 }
 
 /// Every connected display, in the system's order.
@@ -117,6 +132,13 @@ fn sync_now(app: &AppHandle) {
     let displays = showing(&connected, &power_facts(app), &settings);
     let lights = reconcile(&displays, &open.lights, &settings, active);
     apply(app, &LIGHT, lights, &mut open.lights);
+
+    // Behind the icons, on every display with nothing full screen in front:
+    // there it would only be drawn for nobody to see.
+    let wanted =
+        app_core::wallpaper::wallpaper_displays(&displays, &settings, wallpaper::has_cover(app), active);
+    let actions = reconcile_wanted(&wanted, &open.wallpapers);
+    apply(app, &WALLPAPER, actions, &mut open.wallpapers);
 
     let (has_lines, waiting) = lyrics::status(app);
     // An open window stays through the short wait for the next song's lyrics,
@@ -197,7 +219,12 @@ fn apply(app: &AppHandle, kind: &Kind, actions: Vec<WindowAction>, open: &mut Ve
             },
             WindowAction::Move(display) => {
                 if let Some(window) = app.get_webview_window(&label_for(kind, &display.id)) {
-                    if let Err(error) = place(&window, kind, &display) {
+                    let placed = if kind.behind_icons {
+                        behind_icons(&window, &display)
+                    } else {
+                        place(&window, kind, &display)
+                    };
+                    if let Err(error) = placed {
                         eprintln!("could not move the {} on {}: {error}", kind.name, display.id);
                     }
                 }
@@ -240,19 +267,27 @@ fn label_for(kind: &Kind, display_id: &str) -> String {
     format!("{}{safe}", kind.label_prefix)
 }
 
-/// A see-through, click-through, always-on-top window over `area`.
+/// A see-through, click-through window over `area`: on top of everything, or
+/// behind the desktop icons.
 fn open_window(app: &AppHandle, kind: &Kind, area: &Display) -> tauri::Result<()> {
     let window =
         WebviewWindowBuilder::new(app, label_for(kind, &area.id), WebviewUrl::App(kind.page.into()))
             .transparent(true)
             .decorations(false)
-            .always_on_top(true)
+            .always_on_top(!kind.behind_icons)
             .skip_taskbar(true)
             .shadow(false)
             .focused(false)
             .resizable(false)
             .visible(false)
             .build()?;
+    if kind.behind_icons {
+        if let Err(error) = behind_icons(&window, area) {
+            let _ = window.destroy();
+            return Err(error);
+        }
+        return Ok(());
+    }
     place(&window, kind, area)?;
     if !kind.takes_clicks {
         window.set_ignore_cursor_events(true)?;
@@ -274,6 +309,17 @@ fn show(window: &WebviewWindow) -> tauri::Result<()> {
 #[cfg(not(windows))]
 fn show(window: &WebviewWindow) -> tauri::Result<()> {
     window.show()
+}
+
+/// Puts the window behind the desktop icons, over `area`, and shows it.
+#[cfg(windows)]
+fn behind_icons(window: &WebviewWindow, area: &Display) -> tauri::Result<()> {
+    windows::behind_icons(window, area)
+}
+
+#[cfg(not(windows))]
+fn behind_icons(_window: &WebviewWindow, _area: &Display) -> tauri::Result<()> {
+    Err(tauri::Error::WindowNotFound)
 }
 
 /// Makes the window blur what is behind it, or stops it. True when it is glass now.
