@@ -7,6 +7,7 @@ pub mod lyrics;
 pub mod media;
 pub mod net;
 pub mod once;
+pub mod open;
 pub mod palette;
 pub mod picture;
 pub mod player;

@@ -1,4 +1,6 @@
-use app_core::catalog::{albums_from_json, arrange, bigger_cover, lead_artist, Album};
+use app_core::catalog::{
+    albums_from_json, arrange, bigger_cover, lead_artist, songs_from_json, Album, FoundSong,
+};
 
 const ART: &str = "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e8/43/5f/cover.jpg/100x100bb.jpg";
 
@@ -208,4 +210,68 @@ fn the_first_artist_of_a_credit_is_the_one_looked_up() {
     assert_eq!(lead_artist("Simon & Garfunkel"), "Simon & Garfunkel");
     assert_eq!(lead_artist("Florence + the Machine"), "Florence + the Machine");
     assert_eq!(lead_artist("  "), "");
+}
+
+// ---- Songs, for the search ----
+
+const PAGE: &str = "https://music.apple.com/us/album/one-more-time/697194953?i=697195462&uo=4";
+
+fn song_entry(title: &str, page: &str, art: &str) -> String {
+    format!(
+        r#"{{"wrapperType":"track","kind":"song","artistName":"Daft Punk","trackName":"{title}",
+            "collectionName":"Discovery","trackViewUrl":"{page}","artworkUrl100":"{art}"}}"#
+    )
+}
+
+#[test]
+fn a_song_is_read_with_its_names_page_and_cover() {
+    let found = songs_from_json(&answer(&[song_entry("One More Time", PAGE, ART)]));
+    assert_eq!(
+        found,
+        vec![FoundSong {
+            title: "One More Time".into(),
+            artist: "Daft Punk".into(),
+            album: "Discovery".into(),
+            page: PAGE.into(),
+            cover_url: ART.into(),
+        }]
+    );
+}
+
+#[test]
+fn a_song_whose_page_is_somewhere_else_is_dropped() {
+    let entries = [
+        song_entry("Elsewhere", "https://music.apple.com.evil.example/us/album/x/1?i=2", ART),
+        song_entry("Plain", "http://music.apple.com/us/album/x/1?i=2", ART),
+        song_entry("Script", "javascript:alert(1)", ART),
+        song_entry("Spaced", "https://music.apple.com/us/album/x y/1", ART),
+        song_entry("Good", PAGE, ART),
+    ];
+    let found = songs_from_json(&answer(&entries));
+    assert_eq!(found.iter().map(|song| song.title.as_str()).collect::<Vec<_>>(), vec!["Good"]);
+}
+
+#[test]
+fn a_cover_from_somewhere_else_is_left_out_but_the_song_stays() {
+    let found = songs_from_json(&answer(&[song_entry("One", PAGE, "https://example.com/a.jpg")]));
+    assert_eq!(found.len(), 1);
+    assert_eq!(found[0].cover_url, "");
+}
+
+#[test]
+fn at_most_ten_songs_are_taken_and_things_that_are_not_songs_are_skipped() {
+    let mut entries: Vec<String> =
+        (0..25).map(|n| song_entry(&format!("Song {n}"), PAGE, ART)).collect();
+    entries.insert(0, entry("Daft Punk", "Discovery", "2001"));
+    entries.insert(1, song_entry("", PAGE, ART));
+    let found = songs_from_json(&answer(&entries));
+    assert_eq!(found.len(), 10);
+    assert_eq!(found[0].title, "Song 0");
+}
+
+#[test]
+fn a_broken_answer_gives_no_songs() {
+    assert!(songs_from_json("").is_empty());
+    assert!(songs_from_json("{\"results\": 5}").is_empty());
+    assert!(songs_from_json("<html>").is_empty());
 }

@@ -26,6 +26,70 @@ pub struct Album {
     pub cover_url: String,
 }
 
+/// A song found by searching.
+#[derive(Clone, Debug, PartialEq, Serialize)]
+pub struct FoundSong {
+    pub title: String,
+    pub artist: String,
+    pub album: String,
+    /// The song's page in Apple Music.
+    pub page: String,
+    /// A small picture of the cover; empty when there is none to trust.
+    pub cover_url: String,
+}
+
+/// The most songs taken from one answer.
+pub const MOST_SONGS: usize = 10;
+
+/// The songs in a catalogue answer, in the order they came.
+pub fn songs_from_json(body: &str) -> Vec<FoundSong> {
+    let Ok(answer) = serde_json::from_str::<Value>(body) else {
+        return Vec::new();
+    };
+    let Some(results) = answer.get("results").and_then(Value::as_array) else {
+        return Vec::new();
+    };
+    let mut songs = Vec::new();
+    for entry in results {
+        let text = |name: &str| entry.get(name).and_then(Value::as_str).unwrap_or("").trim();
+        let short = |name: &str| text(name).chars().take(MOST_TITLE_CHARS).collect::<String>();
+        let page = text("trackViewUrl");
+        if text("kind") != "song" || text("trackName").is_empty() || !is_apple_music_page(page) {
+            continue;
+        }
+        let cover = text("artworkUrl100");
+        songs.push(FoundSong {
+            title: short("trackName"),
+            artist: short("artistName"),
+            album: short("collectionName"),
+            page: page.to_string(),
+            cover_url: if is_apple_picture(cover) { cover.to_string() } else { String::new() },
+        });
+        if songs.len() == MOST_SONGS {
+            break;
+        }
+    }
+    songs
+}
+
+/// Whether `url` is a secure address of a page in Apple Music, made of plain
+/// characters only. Such an address is later handed to the Apple Music app, so
+/// an answer must not be able to put anything else there.
+pub fn is_apple_music_page(url: &str) -> bool {
+    let Some(rest) = url.strip_prefix("https://music.apple.com/") else {
+        return false;
+    };
+    url.len() <= MOST_PAGE_CHARS && !rest.is_empty() && rest.chars().all(is_plain_in_a_page)
+}
+
+/// The longest a page's address may be.
+const MOST_PAGE_CHARS: usize = 500;
+
+/// The characters an Apple Music page's address is made of, after the host.
+pub(crate) fn is_plain_in_a_page(c: char) -> bool {
+    c.is_ascii_alphanumeric() || "-._~/?&=%+,!".contains(c)
+}
+
 /// Somewhere albums and their covers come from.
 pub trait Catalog {
     /// The artist's albums, or an empty list when none are known.
