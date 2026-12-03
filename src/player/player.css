@@ -23,9 +23,10 @@ body {
     sans-serif;
   box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
 }
-/* Without real glass (Windows refused, or calm mode): see-through paint. */
+/* Without real glass (Windows refused, or calm mode): paint, nearly solid, so
+   what is behind does not show through the words. */
 #player.painted {
-  background: rgb(22 22 27 / 0.86);
+  background: rgb(22 22 27 / 0.94);
 }
 
 button {

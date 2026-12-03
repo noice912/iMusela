@@ -72,11 +72,32 @@ pub fn lyrics_display(
     if !(settings.lyrics_on && has_lyrics && active) {
         return None;
     }
+    chosen_display(displays, settings, main)
+}
+
+/// The display the user chose for the lyrics, else the main one, else the first.
+fn chosen_display(displays: &[Display], settings: &Settings, main: Option<&str>) -> Option<Display> {
     let by_id = |id: Option<&str>| id.and_then(|id| displays.iter().find(|d| d.id == id));
     by_id(settings.lyrics_display.as_deref())
         .or_else(|| by_id(main))
         .or_else(|| displays.first())
         .cloned()
+}
+
+/// The display that shows the player, if any does: where the lyrics go,
+/// whether or not they are switched on. None when the player is switched off,
+/// when there is no song or when nothing plays.
+pub fn player_display(
+    displays: &[Display],
+    settings: &Settings,
+    main: Option<&str>,
+    has_song: bool,
+    active: bool,
+) -> Option<Display> {
+    if !(settings.player_on && has_song && active) {
+        return None;
+    }
+    chosen_display(displays, settings, main)
 }
 
 /// Where the lyrics window goes: the lower right of `free`, the part of a

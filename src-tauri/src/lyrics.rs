@@ -177,6 +177,6 @@ impl LyricsSource for FileSource {
 
 /// The time of day in milliseconds since 1970, the count players stamp their
 /// reports with.
-fn wall_ms() -> u64 {
+pub(crate) fn wall_ms() -> u64 {
     SystemTime::now().duration_since(UNIX_EPOCH).map_or(0, |since| since.as_millis() as u64)
 }

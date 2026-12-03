@@ -25,6 +25,7 @@ const STEP_ASIDE_ID: &str = "step-aside";
 const COVER_ICON_ID: &str = "cover-icon";
 const LYRICS_ID: &str = "lyrics";
 const LYRICS_DISPLAY_PREFIX: &str = "lyr:";
+const PLAYER_ID: &str = "player";
 
 /// Adds the tray icon with the source chooser, the light, lyrics and icon switches and Quit.
 /// The tooltip is the product name from config. Needs `MediaState` and
@@ -56,6 +57,8 @@ pub fn install(app: &App) -> tauri::Result<()> {
                 change_settings(app, |s| s.hide_for_fullscreen = !s.hide_for_fullscreen);
             } else if id == COVER_ICON_ID {
                 change_settings(app, |s| s.icon_on = !s.icon_on);
+            } else if id == PLAYER_ID {
+                change_settings(app, |s| s.player_on = !s.player_on);
             } else if id == LYRICS_ID {
                 change_settings(app, |s| s.lyrics_on = !s.lyrics_on);
             } else if let Some(display) = id.strip_prefix(LYRICS_DISPLAY_PREFIX) {
@@ -95,7 +98,7 @@ pub fn session_labels(state: &State) -> Vec<(String, String)> {
 }
 
 /// The user picked a source (`None` is Automatic).
-fn choose_source(app: &AppHandle, choice: Option<String>) {
+pub(crate) fn choose_source(app: &AppHandle, choice: Option<String>) {
     if let Ok(mut state) = app.state::<MediaState>().0.lock() {
         state.set_user_choice(choice.clone(), now_ms(app));
     }
@@ -104,7 +107,7 @@ fn choose_source(app: &AppHandle, choice: Option<String>) {
 
 /// Applies a change to the settings, saves them, and brings the lights, the
 /// menu and the listening in line. That happens even if saving fails.
-fn change_settings(app: &AppHandle, change: impl FnOnce(&mut Settings)) {
+pub(crate) fn change_settings(app: &AppHandle, change: impl FnOnce(&mut Settings)) {
     let snapshot = app.state::<SettingsState>().0.lock().ok().map(|mut current| {
         change(&mut current);
         current.clone()
@@ -162,12 +165,21 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         None::<&str>,
     )?;
 
-    // The light and the lyrics both step aside.
+    let player = CheckMenuItem::with_id(
+        app,
+        PLAYER_ID,
+        "Player on the desktop",
+        true,
+        settings.player_on,
+        None::<&str>,
+    )?;
+
+    // The light, the lyrics and the player all step aside.
     let step_aside = CheckMenuItem::with_id(
         app,
         STEP_ASIDE_ID,
         "Step aside for full screen",
-        settings.light_on || settings.lyrics_on,
+        settings.light_on || settings.lyrics_on || settings.player_on,
         settings.hide_for_fullscreen,
         None::<&str>,
     )?;
@@ -176,7 +188,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let quit = MenuItem::with_id(app, QUIT_ID, "Quit", true, None::<&str>)?;
     Menu::with_items(
         app,
-        &[&following, &listen_to, &light, lyrics, &cover_icon, &step_aside, &separator, &quit],
+        &[&following, &listen_to, &light, lyrics, &player, &cover_icon, &step_aside, &separator, &quit],
     )
 }
 
@@ -287,7 +299,7 @@ fn following_text(state: &State) -> String {
     }
 }
 
-fn session_label(session: &Session) -> String {
+pub(crate) fn session_label(session: &Session) -> String {
     let name = app_name(&session.app);
     match session.track.as_ref().map(|t| t.title.as_str()) {
         Some(title) if !title.is_empty() => format!("{name} - {title}"),
@@ -295,7 +307,7 @@ fn session_label(session: &Session) -> String {
     }
 }
 
-fn app_name(app: &SourceApp) -> String {
+pub(crate) fn app_name(app: &SourceApp) -> String {
     match app {
         SourceApp::AppleMusic => "Apple Music".to_string(),
         SourceApp::Spotify => "Spotify".to_string(),

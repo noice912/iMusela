@@ -4,6 +4,7 @@ mod feed;
 mod icon;
 mod lyrics;
 mod overlays;
+mod player;
 mod tray;
 
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
@@ -59,7 +60,15 @@ fn main() {
     let app = tauri::Builder::default()
         // A second launch does nothing visible.
         .plugin(tauri_plugin_single_instance::init(|_app, _args, _cwd| {}))
-        .invoke_handler(tauri::generate_handler![feed::light_state, lyrics::lyrics_state])
+        .invoke_handler(tauri::generate_handler![
+            feed::light_state,
+            lyrics::lyrics_state,
+            player::player_state,
+            player::player_command,
+            player::player_shape,
+            player::player_source,
+            player::player_setting
+        ])
         .setup(|app| {
             let path = app.path().app_config_dir()?.join("settings.json");
             let settings = settings::load(&path);
@@ -70,6 +79,7 @@ fn main() {
             app.manage(overlays::Overlays::default());
             app.manage(icon::Icon::default());
             app.manage(lyrics::Lyrics::default());
+            app.manage(player::Player::default());
             app.manage(feed::Feed::new(Box::new(WindowsAudioTap::new())));
             tray::install(app)?;
 
@@ -162,6 +172,7 @@ fn follow(app: AppHandle, wakes: Receiver<Wake>) {
         feed::sync(&app);
         icon::sync(&app);
         lyrics::sync(&app);
+        player::sync(&app);
         // Every wake re-checks the windows, so a display plugged in or removed
         // is picked up without a timer of our own.
         overlays::sync(&app);

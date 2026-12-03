@@ -1,10 +1,11 @@
-//! Opens, moves and closes the light windows and the lyrics window so they
-//! match what `app_core::displays` says should exist.
+//! Opens, moves and closes the light windows, the lyrics window and the player
+//! so they match what `app_core::displays` says should exist.
 
 use std::sync::Mutex;
 
 use app_core::displays::{
-    lyrics_display, lyrics_region, reconcile, reconcile_wanted, Display, WindowAction,
+    lyrics_display, lyrics_region, player_display, reconcile, reconcile_wanted, Display,
+    WindowAction,
 };
 use app_core::power::showing;
 use tauri::{
@@ -12,7 +13,7 @@ use tauri::{
     WebviewWindowBuilder,
 };
 
-use crate::{lyrics, now_ms, power_facts, MediaState, SettingsState};
+use crate::{lyrics, now_ms, player, power_facts, MediaState, SettingsState};
 
 #[cfg(windows)]
 mod windows;
@@ -25,12 +26,31 @@ struct Kind {
     /// Stop one pixel short of the bottom. A window that covers a whole
     /// display would otherwise be treated by Windows as a full-screen app.
     one_short: bool,
+    /// Whether the mouse can use it. The others let every click through.
+    takes_clicks: bool,
 }
 
-const LIGHT: Kind =
-    Kind { name: "light", page: "light/index.html", label_prefix: "light-", one_short: true };
-const LYRICS: Kind =
-    Kind { name: "lyrics", page: "lyrics/index.html", label_prefix: "lyrics-", one_short: false };
+const LIGHT: Kind = Kind {
+    name: "light",
+    page: "light/index.html",
+    label_prefix: "light-",
+    one_short: true,
+    takes_clicks: false,
+};
+const LYRICS: Kind = Kind {
+    name: "lyrics",
+    page: "lyrics/index.html",
+    label_prefix: "lyrics-",
+    one_short: false,
+    takes_clicks: false,
+};
+const PLAYER: Kind = Kind {
+    name: "player",
+    page: "player/index.html",
+    label_prefix: "player-",
+    one_short: false,
+    takes_clicks: true,
+};
 
 /// The windows that are open right now.
 #[derive(Default)]
@@ -43,6 +63,10 @@ struct Open {
     lights: Vec<Display>,
     /// The part of a display the lyrics window covers; one at most.
     lyrics: Vec<Display>,
+    /// The part of a display the player covers; one at most.
+    player: Vec<Display>,
+    /// Whether the player's window was last made glass; `None` without a window.
+    player_glass: Option<bool>,
 }
 
 /// Every connected display, in the system's order.
@@ -72,12 +96,12 @@ pub fn sync(app: &AppHandle) {
 }
 
 fn sync_now(app: &AppHandle) {
-    let active = app
+    let (active, has_song) = app
         .state::<MediaState>()
         .0
         .lock()
-        .map(|state| state.is_active(now_ms(app)))
-        .unwrap_or(false);
+        .map(|state| (state.is_active(now_ms(app)), state.current().is_some()))
+        .unwrap_or_default();
     let Ok(settings) = app.state::<SettingsState>().0.lock().map(|s| s.clone()) else {
         return;
     };
@@ -107,6 +131,35 @@ fn sync_now(app: &AppHandle) {
             .collect();
     let lyrics = reconcile_wanted(&wanted, &open.lyrics);
     apply(app, &LYRICS, lyrics, &mut open.lyrics);
+
+    // The player sits on the lyrics' display, in the shape its page asked for.
+    let wanted: Vec<Display> =
+        player_display(&connected, &settings, main.as_deref(), has_song, active)
+            .filter(|chosen| displays.iter().any(|display| display.id == chosen.id))
+            .map(|chosen| app_core::player::place(player::shape(app), &free_part(app, chosen)))
+            .into_iter()
+            .collect();
+    let actions = reconcile_wanted(&wanted, &open.player);
+    apply(app, &PLAYER, actions, &mut open.player);
+    dress_player(app, &settings, &mut open);
+}
+
+/// Makes the player's window glass, or plain in calm, and tells the page which.
+fn dress_player(app: &AppHandle, settings: &app_core::settings::Settings, open: &mut Open) {
+    let Some(window) =
+        open.player.first().and_then(|at| app.get_webview_window(&label_for(&PLAYER, &at.id)))
+    else {
+        // No window: the next one starts at rest and is dressed afresh.
+        if open.player_glass.take().is_some() {
+            player::rest(app);
+        }
+        return;
+    };
+    let wanted = player::wants_glass(app, settings);
+    if open.player_glass != Some(wanted) {
+        open.player_glass = Some(wanted);
+        player::set_glass(app, glass(&window, wanted));
+    }
 }
 
 /// Opens, moves and closes windows of one kind, and keeps `open` in step.
@@ -178,7 +231,9 @@ fn open_window(app: &AppHandle, kind: &Kind, area: &Display) -> tauri::Result<()
             .visible(false)
             .build()?;
     place(&window, kind, area)?;
-    window.set_ignore_cursor_events(true)?;
+    if !kind.takes_clicks {
+        window.set_ignore_cursor_events(true)?;
+    }
     show(&window)
 }
 
@@ -196,4 +251,15 @@ fn show(window: &WebviewWindow) -> tauri::Result<()> {
 #[cfg(not(windows))]
 fn show(window: &WebviewWindow) -> tauri::Result<()> {
     window.show()
+}
+
+/// Makes the window blur what is behind it, or stops it. True when it is glass now.
+#[cfg(windows)]
+fn glass(window: &WebviewWindow, on: bool) -> bool {
+    windows::glass(window, on)
+}
+
+#[cfg(not(windows))]
+fn glass(_window: &WebviewWindow, _on: bool) -> bool {
+    false
 }

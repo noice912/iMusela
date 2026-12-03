@@ -1,0 +1,511 @@
+//! The desktop player: tells its page about the song, where it is, the
+//! artist's albums, the switches and the sources, and passes on what the page
+//! asks for. The names and shapes must match `src/lib/events.ts`.
+
+use std::collections::HashMap;
+use std::sync::atomic::{AtomicBool, AtomicU8, Ordering};
+use std::sync::{Arc, Mutex, OnceLock};
+use std::time::Duration;
+
+use app_core::{
+    catalog::{arrange, bigger_cover, itunes::Itunes, lead_artist, Album, Catalog},
+    lyrics::clock::PlayClock,
+    media::{windows::WindowsMediaControl, Command, MediaControl, Session},
+    once::{AskOnce, Want},
+    picture::data_url,
+    player::Shape,
+    power::is_calm,
+    settings::Settings,
+    state::State,
+};
+use serde::Serialize;
+use tauri::{AppHandle, Emitter, Manager};
+
+use crate::{lyrics::wall_ms, now_ms, overlays, power_facts, tray, MediaState, SettingsState, Wake, Waker};
+
+const SONG_EVENT: &str = "player:song";
+const CLOCK_EVENT: &str = "player:clock";
+const ALBUMS_EVENT: &str = "player:albums";
+const SETTINGS_EVENT: &str = "player:settings";
+const SOURCES_EVENT: &str = "player:sources";
+
+/// How long an artist must stay before their albums are asked for, so that
+/// skipping through songs does not ask about every one of them.
+const SETTLE: Duration = Duration::from_millis(400);
+/// The most covers in the cover flow, and how many pixels wide each is asked for.
+const MOST_COVERS: usize = 9;
+const COVER_PIXELS: u32 = 300;
+
+type Source = Arc<dyn Catalog + Send + Sync>;
+
+#[derive(Default)]
+pub struct Player {
+    now: Mutex<Now>,
+    /// Made the first time albums are asked for, so an idle app holds nothing.
+    catalog: OnceLock<Source>,
+    /// The shape of the window, as a `Shape`. Kept apart from the lock so the
+    /// main thread can read it without waiting.
+    shape: AtomicU8,
+    /// Whether the window is real glass right now; set where the window is made.
+    glass: AtomicBool,
+}
+
+#[derive(Default)]
+struct Now {
+    /// What the page was last told, to tell it only of changes.
+    song: Option<SongKey>,
+    settings: Option<LookState>,
+    sources: Option<SourcesState>,
+    clock: PlayClock,
+    /// The artist's albums, asked for once per artist.
+    albums: AskOnce<String, Vec<Album>>,
+    /// The ticket of that asking.
+    ticket: u64,
+    /// The asking and the album the covers were last fetched for.
+    fetched_for: Option<(u64, String)>,
+    /// Covers already fetched, by their address, as pictures for the page.
+    /// Held in memory only, and only for the artist being played.
+    covers: HashMap<String, String>,
+}
+
+/// What makes a song the same song to the page; the cover is told apart by its size.
+#[derive(Clone, PartialEq)]
+struct SongKey {
+    title: String,
+    artist: String,
+    album: String,
+    length_ms: Option<u64>,
+    cover_bytes: usize,
+}
+
+#[derive(Clone, Serialize)]
+pub struct SongState {
+    title: String,
+    artist: String,
+    album: String,
+    length_ms: Option<u64>,
+    cover: Option<String>,
+}
+
+#[derive(Clone, Default, Serialize)]
+pub struct ClockState {
+    position_ms: u64,
+    playing: bool,
+}
+
+#[derive(Clone, Serialize)]
+struct AlbumState {
+    title: String,
+    year: Option<u16>,
+    cover: String,
+}
+
+#[derive(Clone, Default, Serialize)]
+pub struct AlbumsState {
+    albums: Vec<AlbumState>,
+    current: Option<usize>,
+}
+
+/// The switches the page shows, and whether its window is real glass.
+#[derive(Clone, PartialEq, Serialize)]
+pub struct LookState {
+    light: bool,
+    lyrics: bool,
+    icon: bool,
+    fullscreen: bool,
+    glass: bool,
+}
+
+#[derive(Clone, PartialEq, Serialize)]
+struct SourceState {
+    id: String,
+    name: String,
+    chosen: bool,
+}
+
+#[derive(Clone, Default, PartialEq, Serialize)]
+pub struct SourcesState {
+    sources: Vec<SourceState>,
+    automatic: bool,
+    following: String,
+}
+
+#[derive(Clone, Serialize)]
+pub struct PlayerState {
+    song: Option<SongState>,
+    clock: ClockState,
+    albums: AlbumsState,
+    settings: LookState,
+    sources: SourcesState,
+    shape: &'static str,
+}
+
+fn shape_from(number: u8) -> Shape {
+    match number {
+        1 => Shape::Bar,
+        2 => Shape::Card,
+        _ => Shape::Handle,
+    }
+}
+
+fn shape_name(shape: Shape) -> &'static str {
+    match shape {
+        Shape::Handle => "handle",
+        Shape::Bar => "bar",
+        Shape::Card => "card",
+    }
+}
+
+/// The shape the window should have.
+pub fn shape(app: &AppHandle) -> Shape {
+    shape_from(app.state::<Player>().shape.load(Ordering::Relaxed))
+}
+
+/// The window was closed: the next one starts at rest.
+pub fn rest(app: &AppHandle) {
+    app.state::<Player>().shape.store(0, Ordering::Relaxed);
+}
+
+/// Called where the window is made, when it became or stopped being real glass.
+pub fn set_glass(app: &AppHandle, glass: bool) {
+    if app.state::<Player>().glass.swap(glass, Ordering::Relaxed) != glass {
+        // The page paints its own background when the glass is not there.
+        if let Ok(waker) = app.state::<Waker>().0.lock() {
+            let _ = waker.send(Wake::Look);
+        }
+    }
+}
+
+/// Whether the window should be glass: not in calm, where blur is left out.
+pub fn wants_glass(app: &AppHandle, settings: &Settings) -> bool {
+    !is_calm(&power_facts(app), settings)
+}
+
+fn song_key(session: &Session) -> Option<SongKey> {
+    let track = session.track.as_ref()?;
+    Some(SongKey {
+        title: track.title.clone(),
+        artist: track.artist.clone(),
+        album: track.album.clone(),
+        length_ms: track.duration_ms.filter(|length| *length > 0),
+        cover_bytes: track.artwork.as_ref().map_or(0, Vec::len),
+    })
+}
+
+fn song_state(session: &Session) -> Option<SongState> {
+    let key = song_key(session)?;
+    let cover = session.track.as_ref().and_then(|track| track.artwork.as_deref());
+    Some(SongState {
+        title: key.title,
+        artist: key.artist,
+        album: key.album,
+        length_ms: key.length_ms,
+        cover: cover.filter(|bytes| !bytes.is_empty()).map(data_url),
+    })
+}
+
+fn settings_state(settings: &Settings, glass: bool) -> LookState {
+    LookState {
+        light: settings.light_on,
+        lyrics: settings.lyrics_on,
+        icon: settings.icon_on,
+        fullscreen: settings.hide_for_fullscreen,
+        glass,
+    }
+}
+
+fn sources_state(state: &State) -> SourcesState {
+    let choice = state.user_choice();
+    SourcesState {
+        sources: state
+            .sessions()
+            .iter()
+            .map(|session| SourceState {
+                id: session.id.clone(),
+                name: tray::session_label(session),
+                chosen: choice == Some(session.id.as_str()),
+            })
+            .collect(),
+        automatic: choice.is_none(),
+        following: state.current().map(|session| tray::app_name(&session.app)).unwrap_or_default(),
+    }
+}
+
+/// The covers for the page: the albums around `album` whose pictures are here.
+fn albums_state(now: &Now, album: &str) -> AlbumsState {
+    let (shown, current) = arrange(now.albums.value().clone(), album, MOST_COVERS);
+    let mut state = AlbumsState::default();
+    for (index, album) in shown.into_iter().enumerate() {
+        if let Some(cover) = now.covers.get(&album.cover_url) {
+            if current == Some(index) {
+                state.current = Some(state.albums.len());
+            }
+            state.albums.push(AlbumState { title: album.title, year: album.year, cover: cover.clone() });
+        }
+    }
+    state
+}
+
+/// The song the player shows, if any: the current one while the player is on.
+fn shown_session(app: &AppHandle, settings: &Settings) -> (Option<Session>, bool, SourcesState) {
+    let time = now_ms(app);
+    app.state::<MediaState>()
+        .0
+        .lock()
+        .map(|state| {
+            let session = state.current().cloned().filter(|_| settings.player_on);
+            (session, state.is_active(time), sources_state(&state))
+        })
+        .unwrap_or_default()
+}
+
+/// Asked by the player page once, as it opens. Answered off the main thread,
+/// which must never wait for a lock.
+#[tauri::command(async)]
+pub fn player_state(app: AppHandle, player: tauri::State<'_, Player>) -> PlayerState {
+    let settings = app.state::<SettingsState>().0.lock().map(|s| s.clone()).unwrap_or_default();
+    let (session, _, sources) = shown_session(&app, &settings);
+    let now = player.now.lock().unwrap_or_else(|e| e.into_inner());
+    let album = session.as_ref().and_then(|s| s.track.as_ref()).map_or("", |t| t.album.as_str());
+    PlayerState {
+        song: session.as_ref().and_then(song_state),
+        clock: ClockState {
+            position_ms: now.clock.position(now_ms(&app)),
+            playing: now.clock.playing(),
+        },
+        albums: albums_state(&now, album),
+        settings: settings_state(&settings, player.glass.load(Ordering::Relaxed)),
+        sources,
+        shape: shape_name(shape(&app)),
+    }
+}
+
+/// A button of the followed player was pressed. A press that cannot be passed
+/// on (the player has just closed, say) does nothing.
+#[tauri::command(async)]
+pub fn player_command(app: AppHandle, name: String, position_ms: Option<u64>) {
+    let Some(command) = Command::named(&name, position_ms) else {
+        return;
+    };
+    let id = app
+        .state::<MediaState>()
+        .0
+        .lock()
+        .ok()
+        .and_then(|state| state.current().map(|session| session.id.clone()));
+    let Some(id) = id else {
+        return;
+    };
+    // Asking waits for the system's answer; a thread of its own keeps that
+    // away from everything else.
+    std::thread::spawn(move || {
+        if let Err(error) = WindowsMediaControl.send(&id, command) {
+            eprintln!("could not press {name}: {error}");
+        }
+    });
+}
+
+/// The page asks for the window to become this shape.
+#[tauri::command(async)]
+pub fn player_shape(app: AppHandle, shape: String) {
+    let number = match shape.as_str() {
+        "bar" => 1,
+        "card" => 2,
+        _ => 0,
+    };
+    app.state::<Player>().shape.store(number, Ordering::Relaxed);
+    overlays::sync(&app);
+}
+
+/// Follows this source; none lets the app pick. A source that is not there is ignored.
+#[tauri::command(async)]
+pub fn player_source(app: AppHandle, id: Option<String>) {
+    let known = app.state::<MediaState>().0.lock().map_or(false, |state| match &id {
+        Some(id) => state.sessions().iter().any(|session| &session.id == id),
+        None => true,
+    });
+    if known {
+        tray::choose_source(&app, id);
+    }
+}
+
+/// One of the page's switches was flipped.
+#[tauri::command(async)]
+pub fn player_setting(app: AppHandle, name: String, on: bool) {
+    tray::change_settings(&app, |settings| match name.as_str() {
+        "light" => settings.light_on = on,
+        "lyrics" => settings.lyrics_on = on,
+        "icon" => settings.icon_on = on,
+        "fullscreen" => settings.hide_for_fullscreen = on,
+        _ => {}
+    });
+}
+
+/// Brings what the player page shows in line with the state and the settings.
+/// Call after every change to either, off the main thread.
+pub fn sync(app: &AppHandle) {
+    let time = now_ms(app);
+    let settings = app.state::<SettingsState>().0.lock().map(|s| s.clone()).unwrap_or_default();
+    let (session, active, sources) = shown_session(app, &settings);
+    let key = session.as_ref().and_then(song_key);
+    let artist = key.as_ref().map(|key| lead_artist(&key.artist)).filter(|artist| !artist.is_empty());
+    let album = key.as_ref().map(|key| key.album.clone()).unwrap_or_default();
+    let player = app.state::<Player>();
+    let look = settings_state(&settings, player.glass.load(Ordering::Relaxed));
+
+    // Decide under the lock, tell the page after it.
+    let mut tell_song = None;
+    let mut tell_clock = None;
+    let mut tell_albums = None;
+    let mut tell_look = None;
+    let mut tell_sources = None;
+    let mut ask = None;
+    let mut fetch = None;
+    {
+        let mut now = player.now.lock().unwrap_or_else(|e| e.into_inner());
+        if now.song != key {
+            now.song = key;
+            tell_song = Some(session.as_ref().and_then(song_state));
+        }
+        if now.clock.observe(session.as_ref(), time, wall_ms()) {
+            tell_clock = Some(ClockState {
+                position_ms: now.clock.position(time),
+                playing: now.clock.playing(),
+            });
+        }
+        if now.settings.as_ref() != Some(&look) {
+            now.settings = Some(look.clone());
+            tell_look = Some(look);
+        }
+        if now.sources.as_ref() != Some(&sources) {
+            now.sources = Some(sources.clone());
+            tell_sources = Some(sources);
+        }
+
+        // An artist is not asked about while nothing plays. Albums already
+        // held stay through a pause, so resuming does not ask again.
+        let wanted = artist.clone().filter(|artist| active || now.albums.key() == Some(artist));
+        match now.albums.want(wanted) {
+            Want::Same => {}
+            want => {
+                now.covers.clear();
+                now.fetched_for = None;
+                tell_albums = Some(AlbumsState::default());
+                // No ticket: covers still on their way for the last artist are dropped.
+                now.ticket = 0;
+                if let (Want::Ask(ticket), Some(artist)) = (want, artist) {
+                    now.ticket = ticket;
+                    ask = Some((artist, ticket));
+                }
+            }
+        }
+        // Once the albums are known, the covers around the song's album are
+        // fetched: once per album.
+        if !now.albums.waiting() && !now.albums.value().is_empty() {
+            let wanted = (now.ticket, album.clone());
+            if now.fetched_for.as_ref() != Some(&wanted) {
+                let (shown, _) = arrange(now.albums.value().clone(), &album, MOST_COVERS);
+                let missing: Vec<String> = shown
+                    .into_iter()
+                    .map(|album| album.cover_url)
+                    .filter(|url| !now.covers.contains_key(url))
+                    .collect();
+                now.fetched_for = Some(wanted.clone());
+                if missing.is_empty() {
+                    tell_albums = Some(albums_state(&now, &album));
+                } else {
+                    fetch = Some((wanted, missing));
+                }
+            }
+        }
+    }
+
+    if let Some(song) = tell_song {
+        let _ = app.emit(SONG_EVENT, song);
+    }
+    if let Some(clock) = tell_clock {
+        let _ = app.emit(CLOCK_EVENT, clock);
+    }
+    if let Some(look) = tell_look {
+        let _ = app.emit(SETTINGS_EVENT, look);
+    }
+    if let Some(sources) = tell_sources {
+        let _ = app.emit(SOURCES_EVENT, sources);
+    }
+    if let Some(albums) = tell_albums {
+        let _ = app.emit(ALBUMS_EVENT, albums);
+    }
+    if let Some((artist, ticket)) = ask {
+        ask_albums(app, artist, ticket);
+    }
+    if let Some((wanted, missing)) = fetch {
+        fetch_covers(app, wanted, missing);
+    }
+}
+
+fn catalog(player: &Player) -> Source {
+    player.catalog.get_or_init(|| Arc::new(Itunes::new())).clone()
+}
+
+/// Asks for the artist's albums on a thread of its own and hands the answer
+/// in, unless the artist has changed by then.
+fn ask_albums(app: &AppHandle, artist: String, ticket: u64) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(SETTLE);
+        let player = app.state::<Player>();
+        let still_wanted =
+            player.now.lock().map(|now| now.albums.still_wanted(ticket)).unwrap_or(false);
+        if !still_wanted {
+            return;
+        }
+        let albums = catalog(&player).albums(&artist).unwrap_or_else(|error| {
+            eprintln!("could not get the albums: {error}");
+            Vec::new()
+        });
+        #[cfg(debug_assertions)]
+        eprintln!("albums: {} found", albums.len());
+        let kept =
+            player.now.lock().map(|mut now| now.albums.answer(ticket, albums)).unwrap_or(false);
+        // The covers are fetched from the thread that keeps everything in line.
+        if kept {
+            if let Ok(waker) = app.state::<Waker>().0.lock() {
+                let _ = waker.send(Wake::Look);
+            }
+        }
+    });
+}
+
+/// Fetches the covers at `missing` on a thread of its own, keeps them unless
+/// the artist has changed by then, and shows them unless the album has.
+fn fetch_covers(app: &AppHandle, wanted: (u64, String), missing: Vec<String>) {
+    let app = app.clone();
+    std::thread::spawn(move || {
+        let player = app.state::<Player>();
+        let catalog = catalog(&player);
+        let mut fetched = Vec::new();
+        for url in missing {
+            let same_artist = player.now.lock().map(|now| now.ticket == wanted.0).unwrap_or(false);
+            if !same_artist {
+                return;
+            }
+            match catalog.cover(&bigger_cover(&url, COVER_PIXELS)) {
+                Ok(bytes) => fetched.push((url, data_url(&bytes))),
+                Err(error) => eprintln!("could not get a cover: {error}"),
+            }
+        }
+        let albums = {
+            let Ok(mut now) = player.now.lock() else {
+                return;
+            };
+            if now.ticket != wanted.0 || now.albums.waiting() {
+                return;
+            }
+            now.covers.extend(fetched);
+            (now.fetched_for.as_ref() == Some(&wanted)).then(|| albums_state(&now, &wanted.1))
+        };
+        if let Some(albums) = albums {
+            let _ = app.emit(ALBUMS_EVENT, albums);
+        }
+    });
+}

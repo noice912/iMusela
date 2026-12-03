@@ -1,5 +1,6 @@
 use app_core::displays::{
-    any_light_wanted, lyrics_display, lyrics_region, reconcile, reconcile_wanted, Display,
+    any_light_wanted, lyrics_display, lyrics_region, player_display, reconcile,
+    reconcile_wanted, Display,
     WindowAction,
 };
 use app_core::settings::Settings;
@@ -233,4 +234,42 @@ fn the_lyrics_region_follows_a_display_that_is_not_at_the_origin() {
     assert_eq!(region.y + region.height as i32, 1600);
     assert!(region.x >= -2560 && region.y >= 200);
     assert_eq!(region.scale, 1.25);
+}
+
+fn player_on(chosen: Option<&str>) -> Settings {
+    Settings { lyrics_display: chosen.map(str::to_string), ..Settings::default() }
+}
+
+#[test]
+fn the_player_goes_where_the_lyrics_go() {
+    let displays = [display("A", 0), display("B", 1920)];
+    assert_eq!(
+        player_display(&displays, &player_on(Some("B")), Some("A"), true, true),
+        Some(displays[1].clone())
+    );
+    assert_eq!(
+        player_display(&displays, &player_on(None), Some("B"), true, true),
+        Some(displays[1].clone())
+    );
+    assert_eq!(
+        player_display(&displays, &player_on(Some("GONE")), None, true, true),
+        Some(displays[0].clone())
+    );
+}
+
+#[test]
+fn the_player_does_not_need_the_lyrics_or_the_light_to_be_on() {
+    let displays = [display("A", 0)];
+    let settings = Settings { lyrics_on: false, light_on: false, ..Settings::default() };
+    assert_eq!(player_display(&displays, &settings, Some("A"), true, true), Some(displays[0].clone()));
+}
+
+#[test]
+fn no_player_when_it_is_switched_off_when_nothing_plays_or_without_a_song() {
+    let displays = [display("A", 0)];
+    let off = Settings { player_on: false, ..Settings::default() };
+    assert_eq!(player_display(&displays, &off, Some("A"), true, true), None);
+    assert_eq!(player_display(&displays, &Settings::default(), Some("A"), true, false), None);
+    assert_eq!(player_display(&displays, &Settings::default(), Some("A"), false, true), None);
+    assert_eq!(player_display(&[], &Settings::default(), None, true, true), None);
 }

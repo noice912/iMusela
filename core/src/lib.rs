@@ -7,6 +7,7 @@ pub mod media;
 pub mod net;
 pub mod once;
 pub mod palette;
+pub mod picture;
 pub mod player;
 pub mod power;
 pub mod settings;
