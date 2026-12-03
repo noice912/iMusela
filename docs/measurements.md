@@ -632,3 +632,28 @@ The soft cover is the cover at 24×24 pixels, blurred: under 8 KB, made once per
 
 - Whether the wallpaper and the other wallpaper program can share the desktop at all.
 - Moving artwork and music videos.
+
+## 2026-12-02: Phase 8 (ready to hand out)
+
+### Results
+
+| | Result |
+|---|---|
+| Installer | 2,035,695 bytes (unsigned), with `companion.exe` and the extension folder |
+| Release app, nothing playing, welcome already seen | 1 process, 24.9 MB working set (4.2 MB private), 0 ms of processor time over 10 seconds, no web view |
+| Welcome on first start (test build) | did not take focus; fits in one screen; extension folder found; "Got it" closed it and its web view exited; second start opened no page |
+| Start with Windows | registry test wrote and removed the value; nothing left behind |
+| Uninstall hook | with update mode: all three entries kept; without: the `Run` value and both host keys removed |
+
+### Still to do (needs a person)
+
+- **Install it over the old copy** (the earlier installer is still on this computer), then quit and start it: the welcome should show once.
+- Tick "Start with Windows" in the tray, sign out and in: the app should be in the tray. Untick it.
+- Click "Show the extension's folder" in the welcome and load it in Chrome or Edge.
+- Uninstall: the tray icon, the start-up entry and the browser host entries should all be gone.
+- On a clean Windows 11 machine: from download to a glowing screen, with a stopwatch. SmartScreen will warn until the installer is signed.
+
+### Not covered
+
+- Signing (needs a code-signing certificate) and automatic updates (need somewhere to publish releases). See the phase 8 plan.
+- Running the real installer and uninstaller: that would replace the user's installed copy.
