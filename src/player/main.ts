@@ -27,6 +27,7 @@ type Panel = "flow" | "settings" | "sources";
 const REST_MS = 4000;
 
 const find = <T extends HTMLElement>(id: string) => document.getElementById(id) as T;
+const all = (selector: string) => Array.from(document.querySelectorAll<HTMLElement>(selector));
 const root = find("player");
 const title = find("title");
 const artist = find("artist");
@@ -89,19 +90,19 @@ document.documentElement.addEventListener("mouseleave", () => {
   restTimer = window.setTimeout(() => setShape("handle", "flow"), REST_MS);
 });
 
-for (const button of document.querySelectorAll<HTMLElement>("#bar [data-panel]")) {
+for (const button of all("#bar [data-panel]")) {
   button.addEventListener("click", () => openPanel(button.dataset.panel as Panel));
 }
 
 // ---- The buttons ----
 
-for (const button of document.querySelectorAll<HTMLElement>("[data-command]")) {
+for (const button of all("[data-command]")) {
   button.addEventListener("click", () => {
     void playerCommand(button.dataset.command as "previous" | "toggle" | "next");
   });
 }
 
-for (const button of document.querySelectorAll<HTMLElement>("[data-setting]")) {
+for (const button of all("[data-setting]")) {
   button.addEventListener("click", () => {
     const on = button.getAttribute("aria-checked") !== "true";
     void playerSetting(button.dataset.setting as PlayerSwitch, on);
@@ -233,7 +234,7 @@ flow.addEventListener(
 
 function setSettings(next: PlayerSettings): void {
   root.classList.toggle("painted", !next.glass);
-  for (const button of document.querySelectorAll<HTMLElement>("[data-setting]")) {
+  for (const button of all("[data-setting]")) {
     button.setAttribute("aria-checked", String(next[button.dataset.setting as PlayerSwitch]));
   }
 }
