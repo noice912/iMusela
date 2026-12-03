@@ -1,18 +1,107 @@
-// How each line of the big lyrics looks: its lettering (one of a few type
-// pairings, never the same twice in a row), the squiggle drawn under it (a
-// new one for every line), and how much it must shrink to stay on screen.
+// How each line of the big lyrics looks: one of three hundred looks, made of
+// a typeface, a colour, a way for the words to arrive and an angle; a song
+// goes through all of them in its own order before any comes back, and no
+// line shares its typeface, colour or arrival with the line before. Then the
+// squiggle drawn under it, and how much it must shrink to stay on screen.
 
-/** The type pairings; each is a class on the words (see stage.css). */
-export const STYLES = ["impact", "thin", "serif", "heavy", "hand", "outline"] as const;
-export type Style = (typeof STYLES)[number];
+/** The typefaces; each is a class on the words (style-..., see stage.css). */
+export const TYPES = ["impact", "thin", "serif", "heavy", "hand", "outline"] as const;
+/** How the big words are coloured (paint-...). */
+export const PAINTS = ["plain", "fire", "neon", "block", "ice"] as const;
+/** How the words arrive as they are sung (motion-...); "own" is the typeface's own way. */
+export const MOTIONS = ["own", "rise", "pop", "swing", "slide"] as const;
+/** Level, or leaning (angle-...). */
+export const ANGLES = ["level", "lean"] as const;
 
-// An order with no style twice in a row, also where it starts over.
-const ORDER = [0, 3, 1, 4, 2, 5, 1, 3, 0, 5, 2, 4];
+export interface Look {
+  type: (typeof TYPES)[number];
+  paint: (typeof PAINTS)[number];
+  motion: (typeof MOTIONS)[number];
+  angle: (typeof ANGLES)[number];
+}
 
-/** The lettering for line `index` of the song: the same each time it is sung. */
-export function styleFor(index: number): Style {
-  const at = ((Math.max(0, index) % ORDER.length) + ORDER.length) % ORDER.length;
-  return STYLES[ORDER[at]];
+export const LOOK_COUNT = TYPES.length * PAINTS.length * MOTIONS.length * ANGLES.length;
+
+/** A number for a song, the same every time it plays. */
+export function songSeed(title: string, artist: string): number {
+  let hash = 2166136261;
+  for (const char of `${title.toLowerCase()}\n${artist.toLowerCase()}`) {
+    hash ^= char.codePointAt(0) ?? 0;
+    hash = Math.imul(hash, 16777619);
+  }
+  return hash >>> 0;
+}
+
+/** A song's own order of looks. Line n of a round of 300 (n = 30 b + r)
+ * takes typeface types[b][r % 6], colour paints[r % 5], arrival
+ * motions[(b + r) % 5] and angle angles[b / 5]: every one of the 300 comes
+ * once, and next to each other no two share a typeface, colour or arrival.
+ * Each song shuffles every list (the typefaces anew for every 30 lines) and
+ * starts somewhere of its own. */
+interface Plan {
+  types: (typeof TYPES)[number][][];
+  paints: (typeof PAINTS)[number][];
+  motions: (typeof MOTIONS)[number][];
+  angles: (typeof ANGLES)[number][];
+  start: number;
+}
+
+const BLOCK = TYPES.length * PAINTS.length;
+const BLOCKS = LOOK_COUNT / BLOCK;
+const plans = new Map<number, Plan>();
+
+function shuffle<T>(list: readonly T[], random: () => number): T[] {
+  const all = [...list];
+  for (let at = all.length - 1; at > 0; at--) {
+    const other = Math.floor(random() * (at + 1));
+    [all[at], all[other]] = [all[other], all[at]];
+  }
+  return all;
+}
+
+function planFor(seed: number): Plan {
+  const known = plans.get(seed);
+  if (known) return known;
+  const random = seeded(seed);
+  const types = Array.from({ length: BLOCKS }, () => shuffle(TYPES, random));
+  // Where one block of 30 meets the next (and the last meets the first),
+  // the typeface must change too.
+  const last = TYPES.length - 1;
+  const meet = (block: (typeof TYPES)[number][], before: (typeof TYPES)[number][]) => {
+    if (block[0] === before[last]) [block[0], block[1]] = [block[1], block[0]];
+  };
+  for (let at = 1; at < BLOCKS; at++) meet(types[at], types[at - 1]);
+  meet(types[0], types[BLOCKS - 1]);
+  const plan: Plan = {
+    types,
+    paints: shuffle(PAINTS, random),
+    motions: shuffle(MOTIONS, random),
+    angles: shuffle(ANGLES, random),
+    start: Math.floor(random() * LOOK_COUNT),
+  };
+  // Only a few songs are kept.
+  if (plans.size > 16) plans.clear();
+  plans.set(seed, plan);
+  return plan;
+}
+
+/** The look of line `index` of the song with this seed: the same each time it is sung. */
+export function lookFor(seed: number, index: number): Look {
+  const plan = planFor(seed);
+  const n = (plan.start + Math.max(0, index)) % LOOK_COUNT;
+  const block = Math.floor(n / BLOCK);
+  const r = n % BLOCK;
+  return {
+    type: plan.types[block][r % TYPES.length],
+    paint: plan.paints[r % PAINTS.length],
+    motion: plan.motions[(block + r) % MOTIONS.length],
+    angle: plan.angles[Math.floor(block / (BLOCKS / ANGLES.length))],
+  };
+}
+
+/** The look as classes for the words. */
+export function lookClasses(chosen: Look): string {
+  return `style-${chosen.type} paint-${chosen.paint} motion-${chosen.motion} angle-${chosen.angle}`;
 }
 
 // ---- The squiggle ---------------------------------------------------------
@@ -119,12 +208,18 @@ const SHAPES: Draw[] = [
   },
 ];
 
-/** The squiggle under line `index`: a path in a 300 x 90 box, new for every
- * line but the same each time that line comes round. */
-export function scribble(index: number): string {
-  const random = seeded(index + 1);
-  const shape = SHAPES[((index % SHAPES.length) + SHAPES.length) % SHAPES.length];
-  return shape(random);
+/** Which shape line `index` gets: mixed by the song, never the line before's. */
+function shapeAt(index: number, seed: number): number {
+  const pick = (at: number) => Math.floor(seeded((seed ^ Math.imul(at + 3, 0x85ebca6b)) >>> 0)() * SHAPES.length);
+  const own = pick(index);
+  return own === pick(index - 1) ? (own + 1) % SHAPES.length : own;
+}
+
+/** The squiggle under line `index` of the song with this seed: a path in a
+ * 300 x 90 box, new for every line but the same each time it comes round. */
+export function scribble(index: number, seed = 0): string {
+  const random = seeded((index + 1 + Math.imul(seed, 31)) >>> 0);
+  return SHAPES[shapeAt(index, seed)](random);
 }
 
 // ---- Staying on screen -------------------------------------------------------

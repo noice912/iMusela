@@ -1174,3 +1174,89 @@ body.peeking .words:not(.leaving) {
     opacity: 0.25;
   }
 }
+
+/* ---- Three hundred looks -------------------------------------------------
+   A line's look is its typeface (style-...) with a colour (paint-...), a way
+   for its words to arrive (motion-...) and an angle (angle-...); see look.ts. */
+
+/* Colours. "plain" keeps the typeface's own. */
+.words.paint-fire .hero,
+.words.paint-ice .hero {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  text-shadow: none;
+  padding: 0 0.06em;
+}
+.words.paint-fire .hero {
+  background-image: linear-gradient(100deg, #ffe08a 0%, var(--copper) 45%, #ff4f7e 100%);
+}
+.words.paint-ice .hero {
+  background-image: linear-gradient(170deg, #ffffff 0%, #9fdcff 45%, #a58cff 100%);
+}
+.words.paint-fire .lead,
+.words.paint-fire .tail {
+  color: #ffc58a;
+}
+.words.paint-ice .lead,
+.words.paint-ice .tail {
+  color: #bfe6ff;
+}
+.words.paint-neon .hero {
+  color: #ffffff;
+  -webkit-text-stroke-color: #7ef9ff;
+  text-shadow:
+    0 0 6px rgba(255, 255, 255, 0.9),
+    0 0 18px #36e6ff,
+    0 0 44px #36e6ff,
+    0 0 90px #ff3fd0;
+}
+.words.paint-neon .lead,
+.words.paint-neon .tail {
+  color: #ff8be6;
+  text-shadow: 0 0 12px rgba(255, 63, 208, 0.8);
+}
+.words.paint-block .hero {
+  color: #fffaf0;
+  -webkit-text-stroke-color: #fffaf0;
+  text-shadow:
+    4px 4px 0 var(--copper),
+    8px 8px 0 rgba(120, 40, 20, 0.9),
+    14px 14px 22px rgba(0, 0, 0, 0.5);
+}
+.words.paint-block .lead,
+.words.paint-block .tail {
+  color: var(--copper);
+}
+
+/* Arrivals. "own" keeps the typeface's own way in. */
+.words.motion-rise span:not(.script) {
+  transform: translateY(64px);
+  filter: blur(6px);
+  transition-timing-function: cubic-bezier(0.2, 0.9, 0.25, 1);
+}
+.words.motion-pop span:not(.script) {
+  transform: scale(0.3) rotate(-10deg);
+  filter: none;
+  transition-timing-function: cubic-bezier(0.3, 1.8, 0.5, 1), ease, ease;
+}
+.words.motion-swing span:not(.script) {
+  transform: perspective(700px) rotateX(-88deg);
+  transform-origin: 50% 100%;
+  filter: none;
+}
+.words.motion-slide span:not(.script) {
+  transform: translateX(90px) skewX(-16deg);
+  filter: blur(4px);
+}
+/* Sung words stand still, however they came in. */
+.words.words span.on:not(.script) {
+  transform: none;
+  filter: none;
+}
+
+/* Angles. */
+.words.angle-lean {
+  rotate: -2.5deg;
+  transform-origin: 0 50%;
+}

@@ -45,7 +45,7 @@ import { clockText, untilNextMinute } from "./clock";
 import { clockSvg } from "./digits";
 import { matchPlayed, stepLine, wheelSteps } from "./find";
 import { pager, placeAt } from "./flow";
-import { fitScale, room, scribble as scribblePath, styleFor } from "./look";
+import { fitScale, lookClasses, lookFor, room, scribble as scribblePath, songSeed } from "./look";
 import { dragScroll, restart } from "./motion";
 import { pieces, progress, revealed } from "./words";
 
@@ -667,8 +667,10 @@ function showLyrics() {
       }
     }
     if (tailLine) words.append(tailLine);
-    // Each line is set its own way, never like the one before.
-    words.className = `words style-${styleFor(index)}`;
+    // Each line is set its own way: one of 300 looks, in the song's own
+    // order, sharing nothing much with the line before.
+    const seed = songSeed(song.title, song.artist);
+    words.className = `words ${lookClasses(lookFor(seed, index))}`;
     words.classList.toggle("back", !forward);
     // The next line waits behind, written by hand, and drifts in.
     byId("ghost").textContent = lines[index + 1]?.text ?? "";
@@ -677,7 +679,7 @@ function showLyrics() {
     const scribble = byId("scribble");
     const path = scribble.querySelector("path");
     if (path) {
-      path.setAttribute("d", scribblePath(index));
+      path.setAttribute("d", scribblePath(index, seed));
       scribble.style.setProperty("--length", String(Math.ceil(path.getTotalLength()) + 2));
       scribble.style.setProperty("--turn", `${((index * 37) % 9) - 4}deg`);
     }

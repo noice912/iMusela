@@ -1,22 +1,48 @@
 import { describe, expect, it } from "vitest";
-import { STYLES, fitScale, room, scribble, styleFor } from "./look";
+import { LOOK_COUNT, TYPES, fitScale, lookClasses, lookFor, room, scribble, songSeed, type Look } from "./look";
 
-describe("styleFor", () => {
-  it("never sets two lines in a row the same way", () => {
-    for (let index = 0; index < 60; index++) expect(styleFor(index)).not.toBe(styleFor(index + 1));
+describe("lookFor", () => {
+  const song = songSeed("Midnight City", "M83");
+  const key = (look: Look) => `${look.type} ${look.paint} ${look.motion} ${look.angle}`;
+
+  it("has three hundred looks", () => {
+    expect(LOOK_COUNT).toBe(300);
   });
 
-  it("sets the same line the same way every time", () => {
-    expect(styleFor(7)).toBe(styleFor(7));
+  it("uses all three hundred before any comes back", () => {
+    const seen = new Set(Array.from({ length: LOOK_COUNT }, (_, index) => key(lookFor(song, index))));
+    expect(seen.size).toBe(LOOK_COUNT);
   });
 
-  it("uses every style", () => {
-    const used = new Set(Array.from({ length: 30 }, (_, index) => styleFor(index)));
-    expect(used.size).toBe(STYLES.length);
+  it("never gives two lines in a row the same type, colour or motion", () => {
+    for (let index = 0; index < 700; index++) {
+      const one = lookFor(song, index);
+      const next = lookFor(song, index + 1);
+      expect(next.type).not.toBe(one.type);
+      expect(next.paint).not.toBe(one.paint);
+      expect(next.motion).not.toBe(one.motion);
+    }
+  });
+
+  it("sets the same line of the same song the same way every time", () => {
+    expect(key(lookFor(song, 41))).toBe(key(lookFor(song, 41)));
+    expect(key(lookFor(songSeed("Midnight City", "M83"), 41))).toBe(key(lookFor(song, 41)));
+  });
+
+  it("gives each song its own order", () => {
+    const other = songSeed("Dreams", "Fleetwood Mac");
+    const first = Array.from({ length: 12 }, (_, index) => key(lookFor(song, index))).join("|");
+    const second = Array.from({ length: 12 }, (_, index) => key(lookFor(other, index))).join("|");
+    expect(first).not.toBe(second);
   });
 
   it("copes with the time before the first line", () => {
-    expect(STYLES).toContain(styleFor(-1));
+    expect(TYPES).toContain(lookFor(song, -1).type);
+  });
+
+  it("lists its choices as classes for the words", () => {
+    const classes = lookClasses(lookFor(song, 0));
+    expect(classes).toMatch(/^style-\S+ paint-\S+ motion-\S+ angle-\S+$/);
   });
 });
 
