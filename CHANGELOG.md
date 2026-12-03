@@ -3,6 +3,20 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.14.0 (2026-12-03)
+
+- The big lyrics move far more: 27 ways for the words to come in (drop,
+  spin, flip, glitch, jelly, smash, wipe, fly and more), 15 ways for a line to
+  go, and 7 ways for it to move while it is sung (floating, drifting,
+  breathing, circling, wobbling, rippling, or still). The fire and ice colours
+  shimmer, neon buzzes and block shadows shift. Each song goes through every
+  one in its own order before any comes back, and no line repeats the way in,
+  the moving or the way out of the line before. Paused or calm, the words keep
+  still once in.
+- Continue Playing shows each song's cover: a small copy of the cover the
+  player showed is kept with the list (on this computer only), on the big
+  screen and in the player.
+
 ## 0.13.0 (2026-12-03)
 
 - The app updates itself: `npm run release` builds the installer and puts it

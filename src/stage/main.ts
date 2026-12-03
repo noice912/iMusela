@@ -376,7 +376,7 @@ function showQueue() {
     .filter(({ played }) => !same(played, song))
     .slice(0, MOST_ROWS);
   // Built again only when the list itself changes, so the rows slide in then.
-  const key = shown.map(({ played, index }) => `${index}|${played.title}|${played.artist}`).join("\n");
+  const key = shown.map(({ played, index }) => `${index}|${played.title}|${played.artist}|${played.cover?.length ?? 0}`).join("\n");
   if (rows.dataset.key !== key) {
     rows.dataset.key = key;
     rows.replaceChildren();
@@ -395,14 +395,19 @@ function showQueue() {
 /** How many songs Continue Playing lists; it scrolls. */
 const MOST_ROWS = 40;
 
-/** A row for a song listened to before: its initial on a colour of its own. */
+/** A row for a song listened to before: its cover as it was kept, or else
+ * its initial on a colour of its own. */
 function playedRow(played: PlayedSong): HTMLElement {
   const row = document.createElement("div");
   row.className = "row";
   const thumb = document.createElement("div");
   thumb.className = "thumb";
-  thumb.textContent = (played.title.trim()[0] ?? "♪").toUpperCase();
-  thumb.style.background = tint(played.title);
+  if (played.cover) {
+    picture(thumb, played.cover);
+  } else {
+    thumb.textContent = (played.title.trim()[0] ?? "♪").toUpperCase();
+    thumb.style.background = tint(played.title);
+  }
   row.append(thumb, rowText(played.title, played.artist));
   return row;
 }
@@ -645,10 +650,12 @@ function showLyrics() {
     const set = pieces(lines[index]?.text ?? "");
     let leadLine: HTMLElement | null = null;
     let tailLine: HTMLElement | null = null;
-    for (const piece of set) {
+    for (const [at, piece] of set.entries()) {
       const span = document.createElement("span");
       span.className = piece.role;
       span.textContent = piece.text;
+      // Its place in the line, so moving words ripple along it.
+      span.style.setProperty("--i", String(at));
       if (piece.role === "hero") {
         words.append(span);
       } else if (piece.role === "lead") {
@@ -667,8 +674,8 @@ function showLyrics() {
       }
     }
     if (tailLine) words.append(tailLine);
-    // Each line is set its own way: one of 300 looks, in the song's own
-    // order, sharing nothing much with the line before.
+    // Each line is set its own way, with its own way in, of moving and out,
+    // in the song's own order, sharing nothing much with the line before.
     const seed = songSeed(song.title, song.artist);
     words.className = `words ${lookClasses(lookFor(seed, index))}`;
     words.classList.toggle("back", !forward);

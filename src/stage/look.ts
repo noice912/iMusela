@@ -1,26 +1,47 @@
-// How each line of the big lyrics looks: one of three hundred looks, made of
-// a typeface, a colour, a way for the words to arrive and an angle; a song
-// goes through all of them in its own order before any comes back, and no
-// line shares its typeface, colour or arrival with the line before. Then the
-// squiggle drawn under it, and how much it must shrink to stay on screen.
+// How each line of the big lyrics looks: a typeface, a colour and an angle,
+// a way for its words to come in, a way for the line to move while it is
+// sung and a way for it to go. A song goes through every typeface-colour-angle
+// look, every way in, every way of moving and every way out in its own order
+// before any of them comes back, and no line shares its typeface, colour, way
+// in, moving or way out with the line before. Then the squiggle drawn under
+// it, and how much it must shrink to stay on screen.
 
 /** The typefaces; each is a class on the words (style-..., see stage.css). */
 export const TYPES = ["impact", "thin", "serif", "heavy", "hand", "outline"] as const;
 /** How the big words are coloured (paint-...). */
 export const PAINTS = ["plain", "fire", "neon", "block", "ice"] as const;
-/** How the words arrive as they are sung (motion-...); "own" is the typeface's own way. */
-export const MOTIONS = ["own", "rise", "pop", "swing", "slide"] as const;
 /** Level, or leaning (angle-...). */
 export const ANGLES = ["level", "lean"] as const;
+/** How the words come in as they are sung (motion-...); "own" is the
+ * typeface's own way. The first five ease in; the rest are played through
+ * (they are listed in KEYED). */
+export const MOTIONS = [
+  "own", "rise", "pop", "swing", "slide",
+  "drop", "zoom", "spin", "flip", "unfold", "stretch", "squash", "glitch",
+  "flicker", "bounce", "tumble", "whip", "shake", "jelly", "focus", "smash",
+  "rollup", "wipe", "split", "swirl", "rubber", "fly",
+] as const;
+/** The ways in that are played through as a whole, not eased in. */
+export const KEYED: ReadonlySet<string> = new Set(MOTIONS.slice(5));
+/** How the line moves while it is sung (life-...). */
+export const LIVES = ["still", "float", "drift", "breathe", "orbit", "wobble", "ripple"] as const;
+/** How the line goes when the next comes (exit-...). */
+export const EXITS = [
+  "up", "grow", "drop", "left", "right", "shrink", "spin", "blur",
+  "smash", "tilt", "squeeze", "stretch", "burn", "sink", "float",
+] as const;
 
 export interface Look {
   type: (typeof TYPES)[number];
   paint: (typeof PAINTS)[number];
-  motion: (typeof MOTIONS)[number];
   angle: (typeof ANGLES)[number];
+  motion: (typeof MOTIONS)[number];
+  life: (typeof LIVES)[number];
+  exit: (typeof EXITS)[number];
 }
 
-export const LOOK_COUNT = TYPES.length * PAINTS.length * MOTIONS.length * ANGLES.length;
+/** How many typeface-colour-angle looks there are. */
+export const LOOK_COUNT = TYPES.length * PAINTS.length * ANGLES.length;
 
 /** A number for a song, the same every time it plays. */
 export function songSeed(title: string, artist: string): number {
@@ -32,16 +53,14 @@ export function songSeed(title: string, artist: string): number {
   return hash >>> 0;
 }
 
-/** A song's own order of looks. Line n of a round of 300 (n = 30 b + r)
- * takes typeface types[b][r % 6], colour paints[r % 5], arrival
- * motions[(b + r) % 5] and angle angles[b / 5]: every one of the 300 comes
- * once, and next to each other no two share a typeface, colour or arrival.
- * Each song shuffles every list (the typefaces anew for every 30 lines) and
- * starts somewhere of its own. */
+/** A song's own order of looks. Line n of a round of 60 (n = 30 b + r)
+ * takes typeface types[b][r % 6], colour paints[r % 5] and angle angles[b]:
+ * every one of the 60 comes once, and next to each other no two share a
+ * typeface or colour. Each song shuffles every list (the typefaces anew for
+ * every 30 lines) and starts somewhere of its own. */
 interface Plan {
   types: (typeof TYPES)[number][][];
   paints: (typeof PAINTS)[number][];
-  motions: (typeof MOTIONS)[number][];
   angles: (typeof ANGLES)[number][];
   start: number;
 }
@@ -75,7 +94,6 @@ function planFor(seed: number): Plan {
   const plan: Plan = {
     types,
     paints: shuffle(PAINTS, random),
-    motions: shuffle(MOTIONS, random),
     angles: shuffle(ANGLES, random),
     start: Math.floor(random() * LOOK_COUNT),
   };
@@ -85,23 +103,48 @@ function planFor(seed: number): Plan {
   return plan;
 }
 
+/** The list's own order for round `round` of the song with this seed. */
+function roundOf<T>(list: readonly T[], seed: number, salt: number, round: number): T[] {
+  return shuffle(list, seeded((seed ^ Math.imul(salt, 0x9e3779b1) ^ Math.imul(round + 1, 0x85ebca6b)) >>> 0));
+}
+
+/** Item `index` of a list the song goes through in rounds: every item once
+ * a round, each round in an order of its own, and never the same item twice
+ * in a row, even where one round meets the next. */
+function cycled<T>(list: readonly T[], seed: number, salt: number, index: number): T {
+  const size = list.length;
+  const round = Math.floor(index / size);
+  const at = index - round * size;
+  const order = roundOf(list, seed, salt, round);
+  // A round may not begin with what the round before ended on (the swap only
+  // moves its first two, so the round before's last is its own unswapped one).
+  if (round > 0 && order[0] === roundOf(list, seed, salt, round - 1)[size - 1]) {
+    [order[0], order[1]] = [order[1], order[0]];
+  }
+  return order[at];
+}
+
 /** The look of line `index` of the song with this seed: the same each time it is sung. */
 export function lookFor(seed: number, index: number): Look {
   const plan = planFor(seed);
-  const n = (plan.start + Math.max(0, index)) % LOOK_COUNT;
+  const line = Math.max(0, index);
+  const n = (plan.start + line) % LOOK_COUNT;
   const block = Math.floor(n / BLOCK);
   const r = n % BLOCK;
   return {
     type: plan.types[block][r % TYPES.length],
     paint: plan.paints[r % PAINTS.length],
-    motion: plan.motions[(block + r) % MOTIONS.length],
-    angle: plan.angles[Math.floor(block / (BLOCKS / ANGLES.length))],
+    angle: plan.angles[block],
+    motion: cycled(MOTIONS, seed, 1, line),
+    life: cycled(LIVES, seed, 2, line),
+    exit: cycled(EXITS, seed, 3, line),
   };
 }
 
 /** The look as classes for the words. */
 export function lookClasses(chosen: Look): string {
-  return `style-${chosen.type} paint-${chosen.paint} motion-${chosen.motion} angle-${chosen.angle}`;
+  const keyed = KEYED.has(chosen.motion) ? " keyed" : "";
+  return `style-${chosen.type} paint-${chosen.paint} angle-${chosen.angle} motion-${chosen.motion} life-${chosen.life} exit-${chosen.exit}${keyed}`;
 }
 
 // ---- The squiggle ---------------------------------------------------------

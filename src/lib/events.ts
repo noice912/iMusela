@@ -221,6 +221,8 @@ export interface PlayedSong {
   artist: string;
   /** The app it played in, by name. */
   app: string;
+  /** The cover the player showed while it played, as a picture address; null when there was none. */
+  cover: string | null;
 }
 
 export interface OpenAnswer {

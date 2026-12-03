@@ -1,4 +1,4 @@
-use app_core::history::{load, save, History, Played, MOST_KEPT};
+use app_core::history::{cover_name, load, save, stray_covers, History, Played, MOST_KEPT};
 
 fn song(title: &str) -> Played {
     Played { title: title.into(), artist: "Artist".into(), album: "Album".into(), app: "Spotify.exe".into() }
@@ -132,4 +132,30 @@ fn a_file_with_too_much_in_it_is_cut_down() {
     let long = vec![song(&"x".repeat(5_000))];
     std::fs::write(&path, serde_json::to_string(&long).unwrap()).unwrap();
     assert!(load(&path).list()[0].title.chars().count() <= 300);
+}
+
+#[test]
+fn a_song_keeps_one_cover_named_by_the_song() {
+    let one = song("Midnight City");
+    let mut elsewhere = one.clone();
+    elsewhere.app = "chrome.exe".into();
+    let mut shouted = one.clone();
+    shouted.title = "MIDNIGHT CITY".into();
+    // The same song in another app, or written in capitals, shares the cover.
+    assert_eq!(cover_name(&one), cover_name(&elsewhere));
+    assert_eq!(cover_name(&one), cover_name(&shouted));
+    assert_ne!(cover_name(&one), cover_name(&song("Wait")));
+    let name = cover_name(&one);
+    assert!(name.ends_with(".jpg"));
+    assert!(name.chars().all(|c| c.is_ascii_alphanumeric() || c == '.'));
+}
+
+#[test]
+fn covers_of_songs_no_longer_listed_are_strays() {
+    let mut history = History::default();
+    assert!(listen(&mut history, "Kept", 0, 20_000));
+    let kept = cover_name(&song("Kept"));
+    let gone = cover_name(&song("Gone"));
+    let files = [kept.as_str(), gone.as_str(), "notes.txt"];
+    assert_eq!(stray_covers(files, &history), vec![gone.clone()]);
 }

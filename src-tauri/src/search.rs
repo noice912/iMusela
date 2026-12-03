@@ -3,14 +3,15 @@
 //! in the app the user listens on. The names and shapes must match
 //! `src/lib/events.ts`.
 
-use std::path::PathBuf;
+use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
 use app_core::{
     catalog::{itunes::Itunes, FoundSong},
-    history::{self, History, Played},
+    history::{self, cover_name, stray_covers, History, Played},
     media::{source_app_from_id, SourceApp},
     open::link_for,
+    picture::{data_url, thumbnail},
 };
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
@@ -18,11 +19,15 @@ use tauri::{AppHandle, Emitter, Manager};
 use crate::{now_ms, overlays, tray, MediaState, SettingsState};
 
 const HISTORY_EVENT: &str = "player:history";
+/// How many pixels a kept cover is on its longer side.
+const COVER_SIZE: u32 = 160;
 
 pub struct Search {
     history: Mutex<History>,
     /// Where the history is kept; `None` when the system gives no place for it.
     file: Option<PathBuf>,
+    /// Where the songs' covers are kept, beside it.
+    covers: Option<PathBuf>,
     /// The songs last found, so a pick names one of them by its place and the
     /// page never hands a link back.
     found: Mutex<Vec<FoundSong>>,
@@ -34,8 +39,9 @@ impl Search {
     /// Reads the history kept beside the settings.
     pub fn load(app: &AppHandle) -> Search {
         let file = app.path().app_config_dir().ok().map(|dir| dir.join("history.json"));
+        let covers = file.as_deref().and_then(Path::parent).map(|dir| dir.join("covers"));
         let history = file.as_deref().map(history::load).unwrap_or_default();
-        Search { history: Mutex::new(history), file, found: Mutex::default(), catalog: OnceLock::new() }
+        Search { history: Mutex::new(history), file, covers, found: Mutex::default(), catalog: OnceLock::new() }
     }
 }
 
@@ -61,6 +67,9 @@ pub struct PlayedRow {
     artist: String,
     /// The app it played in, by name.
     app: String,
+    /// The cover the player showed while it played, as a picture for the page;
+    /// `None` when there was none.
+    cover: Option<String>,
 }
 
 #[derive(Clone, Serialize)]
@@ -70,7 +79,7 @@ pub struct OpenAnswer {
     said: String,
 }
 
-fn played_rows(history: &History) -> Vec<PlayedRow> {
+fn played_rows(history: &History, covers: Option<&Path>) -> Vec<PlayedRow> {
     history
         .list()
         .iter()
@@ -78,8 +87,29 @@ fn played_rows(history: &History) -> Vec<PlayedRow> {
             title: song.title.clone(),
             artist: song.artist.clone(),
             app: tray::app_name(&source_app_from_id(&song.app)),
+            cover: covers
+                .and_then(|dir| std::fs::read(dir.join(cover_name(song))).ok())
+                .filter(|bytes| !bytes.is_empty())
+                .map(|bytes| data_url(&bytes)),
         })
         .collect()
+}
+
+/// Keeps a small copy of the cover of `song`, which just joined the list, and
+/// lets go of the covers of songs that left it.
+fn keep_cover(covers: &Path, song: &Played, artwork: Option<&[u8]>, history: &History) {
+    if let Some(small) = artwork.and_then(|bytes| thumbnail(bytes, COVER_SIZE)) {
+        let kept = std::fs::create_dir_all(covers).and_then(|()| std::fs::write(covers.join(cover_name(song)), small));
+        if let Err(error) = kept {
+            eprintln!("could not keep a cover: {error}");
+        }
+    }
+    let files: Vec<String> = std::fs::read_dir(covers)
+        .map(|entries| entries.flatten().filter_map(|entry| entry.file_name().into_string().ok()).collect())
+        .unwrap_or_default();
+    for stray in stray_covers(files.iter().map(String::as_str), history) {
+        let _ = std::fs::remove_file(covers.join(stray));
+    }
 }
 
 /// Tells the history what is playing, and keeps the file and the page in step
@@ -99,12 +129,12 @@ pub fn sync(app: &AppHandle) {
             album: track.album.clone(),
             app: session.id.clone(),
         };
-        Some((played, session.playing))
+        Some((played, session.playing, track.artwork.clone()))
     });
     let search = app.state::<Search>();
     let rows = {
         let mut history = search.history.lock().unwrap_or_else(|e| e.into_inner());
-        if !history.see(now_ms(app), seen.as_ref().map(|(song, playing)| (song, *playing))) {
+        if !history.see(now_ms(app), seen.as_ref().map(|(song, playing, _)| (song, *playing))) {
             return;
         }
         if let Some(file) = &search.file {
@@ -112,7 +142,10 @@ pub fn sync(app: &AppHandle) {
                 eprintln!("could not save the history: {error}");
             }
         }
-        played_rows(&history)
+        if let (Some(covers), Some((song, _, artwork))) = (&search.covers, &seen) {
+            keep_cover(covers, song, artwork.as_deref(), &history);
+        }
+        played_rows(&history, search.covers.as_deref())
     };
     let _ = app.emit(HISTORY_EVENT, rows);
 }
@@ -163,7 +196,7 @@ pub fn player_open(app: AppHandle, search: tauri::State<'_, Search>, index: usiz
 /// What was listened to, newest first; asked when the search opens.
 #[tauri::command(async)]
 pub fn player_history(search: tauri::State<'_, Search>) -> Vec<PlayedRow> {
-    search.history.lock().map(|history| played_rows(&history)).unwrap_or_default()
+    search.history.lock().map(|history| played_rows(&history, search.covers.as_deref())).unwrap_or_default()
 }
 
 /// The user picked the song at `index` of Continue Playing: it is opened in

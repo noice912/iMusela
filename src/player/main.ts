@@ -329,7 +329,7 @@ function showHistory(): void {
   searchHeading.textContent = history.length > 0 ? "Continue Playing" : "Nothing listened to yet";
   searchList.replaceChildren(
     ...history.map((song, index) =>
-      row("", song.title, [song.artist, song.app].filter(Boolean).join(" \u00b7 "), () => playerResume(index)),
+      row(song.cover ?? "", song.title, [song.artist, song.app].filter(Boolean).join(" \u00b7 "), () => playerResume(index)),
     ),
   );
 }

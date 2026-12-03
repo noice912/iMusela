@@ -1024,20 +1024,14 @@ body.still .card.middle .art {
 }
 
 /* The line going drifts away as the next comes in: up and back as the song
-   goes on, down when scrolling back; each style leaves its own way. */
+   goes on, down when scrolling back; each line leaves its own way (exit-...,
+   further down). */
 .words.leaving {
   pointer-events: none;
   animation: leave-ahead 0.75s cubic-bezier(0.4, 0, 0.7, 1) forwards;
 }
 .words.leaving.behind {
   animation-name: leave-behind;
-}
-.words.leaving.ahead.style-outline,
-.words.leaving.ahead.style-thin {
-  animation-name: leave-grow;
-}
-.words.leaving.ahead.style-heavy {
-  animation-name: leave-drop;
 }
 @keyframes leave-ahead {
   to {
@@ -1067,9 +1061,10 @@ body.still .card.middle .art {
     rotate: 4deg;
   }
 }
-/* The big word kicks with the beat. */
-.words.thump .hero.on {
-  animation: thump 0.26s ease-out;
+/* The big word kicks with the beat, on top of whatever else it is doing
+   (see "Ways in, moving and ways out" below). */
+.words.thump .hero.on:not(.script) {
+  animation: var(--word-in), var(--word-life), var(--word-shine), thump 0.26s ease-out;
 }
 @keyframes thump {
   35% {
@@ -1175,7 +1170,7 @@ body.peeking .words:not(.leaving) {
   }
 }
 
-/* ---- Three hundred looks -------------------------------------------------
+/* ---- Looks -------------------------------------------------
    A line's look is its typeface (style-...) with a colour (paint-...), a way
    for its words to arrive (motion-...) and an angle (angle-...); see look.ts. */
 
@@ -1259,4 +1254,309 @@ body.peeking .words:not(.leaving) {
 .words.angle-lean {
   rotate: -2.5deg;
   transform-origin: 0 50%;
+}
+
+/* ---- Ways in, moving and ways out -----------------------------------------
+   Each word plays up to three animations at once: its way in (--arrive, for
+   the ways in that are played through: "keyed"), how it moves while the line
+   is sung (--life) and how its colour moves (--shine). Each is "none" unless a
+   class below names it. */
+.words span:not(.script) {
+  --word-in: var(--arrive, none) var(--arrive-time, 0.6s) var(--arrive-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) both;
+  --word-life: var(--life, none) var(--life-time, 2.6s) ease-in-out calc(var(--i, 0) * -0.33s) infinite alternate;
+  --word-shine: var(--shine, none) var(--shine-time, 5s) linear infinite;
+}
+.words span.on:not(.script) {
+  animation: var(--word-in), var(--word-life), var(--word-shine);
+}
+/* A played-through way in does it all itself: the word waits unseen and
+   unmoved until it is sung. */
+.words.keyed span:not(.script) {
+  transition: none;
+  transform: none;
+  filter: none;
+  clip-path: none;
+}
+/* The line going is a copy: its words must not come in again. */
+.words.leaving span {
+  animation: none !important;
+}
+/* Paused, or calm: the words stay still once in. */
+body.still .words span {
+  --life: none !important;
+  --shine: none !important;
+}
+body.still .words:not(.leaving) {
+  animation: none !important;
+}
+
+/* Ways in. */
+.words.motion-drop { --arrive: in-drop; --arrive-time: 0.75s; --arrive-ease: ease-out; }
+.words.motion-zoom { --arrive: in-zoom; --arrive-time: 0.55s; }
+.words.motion-spin { --arrive: in-spin; --arrive-time: 0.7s; }
+.words.motion-flip { --arrive: in-flip; --arrive-time: 0.7s; --arrive-ease: ease-out; }
+.words.motion-unfold { --arrive: in-unfold; --arrive-time: 0.6s; --arrive-ease: ease-out; }
+.words.motion-stretch { --arrive: in-stretch; --arrive-time: 0.65s; --arrive-ease: ease-out; }
+.words.motion-squash { --arrive: in-squash; --arrive-time: 0.65s; --arrive-ease: ease-out; }
+.words.motion-glitch { --arrive: in-glitch; --arrive-time: 0.45s; --arrive-ease: linear; }
+.words.motion-flicker { --arrive: in-flicker; --arrive-time: 0.7s; --arrive-ease: linear; }
+.words.motion-bounce { --arrive: in-bounce; --arrive-time: 0.9s; --arrive-ease: ease-out; }
+.words.motion-tumble { --arrive: in-tumble; --arrive-time: 0.65s; }
+.words.motion-whip { --arrive: in-whip; --arrive-time: 0.6s; --arrive-ease: ease-out; }
+.words.motion-shake { --arrive: in-shake; --arrive-time: 0.6s; --arrive-ease: linear; }
+.words.motion-jelly { --arrive: in-jelly; --arrive-time: 0.8s; --arrive-ease: linear; }
+.words.motion-focus { --arrive: in-focus; --arrive-time: 0.8s; }
+.words.motion-smash { --arrive: in-smash; --arrive-time: 0.5s; --arrive-ease: ease-out; }
+.words.motion-rollup { --arrive: in-rollup; --arrive-time: 0.5s; }
+.words.motion-wipe { --arrive: in-wipe; --arrive-time: 0.45s; --arrive-ease: ease-out; }
+.words.motion-split { --arrive: in-split; --arrive-time: 0.5s; }
+.words.motion-swirl { --arrive: in-swirl; --arrive-time: 0.7s; }
+.words.motion-rubber { --arrive: in-rubber; --arrive-time: 0.7s; --arrive-ease: linear; }
+.words.motion-fly { --arrive: in-fly; --arrive-time: 0.6s; }
+.words.motion-unfold span:not(.script) { transform-origin: 50% 0; }
+.words.motion-stretch span:not(.script) { transform-origin: 50% 100%; }
+.words.motion-rubber span:not(.script) { transform-origin: 0 50%; }
+
+@keyframes in-drop {
+  from { opacity: 0; transform: translateY(-140px); }
+  55% { opacity: 1; transform: translateY(12px); }
+  78% { transform: translateY(-5px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes in-zoom {
+  from { opacity: 0; transform: scale(3); filter: blur(12px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes in-spin {
+  from { opacity: 0; transform: rotate(-300deg) scale(0.2); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes in-flip {
+  from { opacity: 0; transform: perspective(600px) rotateY(95deg); }
+  70% { opacity: 1; transform: perspective(600px) rotateY(-12deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes in-unfold {
+  from { opacity: 0; transform: perspective(600px) rotateX(-95deg); }
+  70% { opacity: 1; transform: perspective(600px) rotateX(12deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes in-stretch {
+  from { opacity: 0; transform: scaleY(0); }
+  55% { opacity: 1; transform: scaleY(1.35); }
+  80% { transform: scaleY(0.9); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes in-squash {
+  from { opacity: 0; transform: scale(2.4, 0.3); }
+  55% { opacity: 1; transform: scale(0.85, 1.2); }
+  80% { transform: scale(1.06, 0.95); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes in-glitch {
+  from { opacity: 0; transform: translateX(-30px) skewX(30deg); filter: hue-rotate(90deg); }
+  15% { opacity: 1; transform: translateX(18px) skewX(-20deg); }
+  30% { opacity: 0.3; transform: translateX(-10px); filter: hue-rotate(-60deg); }
+  45% { opacity: 1; transform: translateX(6px) skewX(10deg); }
+  60% { transform: translateX(-3px); filter: none; }
+  75% { opacity: 0.6; }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes in-flicker {
+  from { opacity: 0; }
+  10% { opacity: 1; }
+  20% { opacity: 0.1; }
+  30% { opacity: 0.9; }
+  40% { opacity: 0.2; }
+  55% { opacity: 1; }
+  70% { opacity: 0.5; }
+  to { opacity: 1; }
+}
+@keyframes in-bounce {
+  from { opacity: 0; transform: translateY(-90px); }
+  40% { opacity: 1; transform: none; }
+  55% { transform: translateY(-34px); }
+  70% { transform: none; }
+  82% { transform: translateY(-10px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes in-tumble {
+  from { opacity: 0; transform: translate(-70px, -70px) rotate(-140deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes in-whip {
+  from { opacity: 0; transform: translateX(-220px) skewX(45deg); }
+  60% { opacity: 1; transform: translateX(14px) skewX(-14deg); }
+  80% { transform: translateX(-4px) skewX(5deg); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes in-shake {
+  from { opacity: 0; }
+  10% { opacity: 1; transform: translateX(-16px) rotate(-3deg); }
+  25% { transform: translateX(14px) rotate(3deg); }
+  40% { transform: translateX(-10px) rotate(-2deg); }
+  55% { transform: translateX(8px) rotate(1deg); }
+  70% { transform: translateX(-4px); }
+  85% { transform: translateX(2px); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes in-jelly {
+  from { opacity: 0; transform: scale(0.4); }
+  30% { opacity: 1; transform: scale(1.25, 0.75); }
+  45% { transform: scale(0.8, 1.2); }
+  60% { transform: scale(1.12, 0.9); }
+  75% { transform: scale(0.96, 1.04); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes in-focus {
+  from { opacity: 0; transform: scale(1.12); filter: blur(22px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+@keyframes in-smash {
+  from { opacity: 0; transform: scale(4); }
+  55% { opacity: 1; transform: scale(0.88); }
+  75% { transform: scale(1.04); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes in-rollup {
+  from { opacity: 1; clip-path: inset(100% -10% -20% -10%); transform: translateY(40px); }
+  to { opacity: 1; clip-path: inset(-20% -10% -20% -10%); transform: none; }
+}
+@keyframes in-wipe {
+  from { opacity: 1; clip-path: inset(-20% 100% -20% -10%); }
+  to { opacity: 1; clip-path: inset(-20% -10% -20% -10%); }
+}
+@keyframes in-split {
+  from { opacity: 1; clip-path: inset(50% -10% 50% -10%); transform: scaleY(1.4); }
+  to { opacity: 1; clip-path: inset(-20% -10% -20% -10%); transform: none; }
+}
+@keyframes in-swirl {
+  from { opacity: 0; transform: translate(90px, 50px) rotate(30deg) scale(0.4); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes in-rubber {
+  from { opacity: 0; transform: scaleX(0.15); }
+  45% { opacity: 1; transform: scaleX(1.3); }
+  65% { transform: scaleX(0.9); }
+  82% { transform: scaleX(1.05); }
+  to { opacity: 1; transform: none; }
+}
+@keyframes in-fly {
+  from { opacity: 0; transform: perspective(600px) translateZ(520px); filter: blur(8px); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+
+/* Moving while sung: the whole line, or each word. */
+.words.life-float:not(.leaving) { animation: life-float 3.2s ease-in-out infinite alternate; }
+.words.life-drift:not(.leaving) { animation: life-drift 4s ease-in-out infinite alternate; }
+.words.life-breathe:not(.leaving) { animation: life-breathe 2.4s ease-in-out infinite alternate; }
+.words.life-orbit:not(.leaving) { animation: life-orbit 5s linear infinite; }
+.words.life-ripple { --life: life-ripple; }
+.words.life-wobble .hero { --life: life-wobble; --life-time: 1.8s; }
+@keyframes life-float {
+  from { translate: 0 6px; }
+  to { translate: 0 -8px; }
+}
+@keyframes life-drift {
+  from { translate: -8px 0; }
+  to { translate: 12px 0; }
+}
+@keyframes life-breathe {
+  from { scale: 1; }
+  to { scale: 1.035; }
+}
+@keyframes life-orbit {
+  0%, 100% { translate: 0 0; }
+  25% { translate: 7px -5px; }
+  50% { translate: 0 -10px; }
+  75% { translate: -7px -5px; }
+}
+@keyframes life-ripple {
+  from { translate: 0 5px; }
+  to { translate: 0 -5px; }
+}
+@keyframes life-wobble {
+  from { rotate: -1.6deg; }
+  to { rotate: 1.6deg; }
+}
+
+/* Moving colours. */
+.words.paint-fire .hero,
+.words.paint-ice .hero {
+  background-size: 220% 100%;
+  --shine: shine-slide;
+}
+.words.paint-neon .hero { --shine: shine-buzz; --shine-time: 3.4s; }
+.words.paint-block .hero { --shine: shine-shift; --shine-time: 4s; }
+@keyframes shine-slide {
+  0%, 100% { background-position: 0% 50%; }
+  50% { background-position: 100% 50%; }
+}
+@keyframes shine-buzz {
+  0%, 86%, 91%, 95%, 100% {
+    text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 18px #36e6ff, 0 0 44px #36e6ff, 0 0 90px #ff3fd0;
+  }
+  88% { text-shadow: 0 0 3px rgba(255, 255, 255, 0.5), 0 0 8px #36e6ff; }
+  93% { text-shadow: 0 0 4px rgba(255, 255, 255, 0.7), 0 0 12px #36e6ff, 0 0 30px #36e6ff; }
+}
+@keyframes shine-shift {
+  0%, 100% {
+    text-shadow: 4px 4px 0 var(--copper), 8px 8px 0 rgba(120, 40, 20, 0.9), 14px 14px 22px rgba(0, 0, 0, 0.5);
+  }
+  50% {
+    text-shadow: 6px 2px 0 var(--copper), 11px 5px 0 rgba(120, 40, 20, 0.9), 16px 10px 22px rgba(0, 0, 0, 0.5);
+  }
+}
+
+/* Ways out, as the song goes on ("up" is the plain one above). */
+.words.leaving.ahead.exit-grow { animation-name: leave-grow; }
+.words.leaving.ahead.exit-drop { animation-name: leave-drop; }
+.words.leaving.ahead.exit-left { animation-name: leave-left; }
+.words.leaving.ahead.exit-right { animation-name: leave-right; }
+.words.leaving.ahead.exit-shrink { animation-name: leave-shrink; }
+.words.leaving.ahead.exit-spin { animation-name: leave-spin; }
+.words.leaving.ahead.exit-blur { animation-name: leave-blur; }
+.words.leaving.ahead.exit-smash { animation-name: leave-smash; }
+.words.leaving.ahead.exit-tilt { animation-name: leave-tilt; }
+.words.leaving.ahead.exit-squeeze { animation-name: leave-squeeze; }
+.words.leaving.ahead.exit-stretch { animation-name: leave-stretch; }
+.words.leaving.ahead.exit-burn { animation-name: leave-burn; }
+.words.leaving.ahead.exit-sink { animation-name: leave-sink; }
+.words.leaving.ahead.exit-float { animation-name: leave-float; }
+@keyframes leave-left {
+  to { opacity: 0; translate: -260px 0; filter: blur(8px); }
+}
+@keyframes leave-right {
+  to { opacity: 0; translate: 260px -20px; filter: blur(8px); }
+}
+@keyframes leave-shrink {
+  to { opacity: 0; scale: 0.3; translate: 40px 40px; }
+}
+@keyframes leave-spin {
+  to { opacity: 0; rotate: -25deg; scale: 0.6; translate: -60px -40px; }
+}
+@keyframes leave-blur {
+  to { opacity: 0; filter: blur(24px); }
+}
+@keyframes leave-smash {
+  30% { opacity: 1; scale: 1.08; }
+  to { opacity: 0; scale: 1.8; filter: blur(6px); }
+}
+@keyframes leave-tilt {
+  to { opacity: 0; rotate: 10deg; translate: 30px 160px; }
+}
+@keyframes leave-squeeze {
+  to { opacity: 0; scale: 1 0; }
+}
+@keyframes leave-stretch {
+  to { opacity: 0; scale: 1.5 0.15; }
+}
+@keyframes leave-burn {
+  to { opacity: 0; scale: 1.05; filter: brightness(3) blur(10px); }
+}
+@keyframes leave-sink {
+  to { opacity: 0; translate: 0 40px; filter: blur(3px); }
+}
+@keyframes leave-float {
+  to { opacity: 0; translate: 20px -40px; filter: blur(4px); }
 }

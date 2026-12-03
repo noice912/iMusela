@@ -1,5 +1,6 @@
 //! What was listened to: the app's own list of the songs it saw playing, for
-//! Continue Playing. Names only; nothing from a service is kept.
+//! Continue Playing: their names, and a small copy of the cover the player
+//! showed (kept beside the list). Nothing from a service is kept.
 
 use std::{fs, io, path::Path};
 
@@ -78,6 +79,29 @@ impl History {
     pub fn list(&self) -> &[Played] {
         &self.list
     }
+}
+
+/// The name of the file a song's cover is kept in: the same for the same song
+/// whatever app it played in, and however its name is capitalised.
+pub fn cover_name(song: &Played) -> String {
+    let mut hash: u64 = 0xcbf2_9ce4_8422_2325;
+    for part in [&song.title, &song.artist, &song.album] {
+        for byte in part.to_lowercase().bytes().chain([0]) {
+            hash ^= u64::from(byte);
+            hash = hash.wrapping_mul(0x0100_0000_01b3);
+        }
+    }
+    format!("{hash:016x}.jpg")
+}
+
+/// The cover files among `files` that belong to no song in the list.
+pub fn stray_covers<'a>(files: impl IntoIterator<Item = &'a str>, history: &History) -> Vec<String> {
+    let kept: Vec<String> = history.list.iter().map(cover_name).collect();
+    files
+        .into_iter()
+        .filter(|file| file.ends_with(".jpg") && !kept.iter().any(|name| name == file))
+        .map(str::to_string)
+        .collect()
 }
 
 /// Reads the history from `path`. Never fails: a missing or broken file gives
