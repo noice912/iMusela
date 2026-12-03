@@ -1,6 +1,7 @@
 pub mod audio;
 pub mod catalog;
 pub mod displays;
+pub mod history;
 pub mod icon;
 pub mod lyrics;
 pub mod media;

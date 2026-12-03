@@ -1,0 +1,135 @@
+use app_core::history::{load, save, History, Played, MOST_KEPT};
+
+fn song(title: &str) -> Played {
+    Played { title: title.into(), artist: "Artist".into(), album: "Album".into(), app: "Spotify.exe".into() }
+}
+
+/// Plays `title` from `from` to `to` (milliseconds), then stops looking at it.
+fn listen(history: &mut History, title: &str, from: u64, to: u64) -> bool {
+    let played = song(title);
+    let mut changed = history.see(from, Some((&played, true)));
+    changed |= history.see(to, Some((&played, true)));
+    changed |= history.see(to, None);
+    changed
+}
+
+#[test]
+fn a_song_joins_after_fifteen_seconds_of_playing() {
+    let mut history = History::default();
+    assert!(listen(&mut history, "One", 0, 15_000));
+    assert_eq!(history.list(), &[song("One")]);
+}
+
+#[test]
+fn a_song_that_was_skipped_stays_out() {
+    let mut history = History::default();
+    assert!(!listen(&mut history, "One", 0, 14_000));
+    assert!(history.list().is_empty());
+}
+
+#[test]
+fn the_song_joins_while_it_is_still_playing_once_it_has_played_long_enough() {
+    let mut history = History::default();
+    let one = song("One");
+    assert!(!history.see(0, Some((&one, true))));
+    assert!(history.see(20_000, Some((&one, true))));
+    // Seen again later, nothing more happens.
+    assert!(!history.see(40_000, Some((&one, true))));
+    assert_eq!(history.list().len(), 1);
+}
+
+#[test]
+fn time_spent_paused_does_not_count() {
+    let mut history = History::default();
+    let one = song("One");
+    history.see(0, Some((&one, true)));
+    history.see(5_000, Some((&one, false)));
+    // A long pause, then five more seconds of playing: ten in all.
+    history.see(60_000, Some((&one, true)));
+    assert!(!history.see(65_000, Some((&one, true))));
+    assert!(history.list().is_empty());
+    // Five more make fifteen.
+    assert!(history.see(70_000, Some((&one, true))));
+}
+
+#[test]
+fn another_song_starts_counting_afresh() {
+    let mut history = History::default();
+    let (one, two) = (song("One"), song("Two"));
+    history.see(0, Some((&one, true)));
+    history.see(10_000, Some((&two, true)));
+    assert!(!history.see(20_000, Some((&two, true))));
+    assert!(history.list().is_empty());
+}
+
+#[test]
+fn the_newest_is_first_and_a_repeat_moves_to_the_front() {
+    let mut history = History::default();
+    listen(&mut history, "One", 0, 20_000);
+    listen(&mut history, "Two", 30_000, 50_000);
+    assert_eq!(history.list(), &[song("Two"), song("One")]);
+    listen(&mut history, "One", 60_000, 80_000);
+    assert_eq!(history.list(), &[song("One"), song("Two")]);
+}
+
+#[test]
+fn the_same_song_in_another_app_is_another_entry() {
+    let mut history = History::default();
+    listen(&mut history, "One", 0, 20_000);
+    let elsewhere = Played { app: "AppleMusic".into(), ..song("One") };
+    history.see(30_000, Some((&elsewhere, true)));
+    history.see(50_000, Some((&elsewhere, true)));
+    assert_eq!(history.list().len(), 2);
+}
+
+#[test]
+fn a_song_without_a_title_is_not_kept() {
+    let mut history = History::default();
+    assert!(!listen(&mut history, "  ", 0, 60_000));
+    assert!(history.list().is_empty());
+}
+
+#[test]
+fn only_the_newest_are_kept() {
+    let mut history = History::default();
+    for number in 0..(MOST_KEPT as u64 + 5) {
+        listen(&mut history, &format!("Song {number}"), number * 100_000, number * 100_000 + 20_000);
+    }
+    assert_eq!(history.list().len(), MOST_KEPT);
+    assert_eq!(history.list()[0].title, format!("Song {}", MOST_KEPT + 4));
+}
+
+#[test]
+fn it_survives_being_saved_and_loaded() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("history.json");
+    let mut history = History::default();
+    listen(&mut history, "One", 0, 20_000);
+    listen(&mut history, "Zwei & drei #4 \"x\"", 30_000, 50_000);
+    save(&path, &history).unwrap();
+    assert_eq!(load(&path).list(), history.list());
+}
+
+#[test]
+fn a_missing_or_broken_file_gives_an_empty_list() {
+    let dir = tempfile::tempdir().unwrap();
+    assert!(load(&dir.path().join("none.json")).list().is_empty());
+    let broken = dir.path().join("broken.json");
+    std::fs::write(&broken, "{ not json").unwrap();
+    assert!(load(&broken).list().is_empty());
+}
+
+#[test]
+fn a_file_with_too_much_in_it_is_cut_down() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("history.json");
+    let many: Vec<Played> = (0..500).map(|number| song(&format!("Song {number}"))).collect();
+    std::fs::write(&path, serde_json::to_string(&many).unwrap()).unwrap();
+    let loaded = load(&path);
+    assert_eq!(loaded.list().len(), MOST_KEPT);
+    assert_eq!(loaded.list()[0].title, "Song 0");
+    // Names of absurd length are cut as well.
+    let long = vec![song(&"x".repeat(5_000))];
+    std::fs::write(&path, serde_json::to_string(&long).unwrap()).unwrap();
+    assert!(load(&path).list()[0].title.chars().count() <= 300);
+}
