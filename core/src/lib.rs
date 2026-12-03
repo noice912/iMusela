@@ -14,6 +14,7 @@ pub mod picture;
 pub mod player;
 pub mod power;
 pub mod settings;
+pub mod startup;
 pub mod state;
 pub mod wallpaper;
 pub mod words;
