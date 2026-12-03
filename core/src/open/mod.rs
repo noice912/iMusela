@@ -59,7 +59,7 @@ fn is_unreserved(c: char) -> bool {
 /// `text` with everything but plain letters, digits and `-._~` written as
 /// `%XX`, so it stays one piece of a link whatever it holds. A text too long
 /// for a link is cut, between letters.
-fn encoded(text: &str) -> String {
+pub(crate) fn encoded(text: &str) -> String {
     let mut out = String::with_capacity(text.len());
     for letter in text.chars() {
         let mut bytes = [0; 4];
