@@ -275,3 +275,28 @@ export function wallpaperState(): Promise<WallpaperState> {
 export function onWallpaperState(handler: (state: WallpaperState) => void): Promise<UnlistenFn> {
   return listen<WallpaperState>("wallpaper:state", (event) => handler(event.payload));
 }
+
+/** What the first-run welcome shows. */
+export interface WelcomeState {
+  start_with_windows: boolean;
+  /** The browser extension's folder came with the app. */
+  has_extension: boolean;
+}
+
+export function welcomeState(): Promise<WelcomeState> {
+  return invoke<WelcomeState>("welcome_state");
+}
+
+/** Switches starting with Windows; answers whether it is on now. */
+export function welcomeStartup(on: boolean): Promise<boolean> {
+  return invoke<boolean>("welcome_startup", { on });
+}
+
+/** Opens the extension's folder in Explorer; answers whether it could. */
+export function welcomeExtension(): Promise<boolean> {
+  return invoke<boolean>("welcome_extension");
+}
+
+export function welcomeClose(): Promise<void> {
+  return invoke("welcome_close");
+}

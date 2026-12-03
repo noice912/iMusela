@@ -1,0 +1,41 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Welcome to App Name</title>
+    <link rel="stylesheet" href="./welcome.css" />
+  </head>
+  <body>
+    <main>
+      <div id="glow" aria-hidden="true"></div>
+      <h1>App Name is running</h1>
+      <p class="lead">
+        Play a song in Spotify, Apple Music or a browser, and a glow appears around the edges of the screen, moving with the
+        beat and coloured by the album cover.
+      </p>
+      <p>
+        It lives in the corner of the taskbar, by the clock: the icon there turns into the album cover while music plays.
+        Click it to switch the light, the lyrics, the player and everything else on or off. When nothing plays, it does
+        nothing at all.
+      </p>
+
+      <label class="switch">
+        <input type="checkbox" id="startup" />
+        <span>Start with Windows</span>
+      </label>
+
+      <section id="extension">
+        <h2>Music in Chrome or Edge</h2>
+        <p>
+          YouTube Music, SoundCloud and Amazon Music are named and followed exactly with a small browser extension. In
+          Chrome or Edge, open Extensions, turn on Developer mode, choose "Load unpacked" and pick this folder:
+        </p>
+        <button type="button" id="show-extension">Show the extension's folder</button>
+        <p class="small">Then switch on "Music sites in the browser" in the taskbar icon's menu.</p>
+      </section>
+
+      <button type="button" id="done" class="primary">Got it</button>
+    </main>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

@@ -25,6 +25,7 @@ fn save_then_load_round_trips() {
         player_on: false,
         companion_on: true,
         wallpaper_on: true,
+        welcomed: true,
     };
     save(&path, &s).unwrap();
     assert_eq!(load(&path), s);
@@ -160,4 +161,17 @@ fn listening_for_the_browser_is_off_until_asked_for_and_is_remembered() {
     let on = Settings { companion_on: true, ..Settings::default() };
     save(&path, &on).unwrap();
     assert!(load(&path).companion_on);
+}
+
+#[test]
+fn the_welcome_is_shown_once_and_that_is_remembered() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    assert!(!load(&path).welcomed);
+    // Settings saved by an older version have never shown it.
+    std::fs::write(&path, r#"{"light_on":true}"#).unwrap();
+    assert!(!load(&path).welcomed);
+    let seen = Settings { welcomed: true, ..Settings::default() };
+    save(&path, &seen).unwrap();
+    assert!(load(&path).welcomed);
 }

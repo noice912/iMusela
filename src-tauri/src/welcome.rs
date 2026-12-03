@@ -1,0 +1,95 @@
+//! The one screen shown the first time the app starts: what it does, where it
+//! lives, starting with Windows, and the browser extension.
+
+use std::path::PathBuf;
+
+use serde::Serialize;
+use tauri::{path::BaseDirectory, AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
+
+use crate::{tray, SettingsState};
+
+const LABEL: &str = "welcome";
+
+#[derive(Serialize)]
+pub struct WelcomeState {
+    start_with_windows: bool,
+    has_extension: bool,
+}
+
+/// Shows the welcome once, the first time the app starts. It counts as seen
+/// as soon as it opens, so it never comes back to nag.
+pub fn open_if_first_run(app: &AppHandle) {
+    let first = app.state::<SettingsState>().0.lock().map(|s| !s.welcomed).unwrap_or(false);
+    if !first {
+        return;
+    }
+    tray::change_settings(app, |s| s.welcomed = true);
+    let built = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("welcome/index.html".into()))
+        .title("Welcome to App Name")
+        .inner_size(520.0, 600.0)
+        .resizable(false)
+        .center()
+        // A test build that must leave the keyboard alone shows it without taking focus.
+        .focused(!(cfg!(debug_assertions) && std::env::var_os("APP_NO_KEYBOARD").is_some()))
+        .build();
+    if let Err(error) = built {
+        eprintln!("could not show the welcome: {error}");
+    }
+}
+
+/// The program that starts with Windows: this one.
+fn exe() -> Option<PathBuf> {
+    std::env::current_exe().ok()
+}
+
+pub fn starts_with_windows() -> bool {
+    #[cfg(windows)]
+    if let Some(exe) = exe() {
+        return app_core::startup::windows::enabled(&exe);
+    }
+    false
+}
+
+/// Switches starting with Windows; gives back whether it is on now.
+pub fn set_start_with_windows(on: bool) -> bool {
+    #[cfg(windows)]
+    if let Some(exe) = exe() {
+        if let Err(error) = app_core::startup::windows::set(&exe, on) {
+            eprintln!("could not change starting with Windows: {error}");
+        }
+    }
+    let _ = on;
+    starts_with_windows()
+}
+
+fn extension_folder(app: &AppHandle) -> Option<PathBuf> {
+    app.path().resolve("extension", BaseDirectory::Resource).ok().filter(|path| path.join("manifest.json").is_file())
+}
+
+#[tauri::command(async)]
+pub fn welcome_state(app: AppHandle) -> WelcomeState {
+    WelcomeState { start_with_windows: starts_with_windows(), has_extension: extension_folder(&app).is_some() }
+}
+
+#[tauri::command(async)]
+pub fn welcome_startup(app: AppHandle, on: bool) -> bool {
+    let now = set_start_with_windows(on);
+    tray::refresh(&app);
+    now
+}
+
+/// Opens the folder holding the browser extension, to load it in Chrome or Edge.
+#[tauri::command(async)]
+pub fn welcome_extension(app: AppHandle) -> bool {
+    let Some(folder) = extension_folder(&app) else {
+        return false;
+    };
+    std::process::Command::new("explorer.exe").arg(folder).spawn().is_ok()
+}
+
+#[tauri::command(async)]
+pub fn welcome_close(app: AppHandle) {
+    if let Some(window) = app.get_webview_window(LABEL) {
+        let _ = window.destroy();
+    }
+}

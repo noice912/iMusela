@@ -15,6 +15,7 @@ export default defineConfig({
         lyrics: resolve(import.meta.dirname, "src/lyrics/index.html"),
         player: resolve(import.meta.dirname, "src/player/index.html"),
         wallpaper: resolve(import.meta.dirname, "src/wallpaper/index.html"),
+        welcome: resolve(import.meta.dirname, "src/welcome/index.html"),
       },
     },
   },

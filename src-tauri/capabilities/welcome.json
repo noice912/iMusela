@@ -1,0 +1,7 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "welcome",
+  "description": "The welcome window only uses the app's own commands.",
+  "windows": ["welcome"],
+  "permissions": []
+}

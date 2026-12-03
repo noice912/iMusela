@@ -20,6 +20,8 @@ pub struct Settings {
     /// The cover, moving slowly, behind the desktop icons while music plays.
     /// Off until it has been seen working on screen (docs/measurements.md, phase 7).
     pub wallpaper_on: bool,
+    /// The first-run welcome has been shown.
+    pub welcomed: bool,
 }
 
 /// When the light runs in its calmer, cheaper mode.
@@ -47,6 +49,7 @@ impl Default for Settings {
             player_on: true,
             companion_on: false,
             wallpaper_on: false,
+            welcomed: false,
         }
     }
 }

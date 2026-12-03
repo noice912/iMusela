@@ -9,6 +9,7 @@ mod player;
 mod search;
 mod tray;
 mod wallpaper;
+mod welcome;
 
 use std::sync::mpsc::{self, Receiver, RecvTimeoutError, Sender};
 use std::sync::Mutex;
@@ -78,7 +79,11 @@ fn main() {
             search::player_history,
             search::player_resume,
             search::player_typing,
-            wallpaper::wallpaper_state
+            wallpaper::wallpaper_state,
+            welcome::welcome_state,
+            welcome::welcome_startup,
+            welcome::welcome_extension,
+            welcome::welcome_close
         ])
         .setup(|app| {
             let path = app.path().app_config_dir()?.join("settings.json");
@@ -124,6 +129,7 @@ fn main() {
             app.manage(Waker(Mutex::new(wake_tx)));
             let handle = app.handle().clone();
             std::thread::spawn(move || follow(handle, wake_rx));
+            welcome::open_if_first_run(app.handle());
             Ok(())
         })
         .build(tauri::generate_context!())

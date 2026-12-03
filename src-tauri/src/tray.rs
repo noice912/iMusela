@@ -10,7 +10,7 @@ use tauri::{
     App, AppHandle, Manager, Wry,
 };
 
-use crate::{now_ms, overlays, MediaState, SettingsState, Wake, Waker};
+use crate::{now_ms, overlays, welcome, MediaState, SettingsState, Wake, Waker};
 
 pub const TRAY_ID: &str = "main";
 const QUIT_ID: &str = "quit";
@@ -28,6 +28,7 @@ const LYRICS_DISPLAY_PREFIX: &str = "lyr:";
 const PLAYER_ID: &str = "player";
 const COMPANION_ID: &str = "companion";
 const WALLPAPER_ID: &str = "wallpaper";
+const STARTUP_ID: &str = "startup";
 
 /// Adds the tray icon with the source chooser, the light, lyrics and icon switches and Quit.
 /// The tooltip is the product name from config. Needs `MediaState` and
@@ -65,6 +66,9 @@ pub fn install(app: &App) -> tauri::Result<()> {
                 change_settings(app, |s| s.wallpaper_on = !s.wallpaper_on);
             } else if id == COMPANION_ID {
                 change_settings(app, |s| s.companion_on = !s.companion_on);
+            } else if id == STARTUP_ID {
+                welcome::set_start_with_windows(!welcome::starts_with_windows());
+                refresh(app);
             } else if id == LYRICS_ID {
                 change_settings(app, |s| s.lyrics_on = !s.lyrics_on);
             } else if let Some(display) = id.strip_prefix(LYRICS_DISPLAY_PREFIX) {
@@ -209,13 +213,23 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         None::<&str>,
     )?;
 
+    // Read from the registry each time, so a change made elsewhere shows.
+    let startup = CheckMenuItem::with_id(
+        app,
+        STARTUP_ID,
+        "Start with Windows",
+        true,
+        welcome::starts_with_windows(),
+        None::<&str>,
+    )?;
+
     let separator = PredefinedMenuItem::separator(app)?;
     let quit = MenuItem::with_id(app, QUIT_ID, "Quit", true, None::<&str>)?;
     Menu::with_items(
         app,
         &[
             &following, &listen_to, &light, lyrics, &player, &wallpaper, &cover_icon, &companion, &step_aside, &separator,
-            &quit,
+            &startup, &quit,
         ],
     )
 }
