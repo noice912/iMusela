@@ -1,4 +1,4 @@
-use app_core::palette::{from_artwork, Palette, Rgb, DEFAULT_PRIMARY, DEFAULT_SECONDARY};
+use app_core::palette::{from_artwork, vivid, Palette, Rgb, DEFAULT_PRIMARY, DEFAULT_SECONDARY};
 use image::{codecs::jpeg::JpegEncoder, ImageBuffer, ImageEncoder, Rgb as ImgRgb, RgbImage};
 
 fn png_of(img: &RgbImage) -> Vec<u8> {
@@ -155,4 +155,16 @@ fn absurd_image_dimensions_give_default() {
     png.extend_from_slice(&60000u32.to_be_bytes());
     png.extend_from_slice(&[8, 2, 0, 0, 0, 0, 0, 0, 0]);
     assert_eq!(from_artwork(Some(&png)), default_palette());
+}
+
+#[test]
+fn a_colourful_frame_gives_its_colours() {
+    let picked = vivid(&jpeg_of(&solid(64, 36, [30, 90, 230]))).expect("a vivid blue");
+    assert!((hue(picked.primary) - 222.0).abs() < 12.0, "primary {:?}", picked.primary);
+}
+
+#[test]
+fn a_grey_frame_gives_none_rather_than_the_default() {
+    assert_eq!(vivid(&png_of(&solid(64, 36, [90, 90, 90]))), None);
+    assert_eq!(vivid(b"not a picture"), None);
 }

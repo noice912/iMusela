@@ -310,6 +310,9 @@ export function welcomeClose(): Promise<void> {
 export interface StageVideo {
   id: string;
   shape: number;
+  /** The colours of its frames from a quarter, half and three quarters
+   * through; null for a frame with no vivid colour. Possibly empty. */
+  colours?: (Palette | null)[];
 }
 
 /** The song's music videos, best first; empty when none were found. */

@@ -1,9 +1,24 @@
 /* The big screen. Everything is laid out on a 1920 x 1080 stage, scaled to the
    monitor; the background and the embers fill the monitor itself. */
 
+/* The accent: the music video's colours as it plays, or the cover's (set by
+   main.ts, see tint.ts). Registered, so a new colour fades in. */
+@property --copper {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f39249;
+}
+@property --copper-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffc46b;
+}
+
 :root {
   color-scheme: dark;
   --copper: #f39249;
+  --copper-2: #ffc46b;
+  transition: --copper 2.4s ease, --copper-2 2.4s ease;
   --text: rgba(255, 255, 255, 0.92);
   --quiet: rgba(255, 255, 255, 0.58);
   /* The middle of the cover flow and the bar, as in the look this copies. */
@@ -134,7 +149,8 @@ body.still .bg {
   transform: translate(-50%, -50%) scale(var(--fit, 1));
 }
 
-/* The clock: the date small and copper, the time tall and thin. */
+/* The clock: the date small and in the accent colour, the time tall and thin
+   (the accent follows the video; see tint.ts). */
 .clock {
   position: absolute;
   left: calc(var(--cx) - 300px);
@@ -161,25 +177,25 @@ body.still .bg {
 }
 .time .edge path {
   fill: none;
-  stroke: #e9a57c;
+  stroke: color-mix(in srgb, var(--copper) 68%, white);
   stroke-width: 24;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .time .edge circle {
-  fill: #e9a57c;
-  stroke: #e9a57c;
+  fill: color-mix(in srgb, var(--copper) 68%, white);
+  stroke: color-mix(in srgb, var(--copper) 68%, white);
   stroke-width: 3;
 }
 .time .body path {
   fill: none;
-  stroke: #9a5430;
+  stroke: color-mix(in srgb, var(--copper) 62%, black);
   stroke-width: 21;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
 .time .body circle {
-  fill: #9a5430;
+  fill: color-mix(in srgb, var(--copper) 62%, black);
 }
 
 .scene {
@@ -318,11 +334,11 @@ body.still .bg {
   margin: 4px -12px 8px -16px;
   padding: 0 16px;
   background: linear-gradient(180deg, rgba(128, 118, 108, 0.55), rgba(72, 62, 56, 0.6));
-  border: 1.5px solid rgba(243, 146, 73, 0.6);
+  border: 1.5px solid color-mix(in srgb, var(--copper) 60%, transparent);
   border-radius: 14px;
   box-shadow:
     0 10px 26px rgba(0, 0, 0, 0.5),
-    0 0 18px rgba(243, 146, 73, 0.22),
+    0 0 18px color-mix(in srgb, var(--copper) 22%, transparent),
     inset 0 1px 0 rgba(255, 255, 255, 0.2);
   backdrop-filter: blur(14px);
   cursor: default;
@@ -869,7 +885,7 @@ body.cover-hidden .eye .slash {
   outline: none;
 }
 .search input:focus {
-  border-color: rgba(243, 146, 73, 0.7);
+  border-color: color-mix(in srgb, var(--copper) 70%, transparent);
 }
 .search-said {
   margin: 8px 4px 0;
@@ -914,7 +930,7 @@ body.searching .nothing {
   from {
     opacity: 0.2;
     translate: 0 14px;
-    border-color: rgba(243, 146, 73, 1);
+    border-color: color-mix(in srgb, var(--copper) 100%, transparent);
   }
 }
 .bar-text.fresh,
@@ -1115,7 +1131,7 @@ body.peeking .words:not(.leaving) {
   animation: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 .search.busy input {
-  background-image: linear-gradient(90deg, transparent, rgba(243, 146, 73, 0.8), transparent);
+  background-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--copper) 80%, transparent), transparent);
   background-size: 35% 2px;
   background-repeat: no-repeat;
   animation: looking 1s linear infinite;
@@ -1145,8 +1161,8 @@ body.peeking .words:not(.leaving) {
   background: rgba(255, 255, 255, 0.06);
 }
 .search-results .row.picked {
-  background: rgba(243, 146, 73, 0.16);
-  box-shadow: inset 0 0 0 1px rgba(243, 146, 73, 0.45);
+  background: color-mix(in srgb, var(--copper) 16%, transparent);
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--copper) 45%, transparent);
 }
 .results-head {
   margin: 10px 8px 4px;

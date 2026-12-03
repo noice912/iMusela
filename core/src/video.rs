@@ -6,6 +6,7 @@ use image::RgbImage;
 use serde::{Deserialize, Serialize};
 
 use crate::net::Web;
+use crate::palette::{self, Palette};
 
 const SEARCH: &str = "https://www.youtube.com/results";
 /// The search page is large; the first results come well within this.
@@ -47,6 +48,11 @@ pub fn search_words(title: &str, artist: &str) -> String {
 pub struct Video {
     pub id: String,
     pub shape: f32,
+    /// The colours of the frames from a quarter, half and three quarters
+    /// through, in that order; `None` for a frame without a vivid colour.
+    /// Empty for a video kept from before colours were read.
+    #[serde(default)]
+    pub colours: Vec<Option<Palette>>,
 }
 
 const WIDE: f32 = 16.0 / 9.0;
@@ -54,22 +60,25 @@ const WIDE: f32 = 16.0 / 9.0;
 /// Up to three candidate videos for the song, best first. Empty when none.
 /// Besides the search, three frames YouTube keeps of each video (from a
 /// quarter, half and three quarters through) are fetched by the video's id
-/// alone, to see the shape of its picture without the bars around it.
+/// alone, to see the shape of its picture without the bars around it and the
+/// colours the big screen's clock and accents follow as the video plays.
 pub fn find(web: &Web, title: &str, artist: &str) -> Result<Vec<Video>, String> {
     let words = search_words(title, artist);
     let page = web.text(SEARCH, &[("search_query", words.as_str())], MOST_BYTES)?;
     Ok(video_ids(&page, 3)
         .into_iter()
         .map(|id| {
-            let shapes = ["hq1", "hq2", "hq3"]
-                .iter()
-                .filter_map(|frame| {
-                    let bytes = web.bytes(&format!("https://i.ytimg.com/vi/{id}/{frame}.jpg"), 256 * 1024).ok()?;
-                    let picture = image::load_from_memory(&bytes).ok()?;
-                    Some(picture_shape(&picture.to_rgb8()))
-                })
-                .collect();
-            Video { id, shape: middle_shape(shapes) }
+            let mut shapes = Vec::new();
+            let mut colours = Vec::new();
+            for frame in ["hq1", "hq2", "hq3"] {
+                let bytes = web.bytes(&format!("https://i.ytimg.com/vi/{id}/{frame}.jpg"), 256 * 1024).ok();
+                let picture = bytes.as_deref().and_then(|bytes| image::load_from_memory(bytes).ok());
+                if let Some(picture) = picture {
+                    shapes.push(picture_shape(&picture.to_rgb8()));
+                }
+                colours.push(bytes.as_deref().and_then(palette::vivid));
+            }
+            Video { id, shape: middle_shape(shapes), colours }
         })
         .collect())
 }

@@ -3,14 +3,14 @@
 use std::collections::hash_map::DefaultHasher;
 use std::hash::{Hash, Hasher};
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::media::Session;
 
-#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Rgb(pub u8, pub u8, pub u8);
 
-#[derive(Clone, Copy, Debug, PartialEq, Serialize)]
+#[derive(Clone, Copy, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Palette {
     pub primary: Rgb,
     pub secondary: Rgb,
@@ -69,6 +69,13 @@ impl Bin {
 /// unreadable or without a vivid colour gives the default palette.
 pub fn from_artwork(bytes: Option<&[u8]>) -> Palette {
     bytes.and_then(analyse).unwrap_or_default()
+}
+
+/// The picture's own colours, or `None` when it has no vivid colour (a dark
+/// or grey frame of a video), so the caller can fall back to something better
+/// than the default.
+pub fn vivid(bytes: &[u8]) -> Option<Palette> {
+    analyse(bytes)
 }
 
 fn analyse(bytes: &[u8]) -> Option<Palette> {

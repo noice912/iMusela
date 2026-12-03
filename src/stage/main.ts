@@ -3,11 +3,13 @@
 // shows comes from the same events the small player and the lyrics hear.
 
 import {
+  lightState,
   lyricsState,
   onBeat,
   onCalm,
   onLyricsClock,
   onLyricsLines,
+  onPalette,
   onPlayerAlbums,
   onPlayerClock,
   onPlayerHistory,
@@ -32,6 +34,7 @@ import {
   type FoundSong,
   type LyricLine,
   type OpenAnswer,
+  type Palette,
   type PlayedSong,
   type PlayerAlbums,
   type PlayerSettings,
@@ -47,6 +50,7 @@ import { matchPlayed, stepLine, wheelSteps } from "./find";
 import { pager, placeAt } from "./flow";
 import { fitScale, lookClasses, lookFor, room, scribble as scribblePath, songSeed } from "./look";
 import { dragScroll, restart } from "./motion";
+import { tintAt, tintCss } from "./tint";
 import { pieces, progress, revealed } from "./words";
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -65,6 +69,8 @@ let look: PlayerSettings | null = null;
 let lines: LyricLine[] = [];
 let lyricsClock: SongClock = { position: 0, at: performance.now(), playing: false };
 let calm = false;
+/** The cover's colours, for when there is no video to follow. */
+let coverColours: Palette | null = null;
 let lyricsView = false;
 let coverHidden = false;
 
@@ -120,9 +126,12 @@ const video = (() => {
   let candidates: StageVideo[] = [];
   let shape = 16 / 9;
   let frame: HTMLIFrameElement | null = null;
+  /** The video being shown, for its colours. */
+  let playing: StageVideo | null = null;
   let ready = false;
-  /** Where the video says it is, in seconds. */
+  /** Where the video says it is, and how long it is, in seconds. */
   let at = 0;
+  let duration = 0;
   let settle = 0;
 
   function send(func: string, args: unknown[] = []) {
@@ -140,7 +149,11 @@ const video = (() => {
     layer.classList.remove("shown");
     frame?.remove();
     frame = null;
+    playing = null;
     ready = false;
+    at = 0;
+    duration = 0;
+    retint();
   }
 
   function tryNext() {
@@ -149,6 +162,7 @@ const video = (() => {
     if (!next || !wanted()) return;
     const id = next.id;
     shape = next.shape;
+    playing = next;
     const start = Math.floor(positionAt(songClock, performance.now()) / 1000);
     const query = new URLSearchParams({
       enablejsapi: "1",
@@ -219,8 +233,10 @@ const video = (() => {
       const info = (data.event === "onStateChange" ? { playerState: data.info } : data.info) as {
         playerState?: number;
         currentTime?: number;
+        duration?: number;
       };
       if (typeof info?.currentTime === "number") at = info.currentTime;
+      if (typeof info?.duration === "number" && info.duration > 0) duration = info.duration;
       if (info?.playerState === 1 && !layer.classList.contains("shown")) {
         layer.classList.add("shown");
         // Captions load only once it plays: turn them off again.
@@ -228,6 +244,7 @@ const video = (() => {
       }
       // Ended: the song outlasted its video.
       if (info?.playerState === 0) layer.classList.remove("shown");
+      retint();
     }
   });
 
@@ -266,6 +283,11 @@ ${song.artist}`.toLowerCase() : "";
       }, 600);
     },
     size,
+    /** The shown video's colours and where it is, for the clock's colour. */
+    place() {
+      const shown = layer.classList.contains("shown");
+      return { colours: shown ? playing?.colours : undefined, at, duration };
+    },
     follow() {
       // Found while paused or calm, and now wanted: start it.
       if (!frame && candidates.length > 0 && wanted()) tryNext();
@@ -273,6 +295,22 @@ ${song.artist}`.toLowerCase() : "";
     },
   };
 })();
+
+// ---- The colour -----------------------------------------------------------
+// The clock, the date and the accents take the video's colours as it plays,
+// or the cover's; the stylesheet fades from one to the next.
+
+let shownTint = "";
+function retint() {
+  const place = video.place();
+  const palette = tintAt(place.colours, place.at, place.duration, coverColours);
+  if (!palette) return;
+  const css = tintCss(palette);
+  const key = `${css["--copper"]} ${css["--copper-2"]}`;
+  if (key === shownTint) return;
+  shownTint = key;
+  for (const [name, value] of Object.entries(css)) document.documentElement.style.setProperty(name, value);
+}
 
 // ---- The song -------------------------------------------------------------
 
@@ -1180,6 +1218,14 @@ void onLyricsClock((next) => {
   lyricsClock = { position: next.position_ms, at: performance.now(), playing: next.playing };
   shownLine = -2;
   showLyrics();
+});
+void lightState().then((state) => {
+  coverColours = state.palette;
+  retint();
+});
+void onPalette((palette) => {
+  coverColours = palette;
+  retint();
 });
 void onCalm((next) => {
   calm = next;

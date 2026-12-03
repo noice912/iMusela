@@ -67,13 +67,14 @@ pub fn stage_video(title: String, artist: String) -> Vec<Video> {
             return ids;
         }
     }
-    // Kept on disk for a month; "none found" only for a few days.
-    let kept = crate::cache::get::<Vec<Video>>("video", &key, 30 * crate::cache::DAY)
+    // Kept on disk for a month; "none found" only for a few days. ("videos":
+    // those kept as "video" were found before their colours were read.)
+    let kept = crate::cache::get::<Vec<Video>>("videos", &key, 30 * crate::cache::DAY)
         .filter(|ids| !ids.is_empty())
-        .or_else(|| crate::cache::get("video", &key, 3 * crate::cache::DAY));
+        .or_else(|| crate::cache::get("videos", &key, 3 * crate::cache::DAY));
     let ids = kept.unwrap_or_else(|| match app_core::video::find(&Web::new(), &title, &artist) {
         Ok(ids) => {
-            crate::cache::put("video", &key, &ids);
+            crate::cache::put("videos", &key, &ids);
             ids
         }
         Err(error) => {

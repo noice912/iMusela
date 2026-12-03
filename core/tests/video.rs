@@ -1,4 +1,4 @@
-use app_core::video::{search_words, video_ids};
+use app_core::video::{search_words, video_ids, Video};
 
 #[test]
 fn the_ids_come_in_page_order_each_once() {
@@ -89,4 +89,10 @@ fn a_tall_video_is_measured_tall_so_it_is_enlarged_enough_to_fill_the_screen() {
     // thumbnail: as narrow as the measure goes.
     let shape = picture_shape(&thumbnail(180, 0, 300, 360));
     assert!(near(shape, 0.5), "{shape}");
+}
+
+#[test]
+fn a_video_kept_before_colours_were_read_has_none() {
+    let old: Video = serde_json::from_str(r#"{"id":"dQw4w9WgXcQ","shape":1.78}"#).unwrap();
+    assert!(old.colours.is_empty());
 }
