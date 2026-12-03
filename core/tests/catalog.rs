@@ -259,13 +259,13 @@ fn a_cover_from_somewhere_else_is_left_out_but_the_song_stays() {
 }
 
 #[test]
-fn at_most_ten_songs_are_taken_and_things_that_are_not_songs_are_skipped() {
+fn at_most_twenty_five_songs_are_taken_and_things_that_are_not_songs_are_skipped() {
     let mut entries: Vec<String> =
-        (0..25).map(|n| song_entry(&format!("Song {n}"), PAGE, ART)).collect();
+        (0..40).map(|n| song_entry(&format!("Song {n}"), PAGE, ART)).collect();
     entries.insert(0, entry("Daft Punk", "Discovery", "2001"));
     entries.insert(1, song_entry("", PAGE, ART));
     let found = songs_from_json(&answer(&entries));
-    assert_eq!(found.len(), 10);
+    assert_eq!(found.len(), 25);
     assert_eq!(found[0].title, "Song 0");
 }
 

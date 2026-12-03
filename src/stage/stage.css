@@ -284,11 +284,33 @@ body.still .bg {
   font-size: 14px;
   color: var(--quiet);
 }
+/* It scrolls (wheel or drag); its ends fade only where there is more. */
 .rows {
   max-height: 440px;
-  overflow: hidden;
-  -webkit-mask-image: linear-gradient(to bottom, #000 75%, transparent);
-  mask-image: linear-gradient(to bottom, #000 75%, transparent);
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: none;
+  touch-action: none;
+}
+.rows.more-below {
+  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, #000 78%, transparent);
+}
+.rows.more-above {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%);
+  mask-image: linear-gradient(to bottom, transparent, #000 14%);
+}
+.rows.more-above.more-below {
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 78%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 78%, transparent);
+}
+.rows.dragging {
+  cursor: grabbing;
+}
+.rows .row,
+.search-results .row {
+  user-select: none;
 }
 /* The song playing now: raised, glass, copper. */
 .row.now {
@@ -826,7 +848,7 @@ body.cover-hidden .eye .slash {
 .search {
   position: absolute;
   left: calc(var(--cx) - 330px);
-  top: 400px;
+  top: 372px;
   width: 660px;
   padding: 16px;
   border-radius: 18px;
@@ -862,4 +884,280 @@ body.searching .flow,
 body.searching .lyrics,
 body.searching .nothing {
   visibility: hidden;
+}
+
+/* ---- Movement ------------------------------------------------------------------ */
+
+/* Rows slide in, one after another, when a list changes. */
+.row.enter {
+  animation: row-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+}
+@keyframes row-in {
+  from {
+    opacity: 0;
+    translate: -22px 0;
+  }
+}
+.rows .row .thumb,
+.search-results .row .thumb {
+  transition: scale 0.2s ease;
+}
+.rows .row:hover .thumb,
+.search-results .row:hover .thumb {
+  scale: 1.07;
+}
+/* A new song: the raised row and the bar's words come up into place. */
+.row.now.fresh {
+  animation: now-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes now-in {
+  from {
+    opacity: 0.2;
+    translate: 0 14px;
+    border-color: rgba(243, 146, 73, 1);
+  }
+}
+.bar-text.fresh,
+.bar-art.fresh {
+  animation: bar-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes bar-in {
+  from {
+    opacity: 0;
+    translate: 0 10px;
+  }
+}
+
+/* Buttons give a little when pressed. */
+.key {
+  transition:
+    background 0.2s,
+    scale 0.14s ease;
+}
+.round {
+  transition:
+    background 0.2s,
+    color 0.2s,
+    scale 0.14s ease;
+}
+.key:active,
+.round:active {
+  scale: 0.86;
+}
+
+/* The cover flow: dragged, the cards follow the pointer at once; the middle
+   one floats a little; the others brighten under the pointer. */
+.flow.dragging .card {
+  transition:
+    transform 0.08s linear,
+    opacity 0.3s ease,
+    filter 0.3s ease;
+  cursor: grabbing;
+}
+.card {
+  touch-action: none;
+  user-select: none;
+}
+.card.middle .art {
+  animation: float 7s ease-in-out infinite;
+}
+@keyframes float {
+  50% {
+    translate: 0 -6px;
+  }
+}
+body.still .card.middle .art {
+  animation: none;
+}
+.card.side:hover {
+  filter: brightness(1);
+}
+
+/* The clock: a digit that changes draws itself in, the copper after its edge. */
+.time .new path {
+  stroke-dasharray: 1;
+  animation: draw 1.1s cubic-bezier(0.5, 0, 0.3, 1) both;
+}
+.time .body .new path {
+  animation-delay: 0.18s;
+}
+@keyframes draw {
+  from {
+    stroke-dashoffset: 1;
+  }
+  to {
+    stroke-dashoffset: 0;
+  }
+}
+
+/* Each way of setting a line brings its words in its own way. */
+.words.style-thin span:not(.script) {
+  transform: translateX(-30px) skewX(-14deg);
+}
+.words.style-serif span:not(.script) {
+  transform: translateY(-18px) rotate(-6deg);
+  filter: blur(3px);
+}
+.words.style-heavy span:not(.script) {
+  transform: translateY(-48px) scale(1.25);
+  transition-timing-function: ease, cubic-bezier(0.3, 1.7, 0.5, 1), ease;
+}
+.words.style-outline span:not(.script) {
+  transform: scale(1.6);
+  filter: blur(10px);
+}
+.words span.on:not(.script) {
+  transform: none;
+  filter: none;
+}
+/* Handwriting is written on, left to right. */
+.words.style-hand span:not(.script) {
+  transform: none;
+  filter: none;
+  clip-path: inset(-20% 100% -20% 0);
+  transition:
+    clip-path 0.55s ease-out,
+    opacity 0.15s ease;
+}
+.words.style-hand span.on:not(.script) {
+  clip-path: inset(-20% -10% -20% 0);
+}
+
+/* The line going drifts away as the next comes in: up and back as the song
+   goes on, down when scrolling back; each style leaves its own way. */
+.words.leaving {
+  pointer-events: none;
+  animation: leave-ahead 0.75s cubic-bezier(0.4, 0, 0.7, 1) forwards;
+}
+.words.leaving.behind {
+  animation-name: leave-behind;
+}
+.words.leaving.ahead.style-outline,
+.words.leaving.ahead.style-thin {
+  animation-name: leave-grow;
+}
+.words.leaving.ahead.style-heavy {
+  animation-name: leave-drop;
+}
+@keyframes leave-ahead {
+  to {
+    opacity: 0;
+    translate: -30px -80px;
+    filter: blur(12px);
+  }
+}
+@keyframes leave-behind {
+  to {
+    opacity: 0;
+    translate: 20px 80px;
+    filter: blur(12px);
+  }
+}
+@keyframes leave-grow {
+  to {
+    opacity: 0;
+    scale: 1.3;
+    filter: blur(14px);
+  }
+}
+@keyframes leave-drop {
+  to {
+    opacity: 0;
+    translate: 0 120px;
+    rotate: 4deg;
+  }
+}
+/* The big word kicks with the beat. */
+.words.thump .hero.on {
+  animation: thump 0.26s ease-out;
+}
+@keyframes thump {
+  35% {
+    scale: 1.08;
+  }
+}
+/* The next line drifts in behind. */
+.ghost.arrive {
+  animation: ghost-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes ghost-in {
+  from {
+    opacity: 0;
+    translate: 40px 20px;
+  }
+}
+
+/* Scrolled to another line: it can be clicked to play from there. */
+body.peeking .words:not(.leaving) {
+  pointer-events: auto;
+  cursor: pointer;
+}
+.peek {
+  position: absolute;
+  left: 40px;
+  top: -34px;
+  padding: 4px 12px;
+  border-radius: 999px;
+  font-size: 14px;
+  color: rgba(255, 255, 255, 0.8);
+  background: rgba(20, 22, 26, 0.55);
+  border: 1px solid rgba(255, 255, 255, 0.14);
+  backdrop-filter: blur(8px);
+  white-space: nowrap;
+  animation: pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 8px;
+  }
+}
+
+/* Search: it pops up, shows a running line while it looks, and its results
+   scroll; the one picked with the arrow keys is lit. */
+.search.arrive {
+  animation: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+}
+.search.busy input {
+  background-image: linear-gradient(90deg, transparent, rgba(243, 146, 73, 0.8), transparent);
+  background-size: 35% 2px;
+  background-repeat: no-repeat;
+  animation: looking 1s linear infinite;
+}
+@keyframes looking {
+  from {
+    background-position: -40% 100%;
+  }
+  to {
+    background-position: 140% 100%;
+  }
+}
+.search-results {
+  max-height: 280px;
+  margin-top: 6px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  touch-action: none;
+}
+.search-results .row {
+  height: 56px;
+}
+.search-results .row:hover {
+  background: rgba(255, 255, 255, 0.06);
+}
+.search-results .row.picked {
+  background: rgba(243, 146, 73, 0.16);
+  box-shadow: inset 0 0 0 1px rgba(243, 146, 73, 0.45);
+}
+.results-head {
+  margin: 10px 8px 4px;
+  font-size: 12px;
+  font-weight: 600;
+  letter-spacing: 1.5px;
+  text-transform: uppercase;
+  color: var(--quiet);
 }

@@ -30,6 +30,25 @@ export function place(offset: number): Card {
   };
 }
 
+/** Where a card goes when it is `offset` places from the middle and the flow
+ * is part way between cards (while it is dragged): between the places on
+ * either side, so the cards slide continuously. */
+export function placeAt(offset: number): Card {
+  const low = Math.floor(offset);
+  const part = offset - low;
+  if (part === 0) return place(low);
+  const a = place(low);
+  const b = place(low + 1);
+  const mix = (from: number, to: number) => from + (to - from) * part;
+  return {
+    x: mix(a.x, b.x),
+    turn: mix(a.turn, b.turn),
+    scale: mix(a.scale, b.scale),
+    depth: Math.round(mix(a.depth, b.depth)),
+    hidden: Math.abs(offset) > 2.5,
+  };
+}
+
 /** How many dots, and which is lit, for `count` cards with card `middle` in the middle. */
 export function pager(count: number, middle: number): { dots: number; lit: number } {
   if (count <= 0) return { dots: 0, lit: 0 };

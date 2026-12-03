@@ -28,7 +28,7 @@ impl Itunes {
             return Ok(Vec::new());
         }
         let query =
-            [("term", words.as_str()), ("media", "music"), ("entity", "song"), ("limit", "10")];
+            [("term", words.as_str()), ("media", "music"), ("entity", "song"), ("limit", "25")];
         let body = self.web.text(SEARCH, &query, MOST_ANSWER_BYTES)?;
         Ok(songs_from_json(&body))
     }

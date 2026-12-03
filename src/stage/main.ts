@@ -27,6 +27,7 @@ import {
   stageVideo,
   type FoundSong,
   type LyricLine,
+  type OpenAnswer,
   type PlayedSong,
   type PlayerAlbums,
   type PlayerSettings,
@@ -38,8 +39,10 @@ import { lineAt, positionAt, type SongClock } from "../lyrics/lines";
 import { clock as timeText, fraction, fromFraction } from "../player/time";
 import { clockText, untilNextMinute } from "./clock";
 import { clockSvg } from "./digits";
-import { pager, place } from "./flow";
+import { matchPlayed, stepLine, wheelSteps } from "./find";
+import { pager, placeAt } from "./flow";
 import { fitScale, room, scribble as scribblePath, styleFor } from "./look";
+import { dragScroll, restart } from "./motion";
 import { pieces, progress, revealed } from "./words";
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -73,10 +76,13 @@ function fit() {
 
 // ---- The clock: once a minute, on the minute ------------------------------
 
+// The time on screen, so the digits that change can be drawn in.
+let shownTime = "";
 function tickClock() {
   const now = new Date();
   const text = clockText(now);
-  byId("time").innerHTML = clockSvg(text.time);
+  byId("time").innerHTML = clockSvg(text.time, shownTime);
+  shownTime = text.time;
   byId("date").textContent = text.date;
   setTimeout(tickClock, untilNextMinute(now) + 20);
 }
@@ -270,8 +276,17 @@ function picture(element: HTMLElement, cover: string | null | undefined) {
   element.style.backgroundImage = cover ? `url("${cover}")` : "none";
 }
 
+let shownSong = "";
 function showSong() {
   const playing = song !== null;
+  // A new song slides into the bar and Continue Playing.
+  const key = song ? `${song.title}|${song.artist}` : "";
+  if (key !== shownSong) {
+    shownSong = key;
+    restart(byId("bar-title").parentElement!, "fresh");
+    restart(byId("bar-art"), "fresh");
+    restart(byId("now-row"), "fresh");
+  }
   byId("bar-title").textContent = song?.title ?? "Not playing";
   byId("bar-sub").textContent = song ? [song.artist, song.album].filter(Boolean).join(" — ") : "";
   picture(byId("bar-art"), song?.cover);
@@ -352,30 +367,53 @@ function showQueue() {
     byId("now-artist").textContent = song.artist;
   }
   const rows = byId("rows");
-  rows.replaceChildren();
-  history.forEach((played, index) => {
-    if (same(played, song) || rows.childElementCount >= 7) return;
-    const row = document.createElement("div");
-    row.className = "row";
-    row.title = `Play in ${played.app}`;
-    const thumb = document.createElement("div");
-    thumb.className = "thumb";
-    thumb.textContent = (played.title.trim()[0] ?? "♪").toUpperCase();
-    thumb.style.background = tint(played.title);
-    const text = document.createElement("div");
-    text.className = "row-text";
-    const title = document.createElement("div");
-    title.className = "row-title";
-    title.textContent = played.title;
-    const artist = document.createElement("div");
-    artist.className = "row-artist";
-    artist.textContent = played.artist;
-    text.append(title, artist);
-    row.append(thumb, text);
-    row.addEventListener("click", () => void playerResume(index));
-    rows.append(row);
-  });
+  const shown = history
+    .map((played, index) => ({ played, index }))
+    .filter(({ played }) => !same(played, song))
+    .slice(0, MOST_ROWS);
+  // Built again only when the list itself changes, so the rows slide in then.
+  const key = shown.map(({ played, index }) => `${index}|${played.title}|${played.artist}`).join("\n");
+  if (rows.dataset.key !== key) {
+    rows.dataset.key = key;
+    rows.replaceChildren();
+    shown.forEach(({ played, index }, at) => {
+      const row = playedRow(played);
+      row.title = `Play in ${played.app}`;
+      row.classList.add("enter");
+      row.style.animationDelay = `${Math.min(at, 8) * 45}ms`;
+      row.addEventListener("click", () => void playerResume(index));
+      rows.append(row);
+    });
+  }
   showCollage();
+}
+
+/** How many songs Continue Playing lists; it scrolls. */
+const MOST_ROWS = 40;
+
+/** A row for a song listened to before: its initial on a colour of its own. */
+function playedRow(played: PlayedSong): HTMLElement {
+  const row = document.createElement("div");
+  row.className = "row";
+  const thumb = document.createElement("div");
+  thumb.className = "thumb";
+  thumb.textContent = (played.title.trim()[0] ?? "♪").toUpperCase();
+  thumb.style.background = tint(played.title);
+  row.append(thumb, rowText(played.title, played.artist));
+  return row;
+}
+
+function rowText(top: string, under: string): HTMLElement {
+  const text = document.createElement("div");
+  text.className = "row-text";
+  const title = document.createElement("div");
+  title.className = "row-title";
+  title.textContent = top;
+  const artist = document.createElement("div");
+  artist.className = "row-artist";
+  artist.textContent = under;
+  text.append(title, artist);
+  return text;
 }
 
 /** A colour of its own for a song with no picture, the same every time. */
@@ -459,7 +497,8 @@ function showFlow() {
       element.style.zIndex = mine ? "10" : "0";
       return;
     }
-    const spot = place(offset);
+    // While dragged, the cards slide part way between their places.
+    const spot = placeAt(offset - dragShift);
     element.className = `card${offset === 0 ? " middle" : " side"}${spot.hidden ? " gone" : ""}`;
     element.style.transform = `translateX(${spot.x}px) rotateY(${spot.turn}deg) scale(${spot.scale})`;
     element.style.zIndex = String(spot.depth);
@@ -489,16 +528,88 @@ function browse(index: number) {
   showFlow();
 }
 
+/** How far the cards are dragged from their places, in cards. */
+let dragShift = 0;
+/** One card's width of dragging. */
+const CARD_STEP = 205;
+
+{
+  const flow = byId("flow");
+  let pressed = false;
+  let startX = 0;
+  let lastX = 0;
+  let lastAt = 0;
+  let speed = 0;
+  let dragged = false;
+  flow.addEventListener("pointerdown", (event) => {
+    if (lyricsView || event.button !== 0) return;
+    pressed = true;
+    dragged = false;
+    startX = lastX = event.clientX;
+    lastAt = performance.now();
+    speed = 0;
+  });
+  addEventListener("pointermove", (event) => {
+    if (!pressed) return;
+    const moved = event.clientX - startX;
+    if (!dragged && Math.abs(moved) < 6) return;
+    if (!dragged) {
+      dragged = true;
+      flow.classList.add("dragging");
+      clearTimeout(browseTimer);
+    }
+    // Dragging left brings the cards on the right in.
+    const { list, current } = cards();
+    const middle = browsing ?? current;
+    dragShift = Math.max(-middle - 0.4, Math.min(list.length - 1 - middle + 0.4, -moved / CARD_STEP));
+    const now = performance.now();
+    if (now > lastAt) speed = 0.7 * ((event.clientX - lastX) / (now - lastAt)) + 0.3 * speed;
+    lastX = event.clientX;
+    lastAt = now;
+    showFlow();
+  });
+  const release = () => {
+    if (!pressed) return;
+    pressed = false;
+    flow.classList.remove("dragging");
+    if (!dragged) return;
+    const { current } = cards();
+    // A flick carries on a card or two further.
+    const flung = -speed * 0.9;
+    const target = Math.round((browsing ?? current) + dragShift + flung);
+    dragShift = 0;
+    browse(target);
+  };
+  addEventListener("pointerup", release);
+  addEventListener("pointercancel", release);
+  flow.addEventListener(
+    "click",
+    (event) => {
+      if (dragged) {
+        event.stopPropagation();
+        dragged = false;
+      }
+    },
+    true,
+  );
+}
+
 let wheelHeld = 0;
 byId("stage").addEventListener(
   "wheel",
   (event) => {
-    if (lyricsView || document.body.classList.contains("searching")) return;
-    const now = performance.now();
-    if (now < wheelHeld) return;
-    wheelHeld = now + 180;
+    if (document.body.classList.contains("searching")) return;
+    // Lists scroll themselves.
+    if ((event.target as HTMLElement).closest(".rows, .search-results")) return;
+    const turn = wheelSteps(wheelHeld, event.deltaY + event.deltaX);
+    wheelHeld = turn.held;
+    if (turn.steps === 0) return;
+    if (lyricsView) {
+      peekLines(turn.steps);
+      return;
+    }
     const { current } = cards();
-    browse((browsing ?? current) + (event.deltaY + event.deltaX > 0 ? 1 : -1));
+    browse((browsing ?? current) + turn.steps);
   },
   { passive: true },
 );
@@ -516,9 +627,15 @@ function showLyrics() {
   if (!lyricsView || !song) return;
   byId("no-lyrics").hidden = lines.length > 0;
   const position = positionAt(lyricsClock, performance.now());
-  const index = lineAt(lines, position);
+  const sung = lineAt(lines, position);
+  // Scrolled to another line, it shows that one whole until it goes back.
+  const index = peek ?? sung;
+  document.body.classList.toggle("peeking", peek !== null);
+  showPeekHint(sung);
   const words = byId("words");
   if (index !== shownLine) {
+    const forward = index >= shownLine;
+    if (shownLine >= -1 && words.childElementCount > 0) leave(words, forward);
     shownLine = index;
     words.replaceChildren();
     const set = pieces(lines[index]?.text ?? "");
@@ -548,8 +665,10 @@ function showLyrics() {
     if (tailLine) words.append(tailLine);
     // Each line is set its own way, never like the one before.
     words.className = `words style-${styleFor(index)}`;
-    // The next line waits behind, written by hand.
+    words.classList.toggle("back", !forward);
+    // The next line waits behind, written by hand, and drifts in.
     byId("ghost").textContent = lines[index + 1]?.text ?? "";
+    restart(byId("ghost"), "arrive");
     // And a squiggle of its own is drawn under it.
     const scribble = byId("scribble");
     const path = scribble.querySelector("path");
@@ -566,7 +685,7 @@ function showLyrics() {
   // The words come in one by one as the line is sung.
   const spans = Array.from(words.querySelectorAll("span"));
   const order = pieces(lines[index]?.text ?? "").map((piece) => piece.text);
-  const count = revealed(order.length, progress(lines, index, position));
+  const count = peek !== null ? order.length : revealed(order.length, progress(lines, index, position));
   let seen = 0;
   for (const text of order) {
     const span = spans.find((element) => element.textContent === text && !element.dataset.counted);
@@ -579,6 +698,61 @@ function showLyrics() {
   spans.forEach((span) => delete span.dataset.counted);
   if (lyricsClock.playing) lyricsTimer = window.setTimeout(showLyrics, 120);
 }
+
+/** The line going: a copy of it drifts away (up as the song goes on, down
+ * when scrolling back) while the next comes in. */
+function leave(words: HTMLElement, forward: boolean) {
+  const going = words.cloneNode(true) as HTMLElement;
+  going.removeAttribute("id");
+  going.classList.add("leaving", forward ? "ahead" : "behind");
+  going.setAttribute("aria-hidden", "true");
+  words.after(going);
+  setTimeout(() => going.remove(), 900);
+}
+
+// ---- Scrolling the lyrics -----------------------------------------------------
+
+/** The line scrolled to, or null to follow the song. */
+let peek: number | null = null;
+let peekTimer = 0;
+/** How long a scrolled-to line stays before the lyrics go back to the song. */
+const PEEK_MS = 6000;
+
+function peekLines(steps: number) {
+  if (lines.length === 0) return;
+  const sung = lineAt(lines, positionAt(lyricsClock, performance.now()));
+  const next = stepLine(lines, peek ?? sung, steps);
+  peek = next === sung ? null : next;
+  clearTimeout(peekTimer);
+  if (peek !== null) peekTimer = window.setTimeout(endPeek, PEEK_MS);
+  showLyrics();
+}
+
+function endPeek() {
+  clearTimeout(peekTimer);
+  if (peek === null) return;
+  peek = null;
+  showLyrics();
+}
+
+function showPeekHint(sung: number) {
+  const hint = byId("peek");
+  hint.hidden = peek === null;
+  if (peek === null) return;
+  // Counted in sung lines, so the pauses between verses do not count.
+  let apart = 0;
+  const [from, to] = peek > sung ? [sung, peek] : [peek, sung];
+  for (let i = Math.max(0, from + 1); i <= to; i++) if (lines[i]?.text.trim()) apart += 1;
+  const way = peek > sung ? "ahead" : "back";
+  hint.textContent = `${apart} line${apart === 1 ? "" : "s"} ${way} · click to play from here`;
+}
+
+byId("words").addEventListener("click", () => {
+  if (peek === null) return;
+  const line = lines[peek];
+  endPeek();
+  if (line) void playerCommand("seek", line.at_ms);
+});
 
 /** Keeps the line on screen: its words wrap at the room left before the
  * screen's edge, then the whole shrinks only as far as it must to fit. */
@@ -597,63 +771,198 @@ function fitWords() {
 
 // ---- Search ---------------------------------------------------------------------
 
+// Results come as the user types: songs listened to before at once, from the
+// history kept here, and songs from Apple's catalogue a moment after typing
+// stops. Only what was typed is sent, one search at a time, so the results on
+// screen are always the ones the app would open.
+
+/** Songs listened to before that match, shown first. */
+const MOST_PLAYED_MATCHES = 4;
+/** How long typing must pause before the catalogue is asked. */
+const TYPING_PAUSE_MS = 280;
+
+let found: FoundSong[] = [];
+/** What the catalogue results on screen were found for. */
+let foundFor = "";
+let searchBusy = false;
+let searchWaiting: string | null = null;
+let typingTimer = 0;
+/** The result picked with the arrow keys; -1 for none. */
+let picked = -1;
+
 function openSearch(open: boolean) {
   document.body.classList.toggle("searching", open);
   byId("search").hidden = !open;
   void playerTyping(open);
+  clearTimeout(typingTimer);
   if (open) {
     const field = byId<HTMLInputElement>("search-field");
     field.value = "";
-    byId("search-said").textContent = "";
-    byId("search-results").replaceChildren();
+    found = [];
+    foundFor = "";
+    picked = -1;
+    byId("search-said").textContent = "Type a song or an artist";
+    showResults();
+    restart(byId("search"), "arrive");
     setTimeout(() => field.focus(), 50);
   }
 }
 
-function showFound(found: FoundSong[]) {
-  const results = byId("search-results");
-  results.replaceChildren();
-  found.slice(0, 6).forEach((item, index) => {
-    const row = document.createElement("div");
-    row.className = "row";
-    const thumb = document.createElement("div");
-    thumb.className = "thumb";
-    picture(thumb, item.cover || null);
-    const text = document.createElement("div");
-    text.className = "row-text";
-    const title = document.createElement("div");
-    title.className = "row-title";
-    title.textContent = item.title;
-    const artist = document.createElement("div");
-    artist.className = "row-artist";
-    artist.textContent = [item.artist, item.album].filter(Boolean).join(" — ");
-    text.append(title, artist);
-    row.append(thumb, text);
-    row.addEventListener("click", () => {
-      void playerOpen(index).then((answer) => {
-        byId("search-said").textContent = answer.said;
-        if (answer.opened) setTimeout(() => openSearch(false), 1400);
-      });
-    });
-    results.append(row);
+function typed(): string {
+  return byId<HTMLInputElement>("search-field").value.trim();
+}
+
+/** Asks the catalogue for `text`, or for it after the search under way. */
+function searchFor(text: string) {
+  if (searchBusy) {
+    searchWaiting = text;
+    return;
+  }
+  searchBusy = true;
+  byId("search").classList.add("busy");
+  void playerSearch(text).then((answer) => {
+    searchBusy = false;
+    // Always shown, even if typing has gone on: these are what the app holds.
+    found = answer.songs;
+    foundFor = text;
+    const waiting = searchWaiting;
+    searchWaiting = null;
+    if (waiting !== null && waiting !== text && waiting === typed()) {
+      showResults(answer.failed);
+      searchFor(waiting);
+      return;
+    }
+    byId("search").classList.remove("busy");
+    showResults(answer.failed);
+    // Enter was pressed before these came: it plays the one now picked.
+    if (enterFor === text) {
+      enterFor = null;
+      if (picked >= 0) choose(picked);
+    }
   });
 }
 
-byId<HTMLInputElement>("search-field").addEventListener("keydown", (event) => {
-  if (event.key === "Escape") openSearch(false);
-  if (event.key !== "Enter") return;
-  const text = byId<HTMLInputElement>("search-field").value.trim();
-  if (!text) return;
-  byId("search-said").textContent = "Searching…";
-  void playerSearch(text).then((answer) => {
-    byId("search-said").textContent = answer.failed
-      ? "Could not search just now."
-      : answer.songs.length === 0
-        ? "Nothing found."
-        : "";
-    showFound(answer.songs);
+/** What was typed when Enter was pressed before its results had come. */
+let enterFor: string | null = null;
+
+interface Result {
+  row: HTMLElement;
+  /** From the history, which needs no search to be current. */
+  played: boolean;
+  open: () => Promise<OpenAnswer>;
+}
+let results: Result[] = [];
+
+/** Shows what matches now: songs played before, then the catalogue's. */
+function showResults(failed = false) {
+  const text = typed();
+  const list = byId("search-results");
+  const before = list.dataset.key ?? "";
+  const playedMatches = matchPlayed(history, text, MOST_PLAYED_MATCHES);
+  const catalogue = text.length >= 2 && foundFor !== "" ? found : [];
+  const key = `${playedMatches.join(",")}|${foundFor}|${catalogue.length}`;
+  if (key !== before) {
+    list.dataset.key = key;
+    list.replaceChildren();
+    results = [];
+    let at = 0;
+    const add = (row: HTMLElement, played: boolean, open: () => Promise<OpenAnswer>) => {
+      row.classList.add("enter");
+      row.style.animationDelay = `${Math.min(at++, 8) * 35}ms`;
+      const index = results.length;
+      row.addEventListener("click", () => choose(index));
+      row.addEventListener("pointermove", () => pick(index, false));
+      results.push({ row, played, open });
+      list.append(row);
+    };
+    if (playedMatches.length > 0) list.append(heading("Played before"));
+    for (const index of playedMatches) {
+      const played = history[index];
+      const row = playedRow(played);
+      row.title = `Play in ${played.app}`;
+      add(row, true, () => playerResume(index));
+    }
+    if (catalogue.length > 0) list.append(heading("Songs"));
+    catalogue.forEach((item, index) => {
+      const row = document.createElement("div");
+      row.className = "row";
+      const thumb = document.createElement("div");
+      thumb.className = "thumb";
+      picture(thumb, item.cover || null);
+      row.append(thumb, rowText(item.title, [item.artist, item.album].filter(Boolean).join(" — ")));
+      add(row, false, () => playerOpen(index));
+    });
+    list.scrollTop = 0;
+    picked = results.length > 0 && text ? 0 : -1;
+  }
+  pick(picked, false);
+  const said = byId("search-said");
+  if (!text) said.textContent = "Type a song or an artist";
+  else if (failed) said.textContent = "Could not search just now.";
+  else if (results.length > 0) said.textContent = "↑ ↓ to choose · Enter to play";
+  else if (searchBusy || typingTimer) said.textContent = "Searching…";
+  else if (foundFor === text) said.textContent = "Nothing found.";
+}
+
+function heading(text: string): HTMLElement {
+  const element = document.createElement("div");
+  element.className = "results-head";
+  element.textContent = text;
+  return element;
+}
+
+function pick(index: number, scroll = true) {
+  picked = results.length === 0 ? -1 : Math.max(0, Math.min(results.length - 1, index));
+  results.forEach((result, at) => result.row.classList.toggle("picked", at === picked));
+  if (scroll && picked >= 0) results[picked].row.scrollIntoView({ block: "nearest", behavior: "smooth" });
+}
+
+function choose(index: number) {
+  const result = results[index];
+  if (!result) return;
+  pick(index, false);
+  byId("search-said").textContent = "Opening…";
+  void result.open().then((answer) => {
+    byId("search-said").textContent = answer.said;
+    if (answer.opened) setTimeout(() => openSearch(false), 1400);
   });
+}
+
+const field = byId<HTMLInputElement>("search-field");
+field.addEventListener("input", () => {
+  clearTimeout(typingTimer);
+  typingTimer = 0;
+  const text = typed();
+  if (text.length >= 2) {
+    typingTimer = window.setTimeout(() => {
+      typingTimer = 0;
+      searchFor(typed());
+    }, TYPING_PAUSE_MS);
+  }
+  showResults();
 });
+field.addEventListener("keydown", (event) => {
+  if (event.key === "Escape") {
+    openSearch(false);
+  } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    pick(picked + (event.key === "ArrowDown" ? 1 : -1));
+  } else if (event.key === "Enter") {
+    const text = typed();
+    if (picked >= 0 && (results[picked].played || foundFor === text)) {
+      choose(picked);
+    } else if (text && foundFor !== text) {
+      // Its results are not here yet: search now, and play when they come.
+      clearTimeout(typingTimer);
+      typingTimer = 0;
+      enterFor = text;
+      searchFor(text);
+      showResults();
+    }
+  }
+});
+dragScroll(byId("search-results"));
+dragScroll(byId("rows"));
 
 // ---- Embers along the edges, while music plays ----------------------------------
 
@@ -757,6 +1066,7 @@ byId("seek").addEventListener("click", (event) => {
 byId("lyrics-button").addEventListener("click", () => {
   lyricsView = !lyricsView;
   shownLine = -2;
+  peek = null;
   showLook();
   showFlow();
   showLyrics();
@@ -805,6 +1115,7 @@ void onPlayerSong((next) => {
   song = next;
   browsing = null;
   shownLine = -2;
+  peek = null;
   showSong();
   showClock();
 });
@@ -832,6 +1143,7 @@ void onPlayerHistory((rows) => {
 void onLyricsLines((next) => {
   lines = next;
   shownLine = -2;
+  peek = null;
   showLyrics();
 });
 void onLyricsClock((next) => {
@@ -844,4 +1156,27 @@ void onCalm((next) => {
   showClock();
 });
 void onPlaying(() => showClock());
-void onBeat((frame) => embers.beat(frame.level, frame.onset));
+void onBeat((frame) => {
+  embers.beat(frame.level, frame.onset);
+  // The big word kicks with the beat (not when calm, or while scrolled away).
+  if (frame.onset && frame.level > 0.35 && lyricsView && peek === null && !document.body.classList.contains("still")) {
+    restart(byId("words"), "thump");
+  }
+});
+
+// Keys, when the big screen has them: arrows turn the covers (or scroll the
+// lyrics), "/" searches, Escape goes back.
+addEventListener("keydown", (event) => {
+  if (document.body.classList.contains("searching") || event.target instanceof HTMLInputElement) return;
+  if (event.key === "/" || (event.key === "f" && event.ctrlKey)) {
+    event.preventDefault();
+    openSearch(true);
+  } else if (event.key === "Escape") {
+    endPeek();
+  } else if (lyricsView && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+    peekLines(event.key === "ArrowDown" ? 1 : -1);
+  } else if (!lyricsView && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+    const { current } = cards();
+    browse((browsing ?? current) + (event.key === "ArrowRight" ? 1 : -1));
+  }
+});

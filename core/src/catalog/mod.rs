@@ -39,7 +39,7 @@ pub struct FoundSong {
 }
 
 /// The most songs taken from one answer.
-pub const MOST_SONGS: usize = 10;
+pub const MOST_SONGS: usize = 25;
 
 /// The songs in a catalogue answer, in the order they came.
 pub fn songs_from_json(body: &str) -> Vec<FoundSong> {

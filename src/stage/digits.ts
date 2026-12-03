@@ -30,20 +30,25 @@ const PATHS: Record<string, string> = {
   "9": `M${L},${BOTTOM - r} A${r},${r} 0 0 0 ${R},${BOTTOM - r} V${TOP + r} A${r},${r} 0 0 0 ${L},${TOP + r} V120 A${r},${r} 0 0 0 ${R},120`,
 };
 
-/** The time as an SVG: each digit drawn twice, a light edge under the copper. */
-export function clockSvg(text: string): string {
+/** The time as an SVG: each digit drawn twice, a light edge under the copper.
+ * Digits that differ from `before` (the time shown until now) are marked
+ * "new", so the page can draw them in as the minute turns. */
+export function clockSvg(text: string, before = text): string {
   const parts: string[] = [];
   let x = 0;
-  for (const char of text) {
+  const old = Array.from(before);
+  Array.from(text).forEach((char, at) => {
     if (char === ":") {
       const middle = x + COLON / 2;
       parts.push(`<circle cx="${middle}" cy="76" r="10"/>`, `<circle cx="${middle}" cy="187" r="10"/>`);
       x += COLON + GAP;
     } else if (PATHS[char]) {
-      parts.push(`<g transform="translate(${x} 0)"><path d="${PATHS[char]}"/></g>`);
+      // Measured as one long, so drawing it in is the same for every digit.
+      const fresh = old.length !== text.length || old[at] !== char ? ` class="new"` : "";
+      parts.push(`<g transform="translate(${x} 0)"${fresh}><path pathLength="1" d="${PATHS[char]}"/></g>`);
       x += DIGIT + GAP;
     }
-  }
+  });
   const width = Math.max(0, x - GAP);
   const shapes = parts.join("");
   return (
