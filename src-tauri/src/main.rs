@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod companion;
 mod feed;
 mod icon;
 mod lyrics;
@@ -52,6 +53,8 @@ pub enum Wake {
     Power(PowerFacts),
     /// The state was changed elsewhere (the tray); look at it again.
     Look,
+    /// A browser tab said something new about its song.
+    Companion,
 }
 
 /// Lets other parts of the app wake that thread.
@@ -87,6 +90,7 @@ fn main() {
             app.manage(lyrics::Lyrics::default());
             app.manage(player::Player::default());
             app.manage(search::Search::load(app.handle()));
+            app.manage(companion::Companion::default());
             app.manage(feed::Feed::new(Box::new(WindowsAudioTap::new())));
             tray::install(app)?;
 
@@ -159,22 +163,28 @@ fn follow(app: AppHandle, wakes: Receiver<Wake>) {
             },
         };
 
-        let mut menu_changed = false;
-        match wake {
-            Some(Wake::Media(sessions)) => {
-                let now = now_ms(&app);
-                let media = app.state::<MediaState>();
-                let mut state = media.0.lock().expect("state lock poisoned");
-                let before = tray::session_labels(&state);
-                let followed_changed = state.update(sessions, now);
-                menu_changed = followed_changed || before != tray::session_labels(&state);
-            }
+        // Listening for the browser starts and stops with its setting.
+        let companion_changed = companion::sync(&app);
+        let sessions = match wake {
+            Some(Wake::Media(sessions)) => Some(companion::hear(&app, sessions)),
+            Some(Wake::Companion) => Some(companion::again(&app)),
             Some(Wake::Power(facts)) => {
                 if let Ok(mut current) = app.state::<PowerState>().0.lock() {
                     *current = facts;
                 }
+                None
             }
-            Some(Wake::Look) | None => {}
+            Some(Wake::Look) | None => None,
+        };
+        let sessions = sessions.or_else(|| companion_changed.then(|| companion::again(&app)));
+        let mut menu_changed = false;
+        if let Some(sessions) = sessions {
+            let now = now_ms(&app);
+            let media = app.state::<MediaState>();
+            let mut state = media.0.lock().expect("state lock poisoned");
+            let before = tray::session_labels(&state);
+            let followed_changed = state.update(sessions, now);
+            menu_changed = followed_changed || before != tray::session_labels(&state);
         }
         feed::sync(&app);
         icon::sync(&app);

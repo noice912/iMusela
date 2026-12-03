@@ -155,7 +155,7 @@ pub fn player_open(app: AppHandle, search: tauri::State<'_, Search>, index: usiz
     let Some(listening_on) = listening_on else {
         return OpenAnswer { opened: false, said: "Nothing is playing.".into() };
     };
-    open_in(&listening_on, &song.title, &song.artist, Some(&song.page))
+    open_in(&app, &listening_on, &song.title, &song.artist, Some(&song.page))
 }
 
 /// What was listened to, newest first; asked when the search opens.
@@ -167,12 +167,12 @@ pub fn player_history(search: tauri::State<'_, Search>) -> Vec<PlayedRow> {
 /// The user picked the song at `index` of Continue Playing: it is opened in
 /// the app it played in.
 #[tauri::command(async)]
-pub fn player_resume(search: tauri::State<'_, Search>, index: usize) -> OpenAnswer {
+pub fn player_resume(app: AppHandle, search: tauri::State<'_, Search>, index: usize) -> OpenAnswer {
     let Some(song) = search.history.lock().ok().and_then(|history| history.list().get(index).cloned())
     else {
         return OpenAnswer { opened: false, said: "That song is gone.".into() };
     };
-    open_in(&source_app_from_id(&song.app), &song.title, &song.artist, None)
+    open_in(&app, &source_app_from_id(&song.app), &song.title, &song.artist, None)
 }
 
 /// The search field opened or closed: while it is open the player's window
@@ -182,9 +182,26 @@ pub fn player_typing(app: AppHandle, on: bool) {
     overlays::set_typing(&app, on);
 }
 
-fn open_in(listening_on: &SourceApp, title: &str, artist: &str, page: Option<&str>) -> OpenAnswer {
+fn open_in(
+    app: &AppHandle,
+    listening_on: &SourceApp,
+    title: &str,
+    artist: &str,
+    page: Option<&str>,
+) -> OpenAnswer {
     let listening_on = stand_in(listening_on);
     let name = tray::app_name(&listening_on);
+    // A music site in the browser: its own search is opened in its tab.
+    if let SourceApp::Browser(site_name) = &listening_on {
+        if let Some(site) = app_core::companion::Site::from_name(site_name) {
+            let words = format!("{artist} {title}");
+            return if crate::companion::search_on(app, site, words.trim()) {
+                OpenAnswer { opened: true, said: format!("Searching {name}. Pick the song there.") }
+            } else {
+                OpenAnswer { opened: false, said: format!("{name} could not be reached in the browser.") }
+            };
+        }
+    }
     let Some(link) = link_for(&listening_on, title, artist, page) else {
         return OpenAnswer {
             opened: false,

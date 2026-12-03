@@ -15,6 +15,8 @@ pub struct Settings {
     /// The display that shows the lyrics; `None` means the main one.
     pub lyrics_display: Option<String>,
     pub player_on: bool,
+    /// Listen for the browser extension (YouTube Music, SoundCloud, Amazon Music).
+    pub companion_on: bool,
 }
 
 /// When the light runs in its calmer, cheaper mode.
@@ -40,6 +42,7 @@ impl Default for Settings {
             lyrics_on: true,
             lyrics_display: None,
             player_on: true,
+            companion_on: false,
         }
     }
 }

@@ -23,6 +23,7 @@ fn save_then_load_round_trips() {
         lyrics_on: false,
         lyrics_display: Some("DISPLAY2".into()),
         player_on: false,
+        companion_on: true,
     };
     save(&path, &s).unwrap();
     assert_eq!(load(&path), s);
@@ -146,4 +147,16 @@ fn the_player_is_on_unless_switched_off() {
     let off = Settings { player_on: false, ..Settings::default() };
     save(&path, &off).unwrap();
     assert_eq!(load(&path), off);
+}
+
+#[test]
+fn listening_for_the_browser_is_off_until_asked_for_and_is_remembered() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    assert!(!load(&path).companion_on);
+    std::fs::write(&path, r#"{"light_on":true}"#).unwrap();
+    assert!(!load(&path).companion_on);
+    let on = Settings { companion_on: true, ..Settings::default() };
+    save(&path, &on).unwrap();
+    assert!(load(&path).companion_on);
 }

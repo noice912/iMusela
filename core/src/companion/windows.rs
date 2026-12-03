@@ -3,34 +3,36 @@
 //! listening, and the entry that tells Chrome and Edge where the host is.
 
 use std::io::{self, ErrorKind, Read, Write};
-use std::path::Path;
+use std::path::{Path, PathBuf};
 use std::sync::Mutex;
 
 use windows::core::{HSTRING, PCWSTR, PWSTR};
 use windows::Win32::Foundation::{
-    CloseHandle, LocalFree, ERROR_IO_PENDING, ERROR_PIPE_BUSY, ERROR_PIPE_CONNECTED, ERROR_SUCCESS,
-    GENERIC_READ, GENERIC_WRITE, HANDLE, HLOCAL, WAIT_OBJECT_0,
+    CloseHandle, LocalFree, ERROR_IO_PENDING, ERROR_NO_DATA, ERROR_PIPE_BUSY, ERROR_PIPE_CONNECTED,
+    ERROR_SUCCESS, GENERIC_READ, GENERIC_WRITE, HANDLE, HLOCAL, WAIT_OBJECT_0,
 };
 use windows::Win32::Security::Authorization::{
     ConvertSidToStringSidW, ConvertStringSecurityDescriptorToSecurityDescriptorW, GetSecurityInfo,
     SDDL_REVISION_1, SE_KERNEL_OBJECT,
 };
 use windows::Win32::Security::{
-    EqualSid, GetTokenInformation, TokenUser, OWNER_SECURITY_INFORMATION, PSECURITY_DESCRIPTOR, PSID,
-    SECURITY_ATTRIBUTES, TOKEN_QUERY, TOKEN_USER,
+    EqualSid, GetTokenInformation, TokenUser, OWNER_SECURITY_INFORMATION, PSECURITY_DESCRIPTOR,
+    PSID, SECURITY_ATTRIBUTES, TOKEN_QUERY, TOKEN_USER,
 };
 use windows::Win32::Storage::FileSystem::{
     CreateFileW, ReadFile, WriteFile, FILE_FLAG_FIRST_PIPE_INSTANCE, FILE_FLAG_OVERLAPPED,
-    FILE_SHARE_NONE, OPEN_EXISTING, PIPE_ACCESS_DUPLEX, SECURITY_IDENTIFICATION, SECURITY_SQOS_PRESENT,
+    FILE_SHARE_NONE, OPEN_EXISTING, PIPE_ACCESS_DUPLEX, SECURITY_IDENTIFICATION,
+    SECURITY_SQOS_PRESENT,
 };
 use windows::Win32::System::Pipes::{
-    ConnectNamedPipe, CreateNamedPipeW, WaitNamedPipeW, PIPE_READMODE_BYTE, PIPE_REJECT_REMOTE_CLIENTS,
-    PIPE_TYPE_BYTE, PIPE_WAIT,
+    ConnectNamedPipe, CreateNamedPipeW, DisconnectNamedPipe, GetNamedPipeServerProcessId,
+    WaitNamedPipeW, PIPE_READMODE_BYTE, PIPE_REJECT_REMOTE_CLIENTS, PIPE_TYPE_BYTE, PIPE_WAIT,
 };
 use windows::Win32::System::Registry::{RegDeleteKeyW, RegSetKeyValueW, HKEY_CURRENT_USER, REG_SZ};
 use windows::Win32::System::Threading::{
-    CreateEventW, GetCurrentProcess, OpenProcessToken, ResetEvent, SetEvent, WaitForMultipleObjects,
-    WaitForSingleObject, INFINITE,
+    CreateEventW, GetCurrentProcess, OpenProcess, OpenProcessToken, QueryFullProcessImageNameW,
+    ResetEvent, SetEvent, WaitForMultipleObjects, WaitForSingleObject, INFINITE,
+    PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
 };
 use windows::Win32::System::IO::{CancelIoEx, GetOverlappedResult, OVERLAPPED};
 
@@ -76,7 +78,10 @@ impl Me {
             );
             let _ = CloseHandle(token);
             read.map_err(os)?;
-            let mut me = Me { token_user, sid: String::new() };
+            let mut me = Me {
+                token_user,
+                sid: String::new(),
+            };
             let mut text = PWSTR::null();
             ConvertSidToStringSidW(me.psid(), &mut text).map_err(os)?;
             let sid = text.to_string();
@@ -113,7 +118,9 @@ impl Me {
                 None,
                 Some(&mut descriptor),
             );
-            let mine = read == ERROR_SUCCESS && !owner.is_invalid() && EqualSid(owner, self.psid()).is_ok();
+            let mine = read == ERROR_SUCCESS
+                && !owner.is_invalid()
+                && EqualSid(owner, self.psid()).is_ok();
             if !descriptor.is_invalid() {
                 LocalFree(Some(HLOCAL(descriptor.0)));
             }
@@ -130,8 +137,13 @@ impl OnlyMe {
         let rule = HSTRING::from(format!("O:{0}D:P(A;;GA;;;{0})", me.sid));
         let mut descriptor = PSECURITY_DESCRIPTOR::default();
         unsafe {
-            ConvertStringSecurityDescriptorToSecurityDescriptorW(&rule, SDDL_REVISION_1, &mut descriptor, None)
-                .map_err(os)?;
+            ConvertStringSecurityDescriptorToSecurityDescriptorW(
+                &rule,
+                SDDL_REVISION_1,
+                &mut descriptor,
+                None,
+            )
+            .map_err(os)?;
         }
         Ok(OnlyMe(descriptor))
     }
@@ -155,7 +167,15 @@ impl Drop for OnlyMe {
 
 fn event(name: PCWSTR, guard: Option<&OnlyMe>) -> io::Result<HANDLE> {
     let attributes = guard.map(OnlyMe::attributes);
-    unsafe { CreateEventW(attributes.as_ref().map(|a| a as *const _), true, false, name).map_err(os) }
+    unsafe {
+        CreateEventW(
+            attributes.as_ref().map(|a| a as *const _),
+            true,
+            false,
+            name,
+        )
+        .map_err(os)
+    }
 }
 
 /// Waits for something started on `handle` to finish, or for `stop`.
@@ -173,7 +193,8 @@ fn finish(
             if error.code() != ERROR_IO_PENDING.to_hresult() {
                 return Err(os(error));
             }
-            if WaitForMultipleObjects(&[overlapped.hEvent, stop], false, INFINITE) != WAIT_OBJECT_0 {
+            if WaitForMultipleObjects(&[overlapped.hEvent, stop], false, INFINITE) != WAIT_OBJECT_0
+            {
                 // Stopped: take the request back, and wait until it really is back.
                 let _ = CancelIoEx(handle, Some(overlapped));
                 let mut ignored = 0;
@@ -203,12 +224,20 @@ unsafe impl Sync for Pipe {}
 impl Pipe {
     fn new(handle: HANDLE) -> io::Result<Pipe> {
         let made = (|| {
-            Ok::<_, io::Error>((event(PCWSTR::null(), None)?, event(PCWSTR::null(), None)?, event(PCWSTR::null(), None)?))
+            Ok::<_, io::Error>((
+                event(PCWSTR::null(), None)?,
+                event(PCWSTR::null(), None)?,
+                event(PCWSTR::null(), None)?,
+            ))
         })();
         match made {
-            Ok((read_done, write_done, stop)) => {
-                Ok(Pipe { handle, read_done, write_done, stop, writing: Mutex::new(()) })
-            }
+            Ok((read_done, write_done, stop)) => Ok(Pipe {
+                handle,
+                read_done,
+                write_done,
+                stop,
+                writing: Mutex::new(()),
+            }),
             Err(error) => {
                 unsafe {
                     let _ = CloseHandle(handle);
@@ -226,7 +255,10 @@ impl Pipe {
     }
 
     fn read_some(&self, buffer: &mut [u8]) -> io::Result<usize> {
-        let mut overlapped = OVERLAPPED { hEvent: self.read_done, ..Default::default() };
+        let mut overlapped = OVERLAPPED {
+            hEvent: self.read_done,
+            ..Default::default()
+        };
         let started = unsafe { ReadFile(self.handle, Some(buffer), None, Some(&mut overlapped)) };
         match finish(self.handle, self.stop, &overlapped, started) {
             // The other end hung up: that is the end, not a fault.
@@ -237,7 +269,10 @@ impl Pipe {
 
     fn write_some(&self, buffer: &[u8]) -> io::Result<usize> {
         let _one_at_a_time = self.writing.lock().map_err(|_| ErrorKind::Other)?;
-        let mut overlapped = OVERLAPPED { hEvent: self.write_done, ..Default::default() };
+        let mut overlapped = OVERLAPPED {
+            hEvent: self.write_done,
+            ..Default::default()
+        };
         let started = unsafe { WriteFile(self.handle, Some(buffer), None, Some(&mut overlapped)) };
         finish(self.handle, self.stop, &overlapped, started)
     }
@@ -310,7 +345,14 @@ impl Listener {
         unsafe {
             let _ = SetEvent(up);
         }
-        Ok(Listener { name, guard, next: Mutex::new(Some(first)), accepted, stop, up })
+        Ok(Listener {
+            name,
+            guard,
+            next: Mutex::new(Some(first)),
+            accepted,
+            stop,
+            up,
+        })
     }
 
     /// Waits for a host. Fails once `close` was called.
@@ -320,13 +362,25 @@ impl Listener {
             Some(handle) => handle,
             None => instance(&self.name, &self.guard, false)?,
         };
-        let mut overlapped = OVERLAPPED { hEvent: self.accepted, ..Default::default() };
-        let started = unsafe { ConnectNamedPipe(handle, Some(&mut overlapped)) };
-        if let Err(error) = finish(handle, self.stop, &overlapped, started) {
-            unsafe {
-                let _ = CloseHandle(handle);
+        loop {
+            let mut overlapped = OVERLAPPED {
+                hEvent: self.accepted,
+                ..Default::default()
+            };
+            let started = unsafe { ConnectNamedPipe(handle, Some(&mut overlapped)) };
+            match finish(handle, self.stop, &overlapped, started) {
+                Ok(_) => break,
+                // A host came and left before it was let in: wait for the next.
+                Err(error) if error.raw_os_error() == Some(ERROR_NO_DATA.0 as i32) => unsafe {
+                    let _ = DisconnectNamedPipe(handle);
+                },
+                Err(error) => {
+                    unsafe {
+                        let _ = CloseHandle(handle);
+                    }
+                    return Err(error);
+                }
             }
-            return Err(error);
         }
         // The next host finds a free place at once.
         if let Ok(following) = instance(&self.name, &self.guard, false) {
@@ -387,23 +441,64 @@ fn instance(name: &HSTRING, guard: &OnlyMe, first: bool) -> io::Result<HANDLE> {
     Ok(handle)
 }
 
+/// The program at the app's end of `handle`.
+fn server_program(handle: HANDLE) -> Option<PathBuf> {
+    unsafe {
+        let mut id = 0u32;
+        GetNamedPipeServerProcessId(handle, &mut id).ok()?;
+        let process = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, id).ok()?;
+        let mut name = [0u16; 1024];
+        let mut length = name.len() as u32;
+        let read = QueryFullProcessImageNameW(
+            process,
+            PROCESS_NAME_WIN32,
+            PWSTR(name.as_mut_ptr()),
+            &mut length,
+        );
+        let _ = CloseHandle(process);
+        read.ok()?;
+        Some(PathBuf::from(String::from_utf16_lossy(
+            &name[..length as usize],
+        )))
+    }
+}
+
+/// Whether two paths name the same file, however they are spelled.
+fn same_file(one: &Path, other: &Path) -> bool {
+    match (std::fs::canonicalize(one), std::fs::canonicalize(other)) {
+        (Ok(one), Ok(other)) => {
+            one.to_string_lossy().to_lowercase() == other.to_string_lossy().to_lowercase()
+        }
+        _ => false,
+    }
+}
+
 /// The host's side: how it finds the app.
 pub struct Door {
     me: Me,
     name: HSTRING,
     up: HANDLE,
+    /// The only program the host will talk to.
+    app: PathBuf,
 }
 
 unsafe impl Send for Door {}
 unsafe impl Sync for Door {}
 
 impl Door {
-    pub fn new(channel: &str) -> io::Result<Door> {
+    /// `app` is the program that must be at the other end: this user owning
+    /// the pipe is not enough, since anything running as them could have made it.
+    pub fn new(channel: &str, app: &Path) -> io::Result<Door> {
         let me = Me::find()?;
         let guard = OnlyMe::new(&me)?;
         let up = event(PCWSTR(me.signal_name(channel).as_ptr()), Some(&guard))?;
         let name = me.pipe_name(channel);
-        Ok(Door { me, name, up })
+        Ok(Door {
+            me,
+            name,
+            up,
+            app: app.to_path_buf(),
+        })
     }
 
     /// Sleeps until the app says it is listening.
@@ -420,7 +515,8 @@ impl Door {
         }
     }
 
-    /// Connects to the app. Refuses a pipe that belongs to somebody else.
+    /// Connects to the app. Refuses a pipe that belongs to somebody else, or
+    /// that some other program is serving.
     pub fn connect(&self) -> io::Result<Pipe> {
         let handle = match self.open() {
             Err(error) if error.raw_os_error() == Some(ERROR_PIPE_BUSY.0 as i32) => {
@@ -431,7 +527,9 @@ impl Door {
             }
             other => other?,
         };
-        if !self.me.owns(handle) {
+        let trusted = self.me.owns(handle)
+            && server_program(handle).is_some_and(|program| same_file(&program, &self.app));
+        if !trusted {
             unsafe {
                 let _ = CloseHandle(handle);
             }
@@ -472,7 +570,11 @@ pub fn register(host: &Path, manifest: &Path) -> io::Result<()> {
         std::fs::create_dir_all(folder)?;
     }
     std::fs::write(manifest, host_manifest(&host.to_string_lossy()))?;
-    let path: Vec<u16> = manifest.to_string_lossy().encode_utf16().chain([0]).collect();
+    let path: Vec<u16> = manifest
+        .to_string_lossy()
+        .encode_utf16()
+        .chain([0])
+        .collect();
     for browser in BROWSERS {
         let key = HSTRING::from(format!(r"{browser}\{HOST_NAME}"));
         let set = unsafe {

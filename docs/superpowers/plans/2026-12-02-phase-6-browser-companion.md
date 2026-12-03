@@ -53,9 +53,9 @@ As in the earlier phases. In addition:
 
 **Files:** `core/src/companion/windows.rs`, `src-tauri/src/bin/companion.rs`, `src-tauri/src/companion.rs`, `main.rs`
 
-- [ ] The app serves a named pipe; the host copies frames both ways between the browser and the pipe
-- [ ] Reports are merged into the sessions before the state sees them; a search for a browser site goes to the extension
-- [ ] Commit
+- [x] The app serves a named pipe; the host copies frames both ways between the browser and the pipe
+- [x] Reports are merged into the sessions before the state sees them; a search for a browser site goes to the extension
+- [x] Commit
 
 ## Task 4: Proof, measure, record
 

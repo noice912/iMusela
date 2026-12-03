@@ -26,6 +26,7 @@ const COVER_ICON_ID: &str = "cover-icon";
 const LYRICS_ID: &str = "lyrics";
 const LYRICS_DISPLAY_PREFIX: &str = "lyr:";
 const PLAYER_ID: &str = "player";
+const COMPANION_ID: &str = "companion";
 
 /// Adds the tray icon with the source chooser, the light, lyrics and icon switches and Quit.
 /// The tooltip is the product name from config. Needs `MediaState` and
@@ -59,6 +60,8 @@ pub fn install(app: &App) -> tauri::Result<()> {
                 change_settings(app, |s| s.icon_on = !s.icon_on);
             } else if id == PLAYER_ID {
                 change_settings(app, |s| s.player_on = !s.player_on);
+            } else if id == COMPANION_ID {
+                change_settings(app, |s| s.companion_on = !s.companion_on);
             } else if id == LYRICS_ID {
                 change_settings(app, |s| s.lyrics_on = !s.lyrics_on);
             } else if let Some(display) = id.strip_prefix(LYRICS_DISPLAY_PREFIX) {
@@ -174,6 +177,16 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         None::<&str>,
     )?;
 
+    // Needs the browser extension; off until asked for.
+    let companion = CheckMenuItem::with_id(
+        app,
+        COMPANION_ID,
+        "Music sites in the browser",
+        true,
+        settings.companion_on,
+        None::<&str>,
+    )?;
+
     // The light, the lyrics and the player all step aside.
     let step_aside = CheckMenuItem::with_id(
         app,
@@ -188,7 +201,10 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let quit = MenuItem::with_id(app, QUIT_ID, "Quit", true, None::<&str>)?;
     Menu::with_items(
         app,
-        &[&following, &listen_to, &light, lyrics, &player, &cover_icon, &step_aside, &separator, &quit],
+        &[
+            &following, &listen_to, &light, lyrics, &player, &cover_icon, &companion, &step_aside, &separator,
+            &quit,
+        ],
     )
 }
 
