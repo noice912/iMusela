@@ -13,6 +13,9 @@ use crate::words::{letters_and_digits, without_brackets};
 
 /// A match is only trusted when its length is this close to the song's.
 pub const LENGTH_TOLERANCE_MS: u64 = 2_000;
+/// The deeper search allows a little more: a video's version of a song often
+/// runs a few seconds longer or shorter.
+pub const LOOSE_TOLERANCE_MS: u64 = 8_000;
 
 /// One line of lyrics and when it is sung, in milliseconds from the start.
 /// An empty line is a pause in the singing.
@@ -57,12 +60,15 @@ pub struct Candidate {
     pub duration_ms: u64,
     /// Time-stamped lyrics, when there are any.
     pub synced: Option<String>,
+    /// The words without times, when there are any.
+    pub plain: Option<String>,
 }
 
 /// Somewhere lyrics come from.
 pub trait LyricsSource {
-    /// The lines for this song, or an empty list when there are none.
-    fn find(&self, song: &Song) -> Result<Vec<Line>, String>;
+    /// The lines for this song, or an empty list when there are none. A
+    /// `deeper` search asks more ways and settles for plain lyrics.
+    fn find(&self, song: &Song, deeper: bool) -> Result<Vec<Line>, String>;
 }
 
 /// The candidate that is this song, if any is: same title, same artist, length
@@ -78,8 +84,88 @@ pub fn choose<'a>(song: &Song, candidates: &'a [Candidate]) -> Option<&'a Candid
         .filter(|c| apart(c) <= LENGTH_TOLERANCE_MS)
         .filter(|c| plain_title(&c.title) == title)
         .filter(|c| share_an_artist(&song.artist, &c.artist))
-        // The same album is the same recording; after that, the closest length.
-        .min_by_key(|c| (letters_and_digits(&c.album.to_lowercase()) != album, apart(c)))
+        // A record of a line or two is usually a placeholder; then the same
+        // album is the same recording; after that, the closest length.
+        .min_by_key(|c| (sketchy(c), letters_and_digits(&c.album.to_lowercase()) != album, apart(c)))
+}
+
+/// Like `choose`, for the deeper search: the length may be up to eight seconds
+/// out, and plain lyrics will do when no time-stamped ones match. Time-stamped
+/// ones still come first; the title and an artist must still be the same.
+pub fn choose_loosely<'a>(song: &Song, candidates: &'a [Candidate]) -> Option<&'a Candidate> {
+    let title = plain_title(&song.title);
+    let has = |words: &Option<String>| words.as_deref().is_some_and(|words| !words.trim().is_empty());
+    let apart = |candidate: &Candidate| candidate.duration_ms.abs_diff(song.duration_ms);
+    candidates
+        .iter()
+        .filter(|c| has(&c.synced) || has(&c.plain))
+        .filter(|c| apart(c) <= LOOSE_TOLERANCE_MS)
+        .filter(|c| plain_title(&c.title) == title)
+        .filter(|c| share_an_artist(&song.artist, &c.artist))
+        .min_by_key(|c| (!has(&c.synced), sketchy(c), apart(c)))
+}
+
+/// Fewer than four lines of words: most likely a placeholder, not the song.
+fn sketchy(candidate: &Candidate) -> bool {
+    let lines = |words: &Option<String>| {
+        words.as_deref().map_or(0, |words| words.lines().filter(|line| !line.trim().is_empty()).count())
+    };
+    lines(&candidate.synced).max(lines(&candidate.plain)) < 4
+}
+
+/// The song as the deeper search asks about it. YouTube's channels name the
+/// artist "Name - Topic" or "NameVEVO", and its videos are often titled
+/// "Artist - Song (Official Video)".
+pub fn cleaned(song: &Song) -> Song {
+    let mut artist = song.artist.trim();
+    for tail in [" - Topic", "VEVO", "Vevo"] {
+        if let Some(cut) = artist.strip_suffix(tail) {
+            artist = cut.trim();
+        }
+    }
+    let mut clean = Song { artist: artist.to_string(), ..song.clone() };
+    if let Some((before, after)) = song.title.split_once(" - ") {
+        // Without spaces too: channels run the name together ("RickAstley").
+        let squeezed = |text: &str| letters_and_digits(&text.to_lowercase()).replace(' ', "");
+        let (named, ours) = (squeezed(before), squeezed(artist));
+        if !after.trim().is_empty() && (ours.is_empty() || named == ours) {
+            clean.title = after.trim().to_string();
+            clean.artist = before.trim().to_string();
+        }
+    }
+    clean
+}
+
+/// The lines to show from what was chosen: its time-stamped lyrics, or else
+/// its plain ones spread over the song.
+pub fn lines_of(candidate: &Candidate, duration_ms: u64) -> Vec<Line> {
+    let stamped = candidate.synced.as_deref().map(lrc::parse).unwrap_or_default();
+    if !stamped.is_empty() {
+        return stamped;
+    }
+    candidate.plain.as_deref().map(|plain| spread(plain, duration_ms)).unwrap_or_default()
+}
+
+/// Plain lyrics given rough times: spread from a little after the start to a
+/// little before the end, a longer line taking a little longer.
+pub fn spread(plain: &str, duration_ms: u64) -> Vec<Line> {
+    let lines: Vec<&str> = plain.lines().map(str::trim).filter(|line| !line.is_empty()).collect();
+    if lines.is_empty() {
+        return Vec::new();
+    }
+    let start = duration_ms * 6 / 100;
+    let span = duration_ms * 86 / 100;
+    let weight = |line: &str| line.chars().count() as u64 + 12;
+    let total: u64 = lines.iter().map(|line| weight(line)).sum();
+    let mut before = 0u64;
+    lines
+        .iter()
+        .map(|text| {
+            let at_ms = start + span * before / total;
+            before += weight(text);
+            Line { at_ms, text: (*text).to_string() }
+        })
+        .collect()
 }
 
 /// A title as it is compared: small letters and digits only, without what is

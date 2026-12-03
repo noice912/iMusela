@@ -1,10 +1,11 @@
 //! Lyrics from LRCLIB (lrclib.net), a free public collection of time-stamped
 //! lyrics. One song is asked about at a time; only its title, artist, album
-//! and length are sent.
+//! and length are sent. A deeper search asks up to three more times, with the
+//! same details tidied up.
 
 use serde_json::Value;
 
-use super::{choose, lrc, Candidate, Line, LyricsSource, Song};
+use super::{choose, choose_loosely, cleaned, lines_of, Candidate, Line, LyricsSource, Song};
 use crate::net::Web;
 
 const SITE: &str = "https://lrclib.net";
@@ -34,26 +35,52 @@ impl Default for Lrclib {
 }
 
 impl LyricsSource for Lrclib {
-    fn find(&self, song: &Song) -> Result<Vec<Line>, String> {
+    fn find(&self, song: &Song, deeper: bool) -> Result<Vec<Line>, String> {
         // The exact song first.
+        let mut found = self.exact(song)?;
+        // Players often name a song a little differently, so look around too.
+        if choose(song, &found).is_none() {
+            let (title, artist) = search_terms(song);
+            let list = self.ask("/api/search", &[("track_name", &title), ("artist_name", &artist)])?;
+            found.extend(candidates_from_json(&list));
+        }
+        if let Some(chosen) = choose(song, &found) {
+            return Ok(lines_of(chosen, song.duration_ms));
+        }
+        if !deeper {
+            return Ok(Vec::new());
+        }
+        // Deeper: the song as YouTube names it tidied up, asked about exactly,
+        // then in the words anyone would search with, then by its title alone.
+        let clean = cleaned(song);
+        if clean != *song {
+            found.extend(self.exact(&clean)?);
+        }
+        let (title, artist) = search_terms(&clean);
+        if choose_loosely(&clean, &found).is_none() {
+            let words = format!("{artist} {title}");
+            found.extend(candidates_from_json(&self.ask("/api/search", &[("q", words.trim())])?));
+        }
+        if choose_loosely(&clean, &found).is_none() {
+            found.extend(candidates_from_json(&self.ask("/api/search", &[("track_name", &title)])?));
+        }
+        Ok(choose_loosely(&clean, &found)
+            .map(|chosen| lines_of(chosen, song.duration_ms))
+            .unwrap_or_default())
+    }
+}
+
+impl Lrclib {
+    /// LRCLIB's record for exactly this song, if it has one.
+    fn exact(&self, song: &Song) -> Result<Vec<Candidate>, String> {
         let seconds = ((song.duration_ms + 500) / 1000).to_string();
-        let exact = self.ask("/api/get", &[
+        let answer = self.ask("/api/get", &[
             ("track_name", &song.title),
             ("artist_name", &song.artist),
             ("album_name", &song.album),
             ("duration", &seconds),
         ])?;
-        let mut found = candidates_from_json(&exact);
-        // Players often name a song a little differently, so look around too.
-        if choose(song, &found).is_none() {
-            let (title, artist) = search_terms(song);
-            let list = self.ask("/api/search", &[("track_name", &title), ("artist_name", &artist)])?;
-            found = candidates_from_json(&list);
-        }
-        Ok(choose(song, &found)
-            .and_then(|candidate| candidate.synced.as_deref())
-            .map(lrc::parse)
-            .unwrap_or_default())
+        Ok(candidates_from_json(&answer))
     }
 }
 
@@ -105,5 +132,6 @@ fn candidate(record: &Value) -> Option<Candidate> {
         album: text("albumName"),
         duration_ms: (seconds * 1000.0).round() as u64,
         synced: record.get("syncedLyrics").and_then(Value::as_str).map(str::to_string),
+        plain: record.get("plainLyrics").and_then(Value::as_str).map(str::to_string),
     })
 }

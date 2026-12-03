@@ -30,6 +30,7 @@ const COMPANION_ID: &str = "companion";
 const WALLPAPER_ID: &str = "wallpaper";
 const STARTUP_ID: &str = "startup";
 const STAGE_ID: &str = "stage";
+const DEEPER_ID: &str = "lyrics-deeper";
 
 /// Adds the tray icon with the source chooser, the light, lyrics and icon switches and Quit.
 /// The tooltip is the product name from config. Needs `MediaState` and
@@ -69,6 +70,8 @@ pub fn install(app: &App) -> tauri::Result<()> {
                 change_settings(app, |s| s.companion_on = !s.companion_on);
             } else if id == STAGE_ID {
                 stage::flip(app);
+            } else if id == DEEPER_ID {
+                change_settings(app, |s| s.lyrics_deeper = !s.lyrics_deeper);
             } else if id == STARTUP_ID {
                 welcome::set_start_with_windows(!welcome::starts_with_windows());
                 refresh(app);
@@ -181,6 +184,16 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let (stage_label, stage_ticked) = stage::tray_item(&settings, displays.len());
     let big_screen = CheckMenuItem::with_id(app, STAGE_ID, stage_label, true, stage_ticked, None::<&str>)?;
 
+    // Takes effect from the next song.
+    let deeper = CheckMenuItem::with_id(
+        app,
+        DEEPER_ID,
+        "Deeper lyrics search",
+        settings.lyrics_on || settings.stage_on,
+        settings.lyrics_deeper,
+        None::<&str>,
+    )?;
+
     let player = CheckMenuItem::with_id(
         app,
         PLAYER_ID,
@@ -234,7 +247,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     Menu::with_items(
         app,
         &[
-            &following, &listen_to, &light, lyrics, &big_screen, &player, &wallpaper, &cover_icon, &companion, &step_aside, &separator,
+            &following, &listen_to, &light, lyrics, &deeper, &big_screen, &player, &wallpaper, &cover_icon, &companion, &step_aside, &separator,
             &startup, &quit,
         ],
     )

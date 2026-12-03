@@ -16,6 +16,7 @@ fn candidate(title: &str, artist: &str, seconds: f64) -> Candidate {
         album: "Album".into(),
         duration_ms: (seconds * 1000.0) as u64,
         synced: Some(WORDS.into()),
+        plain: None,
     }
 }
 

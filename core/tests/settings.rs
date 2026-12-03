@@ -28,6 +28,7 @@ fn save_then_load_round_trips() {
         welcomed: true,
         stage_on: false,
         stage_here: true,
+        lyrics_deeper: false,
     };
     save(&path, &s).unwrap();
     assert_eq!(load(&path), s);
@@ -185,4 +186,13 @@ fn the_big_screen_is_on_for_a_second_monitor_but_not_over_the_only_one() {
     let fresh = load(&path);
     assert!(fresh.stage_on);
     assert!(!fresh.stage_here);
+}
+
+#[test]
+fn the_deeper_lyrics_search_is_on_unless_switched_off() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    assert!(load(&path).lyrics_deeper);
+    std::fs::write(&path, r#"{ "lyrics_deeper": false }"#).unwrap();
+    assert!(!load(&path).lyrics_deeper);
 }

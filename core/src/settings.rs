@@ -27,6 +27,9 @@ pub struct Settings {
     pub stage_on: bool,
     /// With only one monitor, the big screen covers it (only when asked).
     pub stage_here: bool,
+    /// When the exact lyrics are not found, search more ways (YouTube's names
+    /// tidied, a few seconds' leeway) and settle for lyrics without times.
+    pub lyrics_deeper: bool,
 }
 
 /// When the light runs in its calmer, cheaper mode.
@@ -57,6 +60,7 @@ impl Default for Settings {
             welcomed: false,
             stage_on: true,
             stage_here: false,
+            lyrics_deeper: true,
         }
     }
 }

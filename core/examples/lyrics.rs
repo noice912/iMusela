@@ -1,5 +1,5 @@
-//! Looks one song up in LRCLIB and prints how many timed lines came back and
-//! when the first few fall. The words themselves are not printed.
+//! Looks one song up in LRCLIB, strictly and then deeper, and prints how many
+//! lines came back each way. The words themselves are not printed.
 //! Usage: lyrics.exe "Title" "Artist" "Album" seconds
 
 fn main() {
@@ -17,14 +17,13 @@ fn main() {
         album: album.clone(),
         duration_ms: seconds.parse::<u64>().unwrap_or(0) * 1000,
     };
-    let began = std::time::Instant::now();
-    match Lrclib::new().find(&song) {
-        Ok(lines) => {
-            println!("{} timed lines in {} ms", lines.len(), began.elapsed().as_millis());
-            for line in lines.iter().take(5) {
-                println!("  {:>7} ms  {} letters", line.at_ms, line.text.chars().count());
-            }
+    let source = Lrclib::new();
+    for deeper in [false, true] {
+        let began = std::time::Instant::now();
+        let name = if deeper { "deeper" } else { "strict" };
+        match source.find(&song, deeper) {
+            Ok(lines) => println!("{name}: {} lines in {} ms", lines.len(), began.elapsed().as_millis()),
+            Err(err) => println!("{name}: could not ask: {err}"),
         }
-        Err(err) => println!("could not ask: {err}"),
     }
 }

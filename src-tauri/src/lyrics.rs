@@ -132,7 +132,9 @@ fn ask(app: &AppHandle, song: Song, ticket: u64) {
         if !still_wanted {
             return;
         }
-        let lines = lyrics.source.get_or_init(source).find(&song).unwrap_or_else(|error| {
+        let deeper =
+            app.state::<SettingsState>().0.lock().map(|s| s.lyrics_deeper).unwrap_or(true);
+        let lines = lyrics.source.get_or_init(source).find(&song, deeper).unwrap_or_else(|error| {
             eprintln!("could not get lyrics: {error}");
             Vec::new()
         });
@@ -171,7 +173,7 @@ struct FileSource(std::path::PathBuf);
 
 #[cfg(debug_assertions)]
 impl LyricsSource for FileSource {
-    fn find(&self, _song: &Song) -> Result<Vec<Line>, String> {
+    fn find(&self, _song: &Song, _deeper: bool) -> Result<Vec<Line>, String> {
         let text = std::fs::read_to_string(&self.0).map_err(|error| error.to_string())?;
         Ok(app_core::lyrics::lrc::parse(&text))
     }

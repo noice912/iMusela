@@ -14,6 +14,7 @@ fn one_record_is_one_candidate() {
         album: "An Album".into(),
         duration_ms: 233_000,
         synced: Some("[00:17.12] Words".into()),
+        plain: Some("Words".into()),
     }]);
 }
 
