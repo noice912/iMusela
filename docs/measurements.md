@@ -242,3 +242,93 @@ The notice only says "something changed". Which display is covered is worked
 out at that moment by looking at the window in front. Not tried: a real game
 in exclusive full screen, and a browser video going full screen inside a
 window that was already in front.
+
+## 2026-12-02: Phase 2 (calm, stepping aside, the icon)
+
+**Questions:** is calm really cheaper, does the icon cost anything worth
+worrying about, and is the app still under its memory budget and still doing
+nothing when nothing plays?
+
+**Answers:** memory is unchanged at about 84 MB while playing. Calm roughly
+halves the graphics-card work. The icon by itself costs about 1% of one
+processor core and no extra memory. Idle is still one small process doing
+nothing. The processor reading while a light is showing moves around too much
+between runs to say calm is cheaper there; see "What the numbers do not show".
+
+Same machine, release build (program file 6.9 MB, installer 1.7 MB), same
+stand-in player as phase 1 (120 beats a minute at 3% volume). Each reading is
+`tools/measure.ps1` over about 50 seconds, starting 12 to 15 seconds after
+launch.
+
+### Results
+
+| | Memory, average / peak | Processor, share of machine | Graphics card (3D) | Processes |
+|---|---|---|---|---|
+| Full: light and beating icon | 83.5 / 86.2 MB, 82.8 / 85.3 MB | 0.21%, 0.51% | 0.42%, 0.48% | 7 |
+| Full, cover icon switched off | 81.5 / 84.6 MB, 82.9 / 85.1 MB | 0.46%, 0.16% | 0.58%, 0.46% | 7 |
+| Calm (set to Always) | 79.9 / 81.5 MB, 83.1 / 84.6 MB | 0.25%, 0.18% | 0.16%, 0.26% | 7 |
+| Icon only (light switched off) | 3.3 / 3.3 MB | 0.03% (1% of one core) | 0 | 1 |
+| Idle (music stopped more than 10 s ago) | 5.3 / 5.3 MB | 0 | 0 | 1 |
+
+Two figures in a cell are two separate runs. The machine has 32 cores, so
+0.2% of the machine is about 6% of one core.
+
+### What was checked on screen
+
+All with the stand-in player, on the one 3840 x 2160 display:
+
+- **Calm.** At full the glow reaches 41 px at rest and 100 px on each beat,
+  every 500 ms, and the picture at the edge changed 46 times a second. Set to
+  Always calm, it reaches 41 to 48 px (no swell; it still brightens with
+  loudness) and the picture changed 20 times a second.
+- **Stepping aside.** A borderless window covering the whole display was put
+  in front for four seconds. The light's window was gone about half a second
+  after that window was started, and back 0.3 seconds after it closed. With
+  "Step aside for full screen" switched off the light stayed.
+- **The light does not hide from itself.** Its own window covers the display
+  and stayed up throughout.
+- **The icon** (read from the debug build's log, not seen; see below). It goes
+  from the app's icon to the beating cover when the song starts, is redrawn
+  four times per beat (ring steps 7, 5, 2, 0; 45 drawings in six seconds; each
+  takes 1 to 3 ms), goes still on pause, and is the app's icon again ten
+  seconds later. In calm it shows the cover and never beats. With the light
+  switched off it still beats. With "Cover as icon" switched off it never
+  changes.
+- **Power facts from Windows.** `core/examples/power.rs` printed the facts
+  once at start and then only when the full-display window opened and closed,
+  and used 0 ms of processor time over 12 seconds.
+
+### What the numbers do not show
+
+- **Processor use with a light showing varies between runs, from 0.16% to
+  0.51% of the machine, in every mode.** The app's own part is small (the
+  icon-only row is the app doing all its listening and icon drawing with no
+  light: 0.03%), so the variation is inside the browser engine that draws the
+  light. The cause was not found. Calm is clearly cheaper on the graphics
+  card; on the processor it cannot be told apart from full with these
+  readings.
+- Phase 1's side-by-side reading against Apple Music is still not done.
+
+### Still to do (needs a person)
+
+1. Drag the icon out of the hidden-icons overflow onto the taskbar, play a
+   song, and look: does the ring beat smoothly, and does the cover look right
+   at that size?
+2. Switch Energy Saver on (Settings > System > Power) while a song plays: the
+   light should stop swelling within two seconds, and start again when it is
+   switched off. This machine has no battery, so "on battery" could not be
+   tried at all.
+3. Play a real game, and a browser video, in full screen: no light on that
+   display, and it comes back afterwards. With two displays, the other one
+   keeps its light.
+4. Restart Explorer (Task Manager > Windows Explorer > Restart) while a song
+   plays: the icon should come back as the cover.
+5. Click through the new menu entries: Light > Calm mode, Light > Step aside
+   for full screen, and Cover as icon.
+
+### Not covered
+
+- A second display, on battery, a UPS, a real exclusive-full-screen game, and
+  a video going full screen inside a browser window that was already in front.
+- A maximised window on a machine whose taskbar hides itself: the code treats
+  it as ordinary work, not full screen, but this was not tried.

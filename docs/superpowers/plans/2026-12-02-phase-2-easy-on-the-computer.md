@@ -1,6 +1,6 @@
 # Phase 2: Easy on the Computer, and the Icon Sings
 
-> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task (inline; the user asked for no subagents). Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** REQUIRED SUB-SKILL: Use superpowers:executing-plans to implement this plan task-by-task (inline; the user asked for no subagents). Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** the light gets calmer by itself on battery or in Energy Saver, steps aside when something goes full screen, and the icon by the clock becomes the album cover with a ring that beats.
 
@@ -46,9 +46,9 @@ Things the roadmap does not spell out that will bite a person:
 
 ## Proof first (throwaway, in `spike/`)
 
-- [ ] Tray icon redrawn 15 times a second for 30 seconds: processor time for the app and for Explorer, no growth in the app's drawing-object count, and (if the icon is visible, not in the overflow) no blank readings when its pixels are sampled.
-- [ ] The shell's full-screen notification reaches a hidden window with no polling: open and close a borderless window that covers the display and see one notice each way.
-- [ ] Record both in `docs/measurements.md`. If either fails, the task that depends on it changes (icon rate drops; full screen falls back to watching the foreground window).
+- [x] Tray icon redrawn 15 times a second for 30 seconds: processor time for the app and for Explorer, no growth in the app's drawing-object count, and (if the icon is visible, not in the overflow) no blank readings when its pixels are sampled.
+- [x] The shell's full-screen notification reaches a hidden window with no polling: open and close a borderless window that covers the display and see one notice each way.
+- [x] Record both in `docs/measurements.md`. If either fails, the task that depends on it changes (icon rate drops; full screen falls back to watching the foreground window).
 
 ## Task 1: The rules (pure)
 
@@ -63,14 +63,14 @@ Things the roadmap does not spell out that will bite a person:
 - `trait PowerSource { fn facts(&self) -> PowerFacts; fn subscribe(&self, tx: Sender<PowerFacts>); }`
 - `Settings` gains `calm: CalmMode { Auto, Always, Never }` (default `Auto`), `hide_for_fullscreen: bool` (default `true`), `icon_on: bool` (default `true`)
 
-- [ ] Test: plugged in, nothing full screen gives `Full`; on battery gives `Calm`; Energy Saver gives `Calm`
-- [ ] Test: `CalmMode::Always` gives `Calm` when plugged in; `CalmMode::Never` gives `Full` on battery
-- [ ] Test: full screen on display A gives `Hidden` for A and not for B (Review Focus 2); with `hide_for_fullscreen` off it is not hidden
-- [ ] Test: `Hidden` wins over `Calm`
-- [ ] Test: `showing` drops only hidden displays, keeps order
-- [ ] Test: icon is `App` when `icon_on` is off or not active; `Still` when active but paused, calm, or the primary display is hidden; `Beating` when playing at full quality
-- [ ] Test: a settings file written by phase 1 (no new fields) loads with the new defaults
-- [ ] Commit
+- [x] Test: plugged in, nothing full screen gives `Full`; on battery gives `Calm`; Energy Saver gives `Calm`
+- [x] Test: `CalmMode::Always` gives `Calm` when plugged in; `CalmMode::Never` gives `Full` on battery
+- [x] Test: full screen on display A gives `Hidden` for A and not for B (Review Focus 2); with `hide_for_fullscreen` off it is not hidden
+- [x] Test: `Hidden` wins over `Calm`
+- [x] Test: `showing` drops only hidden displays, keeps order
+- [x] Test: icon is `App` when `icon_on` is off or not active; `Still` when active but paused, calm, or the primary display is hidden; `Beating` when playing at full quality
+- [x] Test: a settings file written by phase 1 (no new fields) loads with the new defaults
+- [x] Commit
 
 ## Task 2: The facts from Windows
 
@@ -78,11 +78,11 @@ Things the roadmap does not spell out that will bite a person:
 
 **Consumes:** `PowerSource`, `PowerFacts`
 
-- [ ] `WindowsPowerSource`: reads the power status once, then is told of changes (power source, battery saver, Energy Saver, full screen) by the system. One thread with a hidden window; no polling. A failed registration is logged and that fact stays at its default (Review Focus 1)
-- [ ] Full screen means: the window in front covers its whole display, and is not the desktop, not the taskbar, and not one of this app's own windows (Review Focus 3)
-- [ ] `examples/power.rs` prints the facts whenever they change
-- [ ] Check with the example: a borderless full-display window shows up within a second and goes away again; the light's own window does not count
-- [ ] Commit
+- [x] `WindowsPowerSource`: reads the power status once, then is told of changes (power source, battery saver, Energy Saver, full screen) by the system. One thread with a hidden window; no polling. A failed registration is logged and that fact stays at its default (Review Focus 1)
+- [x] Full screen means: the window in front covers its whole display, and is not the desktop, not the taskbar, and not one of this app's own windows (Review Focus 3)
+- [x] `examples/power.rs` prints the facts whenever they change
+- [x] Check with the example: a borderless full-display window shows up within a second and goes away again; the light's own window does not count
+- [x] Commit
 
 ## Task 3: Calm and stepping aside in the app
 
@@ -90,12 +90,12 @@ Things the roadmap does not spell out that will bite a person:
 
 **Consumes:** everything from Tasks 1 and 2
 
-- [ ] Page test: in calm, a beat changes neither depth nor brightness; loudness still does
-- [ ] Page: calm draws at most 30 times a second and ignores beats; told by a `light:calm` event and by `light_state`
-- [ ] App: power changes wake the follow thread (`Wake::Power`); lights open only on `showing` displays; in calm the beat is sent at most 30 times a second
-- [ ] Tray: Light > Calm mode (Automatic / Always / Never) and Light > Step aside for full screen
-- [ ] Check on screen with the test player: Always calm halves the drawing rate and removes the swell; a full-display window closes the light within 2 seconds and closing it brings the light back
-- [ ] Commit
+- [x] Page test: in calm, a beat changes neither depth nor brightness; loudness still does
+- [x] Page: calm draws at most 30 times a second and ignores beats; told by a `light:calm` event and by `light_state`
+- [x] App: power changes wake the follow thread (`Wake::Power`); lights open only on `showing` displays; in calm the beat is sent at most 30 times a second
+- [x] Tray: Light > Calm mode (Automatic / Always / Never) and Light > Step aside for full screen
+- [x] Check on screen with the test player: Always calm halves the drawing rate and removes the swell; a full-display window closes the light within 2 seconds and closing it brings the light back
+- [x] Commit
 
 ## Task 4: The icon sings
 
@@ -106,20 +106,20 @@ Things the roadmap does not spell out that will bite a person:
 - `IconArt::new(cover: Option<&[u8]>, palette: Palette) -> IconArt`; `IconArt::frame(&self, step: u8) -> Vec<u8>` (RGBA, `ICON_SIZE` squared)
 - `IconBeat::new()`; `IconBeat::push(&mut self, frame: BeatFrame) -> Option<u8>`: a new ring step, at most 15 times a second, and only when the step changed
 
-- [ ] Test: a frame is `32 * 32 * 4` bytes; the corners are see-through; the centre is the cover's colour; the ring is the palette's primary colour
-- [ ] Test: the ring covers more pixels at the top step than at step 0; every step differs from the one before
-- [ ] Test: no cover, or bytes that are not an image, gives a disc in the palette's colours (Review Focus 4)
-- [ ] Test: `IconBeat` gives at most one step per four frames; a beat jumps to the top step; with no further beats it is back at the resting step within 250 ms; an unchanged step gives `None`
-- [ ] App: the icon is set from `IconMode`: `App` restores the app's icon, `Still` shows the cover with a resting ring, `Beating` follows the beat; the tooltip is the title and artist while a song is followed
-- [ ] Tray: a "Cover as icon" switch
-- [ ] Check with the test player: icon mode changes are logged and the icon's pixels change with the beat when it is visible
+- [x] Test: a frame is `32 * 32 * 4` bytes; the corners are see-through; the centre is the cover's colour; the ring is the palette's primary colour
+- [x] Test: the ring covers more pixels at the top step than at step 0; every step differs from the one before
+- [x] Test: no cover, or bytes that are not an image, gives a disc in the palette's colours (Review Focus 4)
+- [x] Test: `IconBeat` gives at most one step per four frames; a beat jumps to the top step; with no further beats it is back at the resting step within 250 ms; an unchanged step gives `None`
+- [x] App: the icon is set from `IconMode`: `App` restores the app's icon, `Still` shows the cover with a resting ring, `Beating` follows the beat; the tooltip is the title and artist while a song is followed
+- [x] Tray: a "Cover as icon" switch
+- [x] Check with the test player: icon mode changes are logged and the icon's pixels change with the beat when it is visible
 - [ ] By hand (user): restart Explorer and see the icon come back (Review Focus 5)
-- [ ] Commit
+- [x] Commit
 
 ## Task 5: Measure
 
-- [ ] Playing at full, playing in calm, and idle, with `tools/measure.ps1`: memory, processor, graphics card. Record in `docs/measurements.md`
-- [ ] Build the installer. Do not install over a copy the user may be running; leave the installer in `installer/`
-- [ ] Commit
+- [x] Playing at full, playing in calm, and idle, with `tools/measure.ps1`: memory, processor, graphics card. Record in `docs/measurements.md`
+- [x] Build the installer. Do not install over a copy the user may be running; leave the installer in `installer/`
+- [x] Commit
 
 **Phase 2 is done when:** all tests pass; calm is visibly calmer and measurably cheaper; a full-display window shows no light; memory is still under budget; and by hand: Energy Saver calms the light within 2 seconds, and a full-screen game shows no light and loses no frames to the app.
