@@ -3,6 +3,16 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.15.0 (2026-12-03)
+
+- Over 200,000 new ways for a big lyric line to look (396,900 more than
+  before, 567,000 in all): two new colours, gold (shining metal) and aurora
+  (slow drifting greens, blues and pinks); three new ways for a line to move
+  while it is sung (swaying, pulsing, hopping); and ten new ways for it to go
+  (rise, fall, zoom, flip, twist, fade, slam, swirl, dim, skid). As before,
+  each song goes through all of them in its own order, and no line repeats
+  the line before.
+
 ## 0.14.0 (2026-12-03)
 
 - The big lyrics move far more: 27 ways for the words to come in (drop,

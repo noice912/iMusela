@@ -1,3 +1,4 @@
+import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   EXITS,
@@ -5,6 +6,7 @@ import {
   LIVES,
   LOOK_COUNT,
   MOTIONS,
+  PAINTS,
   TYPES,
   fitScale,
   lookClasses,
@@ -21,12 +23,29 @@ describe("lookFor", () => {
   const all = (look: Look) => `${key(look)} ${look.motion} ${look.life} ${look.exit}`;
 
   it("has many ways in, of moving and out", () => {
-    expect(LOOK_COUNT).toBe(60);
+    expect(LOOK_COUNT).toBe(84);
+    expect(PAINTS).toEqual(expect.arrayContaining(["gold", "aurora"]));
     expect(MOTIONS.length).toBeGreaterThanOrEqual(25);
-    expect(LIVES.length).toBeGreaterThanOrEqual(7);
-    expect(EXITS.length).toBeGreaterThanOrEqual(15);
-    expect(new Set(MOTIONS).size).toBe(MOTIONS.length);
-    expect(new Set(EXITS).size).toBe(EXITS.length);
+    expect(LIVES).toEqual(expect.arrayContaining(["sway", "pulse", "hop"]));
+    expect(EXITS).toEqual(expect.arrayContaining(["rise", "fall", "zoom", "flip", "twist", "fade", "slam", "swirl", "dim", "skid"]));
+    for (const list of [PAINTS, MOTIONS, LIVES, EXITS]) expect(new Set(list).size).toBe(list.length);
+  });
+
+  it("has a style for every colour, moving and way out", () => {
+    const css = readFileSync(new URL("./stage.css", import.meta.url), "utf8");
+    const missing = [
+      ...PAINTS.filter((paint) => paint !== "plain").map((paint) => `.paint-${paint}`),
+      ...LIVES.filter((life) => life !== "still").map((life) => `.life-${life}`),
+      ...EXITS.filter((exit) => exit !== "up").map((exit) => `.exit-${exit} {`),
+      ...EXITS.filter((exit) => exit !== "up").map((exit) => `@keyframes leave-${exit} {`),
+    ].filter((rule) => !css.includes(rule));
+    expect(missing).toEqual([]);
+  });
+
+  it("can set a line at least 200,000 more ways than version 0.14 could", () => {
+    const before = 60 * 27 * 7 * 15;
+    const now = LOOK_COUNT * MOTIONS.length * LIVES.length * EXITS.length;
+    expect(now - before).toBeGreaterThanOrEqual(200_000);
   });
 
   it("uses every typeface-colour-angle look before any comes back", () => {

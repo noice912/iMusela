@@ -9,7 +9,8 @@
 /** The typefaces; each is a class on the words (style-..., see stage.css). */
 export const TYPES = ["impact", "thin", "serif", "heavy", "hand", "outline"] as const;
 /** How the big words are coloured (paint-...). */
-export const PAINTS = ["plain", "fire", "neon", "block", "ice"] as const;
+/** (Seven, so that next to the six typefaces every pairing comes once a round.) */
+export const PAINTS = ["plain", "fire", "neon", "block", "ice", "gold", "aurora"] as const;
 /** Level, or leaning (angle-...). */
 export const ANGLES = ["level", "lean"] as const;
 /** How the words come in as they are sung (motion-...); "own" is the
@@ -24,11 +25,14 @@ export const MOTIONS = [
 /** The ways in that are played through as a whole, not eased in. */
 export const KEYED: ReadonlySet<string> = new Set(MOTIONS.slice(5));
 /** How the line moves while it is sung (life-...). */
-export const LIVES = ["still", "float", "drift", "breathe", "orbit", "wobble", "ripple"] as const;
+export const LIVES = [
+  "still", "float", "drift", "breathe", "orbit", "wobble", "ripple", "sway", "pulse", "hop",
+] as const;
 /** How the line goes when the next comes (exit-...). */
 export const EXITS = [
   "up", "grow", "drop", "left", "right", "shrink", "spin", "blur",
   "smash", "tilt", "squeeze", "stretch", "burn", "sink", "float",
+  "rise", "fall", "zoom", "flip", "twist", "fade", "slam", "swirl", "dim", "skid",
 ] as const;
 
 export interface Look {
@@ -53,11 +57,11 @@ export function songSeed(title: string, artist: string): number {
   return hash >>> 0;
 }
 
-/** A song's own order of looks. Line n of a round of 60 (n = 30 b + r)
- * takes typeface types[b][r % 6], colour paints[r % 5] and angle angles[b]:
- * every one of the 60 comes once, and next to each other no two share a
+/** A song's own order of looks. Line n of a round of 84 (n = 42 b + r)
+ * takes typeface types[b][r % 6], colour paints[r % 7] and angle angles[b]:
+ * every one of the 84 comes once, and next to each other no two share a
  * typeface or colour. Each song shuffles every list (the typefaces anew for
- * every 30 lines) and starts somewhere of its own. */
+ * every 42 lines) and starts somewhere of its own. */
 interface Plan {
   types: (typeof TYPES)[number][][];
   paints: (typeof PAINTS)[number][];
@@ -83,7 +87,7 @@ function planFor(seed: number): Plan {
   if (known) return known;
   const random = seeded(seed);
   const types = Array.from({ length: BLOCKS }, () => shuffle(TYPES, random));
-  // Where one block of 30 meets the next (and the last meets the first),
+  // Where one block of 42 meets the next (and the last meets the first),
   // the typeface must change too.
   const last = TYPES.length - 1;
   const meet = (block: (typeof TYPES)[number][], before: (typeof TYPES)[number][]) => {

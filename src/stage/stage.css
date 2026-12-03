@@ -1223,6 +1223,31 @@ body.peeking .words:not(.leaving) {
 .words.paint-block .tail {
   color: var(--copper);
 }
+.words.paint-gold .hero,
+.words.paint-aurora .hero {
+  -webkit-background-clip: text;
+  background-clip: text;
+  -webkit-text-fill-color: transparent;
+  padding: 0 0.06em;
+}
+.words.paint-gold .hero {
+  background-image: linear-gradient(105deg, #8a5a12 0%, #f7d774 22%, #fff6cf 34%, #e0a93a 52%, #fff1b8 68%, #9c6a1c 100%);
+  text-shadow: none;
+  filter: drop-shadow(0 3px 0 rgba(90, 55, 10, 0.85)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+}
+.words.paint-aurora .hero {
+  background-image: linear-gradient(120deg, #3cffb0 0%, #2ad1ff 30%, #8f6bff 60%, #ff7ad9 80%, #3cffb0 100%);
+  text-shadow: none;
+  filter: drop-shadow(0 0 18px rgba(60, 255, 200, 0.35));
+}
+.words.paint-gold .lead,
+.words.paint-gold .tail {
+  color: #f3d58a;
+}
+.words.paint-aurora .lead,
+.words.paint-aurora .tail {
+  color: #9ff5e0;
+}
 
 /* Arrivals. "own" keeps the typeface's own way in. */
 .words.motion-rise span:not(.script) {
@@ -1453,6 +1478,21 @@ body.still .words:not(.leaving) {
 .words.life-orbit:not(.leaving) { animation: life-orbit 5s linear infinite; }
 .words.life-ripple { --life: life-ripple; }
 .words.life-wobble .hero { --life: life-wobble; --life-time: 1.8s; }
+.words.life-sway:not(.leaving) { animation: life-sway 3.6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
+.words.life-pulse .hero { --life: life-pulse; --life-time: 0.9s; }
+.words.life-hop { --life: life-hop; --life-time: 1.1s; }
+@keyframes life-sway {
+  from { rotate: -1.4deg; }
+  to { rotate: 1.4deg; }
+}
+@keyframes life-pulse {
+  from { scale: 1; }
+  to { scale: 1.07; }
+}
+@keyframes life-hop {
+  0%, 60% { translate: 0 0; }
+  100% { translate: 0 -12px; }
+}
 @keyframes life-float {
   from { translate: 0 6px; }
   to { translate: 0 -8px; }
@@ -1488,6 +1528,8 @@ body.still .words:not(.leaving) {
 }
 .words.paint-neon .hero { --shine: shine-buzz; --shine-time: 3.4s; }
 .words.paint-block .hero { --shine: shine-shift; --shine-time: 4s; }
+.words.paint-gold .hero { background-size: 260% 100%; --shine: shine-slide; --shine-time: 3.2s; }
+.words.paint-aurora .hero { background-size: 300% 100%; --shine: shine-slide; --shine-time: 9s; }
 @keyframes shine-slide {
   0%, 100% { background-position: 0% 50%; }
   50% { background-position: 100% 50%; }
@@ -1523,6 +1565,16 @@ body.still .words:not(.leaving) {
 .words.leaving.ahead.exit-burn { animation-name: leave-burn; }
 .words.leaving.ahead.exit-sink { animation-name: leave-sink; }
 .words.leaving.ahead.exit-float { animation-name: leave-float; }
+.words.leaving.ahead.exit-rise { animation-name: leave-rise; }
+.words.leaving.ahead.exit-fall { animation-name: leave-fall; }
+.words.leaving.ahead.exit-zoom { animation-name: leave-zoom; }
+.words.leaving.ahead.exit-flip { animation-name: leave-flip; }
+.words.leaving.ahead.exit-twist { animation-name: leave-twist; }
+.words.leaving.ahead.exit-fade { animation-name: leave-fade; }
+.words.leaving.ahead.exit-slam { animation-name: leave-slam; }
+.words.leaving.ahead.exit-swirl { animation-name: leave-swirl; }
+.words.leaving.ahead.exit-dim { animation-name: leave-dim; }
+.words.leaving.ahead.exit-skid { animation-name: leave-skid; }
 @keyframes leave-left {
   to { opacity: 0; translate: -260px 0; filter: blur(8px); }
 }
@@ -1559,4 +1611,35 @@ body.still .words:not(.leaving) {
 }
 @keyframes leave-float {
   to { opacity: 0; translate: 20px -40px; filter: blur(4px); }
+}
+@keyframes leave-rise {
+  to { opacity: 0; translate: 0 -240px; filter: blur(6px); }
+}
+@keyframes leave-fall {
+  to { opacity: 0; translate: 40px 240px; rotate: -8deg; }
+}
+@keyframes leave-zoom {
+  to { opacity: 0; scale: 3; filter: blur(18px); }
+}
+@keyframes leave-flip {
+  to { opacity: 0; rotate: x 90deg; }
+}
+@keyframes leave-twist {
+  to { opacity: 0; rotate: 40deg; scale: 0.2; }
+}
+@keyframes leave-fade {
+  to { opacity: 0; }
+}
+@keyframes leave-slam {
+  25% { opacity: 1; translate: 0 -24px; }
+  to { opacity: 0; translate: 0 160px; scale: 1.1 0.6; }
+}
+@keyframes leave-swirl {
+  to { opacity: 0; rotate: -200deg; scale: 0; }
+}
+@keyframes leave-dim {
+  to { opacity: 0; filter: brightness(0.1) saturate(0); }
+}
+@keyframes leave-skid {
+  to { opacity: 0; translate: -220px 10px; rotate: -6deg; scale: 1.1 1; }
 }
