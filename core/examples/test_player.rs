@@ -5,20 +5,24 @@
 //!   cargo run -p app-core --example test_player -- [volume] [steps ...]
 //!
 //! A step is `play`, `pause`, `cover` (swap to a second cover with other
-//! colours, as a new song would) or a number of seconds to wait.
+//! colours, as a new song would), `seek=20` (jump to 20 seconds in), `song`
+//! (another title, from the start) or a number of seconds to wait. The player
+//! says its song is a minute long and reports where in it it is.
 //! `0.03 play 20 cover 10 pause 5 play 10` is a typical run; it exits at the end.
 //! With no steps it plays for 30 s.
 
 #[cfg(windows)]
 fn main() -> windows::core::Result<()> {
-    use std::time::Duration;
+    use std::time::{Duration, Instant};
 
     use app_core::palette::from_artwork;
     use windows::core::HSTRING;
-    use windows::Foundation::Uri;
+    use windows::Foundation::{TimeSpan, Uri};
     use windows::Media::Core::MediaSource;
     use windows::Media::Playback::MediaPlayer;
-    use windows::Media::{MediaPlaybackStatus, MediaPlaybackType};
+    use windows::Media::{
+        MediaPlaybackStatus, MediaPlaybackType, SystemMediaTransportControlsTimelineProperties,
+    };
     use windows::Storage::StorageFile;
     use windows::Storage::Streams::RandomAccessStreamReference;
     use windows::Win32::System::WinRT::{RoInitialize, RO_INIT_MULTITHREADED};
@@ -72,18 +76,65 @@ fn main() -> windows::core::Result<()> {
     shown.Update()?;
     controls.SetPlaybackStatus(MediaPlaybackStatus::Paused)?;
 
+    // The click track is four seconds on a loop, but the player tells Windows
+    // it is a song of a minute and says where in it it is, the way real
+    // players do: on play, on pause and after a jump.
+    let ticks = |seconds: f64| TimeSpan { Duration: (seconds * 10_000_000.0) as i64 };
+    let report = |position: f64| -> windows::core::Result<()> {
+        let timeline = SystemMediaTransportControlsTimelineProperties::new()?;
+        timeline.SetStartTime(ticks(0.0))?;
+        timeline.SetMinSeekTime(ticks(0.0))?;
+        timeline.SetEndTime(ticks(SONG_SECONDS))?;
+        timeline.SetMaxSeekTime(ticks(SONG_SECONDS))?;
+        timeline.SetPosition(ticks(position.min(SONG_SECONDS)))?;
+        controls.UpdateTimelineProperties(&timeline)
+    };
+    // Where the song was when it last started or stopped, and when it started.
+    let mut position = 0.0;
+    let mut started: Option<Instant> = None;
+    let now_at = |position: f64, started: Option<Instant>| {
+        position + started.map_or(0.0, |at| at.elapsed().as_secs_f64())
+    };
+    report(position)?;
+
     let mut showing = 0;
     for step in &steps {
-        println!("{step}");
+        // The time of day in milliseconds, so a check can tell where the song was.
+        let unix_ms = std::time::SystemTime::now()
+            .duration_since(std::time::UNIX_EPOCH)
+            .map_or(0, |since| since.as_millis());
+        println!("{step} @{unix_ms}");
         match step.as_str() {
             "play" => {
                 player.Play()?;
                 controls.SetPlaybackStatus(MediaPlaybackStatus::Playing)?;
+                if started.is_none() {
+                    started = Some(Instant::now());
+                }
+                report(position)?;
             }
             "pause" => {
                 player.Pause()?;
                 controls.SetPlaybackStatus(MediaPlaybackStatus::Paused)?;
+                position = now_at(position, started.take());
+                report(position)?;
             }
+            // Another song: a new title, from the start.
+            "song" => {
+                position = 0.0;
+                started = started.map(|_| Instant::now());
+                shown.MusicProperties()?.SetTitle(&HSTRING::from("Second click track"))?;
+                shown.Update()?;
+                report(position)?;
+            }
+            jump if jump.starts_with("seek=") => match jump["seek=".len()..].parse::<f64>() {
+                Ok(to) => {
+                    position = to;
+                    started = started.map(|_| Instant::now());
+                    report(position)?;
+                }
+                Err(_) => eprintln!("not a step: {step}"),
+            },
             "cover" => {
                 showing = 1 - showing;
                 shown.SetThumbnail(&thumbnail(showing)?)?;
@@ -99,6 +150,10 @@ fn main() -> windows::core::Result<()> {
     player.Close()?;
     Ok(())
 }
+
+/// How long the player says its song is.
+#[cfg(windows)]
+const SONG_SECONDS: f64 = 60.0;
 
 /// Four seconds of a quiet hum with a kick drum every half second, as a WAV file.
 #[cfg(windows)]

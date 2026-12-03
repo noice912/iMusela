@@ -78,3 +78,35 @@ fn user_choice_is_used_and_can_change() {
     assert!(st.set_user_choice(Some("b".into()), 0));
     assert_eq!(st.followed().unwrap().id, "b");
 }
+
+#[test]
+fn the_song_is_still_known_while_its_player_is_paused() {
+    let mut st = State::new(None);
+    assert!(st.current().is_none());
+    st.update(vec![session("a", "t", true, 0)], 0);
+    assert_eq!(st.current().unwrap().id, "a");
+    // Paused: no longer followed, but still the song the app is about.
+    st.update(vec![session("a", "t", false, 4000), session("b", "other", false, 0)], 1_000);
+    assert!(st.followed().is_none());
+    let current = st.current().unwrap();
+    assert_eq!((current.id.as_str(), current.position_ms), ("a", 4000));
+    // Long after, too: the lyrics of a paused song are kept, not asked for again.
+    assert_eq!(st.current().unwrap().id, "a");
+    assert!(!st.is_active(60_000));
+}
+
+#[test]
+fn the_song_follows_whatever_plays_next() {
+    let mut st = State::new(None);
+    st.update(vec![session("a", "t", true, 0)], 0);
+    st.update(vec![session("a", "t", false, 0), session("b", "other", true, 0)], 1_000);
+    assert_eq!(st.current().unwrap().id, "b");
+}
+
+#[test]
+fn there_is_no_song_once_its_player_is_gone() {
+    let mut st = State::new(None);
+    st.update(vec![session("a", "t", true, 0)], 0);
+    st.update(vec![session("b", "other", false, 0)], 1_000);
+    assert!(st.current().is_none());
+}

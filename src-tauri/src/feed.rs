@@ -63,8 +63,9 @@ impl Feed {
     }
 }
 
-/// Asked by each light once, as it opens.
-#[tauri::command]
+/// Asked by each light once, as it opens. Answered off the main thread, which
+/// must never wait for a lock.
+#[tauri::command(async)]
 pub fn light_state(feed: tauri::State<'_, Feed>) -> LightState {
     let now = feed.now.lock().unwrap_or_else(|e| e.into_inner());
     LightState {
@@ -95,6 +96,15 @@ pub fn sync(app: &AppHandle) {
         .unwrap_or_default();
     let playing = followed.as_ref().is_some_and(|session| session.playing);
 
+    // Asking about the displays waits for the main thread, and the main thread
+    // may at that moment be waiting for the lock taken below (a light that has
+    // just opened asks for its state there). So everything that needs the main
+    // thread is asked first, with no lock held.
+    let settings = app.state::<SettingsState>().0.lock().map(|s| s.clone()).unwrap_or_default();
+    let facts = power_facts(app);
+    let displays = showing(&overlays::connected_displays(app), &facts, &settings);
+    let beating_icon = icon::mode_now(app) == IconMode::Beating;
+
     let feed = app.state::<Feed>();
     let mut now = feed.now.lock().unwrap_or_else(|e| e.into_inner());
 
@@ -106,8 +116,6 @@ pub fn sync(app: &AppHandle) {
         let _ = app.emit(PLAYING_EVENT, playing);
     }
 
-    let settings = app.state::<SettingsState>().0.lock().map(|s| s.clone()).unwrap_or_default();
-    let facts = power_facts(app);
     let calm = is_calm(&facts, &settings);
     if feed.calm.swap(calm, Ordering::Relaxed) != calm {
         let _ = app.emit(CALM_EVENT, calm);
@@ -116,9 +124,7 @@ pub fn sync(app: &AppHandle) {
     // The listening carries on through a short pause and stops when the app
     // goes idle. With every light switched off, or stepped aside for something
     // full screen, only a beating icon is left to listen for.
-    let displays = showing(&overlays::connected_displays(app), &facts, &settings);
     let lights = any_light_wanted(&displays, &settings, true);
-    let beating_icon = icon::mode_now(app) == IconMode::Beating;
     let wanted = listen_to.as_ref().filter(|_| lights || beating_icon);
     if now.listening_to.as_deref() != wanted.map(|session| session.id.as_str()) {
         feed.tap.stop();

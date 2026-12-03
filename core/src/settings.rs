@@ -11,6 +11,9 @@ pub struct Settings {
     pub calm: CalmMode,
     pub hide_for_fullscreen: bool,
     pub icon_on: bool,
+    pub lyrics_on: bool,
+    /// The display that shows the lyrics; `None` means the main one.
+    pub lyrics_display: Option<String>,
 }
 
 /// When the light runs in its calmer, cheaper mode.
@@ -33,6 +36,8 @@ impl Default for Settings {
             calm: CalmMode::Auto,
             hide_for_fullscreen: true,
             icon_on: true,
+            lyrics_on: true,
+            lyrics_display: None,
         }
     }
 }

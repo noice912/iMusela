@@ -2,6 +2,7 @@
 
 mod feed;
 mod icon;
+mod lyrics;
 mod overlays;
 mod tray;
 
@@ -58,7 +59,7 @@ fn main() {
     let app = tauri::Builder::default()
         // A second launch does nothing visible.
         .plugin(tauri_plugin_single_instance::init(|_app, _args, _cwd| {}))
-        .invoke_handler(tauri::generate_handler![feed::light_state])
+        .invoke_handler(tauri::generate_handler![feed::light_state, lyrics::lyrics_state])
         .setup(|app| {
             let path = app.path().app_config_dir()?.join("settings.json");
             let settings = settings::load(&path);
@@ -68,6 +69,7 @@ fn main() {
             app.manage(PowerState(Mutex::new(PowerFacts::default())));
             app.manage(overlays::Overlays::default());
             app.manage(icon::Icon::default());
+            app.manage(lyrics::Lyrics::default());
             app.manage(feed::Feed::new(Box::new(WindowsAudioTap::new())));
             tray::install(app)?;
 
@@ -115,7 +117,7 @@ fn main() {
 }
 
 /// Folds what happens into the state, then brings what the lights are fed, the
-/// icon, the lights themselves and the tray in line with it. It sleeps until something
+/// icon, the lyrics, the windows themselves and the tray in line with it. It sleeps until something
 /// happens; only while the ten seconds after the music stopped are running does
 /// it also wake by itself, once, when they are up.
 fn follow(app: AppHandle, wakes: Receiver<Wake>) {
@@ -159,7 +161,8 @@ fn follow(app: AppHandle, wakes: Receiver<Wake>) {
         }
         feed::sync(&app);
         icon::sync(&app);
-        // Every wake re-checks the lights, so a display plugged in or removed
+        lyrics::sync(&app);
+        // Every wake re-checks the windows, so a display plugged in or removed
         // is picked up without a timer of our own.
         overlays::sync(&app);
         if menu_changed {

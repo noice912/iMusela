@@ -4,6 +4,7 @@
 pub mod clock;
 pub mod lrc;
 pub mod lrclib;
+pub mod shelf;
 
 use serde::Serialize;
 

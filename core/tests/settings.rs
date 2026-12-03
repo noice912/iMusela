@@ -20,6 +20,8 @@ fn save_then_load_round_trips() {
         calm: CalmMode::Always,
         hide_for_fullscreen: false,
         icon_on: false,
+        lyrics_on: false,
+        lyrics_display: Some("DISPLAY2".into()),
     };
     save(&path, &s).unwrap();
     assert_eq!(load(&path), s);
@@ -92,4 +94,43 @@ fn calm_is_saved_as_a_plain_word() {
     save(&path, &Settings { calm: CalmMode::Always, ..Settings::default() }).unwrap();
     let text = std::fs::read_to_string(&path).unwrap();
     assert!(text.contains(r#""calm": "always""#), "{text}");
+}
+
+#[test]
+fn missing_file_gives_lyrics_on_and_no_chosen_screen() {
+    let dir = tempfile::tempdir().unwrap();
+    let s = load(&dir.path().join("settings.json"));
+    assert!(s.lyrics_on);
+    assert_eq!(s.lyrics_display, None);
+}
+
+#[test]
+fn a_file_written_before_phase_3_loads_with_lyrics_on() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    std::fs::write(
+        &path,
+        r#"{ "light_on": true, "displays_off": [], "followed_source": null,
+             "calm": "never", "hide_for_fullscreen": false, "icon_on": false }"#,
+    )
+    .unwrap();
+    let s = load(&path);
+    assert_eq!(s.calm, CalmMode::Never);
+    assert!(!s.icon_on);
+    assert!(s.lyrics_on);
+    assert_eq!(s.lyrics_display, None);
+    assert!(!dir.path().join("settings.bad.json").exists());
+}
+
+#[test]
+fn the_lyrics_choices_round_trip() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    let s = Settings {
+        lyrics_on: false,
+        lyrics_display: Some("DISPLAY2".into()),
+        ..Settings::default()
+    };
+    save(&path, &s).unwrap();
+    assert_eq!(load(&path), s);
 }

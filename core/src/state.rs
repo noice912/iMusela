@@ -45,6 +45,16 @@ impl State {
         self.sessions.iter().find(|s| s.id == id)
     }
 
+    /// The session the music comes from, or last came from: the followed one,
+    /// else the one that played last if it is still there. Unlike `followed`
+    /// it stays through a pause, however long.
+    pub fn current(&self) -> Option<&Session> {
+        self.followed().or_else(|| {
+            let id = self.last_played_id.as_deref()?;
+            self.sessions.iter().find(|session| session.id == id)
+        })
+    }
+
     pub fn user_choice(&self) -> Option<&str> {
         self.user_choice.as_deref()
     }
@@ -77,10 +87,7 @@ impl State {
         if !self.is_active(now_ms) {
             return None;
         }
-        self.followed().or_else(|| {
-            let id = self.last_played_id.as_deref()?;
-            self.sessions.iter().find(|session| session.id == id)
-        })
+        self.current()
     }
 
     /// When `is_active` will turn false if nothing else happens: the moment to

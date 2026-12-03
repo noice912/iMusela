@@ -1,5 +1,5 @@
 use app_core::{
-    displays::Display,
+    displays::{lyrics_display, Display},
     media::{source_app_from_id, Session, SourceApp},
     settings::{self, CalmMode, Settings},
     state::State,
@@ -23,8 +23,10 @@ const CALM_ALWAYS_ID: &str = "calm:always";
 const CALM_NEVER_ID: &str = "calm:never";
 const STEP_ASIDE_ID: &str = "step-aside";
 const COVER_ICON_ID: &str = "cover-icon";
+const LYRICS_ID: &str = "lyrics";
+const LYRICS_DISPLAY_PREFIX: &str = "lyr:";
 
-/// Adds the tray icon with the source chooser, the light and icon switches and Quit.
+/// Adds the tray icon with the source chooser, the light, lyrics and icon switches and Quit.
 /// The tooltip is the product name from config. Needs `MediaState` and
 /// `SettingsState` to be managed already.
 pub fn install(app: &App) -> tauri::Result<()> {
@@ -54,6 +56,10 @@ pub fn install(app: &App) -> tauri::Result<()> {
                 change_settings(app, |s| s.hide_for_fullscreen = !s.hide_for_fullscreen);
             } else if id == COVER_ICON_ID {
                 change_settings(app, |s| s.icon_on = !s.icon_on);
+            } else if id == LYRICS_ID {
+                change_settings(app, |s| s.lyrics_on = !s.lyrics_on);
+            } else if let Some(display) = id.strip_prefix(LYRICS_DISPLAY_PREFIX) {
+                change_settings(app, |s| s.lyrics_display = Some(display.to_string()));
             }
         });
     if let Some(icon) = app.default_window_icon() {
@@ -139,7 +145,13 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .lock()
         .map(|s| s.clone())
         .unwrap_or_default();
-    let light = light_menu(app, &settings, &overlays::connected_displays(app))?;
+    let displays = overlays::connected_displays(app);
+    let light = light_menu(app, &settings, &displays)?;
+    let lyrics = lyrics_menu(app, &settings, &displays)?;
+    let lyrics: &dyn IsMenuItem<Wry> = match &lyrics {
+        LyricsMenu::Switch(item) => item,
+        LyricsMenu::WithScreens(menu) => menu,
+    };
 
     let cover_icon = CheckMenuItem::with_id(
         app,
@@ -150,9 +162,62 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         None::<&str>,
     )?;
 
+    // The light and the lyrics both step aside.
+    let step_aside = CheckMenuItem::with_id(
+        app,
+        STEP_ASIDE_ID,
+        "Step aside for full screen",
+        settings.light_on || settings.lyrics_on,
+        settings.hide_for_fullscreen,
+        None::<&str>,
+    )?;
+
     let separator = PredefinedMenuItem::separator(app)?;
     let quit = MenuItem::with_id(app, QUIT_ID, "Quit", true, None::<&str>)?;
-    Menu::with_items(app, &[&following, &listen_to, &light, &cover_icon, &separator, &quit])
+    Menu::with_items(
+        app,
+        &[&following, &listen_to, &light, lyrics, &cover_icon, &step_aside, &separator, &quit],
+    )
+}
+
+/// With one screen the lyrics need only a switch; with several, also a choice of screen.
+enum LyricsMenu {
+    Switch(CheckMenuItem<Wry>),
+    WithScreens(Submenu<Wry>),
+}
+
+fn lyrics_menu(
+    app: &AppHandle,
+    settings: &Settings,
+    displays: &[Display],
+) -> tauri::Result<LyricsMenu> {
+    let switch = |label: &str| {
+        CheckMenuItem::with_id(app, LYRICS_ID, label, true, settings.lyrics_on, None::<&str>)
+    };
+    if displays.len() < 2 {
+        return Ok(LyricsMenu::Switch(switch("Lyrics")?));
+    }
+
+    let on = switch("On")?;
+    let separator = PredefinedMenuItem::separator(app)?;
+    // The tick is on the screen the lyrics would be on right now.
+    let main = app.primary_monitor().ok().flatten().and_then(|monitor| monitor.name().cloned());
+    let always = Settings { lyrics_on: true, ..settings.clone() };
+    let current = lyrics_display(displays, &always, main.as_deref(), true, true).map(|d| d.id);
+    let mut screens = Vec::new();
+    for (index, display) in displays.iter().enumerate() {
+        screens.push(CheckMenuItem::with_id(
+            app,
+            format!("{LYRICS_DISPLAY_PREFIX}{}", display.id),
+            format!("Screen {} ({} x {})", index + 1, display.width, display.height),
+            settings.lyrics_on,
+            current.as_deref() == Some(display.id.as_str()),
+            None::<&str>,
+        )?);
+    }
+    let mut items: Vec<&dyn IsMenuItem<Wry>> = vec![&on, &separator];
+    items.extend(screens.iter().map(|s| s as &dyn IsMenuItem<Wry>));
+    Ok(LyricsMenu::WithScreens(Submenu::with_items(app, "Lyrics", true, &items)?))
 }
 
 fn listen_menu(app: &AppHandle, state: &State) -> tauri::Result<Submenu<Wry>> {
@@ -203,19 +268,11 @@ fn light_menu(
     ];
     let calm_items: Vec<&dyn IsMenuItem<Wry>> = calm_modes.iter().map(|m| m as _).collect();
     let calm_menu = Submenu::with_items(app, "Calm mode", settings.light_on, &calm_items)?;
-    let step_aside = CheckMenuItem::with_id(
-        app,
-        STEP_ASIDE_ID,
-        "Step aside for full screen",
-        settings.light_on,
-        settings.hide_for_fullscreen,
-        None::<&str>,
-    )?;
     let second_separator = PredefinedMenuItem::separator(app)?;
 
     let mut items: Vec<&dyn IsMenuItem<Wry>> = vec![&on, &separator];
     items.extend(screens.iter().map(|s| s as &dyn IsMenuItem<Wry>));
-    items.extend([&second_separator as &dyn IsMenuItem<Wry>, &calm_menu, &step_aside]);
+    items.extend([&second_separator as &dyn IsMenuItem<Wry>, &calm_menu]);
     Submenu::with_items(app, "Light", true, &items)
 }
 
