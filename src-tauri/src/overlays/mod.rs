@@ -174,6 +174,9 @@ fn sync_now(app: &AppHandle) {
         }
     }
     let not_stage = |display: &Display| Some(&display.id) != stage_id.as_ref();
+    // The big screen has the lyrics and the player itself: while it shows,
+    // their own windows go, on every monitor, leaving no words on the main one.
+    let no_stage = |_: &Display| stage_id.is_none();
 
     // Behind the icons, on every display with nothing full screen in front:
     // there it would only be drawn for nobody to see.
@@ -192,7 +195,7 @@ fn sync_now(app: &AppHandle) {
     let wanted: Vec<Display> =
         lyrics_display(&connected, &settings, main.as_deref(), has_lyrics, active)
             .filter(|chosen| displays.iter().any(|display| display.id == chosen.id))
-            .filter(not_stage)
+            .filter(no_stage)
             .map(|chosen| lyrics_region(&free_part(app, chosen)))
             .into_iter()
             .collect();
@@ -203,7 +206,7 @@ fn sync_now(app: &AppHandle) {
     let wanted: Vec<Display> =
         player_display(&connected, &settings, main.as_deref(), has_song, active)
             .filter(|chosen| displays.iter().any(|display| display.id == chosen.id))
-            .filter(not_stage)
+            .filter(no_stage)
             .map(|chosen| app_core::player::place(player::shape(app), &free_part(app, chosen)))
             .into_iter()
             .collect();
