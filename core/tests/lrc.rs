@@ -1,6 +1,6 @@
 //! Reading time-stamped lyrics.
 
-use app_core::lyrics::lrc::parse;
+use app_core::lyrics::lrc::{parse, MAX_LINES, MAX_LINE_CHARS};
 use app_core::lyrics::Line;
 
 fn line(at_ms: u64, text: &str) -> Line {
@@ -91,4 +91,31 @@ fn rubbish_gives_nothing() {
     assert!(parse("").is_empty());
     assert!(parse("no lyrics here").is_empty());
     assert!(parse("[xx:yy.zz]bad\n[1:2:3]bad\n[00:99.00]bad seconds\n[]").is_empty());
+}
+
+// Lyrics come from the internet, so a hostile or broken answer must not be
+// able to take much memory.
+
+#[test]
+fn a_very_long_line_is_cut_short() {
+    let text = format!("[00:10.00]{}", "la ".repeat(5_000));
+    let lines = parse(&text);
+    assert_eq!(lines.len(), 1);
+    assert_eq!(lines[0].text.chars().count(), MAX_LINE_CHARS);
+}
+
+#[test]
+fn no_more_than_the_most_lines_come_back() {
+    let text: String = (0..MAX_LINES + 500).map(|i| format!("[{:02}:{:02}.00]line
+", i / 60, i % 60)).collect();
+    assert_eq!(parse(&text).len(), MAX_LINES);
+}
+
+#[test]
+fn many_times_on_one_long_line_cannot_multiply_past_the_limit() {
+    let times = "[00:01.00]".repeat(50_000);
+    let text = format!("{times}{}", "x".repeat(10_000));
+    let lines = parse(&text);
+    assert_eq!(lines.len(), MAX_LINES);
+    assert!(lines.iter().all(|line| line.text.chars().count() <= MAX_LINE_CHARS));
 }

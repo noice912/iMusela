@@ -2,6 +2,11 @@
 
 use super::Line;
 
+/// Lyrics come from the internet. No song needs more than this, and a broken
+/// or hostile answer must not be able to take much memory.
+pub const MAX_LINES: usize = 2_000;
+pub const MAX_LINE_CHARS: usize = 300;
+
 /// Every timed line, in time order. Text that is not timed lyrics gives nothing.
 pub fn parse(text: &str) -> Vec<Line> {
     // Milliseconds the whole text is early by; a tag in the text sets it.
@@ -15,7 +20,8 @@ pub fn parse(text: &str) -> Vec<Line> {
         while let Some(end) = rest.strip_prefix('[').and_then(|inside| inside.find(']')) {
             let tag = &rest[1..=end];
             match time(tag) {
-                Some(at) => times.push(at),
+                Some(at) if times.len() < MAX_LINES => times.push(at),
+                Some(_) => {}
                 // After a time, anything else in brackets is part of the words.
                 None if !times.is_empty() => break,
                 None => {
@@ -29,8 +35,12 @@ pub fn parse(text: &str) -> Vec<Line> {
         if times.is_empty() {
             continue;
         }
-        let words = without_word_times(rest);
-        timed.extend(times.into_iter().map(|at| (at, words.clone())));
+        let words: String = without_word_times(rest).chars().take(MAX_LINE_CHARS).collect();
+        let room = MAX_LINES - timed.len();
+        timed.extend(times.into_iter().take(room).map(|at| (at, words.clone())));
+        if timed.len() >= MAX_LINES {
+            break;
+        }
     }
 
     let mut lines: Vec<Line> = timed

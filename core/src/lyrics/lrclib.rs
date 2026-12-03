@@ -2,6 +2,7 @@
 //! lyrics. One song is asked about at a time; only its title, artist, album
 //! and length are sent.
 
+use std::io::Read;
 use std::sync::Arc;
 use std::time::Duration;
 
@@ -13,6 +14,9 @@ const SITE: &str = "https://lrclib.net";
 /// LRCLIB asks every program to say what it is. Nothing about the user.
 const SENDER: &str = concat!("AppName/", env!("CARGO_PKG_VERSION"));
 const PATIENCE: Duration = Duration::from_secs(8);
+/// The most that is read of one answer. A cut-off answer reads as rubbish,
+/// which means "no lyrics".
+const MOST_BYTES: u64 = 2 * 1024 * 1024;
 
 pub struct Lrclib {
     /// `None` when this computer's secure connections could not be set up.
@@ -39,7 +43,16 @@ impl Lrclib {
             request = request.query(name, value);
         }
         match request.call() {
-            Ok(answer) => answer.into_string().map_err(|err| err.to_string()),
+            Ok(answer) => {
+                // An answer is a few thousand letters; anything huge is not lyrics.
+                let mut body = String::new();
+                answer
+                    .into_reader()
+                    .take(MOST_BYTES)
+                    .read_to_string(&mut body)
+                    .map_err(|err| err.to_string())?;
+                Ok(body)
+            }
             Err(ureq::Error::Status(404, _)) => Ok(String::new()),
             Err(err) => Err(err.to_string()),
         }
