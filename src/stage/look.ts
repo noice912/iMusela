@@ -1,6 +1,7 @@
 // How each line of the big lyrics looks: a typeface, a colour and an angle,
 // a way for its words to come in, a way for the line to move while it is
-// sung and a way for it to go. A song goes through every typeface-colour-angle
+// sung and a way for it to go, the liquid glass behind it, the light over it
+// and how its letters are set. A song goes through every typeface-colour-angle
 // look, every way in, every way of moving and every way out in its own order
 // before any of them comes back, and no line shares its typeface, colour, way
 // in, moving or way out with the line before. Then the squiggle drawn under
@@ -34,6 +35,19 @@ export const EXITS = [
   "smash", "tilt", "squeeze", "stretch", "burn", "sink", "float",
   "rise", "fall", "zoom", "flip", "twist", "fade", "slam", "swirl", "dim", "skid",
 ] as const;
+/** The liquid glass behind the line, if any (glass-...). */
+export const GLASSES = [
+  "clear", "pill", "slab", "tilted", "bubble", "bar", "halo", "frame", "drop", "corner", "ribbon", "lens",
+] as const;
+/** The light playing over the words (glint-...). */
+export const GLINTS = [
+  "none", "sweep", "return", "flash", "sparkle", "beam", "rain", "scan", "spin", "glow", "bloom", "grain",
+] as const;
+/** How the letters are set: spacing, capitals, slant and weight (set-...). */
+export const SETS = [
+  "own", "tight", "wide", "airy", "caps", "caps-wide", "lower", "small-caps", "italic", "italic-wide",
+  "heavy", "light", "spaced",
+] as const;
 
 export interface Look {
   type: (typeof TYPES)[number];
@@ -42,6 +56,9 @@ export interface Look {
   motion: (typeof MOTIONS)[number];
   life: (typeof LIVES)[number];
   exit: (typeof EXITS)[number];
+  glass: (typeof GLASSES)[number];
+  glint: (typeof GLINTS)[number];
+  set: (typeof SETS)[number];
 }
 
 /** How many typeface-colour-angle looks there are. */
@@ -142,13 +159,19 @@ export function lookFor(seed: number, index: number): Look {
     motion: cycled(MOTIONS, seed, 1, line),
     life: cycled(LIVES, seed, 2, line),
     exit: cycled(EXITS, seed, 3, line),
+    glass: cycled(GLASSES, seed, 4, line),
+    glint: cycled(GLINTS, seed, 5, line),
+    set: cycled(SETS, seed, 6, line),
   };
 }
 
 /** The look as classes for the words. */
 export function lookClasses(chosen: Look): string {
   const keyed = KEYED.has(chosen.motion) ? " keyed" : "";
-  return `style-${chosen.type} paint-${chosen.paint} angle-${chosen.angle} motion-${chosen.motion} life-${chosen.life} exit-${chosen.exit}${keyed}`;
+  return (
+    `style-${chosen.type} paint-${chosen.paint} angle-${chosen.angle} motion-${chosen.motion}` +
+    ` life-${chosen.life} exit-${chosen.exit} glass-${chosen.glass} glint-${chosen.glint} set-${chosen.set}${keyed}`
+  );
 }
 
 // ---- The squiggle ---------------------------------------------------------

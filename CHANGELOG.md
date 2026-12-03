@@ -3,6 +3,27 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.16.0 (2026-12-03)
+
+- The clock, the date and every orange touch on the big screen take the
+  music video's colours as it plays, from the frames YouTube keeps of it at a
+  quarter, half and three quarters through (the ones already fetched to see
+  the picture's shape, so nothing more is asked of YouTube), fading from one
+  to the next; without a video, the cover's colours.
+- Liquid glass: the song playing now, the cover cards, the bar, search and
+  the round buttons are thick clear glass that bends and blurs what is
+  behind it, catches the light on its edges, is tinted with the video's
+  colour, and has a sheen slide across now and then.
+- Over a billion new ways for a big lyric line to look (1,060,857,000 more,
+  1,061,424,000 in all): twelve kinds of liquid glass behind the line (pill,
+  slab, tilted, bubble, bar, halo, frame, drop, corner, ribbon, lens or none),
+  twelve kinds of light over it (sweep, return, flash, sparkle, beam, rain,
+  scan, spin, a glow in the video's colour, bloom, grain or none) and thirteen
+  ways to set its letters (tight, wide, airy, capitals, wide capitals, small
+  letters, small capitals, italic, wide italic, heavy, light, spaced or the
+  typeface's own). Each song still goes through all of them in its own order,
+  never repeating the line before.
+
 ## 0.15.0 (2026-12-03)
 
 - Over 200,000 new ways for a big lyric line to look (396,900 more than

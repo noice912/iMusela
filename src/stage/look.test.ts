@@ -2,6 +2,9 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import {
   EXITS,
+  GLASSES,
+  GLINTS,
+  SETS,
   KEYED,
   LIVES,
   LOOK_COUNT,
@@ -20,7 +23,8 @@ import {
 describe("lookFor", () => {
   const song = songSeed("Midnight City", "M83");
   const key = (look: Look) => `${look.type} ${look.paint} ${look.angle}`;
-  const all = (look: Look) => `${key(look)} ${look.motion} ${look.life} ${look.exit}`;
+  const all = (look: Look) =>
+    `${key(look)} ${look.motion} ${look.life} ${look.exit} ${look.glass} ${look.glint} ${look.set}`;
 
   it("has many ways in, of moving and out", () => {
     expect(LOOK_COUNT).toBe(84);
@@ -28,7 +32,12 @@ describe("lookFor", () => {
     expect(MOTIONS.length).toBeGreaterThanOrEqual(25);
     expect(LIVES).toEqual(expect.arrayContaining(["sway", "pulse", "hop"]));
     expect(EXITS).toEqual(expect.arrayContaining(["rise", "fall", "zoom", "flip", "twist", "fade", "slam", "swirl", "dim", "skid"]));
-    for (const list of [PAINTS, MOTIONS, LIVES, EXITS]) expect(new Set(list).size).toBe(list.length);
+    expect(GLASSES.length).toBe(12);
+    expect(GLINTS.length).toBe(12);
+    expect(SETS.length).toBe(13);
+    for (const list of [PAINTS, MOTIONS, LIVES, EXITS, GLASSES, GLINTS, SETS]) {
+      expect(new Set(list).size).toBe(list.length);
+    }
   });
 
   it("has a style for every colour, moving and way out", () => {
@@ -38,8 +47,17 @@ describe("lookFor", () => {
       ...LIVES.filter((life) => life !== "still").map((life) => `.life-${life}`),
       ...EXITS.filter((exit) => exit !== "up").map((exit) => `.exit-${exit} {`),
       ...EXITS.filter((exit) => exit !== "up").map((exit) => `@keyframes leave-${exit} {`),
+      ...GLASSES.filter((glass) => glass !== "clear").map((glass) => `.glass-${glass}::before`),
+      ...GLINTS.filter((glint) => glint !== "none").map((glint) => `.glint-${glint}::after`),
+      ...SETS.filter((set) => set !== "own").map((set) => `.set-${set} `),
     ].filter((rule) => !css.includes(rule));
     expect(missing).toEqual([]);
+  });
+
+  it("can set a line at least 1,000,000,000 more ways than version 0.15 could", () => {
+    const before = 84 * 27 * 10 * 25;
+    const now = LOOK_COUNT * MOTIONS.length * LIVES.length * EXITS.length * GLASSES.length * GLINTS.length * SETS.length;
+    expect(now - before).toBeGreaterThanOrEqual(1_000_000_000);
   });
 
   it("can set a line at least 200,000 more ways than version 0.14 could", () => {
@@ -58,6 +76,9 @@ describe("lookFor", () => {
       [MOTIONS, (look: Look) => look.motion],
       [LIVES, (look: Look) => look.life],
       [EXITS, (look: Look) => look.exit],
+      [GLASSES, (look: Look) => look.glass],
+      [GLINTS, (look: Look) => look.glint],
+      [SETS, (look: Look) => look.set],
     ] as const) {
       for (let round = 0; round < 4; round++) {
         const seen = new Set(Array.from({ length: list.length }, (_, at) => pick(lookFor(song, round * list.length + at))));
@@ -76,6 +97,9 @@ describe("lookFor", () => {
         expect(next.motion).not.toBe(one.motion);
         expect(next.life).not.toBe(one.life);
         expect(next.exit).not.toBe(one.exit);
+        expect(next.glass).not.toBe(one.glass);
+        expect(next.glint).not.toBe(one.glint);
+        expect(next.set).not.toBe(one.set);
       }
     }
   });
@@ -99,7 +123,9 @@ describe("lookFor", () => {
 
   it("lists its choices as classes for the words", () => {
     const classes = lookClasses(lookFor(song, 0));
-    expect(classes).toMatch(/^style-\S+ paint-\S+ angle-\S+ motion-\S+ life-\S+ exit-\S+( keyed)?$/);
+    expect(classes).toMatch(
+      /^style-\S+ paint-\S+ angle-\S+ motion-\S+ life-\S+ exit-\S+ glass-\S+ glint-\S+ set-\S+( keyed)?$/,
+    );
   });
 
   it("marks the ways in that are played through", () => {
