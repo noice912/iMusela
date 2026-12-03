@@ -30,6 +30,7 @@ const COMPANION_ID: &str = "companion";
 const WALLPAPER_ID: &str = "wallpaper";
 const STARTUP_ID: &str = "startup";
 const STAGE_ID: &str = "stage";
+const CAST_ID: &str = "cast";
 const DEEPER_ID: &str = "lyrics-deeper";
 const CLEAR_CACHE_ID: &str = "clear-cache";
 
@@ -71,6 +72,8 @@ pub fn install(app: &App) -> tauri::Result<()> {
                 change_settings(app, |s| s.companion_on = !s.companion_on);
             } else if id == STAGE_ID {
                 stage::flip(app);
+            } else if id == CAST_ID {
+                crate::cast::start(app);
             } else if id == CLEAR_CACHE_ID {
                 crate::cache::clear();
             } else if id == DEEPER_ID {
@@ -186,6 +189,8 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
 
     let (stage_label, stage_ticked) = stage::tray_item(&settings, displays.len());
     let big_screen = CheckMenuItem::with_id(app, STAGE_ID, stage_label, true, stage_ticked, None::<&str>)?;
+    // Opens Windows' list of TVs nearby; the big screen goes to the one picked.
+    let cast = MenuItem::with_id(app, CAST_ID, "Cast big screen to a TV...", true, None::<&str>)?;
 
     // Takes effect from the next song.
     let deeper = CheckMenuItem::with_id(
@@ -252,7 +257,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     Menu::with_items(
         app,
         &[
-            &following, &listen_to, &light, lyrics, &deeper, &big_screen, &player, &wallpaper, &cover_icon, &companion, &step_aside, &separator,
+            &following, &listen_to, &light, lyrics, &deeper, &big_screen, &cast, &player, &wallpaper, &cover_icon, &companion, &step_aside, &separator,
             &startup, &clear_cache, &quit,
         ],
     )

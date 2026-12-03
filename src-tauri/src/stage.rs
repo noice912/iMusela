@@ -13,6 +13,9 @@ use crate::{overlays, tray};
 /// switched off; over the only monitor, it just leaves that monitor.
 #[tauri::command(async)]
 pub fn stage_close(app: AppHandle) {
+    // On a TV, it leaves the TV too; the TV stays connected until it is
+    // disconnected in Windows' Cast list.
+    crate::cast::stop(&app);
     let several = overlays::connected_displays(&app).len() > 1;
     tray::change_settings(&app, |settings| {
         if several {

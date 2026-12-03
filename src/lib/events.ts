@@ -318,3 +318,19 @@ export function stageVideo(title: string, artist: string): Promise<StageVideo[]>
 export function stageClose(): Promise<void> {
   return invoke("stage_close");
 }
+
+/** Casting the big screen to a TV: off, waiting for one to be picked, or on one. */
+export type StageCast = { state: "off" } | { state: "looking" } | { state: "on"; tv: string };
+
+/** Opens Windows' list of TVs nearby; the big screen moves to the one picked. */
+export function stageCast(): Promise<void> {
+  return invoke("stage_cast");
+}
+
+export function stageCastState(): Promise<StageCast> {
+  return invoke("stage_cast_state");
+}
+
+export function onStageCast(handler: (cast: StageCast) => void): Promise<UnlistenFn> {
+  return listen<StageCast>("stage:cast", (event) => handler(event.payload));
+}

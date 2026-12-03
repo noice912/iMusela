@@ -1,4 +1,5 @@
 pub mod audio;
+pub mod cast;
 pub mod catalog;
 pub mod companion;
 pub mod displays;

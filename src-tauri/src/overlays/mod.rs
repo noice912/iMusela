@@ -162,7 +162,7 @@ fn sync_now(app: &AppHandle) {
 
     // The big screen stays while it is switched on, playing or not: it is the clock then.
     let main = app.primary_monitor().ok().flatten().and_then(|monitor| monitor.name().cloned());
-    let stage = stage_display(&connected, &settings, main.as_deref());
+    let stage = stage_display(&connected, &settings, main.as_deref(), crate::cast::tv_id().as_deref());
     let stage_id = stage.as_ref().map(|d| d.id.clone());
     let actions = reconcile_wanted(&stage.into_iter().collect::<Vec<_>>(), &open.stage);
     apply(app, &STAGE, actions, &mut open.stage);

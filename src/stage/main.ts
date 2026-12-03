@@ -23,8 +23,12 @@ import {
   playerSetting,
   playerState,
   playerTyping,
+  onStageCast,
+  stageCast,
+  stageCastState,
   stageClose,
   stageVideo,
+  type StageCast,
   type FoundSong,
   type LyricLine,
   type OpenAnswer,
@@ -1083,6 +1087,23 @@ byId("search-button").addEventListener("click", () =>
   openSearch(!document.body.classList.contains("searching")),
 );
 byId("collapse").addEventListener("click", () => void stageClose());
+
+// Cast: Windows' own list of TVs opens; the big screen moves to the one picked.
+// Lit while it is on a TV, breathing while a TV is being picked and connects.
+const castButton = byId("cast-button");
+function showCast(cast: StageCast): void {
+  castButton.classList.toggle("on", cast.state === "on");
+  castButton.classList.toggle("looking", cast.state === "looking");
+  castButton.title =
+    cast.state === "on"
+      ? `On ${cast.tv}. Disconnect it in Windows' Cast list to come back`
+      : cast.state === "looking"
+        ? "Pick your TV in Windows' Cast list"
+        : "Cast to a TV";
+}
+castButton.addEventListener("click", () => void stageCast());
+void stageCastState().then(showCast);
+void onStageCast(showCast);
 
 // ---- Listening ------------------------------------------------------------------------
 

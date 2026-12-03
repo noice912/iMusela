@@ -1,6 +1,7 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod cache;
+mod cast;
 mod companion;
 mod feed;
 mod icon;
@@ -95,7 +96,9 @@ fn main() {
             welcome::welcome_extension,
             welcome::welcome_close,
             stage::stage_close,
-            stage::stage_video
+            stage::stage_video,
+            cast::stage_cast,
+            cast::stage_cast_state
         ])
         .setup(|app| {
             let path = app.path().app_config_dir()?.join("settings.json");

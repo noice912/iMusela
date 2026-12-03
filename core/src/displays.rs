@@ -132,9 +132,19 @@ fn wanted<'a>(displays: &'a [Display], settings: &Settings, active: bool) -> Vec
     }
 }
 
-/// The display the big screen fills: the first that is not the main one, or,
-/// with a single display, that one only when asked. `None` when switched off.
-pub fn stage_display(displays: &[Display], settings: &Settings, main: Option<&str>) -> Option<Display> {
+/// The display the big screen fills: the TV it is cast to (`cast`, a display
+/// id) while that is connected, switched on or not; else the first that is not
+/// the main one, or, with a single display, that one only when asked. `None`
+/// when switched off.
+pub fn stage_display(
+    displays: &[Display],
+    settings: &Settings,
+    main: Option<&str>,
+    cast: Option<&str>,
+) -> Option<Display> {
+    if let Some(tv) = cast.and_then(|id| displays.iter().find(|d| d.id == id)) {
+        return Some(tv.clone());
+    }
     if !settings.stage_on || displays.is_empty() {
         return None;
     }

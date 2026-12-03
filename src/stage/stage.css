@@ -1161,3 +1161,16 @@ body.peeking .words:not(.leaving) {
   text-transform: uppercase;
   color: var(--quiet);
 }
+
+/* Cast: the waves breathe while a TV is picked and connects. */
+.round.looking {
+  color: var(--copper);
+}
+.round.looking svg path + path {
+  animation: cast-breathe 1.4s ease-in-out infinite;
+}
+@keyframes cast-breathe {
+  50% {
+    opacity: 0.25;
+  }
+}
