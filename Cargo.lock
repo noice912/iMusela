@@ -68,6 +68,7 @@ version = "0.1.0"
 dependencies = [
  "app-core",
  "serde",
+ "serde_json",
  "tauri",
  "tauri-build",
  "tauri-plugin-single-instance",

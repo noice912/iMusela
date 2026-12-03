@@ -134,10 +134,38 @@ fn ask(app: &AppHandle, song: Song, ticket: u64) {
         }
         let deeper =
             app.state::<SettingsState>().0.lock().map(|s| s.lyrics_deeper).unwrap_or(true);
-        let lines = lyrics.source.get_or_init(source).find(&song, deeper).unwrap_or_else(|error| {
-            eprintln!("could not get lyrics: {error}");
-            Vec::new()
-        });
+        let key = format!(
+            "{}|{}|{}|{}|{deeper}",
+            song.title.to_lowercase(),
+            song.artist.to_lowercase(),
+            song.album.to_lowercase(),
+            song.duration_ms / 1000
+        );
+        // Lyrics found are kept for months; "none" only for a few days, as
+        // LRCLIB keeps growing. A test reading lyrics from a file skips it.
+        let use_cache = !from_file();
+        let cached = use_cache
+            .then(|| {
+                crate::cache::get::<Vec<Line>>("lyrics", &key, 90 * crate::cache::DAY)
+                    .filter(|lines| !lines.is_empty())
+                    .or_else(|| crate::cache::get("lyrics", &key, 3 * crate::cache::DAY))
+            })
+            .flatten();
+        let lines = match cached {
+            Some(lines) => lines,
+            None => match lyrics.source.get_or_init(source).find(&song, deeper) {
+                Ok(lines) => {
+                    if use_cache {
+                        crate::cache::put("lyrics", &key, &lines);
+                    }
+                    lines
+                }
+                Err(error) => {
+                    eprintln!("could not get lyrics: {error}");
+                    Vec::new()
+                }
+            },
+        };
         #[cfg(debug_assertions)]
         eprintln!("lyrics: {} lines for \"{}\"", lines.len(), song.title);
 
@@ -156,6 +184,11 @@ fn ask(app: &AppHandle, song: Song, ticket: u64) {
             let _ = waker.send(Wake::Look);
         }
     });
+}
+
+/// Whether a debug build is reading lyrics from a file (and so not from the cache).
+fn from_file() -> bool {
+    cfg!(debug_assertions) && std::env::var_os("APP_LYRICS_FILE").is_some()
 }
 
 /// Where lyrics come from: LRCLIB. A debug build reads them from the file

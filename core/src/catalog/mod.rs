@@ -4,7 +4,7 @@
 
 pub mod itunes;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 use serde_json::Value;
 
 use crate::words::{letters_and_digits, without_brackets};
@@ -18,7 +18,7 @@ const MOST_TITLE_CHARS: usize = 200;
 const EDITION_WORDS: [&str; 8] =
     ["edition", "version", "deluxe", "remaster", "expanded", "anniversary", "bonus", "complete"];
 
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Album {
     pub title: String,
     pub year: Option<u16>,

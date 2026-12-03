@@ -31,6 +31,7 @@ const WALLPAPER_ID: &str = "wallpaper";
 const STARTUP_ID: &str = "startup";
 const STAGE_ID: &str = "stage";
 const DEEPER_ID: &str = "lyrics-deeper";
+const CLEAR_CACHE_ID: &str = "clear-cache";
 
 /// Adds the tray icon with the source chooser, the light, lyrics and icon switches and Quit.
 /// The tooltip is the product name from config. Needs `MediaState` and
@@ -70,6 +71,8 @@ pub fn install(app: &App) -> tauri::Result<()> {
                 change_settings(app, |s| s.companion_on = !s.companion_on);
             } else if id == STAGE_ID {
                 stage::flip(app);
+            } else if id == CLEAR_CACHE_ID {
+                crate::cache::clear();
             } else if id == DEEPER_ID {
                 change_settings(app, |s| s.lyrics_deeper = !s.lyrics_deeper);
             } else if id == STARTUP_ID {
@@ -243,12 +246,14 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     )?;
 
     let separator = PredefinedMenuItem::separator(app)?;
+    let clear_cache =
+        MenuItem::with_id(app, CLEAR_CACHE_ID, "Clear saved lyrics and covers", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, QUIT_ID, "Quit", true, None::<&str>)?;
     Menu::with_items(
         app,
         &[
             &following, &listen_to, &light, lyrics, &deeper, &big_screen, &player, &wallpaper, &cover_icon, &companion, &step_aside, &separator,
-            &startup, &quit,
+            &startup, &clear_cache, &quit,
         ],
     )
 }

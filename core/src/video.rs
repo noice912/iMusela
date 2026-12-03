@@ -3,7 +3,7 @@
 //! song; the video is then played muted by YouTube's embedded player.
 
 use image::RgbImage;
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::net::Web;
 
@@ -43,7 +43,7 @@ pub fn search_words(title: &str, artist: &str) -> String {
 
 /// A video to try, and the shape of its picture (width over height), so the
 /// page can enlarge it until the picture, not its black bars, fills the screen.
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Video {
     pub id: String,
     pub shape: f32,

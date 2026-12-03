@@ -34,7 +34,8 @@ const SOURCES_EVENT: &str = "player:sources";
 const SETTLE: Duration = Duration::from_millis(400);
 /// The most covers in the cover flow, and how many pixels wide each is asked for.
 const MOST_COVERS: usize = 9;
-const COVER_PIXELS: u32 = 300;
+/// Large enough to stay sharp on the big screen's cover flow.
+const COVER_PIXELS: u32 = 600;
 
 type Source = Arc<dyn Catalog + Send + Sync>;
 
@@ -464,9 +465,20 @@ fn ask_albums(app: &AppHandle, artist: String, ticket: u64) {
         if !still_wanted {
             return;
         }
-        let albums = catalog(&player).albums(&artist).unwrap_or_else(|error| {
-            eprintln!("could not get the albums: {error}");
-            Vec::new()
+        // An artist's albums are kept on disk for two weeks ("none" for two days).
+        let key = artist.to_lowercase();
+        let kept = crate::cache::get::<Vec<Album>>("albums", &key, 14 * crate::cache::DAY)
+            .filter(|albums| !albums.is_empty())
+            .or_else(|| crate::cache::get("albums", &key, 2 * crate::cache::DAY));
+        let albums = kept.unwrap_or_else(|| match catalog(&player).albums(&artist) {
+            Ok(albums) => {
+                crate::cache::put("albums", &key, &albums);
+                albums
+            }
+            Err(error) => {
+                eprintln!("could not get the albums: {error}");
+                Vec::new()
+            }
         });
         #[cfg(debug_assertions)]
         eprintln!("albums: {} found", albums.len());
@@ -494,8 +506,17 @@ fn fetch_covers(app: &AppHandle, wanted: (u64, String), missing: Vec<String>) {
             if !same_artist {
                 return;
             }
-            match catalog.cover(&bigger_cover(&url, COVER_PIXELS)) {
-                Ok(bytes) => fetched.push((url, data_url(&bytes))),
+            // Covers do not change: kept on disk for half a year.
+            let address = bigger_cover(&url, COVER_PIXELS);
+            if let Some(bytes) = crate::cache::get_bytes("cover", &address, 180 * crate::cache::DAY) {
+                fetched.push((url, data_url(&bytes)));
+                continue;
+            }
+            match catalog.cover(&address) {
+                Ok(bytes) => {
+                    crate::cache::put_bytes("cover", &address, &bytes);
+                    fetched.push((url, data_url(&bytes)));
+                }
                 Err(error) => eprintln!("could not get a cover: {error}"),
             }
         }

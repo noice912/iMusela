@@ -64,9 +64,19 @@ pub fn stage_video(title: String, artist: String) -> Vec<Video> {
             return ids;
         }
     }
-    let ids = app_core::video::find(&Web::new(), &title, &artist).unwrap_or_else(|error| {
-        eprintln!("could not look for the video: {error}");
-        Vec::new()
+    // Kept on disk for a month; "none found" only for a few days.
+    let kept = crate::cache::get::<Vec<Video>>("video", &key, 30 * crate::cache::DAY)
+        .filter(|ids| !ids.is_empty())
+        .or_else(|| crate::cache::get("video", &key, 3 * crate::cache::DAY));
+    let ids = kept.unwrap_or_else(|| match app_core::video::find(&Web::new(), &title, &artist) {
+        Ok(ids) => {
+            crate::cache::put("video", &key, &ids);
+            ids
+        }
+        Err(error) => {
+            eprintln!("could not look for the video: {error}");
+            Vec::new()
+        }
     });
     #[cfg(debug_assertions)]
     eprintln!("video: {ids:?} for \"{title}\"");

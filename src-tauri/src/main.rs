@@ -1,5 +1,6 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
+mod cache;
 mod companion;
 mod feed;
 mod icon;
@@ -99,6 +100,9 @@ fn main() {
         .setup(|app| {
             let path = app.path().app_config_dir()?.join("settings.json");
             let settings = settings::load(&path);
+            if let Ok(dir) = app.path().app_cache_dir() {
+                cache::start(dir.join("cache"));
+            }
             app.manage(Clock(Instant::now()));
             app.manage(MediaState(Mutex::new(State::new(settings.followed_source.clone()))));
             app.manage(SettingsState(Mutex::new(settings)));

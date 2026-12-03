@@ -149,6 +149,8 @@ const video = (() => {
       iv_load_policy: "3",
       playsinline: "1",
       rel: "0",
+      // Asks for high definition; YouTube still has the last word.
+      vq: "hd1080",
       start: String(start),
       origin: location.origin,
     });
@@ -196,6 +198,7 @@ const video = (() => {
     if (data.event === "onReady") {
       ready = true;
       send("mute");
+      send("setPlaybackQuality", ["hd1080"]);
       captionsOff();
       follow();
     } else if (data.event === "onError") {
@@ -406,7 +409,10 @@ interface Shown {
  * or the song alone when the albums are not known. */
 function cards(): { list: Shown[]; current: number } {
   if (!song) return { list: [], current: 0 };
-  const own = { cover: song.cover, title: song.title, artist: song.artist };
+  // The album's own cover from the catalogue is far larger than the little
+  // picture players hand Windows, so the song's card takes it when known.
+  const large = albums.current !== null ? albums.albums[albums.current]?.cover : null;
+  const own = { cover: large || song.cover, title: song.title, artist: song.artist };
   if (albums.albums.length === 0 || albums.current === null) return { list: [own], current: 0 };
   const list = albums.albums.map((album, index) =>
     index === albums.current
@@ -645,13 +651,15 @@ const embers = (() => {
   const STEP = 1000 / 30;
 
   function resize() {
-    canvas.width = Math.round(innerWidth * devicePixelRatio * 0.5);
-    canvas.height = Math.round(innerHeight * devicePixelRatio * 0.5);
+    canvas.width = Math.round(innerWidth * devicePixelRatio);
+    canvas.height = Math.round(innerHeight * devicePixelRatio);
   }
 
   function spawn() {
-    const w = canvas.width;
-    const h = canvas.height;
+    // Embers move in half-size units, drawn twice as large: the same look as
+    // before, at the screen's full sharpness.
+    const w = canvas.width / 2;
+    const h = canvas.height / 2;
     const edge = Math.random();
     // Most rise from the bottom; some drift in from the sides and the top.
     const spark: Ember =
@@ -670,7 +678,9 @@ const embers = (() => {
     const target = 70 + boost * 90;
     for (let i = 0; i < 4 && sparks.length < target; i++) spawn();
     boost *= 0.9;
+    context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, canvas.width, canvas.height);
+    context.setTransform(2, 0, 0, 2, 0, 0);
     context.globalCompositeOperation = "lighter";
     for (let i = sparks.length - 1; i >= 0; i--) {
       const spark = sparks[i];

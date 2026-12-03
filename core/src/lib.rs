@@ -2,6 +2,7 @@ pub mod audio;
 pub mod catalog;
 pub mod companion;
 pub mod displays;
+pub mod disk_cache;
 pub mod history;
 pub mod icon;
 pub mod lyrics;

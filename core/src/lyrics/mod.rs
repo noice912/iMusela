@@ -6,7 +6,7 @@ pub mod lrc;
 pub mod lrclib;
 pub mod shelf;
 
-use serde::Serialize;
+use serde::{Deserialize, Serialize};
 
 use crate::media::Track;
 use crate::words::{letters_and_digits, without_brackets};
@@ -19,7 +19,7 @@ pub const LOOSE_TOLERANCE_MS: u64 = 8_000;
 
 /// One line of lyrics and when it is sung, in milliseconds from the start.
 /// An empty line is a pause in the singing.
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct Line {
     pub at_ms: u64,
     pub text: String,
