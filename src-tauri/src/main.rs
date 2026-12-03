@@ -11,6 +11,7 @@ mod player;
 mod search;
 mod stage;
 mod tray;
+mod update;
 mod wallpaper;
 mod welcome;
 
@@ -148,6 +149,7 @@ fn main() {
             let handle = app.handle().clone();
             std::thread::spawn(move || follow(handle, wake_rx));
             welcome::open_if_first_run(app.handle());
+            update::start(app.handle());
             Ok(())
         })
         .build(context)

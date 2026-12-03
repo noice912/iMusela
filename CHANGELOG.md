@@ -1,7 +1,15 @@
 # Changelog
 
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
-"ready to hand out": a signed installer and automatic updates.
+"ready to hand out": a signed installer, and updates for other computers too.
+
+## 0.13.0 (2026-12-03)
+
+- The app updates itself: `npm run release` builds the installer and puts it
+  in the app's updates folder on this computer, and the app installs it
+  quietly the next time nothing plays (it looks every minute), then starts
+  again as the new version. Nothing is downloaded from anywhere. Why the last
+  look did or did not update is written in `update-log.txt` in that folder.
 
 ## 0.12.0 (2026-12-03)
 
