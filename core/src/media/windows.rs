@@ -17,7 +17,9 @@ use windows::{
     Win32::System::WinRT::{RoInitialize, RO_INIT_MULTITHREADED},
 };
 
-use super::{source_app_from_id, CoverCache, MediaEvent, MediaSource, Session, Track};
+use super::{
+    source_app_from_id, Command, CoverCache, MediaControl, MediaEvent, MediaSource, Session, Track,
+};
 
 /// 100-nanosecond ticks per millisecond.
 const TICKS_PER_MS: i64 = 10_000;
@@ -90,6 +92,35 @@ impl MediaSource for WindowsMediaSource {
                 thread::park();
             }
         });
+    }
+}
+
+/// Presses a player's buttons through the system, the way the media keys do.
+pub struct WindowsMediaControl;
+
+impl MediaControl for WindowsMediaControl {
+    fn send(&self, id: &str, command: Command) -> Result<(), String> {
+        init_apartment();
+        let said = |error: windows::core::Error| error.message().to_string();
+        let sessions = request_manager().and_then(|manager| manager.GetSessions()).map_err(said)?;
+        let session = sessions
+            .into_iter()
+            .find(|session| session_id(session) == id)
+            .ok_or("that player is not running")?;
+        let asked = match command {
+            Command::Play => session.TryPlayAsync(),
+            Command::Pause => session.TryPauseAsync(),
+            Command::Toggle => session.TryTogglePlayPauseAsync(),
+            Command::Next => session.TrySkipNextAsync(),
+            Command::Previous => session.TrySkipPreviousAsync(),
+            Command::Seek(ms) => {
+                session.TryChangePlaybackPositionAsync((ms as i64).saturating_mul(TICKS_PER_MS))
+            }
+        };
+        match asked.and_then(|answer| answer.join()).map_err(said)? {
+            true => Ok(()),
+            false => Err("the player did not take it".to_string()),
+        }
     }
 }
 

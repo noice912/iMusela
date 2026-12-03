@@ -45,6 +45,42 @@ pub enum MediaEvent {
     Changed(Vec<Session>),
 }
 
+/// Something the user can ask of a player.
+#[derive(Clone, Copy, Debug, PartialEq)]
+pub enum Command {
+    Play,
+    Pause,
+    /// Play if paused, pause if playing.
+    Toggle,
+    Next,
+    Previous,
+    /// Jump to this many milliseconds from the start of the song.
+    Seek(u64),
+}
+
+impl Command {
+    /// The command with this name, as the player page sends it. `position_ms`
+    /// is where to jump to, for "seek".
+    pub fn named(name: &str, position_ms: Option<u64>) -> Option<Command> {
+        match name {
+            "play" => Some(Command::Play),
+            "pause" => Some(Command::Pause),
+            "toggle" => Some(Command::Toggle),
+            "next" => Some(Command::Next),
+            "previous" => Some(Command::Previous),
+            "seek" => position_ms.map(Command::Seek),
+            _ => None,
+        }
+    }
+}
+
+pub trait MediaControl {
+    /// Asks the player behind the session with this id. An error says why it
+    /// could not be asked. A player may also accept and then do nothing.
+    /// Waits for the system's answer, so not for the main thread.
+    fn send(&self, session_id: &str, command: Command) -> Result<(), String>;
+}
+
 pub trait MediaSource {
     fn sessions(&self) -> Vec<Session>;
     /// Sends one snapshot immediately, then another on every change. No polling.
