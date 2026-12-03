@@ -116,6 +116,16 @@ fn the_closest_length_wins() {
 }
 
 #[test]
+fn the_same_album_wins_over_a_closer_length() {
+    // The same song is often on a single, an album and a collection, each
+    // timed a little differently.
+    let mut other_album = candidate("Blue Sky", "The Band", 200.0);
+    other_album.album = "Greatest Hits".into();
+    let found = [other_album, candidate("Blue Sky", "The Band", 201.0)];
+    assert_eq!(choose(&song("Blue Sky", "The Band", 200), &found), Some(&found[1]));
+}
+
+#[test]
 fn nothing_found_is_nothing_chosen() {
     assert_eq!(choose(&song("Blue Sky", "The Band", 200), &[]), None);
 }

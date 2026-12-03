@@ -3,6 +3,7 @@
 
 pub mod clock;
 pub mod lrc;
+pub mod lrclib;
 
 use serde::Serialize;
 
@@ -67,6 +68,7 @@ pub trait LyricsSource {
 /// none, so anything doubtful is turned down.
 pub fn choose<'a>(song: &Song, candidates: &'a [Candidate]) -> Option<&'a Candidate> {
     let title = plain_title(&song.title);
+    let album = letters_and_digits(&song.album.to_lowercase());
     let apart = |candidate: &Candidate| candidate.duration_ms.abs_diff(song.duration_ms);
     candidates
         .iter()
@@ -74,7 +76,8 @@ pub fn choose<'a>(song: &Song, candidates: &'a [Candidate]) -> Option<&'a Candid
         .filter(|c| apart(c) <= LENGTH_TOLERANCE_MS)
         .filter(|c| plain_title(&c.title) == title)
         .filter(|c| share_an_artist(&song.artist, &c.artist))
-        .min_by_key(|c| apart(c))
+        // The same album is the same recording; after that, the closest length.
+        .min_by_key(|c| (letters_and_digits(&c.album.to_lowercase()) != album, apart(c)))
 }
 
 /// A title as it is compared: small letters and digits only, without what is
