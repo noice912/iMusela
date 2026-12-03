@@ -512,3 +512,43 @@ The first measurement of the open card read 2.13% of the machine (68% of one cor
 ### Not covered
 
 - The list of songs beside the cover flow and playing an album from it: they need the service's own search and queue (phases 5 and 6).
+
+## 2026-12-02: Phase 5 (search and Continue Playing)
+
+### Proof, on paper
+
+- **Spotify's own search is out for an app handed to other people.** Since February 2026 a Spotify developer app works only while its owner pays for Premium, each developer gets one, and it serves five people at most; search returns ten results at most. Every user would have to register their own developer app. So there is no Spotify sign-in: a picked song opens Spotify's own search for it (`spotify:search:`), and the user presses play there. Sources: Spotify's developer blog of 6 February 2026 and its migration guide.
+- **Apple Music:** the Apple Music app for Windows is installed on this computer and has the `music:` kind of link registered. Whether opening a song's link makes it play or only shows it was **not tried**: by then the user was at the computer listening to their own music, and trying it would have taken that over. Apple's own help pages say a shared link opens Apple Music on the web, and people report mixed results with the app. The player therefore says "Opened in Apple Music. Press play there."
+
+### Results
+
+Release build, stand-in player, everything on, the app tied to the stand-in player.
+
+| State | Memory (average / peak) | Processor | Graphics card | Processes |
+|---|---|---|---|---|
+| Playing, player at rest | 126.2 / 128.3 MB | 0.60% | 0.67% | 9 |
+| Playing, cover flow open | 139.9 / 141.5 MB | 0.44% | 0.66% | 9 |
+| Music stopped for ten seconds | 9.7 / 9.7 MB | 0% | 0% | 1 |
+| Search panel open with ten results (test build) | 131.8 / 136.9 MB | 0.81% | 0.54% | 10 |
+
+The search panel was measured in the test build, which can be told to leave the keyboard alone; the release build takes the keyboard when the search opens, and the user was typing elsewhere. The tenth process is the browser engine's own network helper, there because the search results' covers are loaded by the page.
+
+### What was checked on screen (stand-in player; links written to a file, never opened)
+
+- Typing a song and pressing Enter listed ten songs with covers, title, artist and album.
+- Picking the first one while "listening on Spotify" produced `spotify:search:Daft%20Punk%20One%20More%20Time` and the words "Opened in Spotify. Press play there."
+- Words with no match, full of odd characters: "Nothing found".
+- A song joined Continue Playing after fifteen seconds of playing (at the next thing the player reported) and was saved to `history.json` with its names and the app only.
+- Picking it from Continue Playing while "listening on Apple Music" produced `music://music.apple.com/search?term=...`.
+
+### Still to do (needs a person)
+
+- **Open a pick for real**, in Spotify and in Apple Music, and see what each app does with it. No link was ever handed to a real app.
+- **Type with the real keyboard.** Clicking the search button should give the player the keyboard, and clicking elsewhere should close the search. Never tried: every test left the keyboard alone.
+- Search with the internet off: the panel should say it could not search.
+- Decide whether "opens, press play" is good enough against the description's "plays right where you listen". If not, the route for Spotify is the user's own developer app (needs Premium); for Apple Music it depends on what the first check above shows.
+
+### Not covered
+
+- Browser players (a song cannot be opened in a tab from here): phase 6.
+- Covers in Continue Playing: the history keeps names only, so its rows have no picture.

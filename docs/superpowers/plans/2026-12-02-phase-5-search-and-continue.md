@@ -1,6 +1,6 @@
 # Phase 5: Search and Continue Playing
 
-> **For agentic workers:** executed inline, task by task, with tests first. Steps use checkbox (`- [ ]`) syntax for tracking.
+> **For agentic workers:** executed inline, task by task, with tests first. Steps use checkbox (`- [x]`) syntax for tracking.
 
 **Goal:** type in the player, see songs, click one and it opens in the app you are listening on; a Continue Playing row lists what you listened to last and opens it again.
 
@@ -44,8 +44,8 @@ As in the earlier phases. In addition:
 
 **Produces:** `history::Played { title, artist, album, app: String }`; `History` with `see(&mut self, now_ms: u64, song: Option<(&Played, bool)>) -> bool` (true when the list changed), `list() -> &[Played]`, `history::load(path) -> History`, `history::save(path, &History)`; newest first, at most 30, a song once.
 
-- [ ] Tests: a song joins after 15 s of playing (pauses do not count), not before; skipping leaves nothing; a repeat moves to the front; cap; names without a title are ignored; load of a missing or broken file gives an empty list; a huge file is cut to the cap; round trip
-- [ ] Commit
+- [x] Tests: a song joins after 15 s of playing (pauses do not count), not before; skipping leaves nothing; a repeat moves to the front; cap; names without a title are ignored; load of a missing or broken file gives an empty list; a huge file is cut to the cap; round trip
+- [x] Commit
 
 ## Task 2: Songs from the catalogue, and links (pure, then the network)
 
@@ -53,9 +53,9 @@ As in the earlier phases. In addition:
 
 **Produces:** `catalog::FoundSong { title, artist, album, page: String, cover_url: String }`; `catalog::songs_from_json(body) -> Vec<FoundSong>`; `Itunes::songs(term)`; `open::link_for(app: &SourceApp, song: &SongNames, page: Option<&str>) -> Option<String>`; `open::may_open(link) -> bool`; `open::windows::open(link) -> Result<(), String>`
 
-- [ ] Tests: songs parsed, capped at 10, pages kept only on `https://music.apple.com/`, covers only on `*.mzstatic.com`; links for Spotify and Apple Music with odd characters; no link for a browser; `may_open` refuses everything but the two shapes
-- [ ] `open` hands the link to Windows only after `may_open`; a debug build writes it to the file named in `APP_OPEN_LOG` instead
-- [ ] Commit
+- [x] Tests: songs parsed, capped at 10, pages kept only on `https://music.apple.com/`, covers only on `*.mzstatic.com`; links for Spotify and Apple Music with odd characters; no link for a browser; `may_open` refuses everything but the two shapes
+- [x] `open` hands the link to Windows only after `may_open`; a debug build writes it to the file named in `APP_OPEN_LOG` instead
+- [x] Commit
 
 ## Task 3: In the player
 
@@ -63,15 +63,15 @@ As in the earlier phases. In addition:
 
 **Produces:** commands `player_search(text)`, `player_open(index)`, `player_history()`, `player_resume(index)`, `player_typing(on)`
 
-- [ ] The page: a search button, a panel with a field, results, and Continue Playing when the field is empty; Enter searches; Escape closes
-- [ ] The window takes the keyboard only while the search is open
-- [ ] History is fed from the follow thread and saved when it changes
-- [ ] Check with the stand-in player and `APP_OPEN_LOG`: search, pick, history after 15 s, resume; no link is really opened
-- [ ] Commit
+- [x] The page: a search button, a panel with a field, results, and Continue Playing when the field is empty; Enter searches; Escape closes
+- [x] The window takes the keyboard only while the search is open
+- [x] History is fed from the follow thread and saved when it changes
+- [x] Check with the stand-in player and `APP_OPEN_LOG`: search, pick, history after 15 s, resume; no link is really opened
+- [x] Commit
 
 ## Task 4: Measure, record, installer
 
-- [ ] Memory with the search panel open; record proof, results and what is left for the user in `docs/measurements.md`; installer into `installer/`
-- [ ] Commit
+- [x] Memory with the search panel open; record proof, results and what is left for the user in `docs/measurements.md`; installer into `installer/`
+- [x] Commit
 
 **Phase 5 is done when:** tests pass; with the stand-in player a search shows songs and a pick produces the right link; Continue Playing fills and resumes. By hand (user): a pick opens the song in Spotify and in Apple Music; whether Apple Music then plays by itself.
