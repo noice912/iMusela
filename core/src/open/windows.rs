@@ -20,3 +20,8 @@ pub fn open(link: &str) -> Result<(), String> {
         Err(format!("the system could not open it ({})", answer.0 as usize))
     }
 }
+
+/// Shows `folder` in File Explorer.
+pub fn show_folder(folder: &std::path::Path) -> Result<(), String> {
+    std::process::Command::new("explorer.exe").arg(folder).spawn().map(|_| ()).map_err(|error| error.to_string())
+}

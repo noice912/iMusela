@@ -8,11 +8,7 @@ use std::collections::HashMap;
 use std::path::PathBuf;
 use std::sync::{Arc, Mutex};
 
-use app_core::companion::{
-    self,
-    windows::{register, unregister, Listener, Pipe, MAIN},
-    Message, Report, Site,
-};
+use app_core::companion::{self, register, unregister, Listener, Message, Pipe, Report, Site, MAIN};
 use app_core::media::Session;
 use tauri::{AppHandle, Manager};
 

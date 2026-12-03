@@ -245,5 +245,5 @@ fn hand_over(link: &str) -> Result<(), String> {
             .map_err(|error| error.to_string())?;
         return writeln!(file, "{link}").map_err(|error| error.to_string());
     }
-    app_core::open::windows::open(link)
+    app_core::open::open(link)
 }

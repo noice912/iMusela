@@ -7,11 +7,7 @@
 use std::io;
 use std::sync::{Arc, Mutex};
 
-use app_core::companion::{
-    read_frame,
-    windows::{Door, Pipe, MAIN},
-    write_frame, ASK,
-};
+use app_core::companion::{read_frame, write_frame, Door, Pipe, ASK, MAIN};
 
 type Link = Arc<Mutex<Option<Arc<Pipe>>>>;
 

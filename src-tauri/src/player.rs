@@ -10,7 +10,7 @@ use std::time::Duration;
 use app_core::{
     catalog::{arrange, bigger_cover, itunes::Itunes, lead_artist, Album, Catalog},
     lyrics::clock::PlayClock,
-    media::{windows::WindowsMediaControl, Command, MediaControl, Session},
+    media::{Command, MediaControl, Session, SystemMediaControl},
     once::{AskOnce, Want},
     picture::data_url,
     player::Shape,
@@ -299,7 +299,7 @@ pub fn player_command(app: AppHandle, name: String, position_ms: Option<u64>) {
     // Asking waits for the system's answer; a thread of its own keeps that
     // away from everything else.
     std::thread::spawn(move || {
-        if let Err(error) = WindowsMediaControl.send(&id, command) {
+        if let Err(error) = SystemMediaControl.send(&id, command) {
             eprintln!("could not press {name}: {error}");
         }
     });

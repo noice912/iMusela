@@ -6,6 +6,9 @@ use crate::media::SourceApp;
 
 #[cfg(windows)]
 pub mod windows;
+/// Hands a link, or a folder, to the system; a Mac build adds `macos.rs` with the same names.
+#[cfg(windows)]
+pub use windows::{open, show_folder};
 
 const SPOTIFY_SEARCH: &str = "spotify:search:";
 const APPLE_MUSIC: &str = "music://music.apple.com/";

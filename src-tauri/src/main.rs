@@ -16,9 +16,9 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use app_core::{
-    audio::windows::WindowsAudioTap,
-    media::{windows::WindowsMediaSource, MediaEvent, MediaSource, Session},
-    power::{windows::WindowsPowerSource, PowerFacts, PowerSource},
+    audio::SystemAudioTap,
+    media::{MediaEvent, MediaSource, Session, SystemMediaSource},
+    power::{PowerFacts, PowerSource, SystemPowerSource},
     settings::{self, Settings},
     state::State,
 };
@@ -99,14 +99,14 @@ fn main() {
             app.manage(search::Search::load(app.handle()));
             app.manage(companion::Companion::default());
             app.manage(wallpaper::Wallpaper::default());
-            app.manage(feed::Feed::new(Box::new(WindowsAudioTap::new())));
+            app.manage(feed::Feed::new(Box::new(SystemAudioTap::new())));
             tray::install(app)?;
 
             // The system's media events are passed on to one thread, which the
             // tray can wake too.
             let (wake_tx, wake_rx) = mpsc::channel();
             let (media_tx, media_rx) = mpsc::channel();
-            WindowsMediaSource::new().subscribe(media_tx);
+            SystemMediaSource::new().subscribe(media_tx);
             let forward = wake_tx.clone();
             std::thread::spawn(move || {
                 for MediaEvent::Changed(sessions) in media_rx {
@@ -117,7 +117,7 @@ fn main() {
             });
             // So are the system's power and full-screen notices.
             let (power_tx, power_rx) = mpsc::channel();
-            WindowsPowerSource::new().subscribe(power_tx);
+            SystemPowerSource::new().subscribe(power_tx);
             let forward = wake_tx.clone();
             std::thread::spawn(move || {
                 for facts in power_rx {

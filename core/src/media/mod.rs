@@ -6,6 +6,9 @@ use std::sync::mpsc::Sender;
 
 #[cfg(windows)]
 pub mod windows;
+/// This system's source and buttons; a Mac build adds `macos.rs` with the same names.
+#[cfg(windows)]
+pub use windows::{WindowsMediaControl as SystemMediaControl, WindowsMediaSource as SystemMediaSource};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Track {

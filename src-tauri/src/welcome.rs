@@ -45,7 +45,7 @@ fn exe() -> Option<PathBuf> {
 pub fn starts_with_windows() -> bool {
     #[cfg(windows)]
     if let Some(exe) = exe() {
-        return app_core::startup::windows::enabled(&exe);
+        return app_core::startup::enabled(&exe);
     }
     false
 }
@@ -54,7 +54,7 @@ pub fn starts_with_windows() -> bool {
 pub fn set_start_with_windows(on: bool) -> bool {
     #[cfg(windows)]
     if let Some(exe) = exe() {
-        if let Err(error) = app_core::startup::windows::set(&exe, on) {
+        if let Err(error) = app_core::startup::set(&exe, on) {
             eprintln!("could not change starting with Windows: {error}");
         }
     }
@@ -84,7 +84,7 @@ pub fn welcome_extension(app: AppHandle) -> bool {
     let Some(folder) = extension_folder(&app) else {
         return false;
     };
-    std::process::Command::new("explorer.exe").arg(folder).spawn().is_ok()
+    app_core::open::show_folder(&folder).is_ok()
 }
 
 #[tauri::command(async)]

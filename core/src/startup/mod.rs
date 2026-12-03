@@ -4,6 +4,9 @@ use std::path::Path;
 
 #[cfg(windows)]
 pub mod windows;
+/// Read and switch starting with the system; a Mac build adds `macos.rs` with the same names.
+#[cfg(windows)]
+pub use windows::{enabled, set};
 
 /// The entry's name in the user's list of programs that start with Windows.
 pub const RUN_NAME: &str = "App Name";

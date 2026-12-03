@@ -10,6 +10,10 @@ use crate::open::encoded;
 
 #[cfg(windows)]
 pub mod windows;
+/// This system's private channel between the app and the host program; a Mac
+/// build adds `macos.rs` with the same names.
+#[cfg(windows)]
+pub use windows::{register, unregister, Door, Listener, Pipe, MAIN};
 
 /// The name browsers know the host program by.
 pub const HOST_NAME: &str = "dev.appname.companion";
