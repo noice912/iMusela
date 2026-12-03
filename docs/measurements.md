@@ -430,3 +430,39 @@ three times in a row.
       come back afterwards.
 - [ ] Look at the lyrics over a light, a dark and a busy wallpaper.
 - [ ] With two displays: choose the other screen in the tray menu.
+
+## 2026-12-02: Phase 4 proof (the glass look)
+
+**Question:** can a see-through player bar have real blur behind it on this
+Windows (11, build 26200), given that the player must never take focus?
+
+**Answer:** yes, in one way only. That way gives a bar with slightly rounded
+corners, not a full pill.
+
+A throwaway mock (`spike/overlay-proof`, `glass_proof`) put a 760 x 72 player
+bar at the bottom middle of the screen, never focused, over whatever was open,
+and a picture was taken of each way of making glass:
+
+| Way | What it looked like on a window that is not focused |
+|---|---|
+| Windows' own acrylic backdrop (what Tauri's `effects` gives) | A flat light grey slab, no blur. It only blurs while the window has focus. |
+| Windows' own mica backdrop | The same: flat. |
+| Tauri's `Blur` effect | A solid black rectangle. |
+| The older blur-behind call (`SetWindowCompositionAttribute`, acrylic state) | Real blur of what is behind, tinted dark. Works without focus. |
+| No blur, only see-through dark paint | A clean pill, but what is behind shows through sharp. |
+
+Two more things came out of it:
+
+- **Shape.** Cutting the window to a pill with a window region leaves a dark
+  square remnant at one end when blur is on. Windows 11's own rounded corners
+  work cleanly with the blur, but their radius is fixed by Windows (about
+  8 px). So real glass means a rounded rectangle.
+- **Risk.** The blur-behind call is not a documented part of Windows.
+  Microsoft could change it. The app therefore falls back to see-through
+  paint when the call is missing or fails, and in calm mode, where blur would
+  be work for the graphics card.
+
+**Decision:** the player is one glass card with rounded corners: real blur
+where Windows gives it, paint where it does not. What the blur costs is paid
+inside Windows' own compositor, not in the app's processes, so the app's
+numbers will not show it; this is noted again with the phase's results.
