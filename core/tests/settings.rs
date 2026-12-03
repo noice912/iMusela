@@ -22,6 +22,7 @@ fn save_then_load_round_trips() {
         icon_on: false,
         lyrics_on: false,
         lyrics_display: Some("DISPLAY2".into()),
+        player_on: false,
     };
     save(&path, &s).unwrap();
     assert_eq!(load(&path), s);
@@ -133,4 +134,16 @@ fn the_lyrics_choices_round_trip() {
     };
     save(&path, &s).unwrap();
     assert_eq!(load(&path), s);
+}
+
+#[test]
+fn the_player_is_on_unless_switched_off() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    assert!(load(&path).player_on);
+    std::fs::write(&path, r#"{ "lyrics_on": false }"#).unwrap();
+    assert!(load(&path).player_on);
+    let off = Settings { player_on: false, ..Settings::default() };
+    save(&path, &off).unwrap();
+    assert_eq!(load(&path), off);
 }

@@ -14,6 +14,7 @@ pub struct Settings {
     pub lyrics_on: bool,
     /// The display that shows the lyrics; `None` means the main one.
     pub lyrics_display: Option<String>,
+    pub player_on: bool,
 }
 
 /// When the light runs in its calmer, cheaper mode.
@@ -38,6 +39,7 @@ impl Default for Settings {
             icon_on: true,
             lyrics_on: true,
             lyrics_display: None,
+            player_on: true,
         }
     }
 }
