@@ -31,8 +31,17 @@ pub struct Song {
 impl Song {
     /// `None` for something with no title or no known length (a podcast, a
     /// video, a player that says little): its lyrics could not be checked.
-    pub fn from_track(_track: &Track) -> Option<Song> {
-        None
+    pub fn from_track(track: &Track) -> Option<Song> {
+        let duration_ms = track.duration_ms.filter(|ms| *ms > 0)?;
+        if track.title.trim().is_empty() {
+            return None;
+        }
+        Some(Song {
+            title: track.title.clone(),
+            artist: track.artist.clone(),
+            album: track.album.clone(),
+            duration_ms,
+        })
     }
 }
 
@@ -56,6 +65,74 @@ pub trait LyricsSource {
 /// The candidate that is this song, if any is: same title, same artist, length
 /// within two seconds, and time-stamped. The wrong song's words are worse than
 /// none, so anything doubtful is turned down.
-pub fn choose<'a>(_song: &Song, _candidates: &'a [Candidate]) -> Option<&'a Candidate> {
-    None
+pub fn choose<'a>(song: &Song, candidates: &'a [Candidate]) -> Option<&'a Candidate> {
+    let title = plain_title(&song.title);
+    let apart = |candidate: &Candidate| candidate.duration_ms.abs_diff(song.duration_ms);
+    candidates
+        .iter()
+        .filter(|c| c.synced.as_deref().is_some_and(|words| !words.trim().is_empty()))
+        .filter(|c| apart(c) <= LENGTH_TOLERANCE_MS)
+        .filter(|c| plain_title(&c.title) == title)
+        .filter(|c| share_an_artist(&song.artist, &c.artist))
+        .min_by_key(|c| apart(c))
+}
+
+/// A title as it is compared: small letters and digits only, without what is
+/// often added after the name ("(Live)", "- Remastered 2011", "feat. X").
+fn plain_title(title: &str) -> String {
+    let lower = title.to_lowercase();
+    let mut cut = without_brackets(&lower);
+    for marker in [" - ", " feat. ", " feat ", " ft. ", " featuring "] {
+        if let Some(at) = cut.find(marker) {
+            cut.truncate(at);
+        }
+    }
+    let plain = letters_and_digits(&cut);
+    // A title that is nothing but extras is compared whole.
+    if plain.is_empty() {
+        letters_and_digits(&lower)
+    } else {
+        plain
+    }
+}
+
+/// The text with everything in round or square brackets taken out.
+fn without_brackets(text: &str) -> String {
+    let mut out = String::with_capacity(text.len());
+    let mut depth = 0usize;
+    for c in text.chars() {
+        match c {
+            '(' | '[' => depth += 1,
+            ')' | ']' => depth = depth.saturating_sub(1),
+            _ if depth == 0 => out.push(c),
+            _ => {}
+        }
+    }
+    out
+}
+
+fn letters_and_digits(text: &str) -> String {
+    // Apostrophes vanish rather than split a word: "don't" is "dont".
+    let joined = text
+        .chars()
+        .filter(|c| !matches!(c, '\'' | '\u{2019}' | '\u{2018}'))
+        .map(|c| if c.is_alphanumeric() { c } else { ' ' })
+        .collect::<String>();
+    joined.split_whitespace().collect::<Vec<_>>().join(" ")
+}
+
+/// Whether two artist credits name at least one artist in common. Credits
+/// list several artists in many ways ("A, B", "A & B", "A feat. B").
+fn share_an_artist(ours: &str, theirs: &str) -> bool {
+    let ours = artists(ours);
+    let theirs = artists(theirs);
+    ours.iter().any(|name| theirs.contains(name))
+}
+
+fn artists(credit: &str) -> Vec<String> {
+    let mut credit = credit.to_lowercase();
+    for marker in [" feat. ", " feat ", " ft. ", " featuring ", " & ", " x ", ";", "/"] {
+        credit = credit.replace(marker, ",");
+    }
+    credit.split(',').map(letters_and_digits).filter(|name| !name.is_empty()).collect()
 }
