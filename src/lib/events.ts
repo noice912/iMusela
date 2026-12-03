@@ -1,5 +1,5 @@
 // Everything the pages hear from, and ask of, the app. The names and shapes
-// here must match what the Rust side sends (src-tauri/src/feed.rs and lyrics.rs).
+// here must match what the Rust side sends (src-tauri/src/feed.rs, lyrics.rs and player.rs).
 
 import { invoke } from "@tauri-apps/api/core";
 import { listen, type UnlistenFn } from "@tauri-apps/api/event";
@@ -81,4 +81,119 @@ export function onLyricsLines(handler: (lines: LyricLine[]) => void): Promise<Un
 /** The song started, stopped or jumped. Between these the page keeps time by itself. */
 export function onLyricsClock(handler: (clock: LyricsClock) => void): Promise<UnlistenFn> {
   return listen<LyricsClock>("lyrics:clock", (event) => handler(event.payload));
+}
+
+/** How much of the player is showing: a slim tab, the bar, or the bar with a panel above it. */
+export type PlayerShape = "handle" | "bar" | "card";
+
+export interface PlayerSong {
+  title: string;
+  artist: string;
+  album: string;
+  /** Null when the player does not say how long the song is. */
+  length_ms: number | null;
+  /** The cover as a picture address the page can show as it is; null when there is none. */
+  cover: string | null;
+}
+
+/** Where the song is at the moment this arrives, and whether it is moving. */
+export interface PlayerClock {
+  position_ms: number;
+  playing: boolean;
+}
+
+export interface PlayerAlbum {
+  title: string;
+  year: number | null;
+  cover: string;
+}
+
+/** The artist's albums, oldest first, and which of them the song is from. */
+export interface PlayerAlbums {
+  albums: PlayerAlbum[];
+  current: number | null;
+}
+
+/** The switches the player shows, and whether its window is real glass. */
+export interface PlayerSettings {
+  light: boolean;
+  lyrics: boolean;
+  icon: boolean;
+  fullscreen: boolean;
+  glass: boolean;
+}
+
+export type PlayerSwitch = "light" | "lyrics" | "icon" | "fullscreen";
+
+export interface PlayerSource {
+  id: string;
+  /** The app, and what it is playing. */
+  name: string;
+  chosen: boolean;
+}
+
+export interface PlayerSources {
+  sources: PlayerSource[];
+  /** True when the app picks the source by itself. */
+  automatic: boolean;
+  /** The app being followed, in a word or two. */
+  following: string;
+}
+
+export interface PlayerState {
+  song: PlayerSong | null;
+  clock: PlayerClock;
+  albums: PlayerAlbums;
+  settings: PlayerSettings;
+  sources: PlayerSources;
+  shape: PlayerShape;
+}
+
+/** Everything the player shows; asked once when its window opens. */
+export function playerState(): Promise<PlayerState> {
+  return invoke<PlayerState>("player_state");
+}
+
+/** Presses a button of the followed player. `positionMs` is only for "seek". */
+export function playerCommand(
+  name: "play" | "pause" | "toggle" | "next" | "previous" | "seek",
+  positionMs?: number,
+): Promise<void> {
+  return invoke("player_command", { name, positionMs: positionMs ?? null });
+}
+
+/** Asks for the window to become this shape. */
+export function playerShape(shape: PlayerShape): Promise<void> {
+  return invoke("player_shape", { shape });
+}
+
+/** Follows this source; null lets the app pick. */
+export function playerSource(id: string | null): Promise<void> {
+  return invoke("player_source", { id });
+}
+
+/** Switches a feature on or off. */
+export function playerSetting(name: PlayerSwitch, on: boolean): Promise<void> {
+  return invoke("player_setting", { name, on });
+}
+
+export function onPlayerSong(handler: (song: PlayerSong | null) => void): Promise<UnlistenFn> {
+  return listen<PlayerSong | null>("player:song", (event) => handler(event.payload));
+}
+
+/** The song started, stopped or jumped. Between these the page keeps time by itself. */
+export function onPlayerClock(handler: (clock: PlayerClock) => void): Promise<UnlistenFn> {
+  return listen<PlayerClock>("player:clock", (event) => handler(event.payload));
+}
+
+export function onPlayerAlbums(handler: (albums: PlayerAlbums) => void): Promise<UnlistenFn> {
+  return listen<PlayerAlbums>("player:albums", (event) => handler(event.payload));
+}
+
+export function onPlayerSettings(handler: (settings: PlayerSettings) => void): Promise<UnlistenFn> {
+  return listen<PlayerSettings>("player:settings", (event) => handler(event.payload));
+}
+
+export function onPlayerSources(handler: (sources: PlayerSources) => void): Promise<UnlistenFn> {
+  return listen<PlayerSources>("player:sources", (event) => handler(event.payload));
 }

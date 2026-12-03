@@ -1,0 +1,66 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="UTF-8" />
+    <title>Player</title>
+    <link rel="stylesheet" href="./player.css" />
+  </head>
+  <body>
+    <div id="player" data-shape="handle" data-panel="flow">
+      <div id="top">
+        <section id="flow-panel">
+          <div id="flow"></div>
+          <div id="album">
+            <div id="album-title"></div>
+            <div id="album-year"></div>
+          </div>
+        </section>
+        <section id="settings-panel">
+          <button type="button" role="switch" data-setting="light"><span>Edge light</span><i></i></button>
+          <button type="button" role="switch" data-setting="lyrics"><span>Lyrics on the desktop</span><i></i></button>
+          <button type="button" role="switch" data-setting="icon"><span>Cover as the app's icon</span><i></i></button>
+          <button type="button" role="switch" data-setting="fullscreen"><span>Step aside for full screen</span><i></i></button>
+        </section>
+        <section id="sources-panel"></section>
+      </div>
+
+      <div id="bar">
+        <button type="button" id="source" data-panel="sources" title="Listen to"></button>
+        <button type="button" id="cover-button" data-panel="flow" title="Albums">
+          <img id="cover" alt="" draggable="false" />
+        </button>
+        <div id="titles">
+          <div id="title"></div>
+          <div id="artist"></div>
+        </div>
+        <div id="transport">
+          <button type="button" data-command="previous" title="Previous">
+            <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z" /></svg>
+          </button>
+          <button type="button" id="toggle" data-command="toggle" title="Play or pause">
+            <svg class="play" viewBox="0 0 24 24"><path d="M7 4v16l14-8z" /></svg>
+            <svg class="pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
+          </button>
+          <button type="button" data-command="next" title="Next">
+            <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z" /></svg>
+          </button>
+        </div>
+        <div id="seek">
+          <span id="elapsed"></span>
+          <div id="line"><div id="done"></div></div>
+          <span id="length"></span>
+        </div>
+        <button type="button" id="settings-button" data-panel="settings" title="Settings">
+          <svg viewBox="0 0 24 24">
+            <path d="M4 7h9v2H4zM17 7h3v2h-3zM4 15h3v2H4zM11 15h9v2h-9z" />
+            <circle cx="15" cy="8" r="2.6" />
+            <circle cx="9" cy="16" r="2.6" />
+          </svg>
+        </button>
+      </div>
+
+      <div id="grip"></div>
+    </div>
+    <script type="module" src="./main.ts"></script>
+  </body>
+</html>

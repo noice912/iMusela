@@ -1,0 +1,59 @@
+import { describe, expect, it } from "vitest";
+import { clock, fraction, fromFraction, untilNextSecond } from "./time";
+
+describe("the clock text", () => {
+  it("shows minutes and two digits of seconds", () => {
+    expect(clock(0)).toBe("0:00");
+    expect(clock(999)).toBe("0:00");
+    expect(clock(61_000)).toBe("1:01");
+    expect(clock(599_999)).toBe("9:59");
+    expect(clock(600_000)).toBe("10:00");
+  });
+
+  it("shows hours when there are any", () => {
+    expect(clock(3_600_000)).toBe("1:00:00");
+    expect(clock(3_725_000)).toBe("1:02:05");
+  });
+
+  it("shows nothing odd for a time that makes no sense", () => {
+    expect(clock(-5)).toBe("0:00");
+    expect(clock(Number.NaN)).toBe("0:00");
+  });
+});
+
+describe("the seek line", () => {
+  it("is how far through the song it is", () => {
+    expect(fraction(30_000, 120_000)).toBe(0.25);
+    expect(fraction(0, 120_000)).toBe(0);
+  });
+
+  it("never goes past either end", () => {
+    expect(fraction(130_000, 120_000)).toBe(1);
+    expect(fraction(-10, 120_000)).toBe(0);
+  });
+
+  it("is not there when the length is unknown", () => {
+    expect(fraction(30_000, null)).toBeNull();
+    expect(fraction(30_000, 0)).toBeNull();
+    expect(fromFraction(0.5, null)).toBeNull();
+    expect(fromFraction(0.5, 0)).toBeNull();
+  });
+
+  it("turns a place on the line back into a time", () => {
+    expect(fromFraction(0.25, 120_000)).toBe(30_000);
+    expect(fromFraction(1.4, 120_000)).toBe(120_000);
+    expect(fromFraction(-0.2, 120_000)).toBe(0);
+    expect(fromFraction(1 / 3, 100_000)).toBe(33_333);
+  });
+});
+
+describe("waiting for the clock text to change", () => {
+  it("waits until the next whole second", () => {
+    expect(untilNextSecond(1_250)).toBe(750);
+    expect(untilNextSecond(59_999)).toBe(1);
+  });
+
+  it("waits a whole second from a whole second", () => {
+    expect(untilNextSecond(2_000)).toBe(1_000);
+  });
+});
