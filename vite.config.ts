@@ -12,6 +12,7 @@ export default defineConfig({
     rollupOptions: {
       input: {
         light: resolve(import.meta.dirname, "src/light/index.html"),
+        lyrics: resolve(import.meta.dirname, "src/lyrics/index.html"),
       },
     },
   },
