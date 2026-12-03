@@ -82,3 +82,11 @@ fn of_three_frames_the_middle_shape_wins_so_one_dark_scene_cannot_mislead() {
     assert!(near(middle_shape(vec![1.33]), 1.33));
     assert!(near(middle_shape(vec![]), 16.0 / 9.0));
 }
+
+#[test]
+fn a_tall_video_is_measured_tall_so_it_is_enlarged_enough_to_fill_the_screen() {
+    // A portrait picture (a third as wide as tall) in the middle of the
+    // thumbnail: as narrow as the measure goes.
+    let shape = picture_shape(&thumbnail(180, 0, 300, 360));
+    assert!(near(shape, 0.5), "{shape}");
+}

@@ -99,5 +99,6 @@ pub fn picture_shape(thumbnail: &RgbImage) -> f32 {
         return WIDE;
     };
     let shape = (right - left + 1) as f32 / (bottom - top + 1) as f32;
-    shape.clamp(1.0, 2.4)
+    // From a phone-shot portrait video to the widest film.
+    shape.clamp(0.5, 2.4)
 }

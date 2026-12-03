@@ -39,6 +39,7 @@ import { clock as timeText, fraction, fromFraction } from "../player/time";
 import { clockText, untilNextMinute } from "./clock";
 import { clockSvg } from "./digits";
 import { pager, place } from "./flow";
+import { fitScale, room, scribble as scribblePath, styleFor } from "./look";
 import { pieces, progress, revealed } from "./words";
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -545,9 +546,19 @@ function showLyrics() {
       }
     }
     if (tailLine) words.append(tailLine);
+    // Each line is set its own way, never like the one before.
+    words.className = `words style-${styleFor(index)}`;
     // The next line waits behind, written by hand.
     byId("ghost").textContent = lines[index + 1]?.text ?? "";
+    // And a squiggle of its own is drawn under it.
     const scribble = byId("scribble");
+    const path = scribble.querySelector("path");
+    if (path) {
+      path.setAttribute("d", scribblePath(index));
+      scribble.style.setProperty("--length", String(Math.ceil(path.getTotalLength()) + 2));
+      scribble.style.setProperty("--turn", `${((index * 37) % 9) - 4}deg`);
+    }
+    fitWords();
     scribble.classList.remove("drawn");
     void scribble.getBoundingClientRect();
     if (set.length > 0) scribble.classList.add("drawn");
@@ -567,6 +578,21 @@ function showLyrics() {
   }
   spans.forEach((span) => delete span.dataset.counted);
   if (lyricsClock.playing) lyricsTimer = window.setTimeout(showLyrics, 120);
+}
+
+/** Keeps the line on screen: its words wrap at the room left before the
+ * screen's edge, then the whole shrinks only as far as it must to fit. */
+function fitWords() {
+  const words = byId("words");
+  const space = room(coverHidden);
+  // On the lyrics box, so the next line (behind) wraps there too.
+  byId("lyrics").style.setProperty("--room", `${Math.floor(space.width)}px`);
+  const scale = fitScale(words.offsetWidth, words.offsetHeight, space);
+  words.style.transform = scale < 1 ? `scale(${scale.toFixed(3)})` : "";
+  // The squiggle goes just under the words, wherever they end, but never
+  // down into the row of buttons (sooner when the words are set larger).
+  const under = 40 + words.offsetHeight * scale + 4;
+  byId("scribble").style.top = `${Math.round(Math.min(under, coverHidden ? 184 : 216))}px`;
 }
 
 // ---- Search ---------------------------------------------------------------------
@@ -737,6 +763,7 @@ byId("lyrics-button").addEventListener("click", () => {
 });
 byId("eye").addEventListener("click", () => {
   coverHidden = !coverHidden;
+  fitWords();
   showFlow();
   showLyrics();
 });
