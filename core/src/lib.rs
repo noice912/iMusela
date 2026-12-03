@@ -1,6 +1,7 @@
 pub mod audio;
 pub mod displays;
 pub mod icon;
+pub mod lyrics;
 pub mod media;
 pub mod palette;
 pub mod power;

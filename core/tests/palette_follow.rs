@@ -24,6 +24,7 @@ fn session(id: &str, title: &str, artwork: Option<Vec<u8>>) -> Session {
         }),
         playing: true,
         position_ms: 0,
+        position_stamp_ms: None,
     }
 }
 

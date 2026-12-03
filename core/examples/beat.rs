@@ -26,6 +26,7 @@ fn main() {
             track: None,
             playing: true,
             position_ms: 0,
+        position_stamp_ms: None,
         };
         tap.process_for(&session)
     });

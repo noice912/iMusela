@@ -21,6 +21,8 @@ use super::{source_app_from_id, CoverCache, MediaEvent, MediaSource, Session, Tr
 
 /// 100-nanosecond ticks per millisecond.
 const TICKS_PER_MS: i64 = 10_000;
+/// Windows counts time from 1601; this is 1970 on that count, in milliseconds.
+const UNIX_EPOCH_MS: i64 = 11_644_473_600_000;
 
 pub struct WindowsMediaSource;
 
@@ -255,18 +257,24 @@ fn read_session(os: &OsSession, id: String, covers: &mut CoverCache) -> Option<S
         .unwrap_or(false);
 
     let timeline = os.GetTimelineProperties().ok();
-    let (position_ms, duration_ms) = match &timeline {
+    let (position_ms, duration_ms, position_stamp_ms) = match &timeline {
         Some(t) => {
             let start = t.StartTime().map(|d| d.Duration).unwrap_or(0);
             let end = t.EndTime().map(|d| d.Duration).unwrap_or(0);
             let position = t.Position().map(|d| d.Duration).unwrap_or(0);
             let duration = (end - start) / TICKS_PER_MS;
+            // A player that never reported leaves this at the year 1601.
+            let stamp = t
+                .LastUpdatedTime()
+                .map(|at| at.UniversalTime / TICKS_PER_MS - UNIX_EPOCH_MS)
+                .unwrap_or(0);
             (
                 ((position - start) / TICKS_PER_MS).max(0) as u64,
                 (duration > 0).then_some(duration as u64),
+                (stamp > 0).then_some(stamp as u64),
             )
         }
-        None => (0, None),
+        None => (0, None, None),
     };
 
     let track = os
@@ -296,6 +304,7 @@ fn read_session(os: &OsSession, id: String, covers: &mut CoverCache) -> Option<S
         track,
         playing,
         position_ms,
+        position_stamp_ms,
     })
 }
 

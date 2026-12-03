@@ -14,6 +14,7 @@ fn session(id: &str, title: &str, playing: bool, position_ms: u64) -> Session {
         }),
         playing,
         position_ms,
+        position_stamp_ms: None,
     }
 }
 

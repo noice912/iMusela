@@ -13,6 +13,7 @@ fn session(id: &str, app: SourceApp, playing: bool) -> Session {
         }),
         playing,
         position_ms: 0,
+        position_stamp_ms: None,
     }
 }
 

@@ -13,6 +13,7 @@ fn session(id: &str, playing: bool) -> Session {
         track: None,
         playing,
         position_ms: 0,
+        position_stamp_ms: None,
     }
 }
 

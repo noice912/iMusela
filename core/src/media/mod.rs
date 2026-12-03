@@ -31,7 +31,12 @@ pub struct Session {
     pub app: SourceApp,
     pub track: Option<Track>,
     pub playing: bool,
+    /// Where in the song the player last said it was.
     pub position_ms: u64,
+    /// When the player said so, in milliseconds since 1970. `None` when the
+    /// player gave no time. Players report the position only now and then, so
+    /// "where is it now" is this report plus the time since.
+    pub position_stamp_ms: Option<u64>,
 }
 
 /// A full snapshot of every session, sent whenever anything about any session changes.
