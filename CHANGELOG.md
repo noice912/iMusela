@@ -1,0 +1,68 @@
+# Changelog
+
+One minor version per finished milestone. 1.0.0 waits for what the plan calls
+"ready to hand out": a signed installer and automatic updates.
+
+## 0.12.0 (2026-12-03)
+
+- The big lyrics have 300 looks: a typeface, a colour (plain, fire, neon, block
+  or ice), a way for the words to arrive and an angle. Each song goes through
+  all 300 in its own order before any comes back, and no line shares its
+  typeface, colour or arrival with the line before. The squiggles are mixed
+  per song too.
+
+## 0.11.0 (2026-12-03)
+
+- Cast the big screen to a TV: the Cast button (or "Cast big screen to a
+  TV..." in the tray) opens Windows' Cast list, and the big screen moves to
+  the TV picked; it comes back when the TV disconnects. TVs that a graphics
+  driver reports as HDMI are recognised too.
+- The installer really ends the running app before replacing it, so an update
+  no longer quietly keeps the old version.
+
+## 0.10.0 (2026-12-02)
+
+- The big screen scrolls (lists, cover flow, lyrics ahead and back), searches
+  as you type, and moves more.
+
+## 0.9.0 (2026-12-02)
+
+- The big screen: the full player on the second monitor, over the song's music
+  video, with no lyrics or small player on the other monitors while it shows.
+- A deeper lyrics search (a tray switch), a sharper big screen, and a cache on
+  disk for lyrics, covers and videos.
+- Long lyric lines stay on screen.
+
+## 0.8.0 (2026-12-02)
+
+- A first-run welcome, Start with Windows in the tray, the browser extension
+  bundled, and an uninstaller that cleans the registry.
+
+## 0.7.0
+
+- A moving wallpaper made from the cover, behind the desktop icons.
+
+## 0.6.0
+
+- The browser companion: the song on YouTube Music, SoundCloud and Amazon Music.
+
+## 0.5.0
+
+- Search and Continue Playing in the player, from the app's own history and
+  Apple's catalogue.
+
+## 0.4.0
+
+- The desktop player: a glass window in three sizes, with cover flow.
+
+## 0.3.0
+
+- Lyrics on the desktop, in step with the song.
+
+## 0.2.0
+
+- Calm mode, stepping aside for full screen, and the cover as the tray icon.
+
+## 0.1.0
+
+- The edge light, drawn from the song's colours and beat.
