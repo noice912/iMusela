@@ -14,7 +14,7 @@ use app_core::{
     history::{self, cover_name, stray_covers, History, Played},
     media::{source_app_from_id, SourceApp},
     net::Web,
-    open::{is_the_song, link_for, spotify_track},
+    open::{is_the_song, link_for, play_button_name, spotify_track},
     picture::{data_url, thumbnail},
     video::song_video,
 };
@@ -43,9 +43,14 @@ pub struct Search {
     spotify: OnceLock<Option<SpotifySearch>>,
 }
 
-/// How long a song picked in Spotify has to start before it is opened again
-/// from its start, and then before the user is asked to press play.
+/// How long a song picked in Spotify has to start once its play button is
+/// pressed, before the user is asked to press play.
 const START_WITHIN: Duration = Duration::from_millis(3500);
+/// How long Spotify has to show the song's row (and its play button) after
+/// the song is opened there.
+const PRESS_WITHIN: Duration = Duration::from_secs(5);
+/// Spotify's program, whose window holds the play buttons.
+const SPOTIFY_PROGRAM: &str = "Spotify.exe";
 
 /// The search server's address, built into the app (`APP_SEARCH_SERVER` when
 /// it is built). A debug build may take it from its surroundings instead, for
@@ -235,7 +240,7 @@ pub fn player_open(app: AppHandle, search: tauri::State<'_, Search>, index: usiz
         return OpenAnswer { opened: false, said: "Nothing is playing.".into() };
     };
     if let (SourceApp::Spotify, Some(id)) = (&listening_on, &song.spotify_id) {
-        return play_on_spotify(&app, id, &song.title);
+        return play_on_spotify(&app, id, &song.title, &song.artist);
     }
     if let SourceApp::Browser(site_name) = &listening_on {
         if let Some(site) = Site::from_name(site_name) {
@@ -245,23 +250,53 @@ pub fn player_open(app: AppHandle, search: tauri::State<'_, Search>, index: usiz
     open_in(&app, &listening_on, &song.title, &song.artist, Some(&song.page))
 }
 
-/// Opens the Spotify song `id` itself, and makes sure it starts: Spotify may
-/// only show a song opened plainly, so if it has not started soon it is opened
-/// again at its start, which Spotify plays.
-fn play_on_spotify(app: &AppHandle, id: &str, title: &str) -> OpenAnswer {
-    for from_start in [false, true] {
-        let Some(link) = spotify_track(id, from_start) else {
-            return OpenAnswer { opened: false, said: "That song cannot be opened.".into() };
-        };
-        if let Err(error) = hand_over(&link) {
-            eprintln!("could not open the song: {error}");
-            return OpenAnswer { opened: false, said: "Spotify could not be opened.".into() };
-        }
-        if starts_playing(app, title, START_WITHIN) {
-            return OpenAnswer { opened: true, said: "Playing in Spotify.".into() };
-        }
+/// Plays the Spotify song `id` itself, called `title` by `artist` as Spotify
+/// writes them. Opening a song's link in Spotify only shows it, selected, on
+/// its album's page; so the play button on that song's row is then pressed,
+/// the way a screen reader presses it (nothing is clicked or brought to the
+/// front). If it still has not started, the user is asked to press play.
+fn play_on_spotify(app: &AppHandle, id: &str, title: &str, artist: &str) -> OpenAnswer {
+    let Some(link) = spotify_track(id) else {
+        return OpenAnswer { opened: false, said: "That song cannot be opened.".into() };
+    };
+    if let Err(error) = hand_over(&link) {
+        eprintln!("could not open the song: {error}");
+        return OpenAnswer { opened: false, said: "Spotify could not be opened.".into() };
     }
-    OpenAnswer { opened: true, said: "Opened in Spotify. Press play there.".into() }
+    // Picking the song that already plays: its button says Pause, not Play.
+    if starts_playing(app, title, Duration::ZERO) {
+        return OpenAnswer { opened: true, said: "Playing in Spotify.".into() };
+    }
+    match press_play(&play_button_name(title, artist)) {
+        Ok(true) => {}
+        Ok(false) => eprintln!("Spotify did not show the song's play button"),
+        Err(error) => eprintln!("could not press Spotify's play button: {error}"),
+    }
+    if starts_playing(app, title, START_WITHIN) {
+        OpenAnswer { opened: true, said: "Playing in Spotify.".into() }
+    } else {
+        OpenAnswer { opened: true, said: "Opened in Spotify. Press play there.".into() }
+    }
+}
+
+/// Presses Spotify's button called `name`. A test copy that writes its links
+/// down (`APP_OPEN_LOG`) writes this down too, and presses nothing.
+fn press_play(name: &str) -> Result<bool, String> {
+    #[cfg(debug_assertions)]
+    if let Some(log) = std::env::var_os("APP_OPEN_LOG") {
+        use std::io::Write;
+        let mut file = std::fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(log)
+            .map_err(|error| error.to_string())?;
+        writeln!(file, "press: {name}").map_err(|error| error.to_string())?;
+        return Ok(true);
+    }
+    #[cfg(windows)]
+    return app_core::open::press_button(SPOTIFY_PROGRAM, name, PRESS_WITHIN);
+    #[cfg(not(windows))]
+    Ok(false)
 }
 
 /// Whether, within `within`, the song called `title` is what plays.
@@ -331,8 +366,11 @@ pub fn player_resume(app: AppHandle, search: tauri::State<'_, Search>, index: us
         let spotify = search.spotify.get_or_init(|| search_server().map(|server| SpotifySearch::new(&server)));
         let found = spotify.as_ref().and_then(|spotify| spotify.songs(&format!("{} {}", song.artist, song.title)).ok());
         let same = found.into_iter().flatten().find(|found| is_the_song(&song.title, &found.title));
-        if let Some(id) = same.and_then(|found| found.spotify_id) {
-            return play_on_spotify(&app, &id, &song.title);
+        if let Some(found) = same {
+            if let Some(id) = &found.spotify_id {
+                // Spotify's own names, which its play button is named by.
+                return play_on_spotify(&app, id, &found.title, &found.artist);
+            }
         }
     }
     if let SourceApp::Browser(site_name) = &played_in {

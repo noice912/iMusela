@@ -1,0 +1,147 @@
+//! Presses one named button in another program's window, the way a screen
+//! reader does: through Windows' accessibility interface (UI Automation).
+//! Nothing is clicked or typed, the mouse does not move, and the window is not
+//! brought to the front.
+//!
+//! Used to start a song in Spotify: opening a song's link there only selects
+//! it, but each song's row has a play button named "Play <song> by <artists>".
+
+use std::path::Path;
+use std::time::{Duration, Instant};
+
+use std::mem::ManuallyDrop;
+
+use windows::core::{BOOL, BSTR};
+use windows::Win32::Foundation::{CloseHandle, HWND, LPARAM};
+use windows::Win32::System::Com::{
+    CoCreateInstance, CoInitializeEx, CoUninitialize, CLSCTX_INPROC_SERVER, COINIT_MULTITHREADED,
+};
+use windows::Win32::System::Threading::{
+    OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
+};
+use windows::Win32::UI::Accessibility::{
+    CUIAutomation, IUIAutomation, IUIAutomationInvokePattern, TreeScope_Descendants,
+    UIA_ButtonControlTypeId, UIA_ControlTypePropertyId, UIA_InvokePatternId, UIA_NamePropertyId,
+};
+use windows::Win32::System::Variant::{VariantClear, VARENUM, VARIANT, VARIANT_0, VARIANT_0_0, VARIANT_0_0_0, VT_BSTR, VT_I4};
+use windows::Win32::UI::WindowsAndMessaging::{EnumWindows, GetWindowThreadProcessId, IsWindowVisible};
+use windows::core::PWSTR;
+
+/// How often the windows are looked at again while the button is not there
+/// yet (a page that was just opened is still drawing its rows).
+const LOOK_EVERY: Duration = Duration::from_millis(250);
+/// The longest button name looked for.
+const MOST_NAME_CHARS: usize = 600;
+
+/// Presses the button called exactly `name` in a visible window of the program
+/// whose file is `program` (such as "Spotify.exe"), looking again until it is
+/// there or `within` has passed. `Ok(true)` once pressed, `Ok(false)` when no
+/// such button showed up in time.
+pub fn press_button(program: &str, name: &str, within: Duration) -> Result<bool, String> {
+    if name.is_empty() || name.chars().count() > MOST_NAME_CHARS {
+        return Ok(false);
+    }
+    let program = program.to_string();
+    let name = name.to_string();
+    // A thread of its own, so the accessibility interface is set up the same
+    // way whatever thread asks.
+    std::thread::spawn(move || {
+        unsafe {
+            let started = CoInitializeEx(None, COINIT_MULTITHREADED);
+            let pressed = press(&program, &name, within);
+            if started.is_ok() {
+                CoUninitialize();
+            }
+            pressed
+        }
+    })
+    .join()
+    .map_err(|_| "the button could not be looked for".to_string())?
+}
+
+unsafe fn press(program: &str, name: &str, within: Duration) -> Result<bool, String> {
+    let automation: IUIAutomation =
+        CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER).map_err(|error| error.to_string())?;
+    let is_button = automation
+        .CreatePropertyCondition(UIA_ControlTypePropertyId, &value(VT_I4, VARIANT_0_0_0 { lVal: UIA_ButtonControlTypeId.0 }))
+        .map_err(|error| error.to_string())?;
+    let mut text = value(VT_BSTR, VARIANT_0_0_0 { bstrVal: ManuallyDrop::new(BSTR::from(name)) });
+    let is_named = automation.CreatePropertyCondition(UIA_NamePropertyId, &text);
+    // The condition keeps its own copy of the name.
+    let _ = VariantClear(&mut text);
+    let is_named = is_named.map_err(|error| error.to_string())?;
+    let wanted = automation.CreateAndCondition(&is_button, &is_named).map_err(|error| error.to_string())?;
+    let until = Instant::now() + within;
+    loop {
+        for window in windows_of(program) {
+            let Ok(root) = automation.ElementFromHandle(window) else { continue };
+            let Ok(button) = root.FindFirst(TreeScope_Descendants, &wanted) else { continue };
+            let Ok(invoke) = button.GetCurrentPatternAs::<IUIAutomationInvokePattern>(UIA_InvokePatternId) else {
+                continue;
+            };
+            return invoke.Invoke().map(|()| true).map_err(|error| error.to_string());
+        }
+        if Instant::now() >= until {
+            return Ok(false);
+        }
+        std::thread::sleep(LOOK_EVERY);
+    }
+}
+
+/// A value of kind `kind` for the accessibility interface.
+fn value(kind: VARENUM, held: VARIANT_0_0_0) -> VARIANT {
+    VARIANT {
+        Anonymous: VARIANT_0 {
+            Anonymous: ManuallyDrop::new(VARIANT_0_0 {
+                vt: kind,
+                wReserved1: 0,
+                wReserved2: 0,
+                wReserved3: 0,
+                Anonymous: held,
+            }),
+        },
+    }
+}
+
+/// The visible top-level windows of the program whose file is `program`.
+fn windows_of(program: &str) -> Vec<HWND> {
+    struct Search<'a> {
+        program: &'a str,
+        found: Vec<HWND>,
+    }
+    unsafe extern "system" fn each(window: HWND, search: LPARAM) -> BOOL {
+        let search = unsafe { &mut *(search.0 as *mut Search) };
+        if unsafe { IsWindowVisible(window) }.as_bool() && is_of(window, search.program) {
+            search.found.push(window);
+        }
+        BOOL(1)
+    }
+    let mut search = Search { program, found: Vec::new() };
+    unsafe {
+        let _ = EnumWindows(Some(each), LPARAM(&mut search as *mut Search as isize));
+    }
+    search.found
+}
+
+/// Whether `window` belongs to the program whose file is `program`.
+fn is_of(window: HWND, program: &str) -> bool {
+    unsafe {
+        let mut id = 0u32;
+        GetWindowThreadProcessId(window, Some(&mut id));
+        if id == 0 {
+            return false;
+        }
+        let Ok(process) = OpenProcess(PROCESS_QUERY_LIMITED_INFORMATION, false, id) else { return false };
+        let mut path = [0u16; 1024];
+        let mut length = path.len() as u32;
+        let read = QueryFullProcessImageNameW(process, PROCESS_NAME_WIN32, PWSTR(path.as_mut_ptr()), &mut length);
+        let _ = CloseHandle(process);
+        if read.is_err() {
+            return false;
+        }
+        let path = String::from_utf16_lossy(&path[..length as usize]);
+        Path::new(&path)
+            .file_name()
+            .is_some_and(|file| file.to_string_lossy().eq_ignore_ascii_case(program))
+    }
+}

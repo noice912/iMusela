@@ -3,6 +3,14 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.23.2 (2026-12-04)
+
+- A song picked in search now starts playing in Spotify. Spotify only shows
+  a song opened by its link, selected on its album's page, so the app then
+  presses that song's own play button the way a screen reader does: nothing
+  is clicked, typed or brought to the front. If the button does not show up,
+  the app still asks you to press play there.
+
 ## 0.23.1 (2026-12-04)
 
 - Spotify search is switched on: the app's search server is running, so

@@ -11,12 +11,15 @@ pub mod windows;
 /// Hands a link, or a folder, to the system; a Mac build adds `macos.rs` with the same names.
 #[cfg(windows)]
 pub use windows::{open, show_folder};
+/// Presses a button in another program's window, through the system's
+/// accessibility interface: nothing is clicked, typed or brought to the front.
+#[cfg(windows)]
+mod press;
+#[cfg(windows)]
+pub use press::press_button;
 
 const SPOTIFY_SEARCH: &str = "spotify:search:";
 const SPOTIFY_TRACK: &str = "spotify:track:";
-/// A time to start at. Spotify may only show a song opened plainly, but plays
-/// one opened at a time in it.
-const FROM_START: &str = "#0:01";
 const APPLE_MUSIC: &str = "music://music.apple.com/";
 /// The longest link that is opened.
 const MOST_LINK_CHARS: usize = 600;
@@ -53,7 +56,7 @@ pub fn may_open(link: &str) -> bool {
         return false;
     }
     if let Some(rest) = link.strip_prefix(SPOTIFY_TRACK) {
-        return is_spotify_id(rest.strip_suffix(FROM_START).unwrap_or(rest));
+        return is_spotify_id(rest);
     }
     if let Some(words) = link.strip_prefix(SPOTIFY_SEARCH) {
         return !words.is_empty() && words.chars().all(|c| is_unreserved(c) || c == '%');
@@ -64,10 +67,16 @@ pub fn may_open(link: &str) -> bool {
     }
 }
 
-/// The link that opens the Spotify song `id` itself; `from_start` asks Spotify
-/// to start it at its beginning, for when opening it plainly did not play it.
-pub fn spotify_track(id: &str, from_start: bool) -> Option<String> {
-    is_spotify_id(id).then(|| format!("{SPOTIFY_TRACK}{id}{}", if from_start { FROM_START } else { "" }))
+/// The link that opens the Spotify song `id` itself. (Spotify shows the song
+/// selected on its album's page; it does not start it.)
+pub fn spotify_track(id: &str) -> Option<String> {
+    is_spotify_id(id).then(|| format!("{SPOTIFY_TRACK}{id}"))
+}
+
+/// The name Spotify gives the play button on a song's row: "Play <song> by
+/// <artists>", the artists as Spotify writes them, joined by ", ".
+pub fn play_button_name(title: &str, artist: &str) -> String {
+    format!("Play {} by {}", title.trim(), artist.trim())
 }
 
 /// Whether the song a player says is playing, `playing`, is the one picked,

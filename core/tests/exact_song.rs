@@ -64,13 +64,12 @@ fn only_spotifys_picture_server_is_trusted() {
 }
 
 #[test]
-fn a_spotify_song_is_opened_by_its_id_and_from_the_start_on_a_second_try() {
-    assert_eq!(spotify_track(ID, false).as_deref(), Some("spotify:track:4cOdK2wGLETKBW3PvgPWqT"));
-    assert_eq!(spotify_track(ID, true).as_deref(), Some("spotify:track:4cOdK2wGLETKBW3PvgPWqT#0:01"));
-    assert_eq!(spotify_track("short", false), None);
-    assert_eq!(spotify_track("4cOdK2wGLETKBW3PvgPWq:", false), None);
+fn a_spotify_song_is_opened_by_its_id() {
+    assert_eq!(spotify_track(ID).as_deref(), Some("spotify:track:4cOdK2wGLETKBW3PvgPWqT"));
+    assert_eq!(spotify_track("short"), None);
+    assert_eq!(spotify_track("4cOdK2wGLETKBW3PvgPWq:"), None);
     assert!(may_open("spotify:track:4cOdK2wGLETKBW3PvgPWqT"));
-    assert!(may_open("spotify:track:4cOdK2wGLETKBW3PvgPWqT#0:01"));
+    assert!(!may_open("spotify:track:4cOdK2wGLETKBW3PvgPWqT#0:01"));
     assert!(!may_open("spotify:track:4cOdK2wGLETKBW3PvgPWqT#evil"));
     assert!(!may_open("spotify:track:4cOdK2wGLETKBW3PvgPWqT:play"));
     assert!(!may_open("spotify:track:"));
@@ -124,4 +123,53 @@ fn a_songs_video_is_found_on_youtube() {
     let id = app_core::video::song_video(&app_core::net::Web::new(), "One More Time", "Daft Punk").unwrap();
     let id = id.expect("a video");
     assert!(app_core::companion::watch_message(&id).is_some(), "{id}");
+}
+
+#[test]
+fn spotifys_play_button_is_named_for_the_song_and_its_artists() {
+    use app_core::open::play_button_name;
+    assert_eq!(play_button_name("Ransom", "Lil Tecca"), "Play Ransom by Lil Tecca");
+    assert_eq!(
+        play_button_name(" Ransom (with Juice WRLD) - Remix ", "Lil Tecca, Juice WRLD"),
+        "Play Ransom (with Juice WRLD) - Remix by Lil Tecca, Juice WRLD"
+    );
+}
+
+/// Shows a stand-in window (minimised, so it takes no focus) with one button,
+/// and presses it the way the app presses Spotify's. Run by hand:
+/// `cargo test -p app-core --test exact_song -- --ignored`.
+#[cfg(windows)]
+#[test]
+#[ignore]
+fn a_button_is_pressed_in_another_programs_window_without_touching_anything() {
+    use std::time::Duration;
+    let pressed = std::env::temp_dir().join(format!("app-press-test-{}.txt", std::process::id()));
+    let _ = std::fs::remove_file(&pressed);
+    let script = format!(
+        "Add-Type -AssemblyName System.Windows.Forms; \
+         $f = New-Object Windows.Forms.Form; $f.Text = 'press test'; $f.ShowInTaskbar = $false; \
+         $f.WindowState = 'Minimized'; \
+         $b = New-Object Windows.Forms.Button; $b.Text = 'Play Stand-in Song by Test Artist'; $b.Width = 300; \
+         $b.Add_Click({{ Set-Content -LiteralPath '{}' 'pressed'; $f.Close() }}); \
+         $f.Controls.Add($b); $t = New-Object Windows.Forms.Timer; $t.Interval = 20000; \
+         $t.Add_Tick({{ $f.Close() }}); $t.Start(); [void]$f.ShowDialog()",
+        pressed.display()
+    );
+    let mut window = std::process::Command::new("powershell.exe")
+        .args(["-NoProfile", "-Command", &script])
+        .spawn()
+        .unwrap();
+    let found = app_core::open::press_button(
+        "powershell.exe",
+        &app_core::open::play_button_name("Stand-in Song", "Test Artist"),
+        Duration::from_secs(10),
+    );
+    let _ = window.wait();
+    assert_eq!(found, Ok(true));
+    assert!(pressed.exists(), "the button's own action ran");
+    let _ = std::fs::remove_file(&pressed);
+    assert_eq!(
+        app_core::open::press_button("powershell.exe", "Play Nothing by Nobody", Duration::from_millis(600)),
+        Ok(false)
+    );
 }
