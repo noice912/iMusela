@@ -12,9 +12,13 @@ One minor version per finished milestone. 1.0.0 waits for what the plan calls
   itself, while the clock, the song, the lyrics, the albums and Continue
   Playing follow the computer live. The buttons work from the TV too.
 - The address ends in a six-digit code, kept from then on, so the TV can
-  bookmark it. Only devices on the home network are answered; wrong codes
-  shut the door for a minute after a few tries. Windows asks once whether
-  the app may be reached on the network: allow it on private networks.
+  bookmark it. Opening it lets that browser in for a year with a long
+  random key of its own; the code itself is never kept by the browser.
+  Only devices on the home network are answered, only under this
+  computer's own names, so a website cannot reach the app through the
+  browser; wrong codes and wrong keys shut the door for a minute after a
+  few tries. Windows asks once whether the app may be reached on the
+  network: allow it on private networks.
 - Open the address with the computer's name (name.local): YouTube plays
   its videos only in a page opened by a name. The address by number works
   too, with the cover instead of the music video.

@@ -35,6 +35,9 @@ pub struct Settings {
     /// The code the TV's address ends in; made the first time, then kept so a
     /// bookmark on the TV keeps working.
     pub tv_link_code: Option<String>,
+    /// The sessions given to browsers let in with the code (see `link`), kept
+    /// so the TV stays let in after the app restarts.
+    pub tv_link_sessions: Vec<String>,
 }
 
 /// When the light runs in its calmer, cheaper mode.
@@ -68,6 +71,7 @@ impl Default for Settings {
             lyrics_deeper: true,
             tv_link: false,
             tv_link_code: None,
+            tv_link_sessions: Vec::new(),
         }
     }
 }

@@ -2,11 +2,19 @@ use std::net::IpAddr;
 use std::time::{Duration, Instant};
 
 use app_core::link::{
-    allowed_peer, code_from, event_text, is_code, route, Door, Request, Route, SHUT_FOR, WRONG_CODES_ALLOWED,
+    allowed_host, allowed_peer, code_from, event_text, is_code, remember, route, session_from, Door, Request, Route,
+    MOST_SESSIONS, SHUT_FOR, WRONG_CODES_ALLOWED,
 };
 
+const CODE: &str = "123456";
+const SESSION: &str = "0123456789abcdef0123456789abcdef";
+
+fn sessions() -> Vec<String> {
+    vec![SESSION.to_string()]
+}
+
 fn get(path: &str, cookie: Option<&str>) -> Request {
-    let cookie = cookie.map(|code| format!("Cookie: theme=dark; link={code}\r\n")).unwrap_or_default();
+    let cookie = cookie.map(|value| format!("Cookie: theme=dark; link={value}\r\n")).unwrap_or_default();
     Request::parse(&format!("GET {path} HTTP/1.1\r\nHost: 192.168.1.20:47920\r\n{cookie}")).unwrap()
 }
 
@@ -35,12 +43,41 @@ fn only_the_home_network_is_answered() {
 }
 
 #[test]
+fn only_this_computers_own_names_are_answered() {
+    let name = Some("DESKTOP-EXAMPLE");
+    for host in [
+        "desktop-example.local:47920",
+        "DESKTOP-EXAMPLE.local",
+        "localhost:47920",
+        "tv.localhost:47920",
+        "10.0.0.20:47920",
+        "192.168.1.5",
+        "[::1]:47920",
+        "[fe80::1]:47920",
+    ] {
+        assert!(allowed_host(host, name), "{host}");
+    }
+    for host in [
+        "evil.example.com:47920",
+        "desktop-example.local.evil.com",
+        "other-pc.local:47920",
+        "8.8.8.8:47920",
+        "localhost.evil.com",
+        "[2001:4860::8888]:47920",
+        "",
+    ] {
+        assert!(!allowed_host(host, name), "{host}");
+    }
+    assert!(!allowed_host("desktop-example.local", None));
+}
+
+#[test]
 fn a_request_is_read() {
-    let request = post("/api/call/player_state?x=1", "123456");
+    let request = post("/api/call/player_state?x=1", SESSION);
     assert_eq!(request.method, "POST");
     assert_eq!(request.path, "/api/call/player_state");
     assert_eq!(request.content_length(), 17);
-    assert_eq!(request.cookie("link"), Some("123456"));
+    assert_eq!(request.cookie("link"), Some(SESSION));
     assert_eq!(request.header("CONTENT-LENGTH"), Some("17"));
     assert!(Request::parse("GET nothing HTTP/1.1\r\n").is_none());
     assert!(Request::parse("hello").is_none());
@@ -48,38 +85,61 @@ fn a_request_is_read() {
 
 #[test]
 fn the_code_lets_a_browser_in_and_a_wrong_one_is_counted() {
-    assert_eq!(route(&get("/123456", None), "123456"), Route::Enter);
-    assert_eq!(route(&get("/123456/", None), "123456"), Route::Enter);
-    assert_eq!(route(&get("/654321", None), "123456"), Route::WrongCode);
+    assert_eq!(route(&get("/123456", None), CODE, &[]), Route::Enter);
+    assert_eq!(route(&get("/123456/", None), CODE, &[]), Route::Enter);
+    assert_eq!(route(&get("/654321", None), CODE, &[]), Route::WrongCode);
 }
 
 #[test]
-fn without_the_code_nothing_is_given() {
+fn without_a_session_nothing_is_given_and_a_wrong_one_is_counted() {
+    let wrong = "ffffffffffffffffffffffffffffffff";
     for path in ["/", "/stage/index.html", "/api/events", "/assets/stage.js"] {
-        assert_eq!(route(&get(path, None), "123456"), Route::Refused, "{path}");
-        assert_eq!(route(&get(path, Some("999999")), "123456"), Route::Refused, "{path}");
+        assert_eq!(route(&get(path, None), CODE, &sessions()), Route::Refused, "{path}");
+        assert_eq!(route(&get(path, Some(wrong)), CODE, &sessions()), Route::WrongSession, "{path}");
     }
-    assert_eq!(route(&post("/api/call/player_state", "999999"), "123456"), Route::Refused);
+    assert_eq!(route(&post("/api/call/player_state", "999999"), CODE, &sessions()), Route::WrongSession);
+}
+
+#[test]
+fn the_code_itself_is_not_a_session() {
+    assert_eq!(route(&get("/", Some(CODE)), CODE, &sessions()), Route::WrongSession);
+    assert_eq!(route(&get("/", Some(CODE)), CODE, &[]), Route::WrongSession);
 }
 
 #[test]
 fn let_in_the_page_its_files_and_its_questions_are_answered() {
-    let code = "123456";
-    assert_eq!(route(&get("/", Some(code)), code), Route::File("stage/index.html".into()));
-    assert_eq!(route(&get("/assets/stage-1a2b.js", Some(code)), code), Route::File("assets/stage-1a2b.js".into()));
-    assert_eq!(route(&get("/api/events", Some(code)), code), Route::Events);
-    assert_eq!(route(&post("/api/call/player_command", code), code), Route::Call("player_command".into()));
+    let s = sessions();
+    assert_eq!(route(&get("/", Some(SESSION)), CODE, &s), Route::File("stage/index.html".into()));
+    assert_eq!(route(&get("/assets/stage-1a2b.js", Some(SESSION)), CODE, &s), Route::File("assets/stage-1a2b.js".into()));
+    assert_eq!(route(&get("/api/events", Some(SESSION)), CODE, &s), Route::Events);
+    assert_eq!(route(&post("/api/call/player_command", SESSION), CODE, &s), Route::Call("player_command".into()));
 }
 
 #[test]
 fn nothing_outside_the_pages_and_nothing_only_the_computer_does() {
-    let code = "123456";
+    let s = sessions();
     for path in ["/../secret", "/assets/../../x", "/a//b", r"/assets\..\x"] {
-        assert_eq!(route(&get(path, Some(code)), code), Route::Refused, "{path}");
+        assert_eq!(route(&get(path, Some(SESSION)), CODE, &s), Route::Refused, "{path}");
     }
     for name in ["stage_close", "stage_cast", "player_typing", "welcome_startup", "player_shape", "nothing"] {
-        assert_eq!(route(&post(&format!("/api/call/{name}"), code), code), Route::Refused, "{name}");
+        assert_eq!(route(&post(&format!("/api/call/{name}"), SESSION), CODE, &s), Route::Refused, "{name}");
     }
+}
+
+#[test]
+fn sessions_are_long_and_only_the_latest_few_are_kept() {
+    let session = session_from([0xab; 16]);
+    assert_eq!(session.len(), 32);
+    assert!(session.bytes().all(|b| b.is_ascii_hexdigit()));
+    let mut kept = Vec::new();
+    for n in 0..MOST_SESSIONS as u8 + 3 {
+        remember(&mut kept, session_from([n; 16]));
+    }
+    assert_eq!(kept.len(), MOST_SESSIONS);
+    assert_eq!(kept.last(), Some(&session_from([MOST_SESSIONS as u8 + 2; 16])));
+    assert!(!kept.contains(&session_from([0; 16])));
+    remember(&mut kept, session_from([5; 16]));
+    assert_eq!(kept.iter().filter(|s| **s == session_from([5; 16])).count(), 1);
 }
 
 #[test]
@@ -89,7 +149,7 @@ fn an_event_is_one_message() {
 }
 
 #[test]
-fn guessing_codes_shuts_the_door_for_a_while() {
+fn guessing_shuts_the_door_for_a_while() {
     let start = Instant::now();
     let mut door = Door::default();
     for _ in 0..WRONG_CODES_ALLOWED - 1 {

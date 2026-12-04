@@ -7,15 +7,13 @@
 //! video from YouTube, as the big screen does.
 
 use std::{
-    collections::hash_map::RandomState,
-    hash::{BuildHasher, Hasher},
     io::{BufRead, BufReader, Read, Write},
     net::{IpAddr, TcpListener, TcpStream, UdpSocket},
     sync::{
-        atomic::{AtomicBool, Ordering},
+        atomic::{AtomicBool, AtomicUsize, Ordering},
         mpsc, Arc, Mutex, OnceLock,
     },
-    time::{Duration, Instant, SystemTime},
+    time::{Duration, Instant},
 };
 
 use app_core::link::{self, Door, Request, Route, COOKIE, EVENTS, PORT};
@@ -33,6 +31,12 @@ const POLICY: &str = "default-src 'self'; img-src 'self' data: https://*.mzstati
 const MOST_ASKED: usize = 64 * 1024;
 /// A quiet line to a listening page this often, so a page that has gone is noticed.
 const PING_EVERY: Duration = Duration::from_secs(15);
+/// The most a request's head may be, and how long it may take to arrive.
+const MOST_HEAD: u64 = 16 * 1024;
+const HEAD_WITHIN: Duration = Duration::from_secs(10);
+/// The most connections at once: a TV needs two or three.
+const MOST_CONNECTIONS: usize = 32;
+static CONNECTIONS: AtomicUsize = AtomicUsize::new(0);
 
 /// How the link stands, for the tray.
 #[derive(Clone, Debug, PartialEq)]
@@ -88,7 +92,11 @@ pub fn sync(app: &AppHandle) {
         (true, Some(code)) if link::is_code(&code) => Some(code),
         (true, _) => {
             // The first time: a code of its own, kept from then on.
-            let code = link::code_from(random());
+            let Some(number) = random::<8>().map(u64::from_le_bytes) else {
+                eprintln!("tv link: no random numbers to make a code with");
+                return;
+            };
+            let code = link::code_from(number);
             tray::change_settings(app, |settings| settings.tv_link_code = Some(code.clone()));
             // change_settings calls back here, with the code saved.
             return;
@@ -149,12 +157,16 @@ fn start(app: &AppHandle, code: String) -> Running {
     Running { code, stop, status }
 }
 
-/// The address by this computer's name, as Windows announces it on the
-/// home network (name.local).
-fn by_name(code: &str) -> Option<String> {
+/// This computer's name, as Windows announces it on the home network (name.local).
+fn own_name() -> Option<String> {
     let name = std::env::var("COMPUTERNAME").ok()?.to_ascii_lowercase();
     let fits = !name.is_empty() && name.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-');
-    fits.then(|| format!("http://{name}.local:{PORT}/{code}"))
+    fits.then_some(name)
+}
+
+/// The address by this computer's name.
+fn by_name(code: &str) -> Option<String> {
+    own_name().map(|name| format!("http://{name}.local:{PORT}/{code}"))
 }
 
 /// The address by this computer's number on the home network.
@@ -172,10 +184,11 @@ fn home_address() -> Option<IpAddr> {
     (link::allowed_peer(ip) && !ip.is_loopback()).then_some(ip)
 }
 
-fn random() -> u64 {
-    let mut hasher = RandomState::new().build_hasher();
-    hasher.write_u128(SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_or(0, |d| d.as_nanos()));
-    hasher.finish()
+/// Random bytes from the system's own secure source; `None` if it gives none.
+fn random<const N: usize>() -> Option<[u8; N]> {
+    let mut bytes = [0; N];
+    getrandom::fill(&mut bytes).ok()?;
+    Some(bytes)
 }
 
 /// Passes the app's events on to every listening page.
@@ -201,8 +214,12 @@ fn accept(app: &AppHandle, listener: TcpListener, code: &str, stop: &AtomicBool)
                 if !link::allowed_peer(peer.ip()) {
                     continue;
                 }
+                if CONNECTIONS.fetch_add(1, Ordering::Relaxed) >= MOST_CONNECTIONS {
+                    CONNECTIONS.fetch_sub(1, Ordering::Relaxed);
+                    continue;
+                }
                 let (app, code) = (app.clone(), code.to_string());
-                let _ = std::thread::Builder::new()
+                let spawned = std::thread::Builder::new()
                     .name("tv-link-page".into())
                     .spawn(move || {
                         if let Err(error) = answer(&app, stream, &code) {
@@ -210,7 +227,11 @@ fn accept(app: &AppHandle, listener: TcpListener, code: &str, stop: &AtomicBool)
                             eprintln!("tv link: {error}");
                             let _ = error;
                         }
+                        CONNECTIONS.fetch_sub(1, Ordering::Relaxed);
                     });
+                if spawned.is_err() {
+                    CONNECTIONS.fetch_sub(1, Ordering::Relaxed);
+                }
             }
             Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
                 std::thread::sleep(Duration::from_millis(120));
@@ -229,6 +250,7 @@ fn answer(app: &AppHandle, stream: TcpStream, code: &str) -> std::io::Result<()>
     stream.set_read_timeout(Some(Duration::from_secs(20)))?;
     let mut reader = BufReader::new(stream.try_clone()?);
     let mut out = stream;
+    let name = own_name();
     loop {
         let Some(head) = read_head(&mut reader)? else {
             return Ok(());
@@ -236,6 +258,15 @@ fn answer(app: &AppHandle, stream: TcpStream, code: &str) -> std::io::Result<()>
         let Some(request) = Request::parse(&head) else {
             return send(&mut out, 400, "text/plain", &[], b"Bad request");
         };
+        // Only requests made to this computer by its own names, from its own
+        // pages: not a website that has pointed a name of its own here.
+        let host_ok = request.header("host").is_some_and(|host| link::allowed_host(host, name.as_deref()));
+        let origin_ok = request.header("origin").is_none_or(|origin| {
+            origin.split_once("://").is_some_and(|(_, host)| link::allowed_host(host, name.as_deref()))
+        });
+        if !host_ok || !origin_ok {
+            return refused(&mut out);
+        }
         let mut body = vec![0; request.content_length().min(MOST_ASKED + 1)];
         if body.len() > MOST_ASKED {
             return send(&mut out, 413, "text/plain", &[], b"Too much");
@@ -245,18 +276,24 @@ fn answer(app: &AppHandle, stream: TcpStream, code: &str) -> std::io::Result<()>
             return Ok(());
         }
 
-        let mut route = link::route(&request, code);
+        let sessions = app.state::<SettingsState>().0.lock().map(|s| s.tv_link_sessions.clone()).unwrap_or_default();
+        let mut route = link::route(&request, code, &sessions);
         let door_open = with_door(|door| door.open(Instant::now()));
-        if matches!(route, Route::Enter | Route::WrongCode) && !door_open {
+        if matches!(route, Route::Enter | Route::WrongCode | Route::WrongSession) && !door_open {
             route = Route::Refused;
         }
         match route {
             Route::Enter => {
                 with_door(Door::right_code);
-                let cookie = format!("{COOKIE}={code}; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000");
+                let Some(session) = random::<16>().map(link::session_from) else {
+                    return refused(&mut out);
+                };
+                let kept = session.clone();
+                tray::change_settings(app, |settings| link::remember(&mut settings.tv_link_sessions, kept));
+                let cookie = format!("{COOKIE}={session}; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000");
                 send(&mut out, 303, "text/plain", &[("Location", "/"), ("Set-Cookie", &cookie)], b"")?;
             }
-            Route::WrongCode => {
+            Route::WrongCode | Route::WrongSession => {
                 with_door(|door| door.wrong_code(Instant::now()));
                 refused(&mut out)?;
             }
@@ -286,12 +323,23 @@ fn with_door<T>(use_door: impl FnOnce(&mut Door) -> T) -> T {
     use_door(door.get_or_insert_with(Door::default))
 }
 
-/// Everything up to the empty line; `None` when the other side has gone.
+/// Everything up to the empty line; `None` when the other side has gone, or
+/// sends too much, or takes too long.
 fn read_head(reader: &mut impl BufRead) -> std::io::Result<Option<String>> {
+    let started = Instant::now();
     let mut head = String::new();
     loop {
+        let left = MOST_HEAD.saturating_sub(head.len() as u64);
+        if left == 0 || started.elapsed() > HEAD_WITHIN {
+            return Ok(None);
+        }
         let mut line = String::new();
-        if reader.read_line(&mut line)? == 0 {
+        // Never more than is left, however long a line is.
+        if reader.by_ref().take(left).read_line(&mut line)? == 0 {
+            return Ok(None);
+        }
+        if !line.ends_with('\n') {
+            // Cut off at the limit.
             return Ok(None);
         }
         if line == "\r\n" || line == "\n" {
@@ -301,9 +349,6 @@ fn read_head(reader: &mut impl BufRead) -> std::io::Result<Option<String>> {
             return Ok(Some(head));
         }
         head.push_str(&line);
-        if head.len() > 16 * 1024 {
-            return Ok(None);
-        }
     }
 }
 

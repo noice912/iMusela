@@ -31,6 +31,7 @@ fn save_then_load_round_trips() {
         lyrics_deeper: false,
         tv_link: true,
         tv_link_code: Some("004211".into()),
+        tv_link_sessions: vec!["00112233445566778899aabbccddeeff".into()],
     };
     save(&path, &s).unwrap();
     assert_eq!(load(&path), s);

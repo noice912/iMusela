@@ -3,9 +3,14 @@
 //! The TV then draws the page at its own resolution and plays the music video
 //! itself, instead of being sent a picture of the screen over the air.
 //!
-//! These are the parts that need no network: the code, who may ask, reading
-//! a request and deciding what it is for. The server is in the app
-//! (src-tauri/src/link.rs).
+//! The six-digit code only pairs a TV: opening the address with it gives the
+//! browser a session, 128 random bits kept in a cookie, and that is what
+//! every later request is checked against. Wrong codes and wrong sessions
+//! both count towards shutting the door for a minute.
+//!
+//! These are the parts that need no network: the code and sessions, who may
+//! ask, reading a request and deciding what it is for. The server is in the
+//! app (src-tauri/src/link.rs).
 
 use std::net::IpAddr;
 use std::time::{Duration, Instant};
@@ -13,8 +18,11 @@ use std::time::{Duration, Instant};
 /// The port the TV opens; fixed, so a bookmark on the TV keeps working.
 pub const PORT: u16 = 47920;
 
-/// The cookie that says the browser was given the code.
+/// The cookie that holds the browser's session.
 pub const COOKIE: &str = "link";
+/// The most sessions kept: one per TV or browser let in, the oldest
+/// forgotten first.
+pub const MOST_SESSIONS: usize = 8;
 
 /// What the app tells the big screen's page; passed on to the TV as they happen.
 pub const EVENTS: &[&str] = &[
@@ -57,6 +65,45 @@ pub fn code_from(number: u64) -> String {
 /// Whether `text` is a code: six digits.
 pub fn is_code(text: &str) -> bool {
     text.len() == 6 && text.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+/// A session, from 16 random bytes: 32 hex digits.
+pub fn session_from(bytes: [u8; 16]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+/// Keeps a new session, forgetting the oldest beyond `MOST_SESSIONS`.
+pub fn remember(sessions: &mut Vec<String>, session: String) {
+    sessions.retain(|kept| *kept != session);
+    sessions.push(session);
+    let extra = sessions.len().saturating_sub(MOST_SESSIONS);
+    sessions.drain(..extra);
+}
+
+/// Compares in the same time however much of the start matches, so a
+/// session cannot be found out a letter at a time.
+fn same(a: &str, b: &str) -> bool {
+    a.len() == b.len() && a.bytes().zip(b.bytes()).fold(0u8, |diff, (x, y)| diff | (x ^ y)) == 0
+}
+
+/// Whether a request names a host this computer answers to: its own name on
+/// the home network (`name.local`), `localhost`, or an address on the home
+/// network. Anything else (a website's own name pointed at this computer, to
+/// reach it through a browser) is refused. `host` may carry a port.
+pub fn allowed_host(host: &str, own_name: Option<&str>) -> bool {
+    let bare = if let Some(inside) = host.strip_prefix('[') {
+        // [v6]:port
+        inside.split(']').next().unwrap_or("")
+    } else {
+        host.rsplit_once(':').map_or(host, |(name, port)| if port.bytes().all(|b| b.is_ascii_digit()) { name } else { host })
+    };
+    let bare = bare.to_ascii_lowercase();
+    if let Ok(ip) = bare.parse::<IpAddr>() {
+        return allowed_peer(ip);
+    }
+    bare == "localhost"
+        || bare.ends_with(".localhost")
+        || own_name.is_some_and(|name| bare == format!("{}.local", name.to_ascii_lowercase()))
 }
 
 /// Whether `address` is on the home network (or this computer): only those
@@ -137,19 +184,23 @@ pub enum Route {
     File(String),
     /// A wrong code: counted, so codes cannot be guessed one after another.
     WrongCode,
+    /// A session that is not one given out: counted like a wrong code.
+    WrongSession,
     /// Not let in, or not something the page asks for.
     Refused,
 }
 
-/// Decides what `request` is for, given the code.
-pub fn route(request: &Request, code: &str) -> Route {
+/// Decides what `request` is for, given the code and the sessions given out.
+pub fn route(request: &Request, code: &str, sessions: &[String]) -> Route {
     let path = request.path.trim_end_matches('/');
     let segment = path.trim_start_matches('/');
     if request.method == "GET" && is_code(segment) {
-        return if segment == code { Route::Enter } else { Route::WrongCode };
+        return if same(segment, code) { Route::Enter } else { Route::WrongCode };
     }
-    if request.cookie(COOKIE) != Some(code) {
-        return Route::Refused;
+    match request.cookie(COOKIE) {
+        None => return Route::Refused,
+        Some(given) if !sessions.iter().any(|session| same(session, given)) => return Route::WrongSession,
+        Some(_) => {}
     }
     match (request.method.as_str(), path) {
         ("GET", "/api/events") => Route::Events,

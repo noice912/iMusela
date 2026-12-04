@@ -67,6 +67,7 @@ name = "app-name"
 version = "0.22.0"
 dependencies = [
  "app-core",
+ "getrandom 0.3.4",
  "serde",
  "serde_json",
  "tauri",
