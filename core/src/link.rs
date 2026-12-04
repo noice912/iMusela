@@ -230,6 +230,49 @@ pub fn event_text(name: &str, json: &str) -> String {
     format!("event: {name}\ndata: {data}\n\n")
 }
 
+/// The most connections at once: a TV needs a few, a browser up to six.
+pub const MOST_CONNECTIONS: usize = 32;
+/// The most from any one device, so one device cannot take every place
+/// (before it has even been let in) and keep the TV out.
+pub const MOST_FROM_ONE: usize = 12;
+
+/// The connections open now, by device.
+#[derive(Debug, Default)]
+pub struct Places {
+    taken: Vec<(IpAddr, usize)>,
+}
+
+impl Places {
+    pub const fn new() -> Places {
+        Places { taken: Vec::new() }
+    }
+
+    /// Takes a place for a connection from `device`; false when there is none.
+    pub fn take(&mut self, device: IpAddr) -> bool {
+        let total: usize = self.taken.iter().map(|(_, count)| count).sum();
+        let index = self.taken.iter().position(|(ip, _)| *ip == device);
+        let mine = index.map_or(0, |i| self.taken[i].1);
+        if total >= MOST_CONNECTIONS || mine >= MOST_FROM_ONE {
+            return false;
+        }
+        match index {
+            Some(i) => self.taken[i].1 += 1,
+            None => self.taken.push((device, 1)),
+        }
+        true
+    }
+
+    /// Gives back a place taken for `device`.
+    pub fn give(&mut self, device: IpAddr) {
+        if let Some(i) = self.taken.iter().position(|(ip, _)| *ip == device) {
+            self.taken[i].1 -= 1;
+            if self.taken[i].1 == 0 {
+                self.taken.swap_remove(i);
+            }
+        }
+    }
+}
+
 /// Wrong codes allowed in a row before the door is shut for a while.
 pub const WRONG_CODES_ALLOWED: usize = 8;
 /// How long the door stays shut.

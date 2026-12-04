@@ -2,8 +2,8 @@ use std::net::IpAddr;
 use std::time::{Duration, Instant};
 
 use app_core::link::{
-    allowed_host, allowed_peer, code_from, event_text, is_code, remember, route, session_from, Door, Request, Route,
-    MOST_SESSIONS, SHUT_FOR, WRONG_CODES_ALLOWED,
+    allowed_host, allowed_peer, code_from, event_text, is_code, remember, route, session_from, Door, Places, Request,
+    Route, MOST_CONNECTIONS, MOST_FROM_ONE, MOST_SESSIONS, SHUT_FOR, WRONG_CODES_ALLOWED,
 };
 
 const CODE: &str = "123456";
@@ -160,6 +160,36 @@ fn guessing_shuts_the_door_for_a_while() {
     assert!(!door.open(start));
     assert!(!door.open(start + SHUT_FOR - Duration::from_secs(1)));
     assert!(door.open(start + SHUT_FOR));
+}
+
+#[test]
+fn one_device_cannot_take_every_place() {
+    let mut places = Places::default();
+    let greedy: IpAddr = "10.0.0.66".parse().unwrap();
+    let tv: IpAddr = "10.0.0.248".parse().unwrap();
+    let taken = (0..MOST_CONNECTIONS).filter(|_| places.take(greedy)).count();
+    assert_eq!(taken, MOST_FROM_ONE);
+    assert!(places.take(tv), "the TV still gets in");
+    places.give(greedy);
+    assert!(places.take(greedy), "a place given back can be taken again");
+}
+
+#[test]
+fn there_are_only_so_many_places() {
+    let mut places = Places::default();
+    let mut taken = 0;
+    for last in 1..=MOST_CONNECTIONS as u8 {
+        for _ in 0..2 {
+            taken += places.take(IpAddr::from([10, 0, 0, last])) as usize;
+        }
+    }
+    assert_eq!(taken, MOST_CONNECTIONS);
+    assert!(!places.take("10.0.0.200".parse().unwrap()));
+    places.give(IpAddr::from([10, 0, 0, 1]));
+    assert!(places.take("10.0.0.200".parse().unwrap()));
+    // Giving back what was never taken changes nothing.
+    places.give("10.0.0.201".parse().unwrap());
+    assert!(!places.take("10.0.0.202".parse().unwrap()));
 }
 
 #[test]

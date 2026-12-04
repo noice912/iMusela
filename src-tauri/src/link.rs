@@ -10,13 +10,13 @@ use std::{
     io::{BufRead, BufReader, Read, Write},
     net::{IpAddr, TcpListener, TcpStream, UdpSocket},
     sync::{
-        atomic::{AtomicBool, AtomicUsize, Ordering},
+        atomic::{AtomicBool, Ordering},
         mpsc, Arc, Mutex, OnceLock,
     },
     time::{Duration, Instant},
 };
 
-use app_core::link::{self, Door, Request, Route, COOKIE, EVENTS, PORT};
+use app_core::link::{self, Door, Places, Request, Route, COOKIE, EVENTS, PORT};
 use serde::Serialize;
 use serde_json::Value;
 use tauri::{AppHandle, Listener, Manager};
@@ -31,12 +31,31 @@ const POLICY: &str = "default-src 'self'; img-src 'self' data: https://*.mzstati
 const MOST_ASKED: usize = 64 * 1024;
 /// A quiet line to a listening page this often, so a page that has gone is noticed.
 const PING_EVERY: Duration = Duration::from_secs(15);
-/// The most a request's head may be, and how long it may take to arrive.
+/// The most a request's head may be.
 const MOST_HEAD: u64 = 16 * 1024;
-const HEAD_WITHIN: Duration = Duration::from_secs(10);
-/// The most connections at once: a TV needs two or three.
-const MOST_CONNECTIONS: usize = 32;
-static CONNECTIONS: AtomicUsize = AtomicUsize::new(0);
+/// How long a whole request (head and question) may take to arrive, however
+/// slowly it is sent; and how long a connection may sit waiting for the next.
+const REQUEST_WITHIN: Duration = Duration::from_secs(10);
+/// The connections open now, by device (see `app_core::link::Places`).
+static PLACES: Mutex<Places> = Mutex::new(Places::new());
+
+/// A connection read against a deadline: each read waits only as long as is
+/// left, so a request sent a byte at a time cannot hold its place for long.
+struct Timed {
+    stream: TcpStream,
+    until: Instant,
+}
+
+impl Read for Timed {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        let left = self.until.saturating_duration_since(Instant::now());
+        if left.is_zero() {
+            return Err(std::io::ErrorKind::TimedOut.into());
+        }
+        self.stream.set_read_timeout(Some(left))?;
+        self.stream.read(buf)
+    }
+}
 
 /// How the link stands, for the tray.
 #[derive(Clone, Debug, PartialEq)]
@@ -211,11 +230,8 @@ fn accept(app: &AppHandle, listener: TcpListener, code: &str, stop: &AtomicBool)
     while !stop.load(Ordering::Relaxed) {
         match listener.accept() {
             Ok((stream, peer)) => {
-                if !link::allowed_peer(peer.ip()) {
-                    continue;
-                }
-                if CONNECTIONS.fetch_add(1, Ordering::Relaxed) >= MOST_CONNECTIONS {
-                    CONNECTIONS.fetch_sub(1, Ordering::Relaxed);
+                let device = peer.ip();
+                if !link::allowed_peer(device) || !with_places(|places| places.take(device)) {
                     continue;
                 }
                 let (app, code) = (app.clone(), code.to_string());
@@ -227,10 +243,10 @@ fn accept(app: &AppHandle, listener: TcpListener, code: &str, stop: &AtomicBool)
                             eprintln!("tv link: {error}");
                             let _ = error;
                         }
-                        CONNECTIONS.fetch_sub(1, Ordering::Relaxed);
+                        with_places(|places| places.give(device));
                     });
                 if spawned.is_err() {
-                    CONNECTIONS.fetch_sub(1, Ordering::Relaxed);
+                    with_places(|places| places.give(device));
                 }
             }
             Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
@@ -247,11 +263,12 @@ fn accept(app: &AppHandle, listener: TcpListener, code: &str, stop: &AtomicBool)
 /// Answers the requests on one connection, one after another.
 fn answer(app: &AppHandle, stream: TcpStream, code: &str) -> std::io::Result<()> {
     stream.set_nonblocking(false)?;
-    stream.set_read_timeout(Some(Duration::from_secs(20)))?;
-    let mut reader = BufReader::new(stream.try_clone()?);
+    let mut reader = BufReader::new(Timed { stream: stream.try_clone()?, until: Instant::now() });
     let mut out = stream;
     let name = own_name();
     loop {
+        // The head and the question both within the time, from now.
+        reader.get_mut().until = Instant::now() + REQUEST_WITHIN;
         let Some(head) = read_head(&mut reader)? else {
             return Ok(());
         };
@@ -318,25 +335,33 @@ fn still_running(code: &str) -> Option<()> {
     (running.as_ref()?.code == code).then_some(())
 }
 
+fn with_places<T>(use_places: impl FnOnce(&mut Places) -> T) -> T {
+    use_places(&mut PLACES.lock().unwrap_or_else(|e| e.into_inner()))
+}
+
 fn with_door<T>(use_door: impl FnOnce(&mut Door) -> T) -> T {
     let mut door = DOOR.lock().unwrap_or_else(|e| e.into_inner());
     use_door(door.get_or_insert_with(Door::default))
 }
 
 /// Everything up to the empty line; `None` when the other side has gone, or
-/// sends too much, or takes too long.
+/// sends too much, or takes too long (the reader's own deadline, `Timed`).
 fn read_head(reader: &mut impl BufRead) -> std::io::Result<Option<String>> {
-    let started = Instant::now();
     let mut head = String::new();
     loop {
         let left = MOST_HEAD.saturating_sub(head.len() as u64);
-        if left == 0 || started.elapsed() > HEAD_WITHIN {
+        if left == 0 {
             return Ok(None);
         }
         let mut line = String::new();
         // Never more than is left, however long a line is.
-        if reader.by_ref().take(left).read_line(&mut line)? == 0 {
-            return Ok(None);
+        match reader.by_ref().take(left).read_line(&mut line) {
+            Ok(0) => return Ok(None),
+            Ok(_) => {}
+            Err(error) if matches!(error.kind(), std::io::ErrorKind::TimedOut | std::io::ErrorKind::WouldBlock) => {
+                return Ok(None);
+            }
+            Err(error) => return Err(error),
         }
         if !line.ends_with('\n') {
             // Cut off at the limit.
