@@ -17,6 +17,12 @@ const MOST_SHEET_BYTES: u64 = 1024 * 1024;
 /// Enough sheets of the largest frames for about half an hour of video.
 const MOST_SHEETS: u32 = 100;
 const MARK: &str = "\"playerStoryboardSpecRenderer\":{\"spec\":\"";
+/// The only place sheets are fetched from, whatever the page says.
+const SERVER: &str = "https://i.ytimg.com/";
+/// The largest frame and sheet a spec may describe; anything larger is not
+/// trusted.
+const MOST_SIDE: u32 = 1024;
+const MOST_ACROSS: u32 = 32;
 
 /// The video's colours: one frame's (or `None`, for a frame without a vivid
 /// colour) every `every_ms`; with `every_ms` 0, spread evenly over the video.
@@ -72,8 +78,23 @@ impl Storyboard {
             rows: number(4)?,
             every_ms: number(5)?,
         };
+        // The page is someone else's: fetch only from YouTube's own picture
+        // server, with names of plain characters, and sizes within reason
+        // (which also keeps every product below well inside a u32).
+        let plain = |text: &str| !text.is_empty() && text.bytes().all(|b| b.is_ascii_alphanumeric() || b"$_-".contains(&b));
         let sizes = [board.width, board.height, board.count, board.cols, board.rows];
-        (sizes.iter().all(|&size| size > 0) && board.base.contains("$N")).then_some(board)
+        let sane = sizes.iter().all(|&size| size > 0)
+            && board.width <= MOST_SIDE
+            && board.height <= MOST_SIDE
+            && board.cols <= MOST_ACROSS
+            && board.rows <= MOST_ACROSS
+            && board.count <= board.cols * board.rows * MOST_SHEETS;
+        (sane
+            && board.base.starts_with(SERVER)
+            && board.base.contains("$N")
+            && plain(&board.name)
+            && plain(&board.sigh))
+            .then_some(board)
     }
 
     fn per_sheet(&self) -> u32 {

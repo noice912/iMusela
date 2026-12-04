@@ -44,9 +44,9 @@ fn with_only_the_first_level_its_frames_spread_over_the_video() {
 
 #[test]
 fn a_broken_spec_gives_none() {
-    assert!(Storyboard::parse("https://x/$L/$N.jpg").is_none());
-    assert!(Storyboard::parse("https://x/$L/$N.jpg|80#45#zero#10#10#2000#M$M#rs$B").is_none());
-    assert!(Storyboard::parse("https://x/$L/$N.jpg|0#45#10#10#10#2000#M$M#rs$B").is_none());
+    assert!(Storyboard::parse("https://i.ytimg.com/sb/x/$L/$N.jpg").is_none());
+    assert!(Storyboard::parse("https://i.ytimg.com/sb/x/$L/$N.jpg|80#45#zero#10#10#2000#M$M#rs$B").is_none());
+    assert!(Storyboard::parse("https://i.ytimg.com/sb/x/$L/$N.jpg|0#45#10#10#10#2000#M$M#rs$B").is_none());
 }
 
 #[test]
@@ -62,7 +62,7 @@ fn each_frame_on_a_sheet_gives_its_colours_in_order() {
             }
         }
     }
-    let board = Storyboard::parse("https://x/L$L/$N.jpg?a|20#10#5#3#2#1000#M$M#rs$S").unwrap();
+    let board = Storyboard::parse("https://i.ytimg.com/sb/x/L$L/$N.jpg?a|20#10#5#3#2#1000#M$M#rs$S").unwrap();
     let colours = board.frames(&DynamicImage::ImageRgb8(sheet), 0);
     assert_eq!(colours.len(), 5);
     let hues: Vec<Option<f32>> = colours.iter().map(|c| c.map(|p| hue(p.primary))).collect();
@@ -75,7 +75,31 @@ fn each_frame_on_a_sheet_gives_its_colours_in_order() {
 
 #[test]
 fn the_second_sheet_holds_only_what_is_left() {
-    let board = Storyboard::parse("https://x/L$L/$N.jpg?a|20#10#8#3#2#1000#M$M#rs$S").unwrap();
+    let board = Storyboard::parse("https://i.ytimg.com/sb/x/L$L/$N.jpg?a|20#10#8#3#2#1000#M$M#rs$S").unwrap();
     let sheet = DynamicImage::ImageRgb8(ImageBuffer::from_pixel(60, 20, ImgRgb([220, 30, 30])));
     assert_eq!(board.frames(&sheet, 1).len(), 2);
+}
+
+#[test]
+fn only_youtube_s_own_picture_server_is_asked() {
+    for base in [
+        "http://i.ytimg.com/sb/x/L$L/$N.jpg?a",
+        "https://evil.example/sb/x/L$L/$N.jpg?a",
+        "https://i.ytimg.com.evil.example/sb/x/L$L/$N.jpg?a",
+        "https://i.ytimg.com@evil.example/sb/x/L$L/$N.jpg?a",
+    ] {
+        assert!(Storyboard::parse(&format!("{base}|20#10#5#3#2#1000#M$M#rs$S")).is_none(), "{base}");
+    }
+    // Names and signatures only of the plain characters YouTube uses.
+    assert!(Storyboard::parse("https://i.ytimg.com/sb/x/L$L/$N.jpg?a|20#10#5#3#2#1000#M$M/../x#rs$S").is_none());
+    assert!(Storyboard::parse("https://i.ytimg.com/sb/x/L$L/$N.jpg?a|20#10#5#3#2#1000#M$M#rs$S&x=1").is_none());
+}
+
+#[test]
+fn absurd_sizes_are_refused_rather_than_trusted() {
+    let with = |fields: &str| Storyboard::parse(&format!("https://i.ytimg.com/sb/x/L$L/$N.jpg?a|{fields}#M$M#rs$S"));
+    assert!(with("20#10#5#3#2#1000").is_some());
+    assert!(with("5000#10#5#3#2#1000").is_none());
+    assert!(with("20#10#5#4294967295#4294967295#1000").is_none());
+    assert!(with("20#10#4294967295#3#2#1000").is_none());
 }
