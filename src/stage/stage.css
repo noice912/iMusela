@@ -1106,8 +1106,8 @@ body.still .card.middle .art {
 }
 
 /* ---- The light around the screen ----------------------------------------------
-   The same glow as the light windows, drawn here instead so it is only around
-   the app, in the clock's colours: --copper-2 at the very edge, --copper further
+   The app's only light, drawn here so it is only around the app, in the
+   clock's colours: --copper-2 at the very edge, --copper further
    in. Fades out over 900 ms on pause and in over 600 ms on play (edge.ts). Each
    edge is a strip as deep as the glow gets on a beat (--reach); only its opacity
    and scale change from frame to frame. */

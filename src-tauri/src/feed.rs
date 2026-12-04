@@ -1,4 +1,4 @@
-//! What the lights are fed: the colours of the song, whether it is playing,
+//! What the light (drawn by the big screen) is fed: the colours of the song, whether it is playing,
 //! and the beat. The event names and shapes must match `src/lib/events.ts`.
 
 use std::sync::atomic::{AtomicBool, Ordering};
@@ -7,16 +7,15 @@ use std::time::{Duration, Instant};
 
 use app_core::{
     audio::{AudioTap, BeatDetector, BeatFrame},
-    displays::any_light_wanted,
     media::Session,
     icon::IconBeat,
     palette::{Palette, PaletteFollower},
-    power::{is_calm, showing, IconMode},
+    power::{is_calm, IconMode},
 };
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
 
-use crate::{icon, now_ms, overlays, power_facts, MediaState, SettingsState};
+use crate::{icon, now_ms, power_facts, MediaState, SettingsState};
 
 const PALETTE_EVENT: &str = "light:palette";
 const PLAYING_EVENT: &str = "light:playing";
@@ -96,13 +95,10 @@ pub fn sync(app: &AppHandle) {
         .unwrap_or_default();
     let playing = followed.as_ref().is_some_and(|session| session.playing);
 
-    // Asking about the displays waits for the main thread, and the main thread
-    // may at that moment be waiting for the lock taken below (a light that has
-    // just opened asks for its state there). So everything that needs the main
-    // thread is asked first, with no lock held.
+    // Anything that waits for the main thread is asked first, with no lock
+    // held: the main thread may be waiting for the lock taken below.
     let settings = app.state::<SettingsState>().0.lock().map(|s| s.clone()).unwrap_or_default();
     let facts = power_facts(app);
-    let displays = showing(&overlays::connected_displays(app), &facts, &settings);
     let beating_icon = icon::mode_now(app) == IconMode::Beating;
 
     let feed = app.state::<Feed>();
@@ -124,7 +120,9 @@ pub fn sync(app: &AppHandle) {
     // The listening carries on through a short pause and stops when the app
     // goes idle. With every light switched off, or stepped aside for something
     // full screen, only a beating icon is left to listen for.
-    let lights = any_light_wanted(&displays, &settings, true);
+    // The light is drawn only by the big screen (on a monitor or a TV), so
+    // without one there is nothing to listen for it.
+    let lights = crate::link::big_screen_anywhere() && settings.light_on;
     let wanted = listen_to.as_ref().filter(|_| lights || beating_icon);
     if now.listening_to.as_deref() != wanted.map(|session| session.id.as_str()) {
         feed.tap.stop();

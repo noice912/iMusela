@@ -17,7 +17,6 @@ const QUIT_ID: &str = "quit";
 const AUTOMATIC_ID: &str = "auto";
 const SOURCE_PREFIX: &str = "src:";
 const LIGHT_ID: &str = "light";
-const DISPLAY_PREFIX: &str = "disp:";
 const CALM_AUTO_ID: &str = "calm:auto";
 const CALM_ALWAYS_ID: &str = "calm:always";
 const CALM_NEVER_ID: &str = "calm:never";
@@ -53,8 +52,6 @@ pub fn install(app: &App) -> tauri::Result<()> {
                 choose_source(app, Some(source.to_string()));
             } else if id == LIGHT_ID {
                 change_settings(app, |s| s.light_on = !s.light_on);
-            } else if let Some(display) = id.strip_prefix(DISPLAY_PREFIX) {
-                change_settings(app, |s| toggle(&mut s.displays_off, display));
             } else if id == CALM_AUTO_ID {
                 change_settings(app, |s| s.calm = CalmMode::Auto);
             } else if id == CALM_ALWAYS_ID {
@@ -152,15 +149,6 @@ pub(crate) fn change_settings(app: &AppHandle, change: impl FnOnce(&mut Settings
     }
 }
 
-fn toggle(list: &mut Vec<String>, item: &str) {
-    match list.iter().position(|existing| existing == item) {
-        Some(index) => {
-            list.remove(index);
-        }
-        None => list.push(item.to_string()),
-    }
-}
-
 fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let (following, listen_to) = {
         let media = app.state::<MediaState>();
@@ -175,7 +163,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         .map(|s| s.clone())
         .unwrap_or_default();
     let displays = overlays::connected_displays(app);
-    let light = light_menu(app, &settings, &displays)?;
+    let light = light_menu(app, &settings)?;
     let lyrics = lyrics_menu(app, &settings, &displays)?;
     let lyrics: &dyn IsMenuItem<Wry> = match &lyrics {
         LyricsMenu::Switch(item) => item,
@@ -345,24 +333,10 @@ fn listen_menu(app: &AppHandle, state: &State) -> tauri::Result<Submenu<Wry>> {
     Submenu::with_items(app, "Listen to", true, &items)
 }
 
-fn light_menu(
-    app: &AppHandle,
-    settings: &Settings,
-    displays: &[Display],
-) -> tauri::Result<Submenu<Wry>> {
+/// The light is drawn around the big screen only, so it has no screens to choose.
+fn light_menu(app: &AppHandle, settings: &Settings) -> tauri::Result<Submenu<Wry>> {
     let on = CheckMenuItem::with_id(app, LIGHT_ID, "On", true, settings.light_on, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
-    let mut screens = Vec::new();
-    for (index, display) in displays.iter().enumerate() {
-        screens.push(CheckMenuItem::with_id(
-            app,
-            format!("{DISPLAY_PREFIX}{}", display.id),
-            format!("Screen {} ({} x {})", index + 1, display.width, display.height),
-            settings.light_on,
-            !settings.displays_off.contains(&display.id),
-            None::<&str>,
-        )?);
-    }
     let calm = |id: &str, label: &str, mode: CalmMode| {
         CheckMenuItem::with_id(app, id, label, true, settings.calm == mode, None::<&str>)
     };
@@ -373,12 +347,7 @@ fn light_menu(
     ];
     let calm_items: Vec<&dyn IsMenuItem<Wry>> = calm_modes.iter().map(|m| m as _).collect();
     let calm_menu = Submenu::with_items(app, "Calm mode", settings.light_on, &calm_items)?;
-    let second_separator = PredefinedMenuItem::separator(app)?;
-
-    let mut items: Vec<&dyn IsMenuItem<Wry>> = vec![&on, &separator];
-    items.extend(screens.iter().map(|s| s as &dyn IsMenuItem<Wry>));
-    items.extend([&second_separator as &dyn IsMenuItem<Wry>, &calm_menu]);
-    Submenu::with_items(app, "Light", true, &items)
+    Submenu::with_items(app, "Light", true, &[&on as &dyn IsMenuItem<Wry>, &separator, &calm_menu])
 }
 
 fn source_id(session_id: &str) -> String {

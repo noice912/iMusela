@@ -3,6 +3,14 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.24.1 (2026-12-04)
+
+- The light is only ever around the app: with the big screen closed there is
+  no light at all, and the light windows are gone. The tray's Light menu
+  keeps On and Calm mode; its screen switches are gone, since there is only
+  the big screen to light. The music is only listened to for the light while
+  a big screen (on a monitor or a TV) can show it.
+
 ## 0.24.0 (2026-12-04)
 
 - The light around the screen is only around the app now, and is the colour

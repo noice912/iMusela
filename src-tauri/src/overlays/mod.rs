@@ -1,12 +1,13 @@
-//! Opens, moves and closes the light windows, the lyrics window and the player
-//! so they match what `app_core::displays` says should exist.
+//! Opens, moves and closes the big screen, the wallpaper, the lyrics window and
+//! the player so they match what `app_core::displays` says should exist. (The
+//! light around the screen is drawn by the big screen itself.)
 
 use std::sync::Mutex;
 
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use app_core::displays::{
-    lyrics_display, lyrics_region, player_display, reconcile, reconcile_wanted, stage_display,
+    lyrics_display, lyrics_region, player_display, reconcile_wanted, stage_display,
     Display, WindowAction,
 };
 use app_core::power::showing;
@@ -37,15 +38,6 @@ struct Kind {
     full: bool,
 }
 
-const LIGHT: Kind = Kind {
-    name: "light",
-    page: "light/index.html",
-    label_prefix: "light-",
-    one_short: true,
-    takes_clicks: false,
-    behind_icons: false,
-    full: false,
-};
 const LYRICS: Kind = Kind {
     name: "lyrics",
     page: "lyrics/index.html",
@@ -96,9 +88,6 @@ pub struct Overlays(Mutex<Open>);
 
 #[derive(Default)]
 struct Open {
-    /// The displays that have a light, each as it was when its light was
-    /// opened or last moved.
-    lights: Vec<Display>,
     /// The part of a display the lyrics window covers; one at most.
     lyrics: Vec<Display>,
     /// The part of a display the player covers; one at most.
@@ -128,7 +117,7 @@ pub fn connected_displays(app: &AppHandle) -> Vec<Display> {
         .collect()
 }
 
-/// Brings the light windows and the lyrics window in line with the displays,
+/// Brings the big screen and the other windows in line with the displays,
 /// the settings, whether music is playing (or stopped less than ten seconds
 /// ago), whether there are lyrics and whether something full screen is in
 /// front. Safe to call from any thread, as often as needed.
@@ -162,12 +151,6 @@ fn sync_now(app: &AppHandle) {
     let main = app.primary_monitor().ok().flatten().and_then(|monitor| monitor.name().cloned());
     let stage = stage_display(&connected, &settings, main.as_deref(), crate::cast::tv_id().as_deref());
     let stage_id = stage.as_ref().map(|d| d.id.clone());
-
-    // While the big screen shows, the light is only around it, drawn by the
-    // big screen itself in its own colours; no display has a light window.
-    let lit: &[Display] = if stage_id.is_some() { &[] } else { &displays };
-    let lights = reconcile(lit, &open.lights, &settings, active);
-    apply(app, &LIGHT, lights, &mut open.lights);
     let actions = reconcile_wanted(&stage.into_iter().collect::<Vec<_>>(), &open.stage);
     apply(app, &STAGE, actions, &mut open.stage);
     let showing_now = !open.stage.is_empty();

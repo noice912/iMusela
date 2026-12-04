@@ -1,10 +1,10 @@
-// The light around the big screen: the same glow as the light windows (deeper
-// on the beat, brighter as the music gets louder), drawn inside the big screen
-// itself, in its own colours, so the light is only around the app and is the
-// colour of the clock, the date and the accents (--copper and --copper-2).
+// The light around the big screen, the only light the app draws: deeper on the
+// beat and brighter as the music gets louder (glow.ts), in the big screen's own
+// colours, so it is only around the app and is the colour of the clock, the
+// date and the accents (--copper and --copper-2).
 
 import type { BeatFrame } from "../lib/events";
-import { BEAT_DEPTH, EDGE_STRENGTH, draw, due, hear, newGlow } from "../light/glow";
+import { BEAT_DEPTH, EDGE_STRENGTH, draw, due, hear, newGlow } from "./glow";
 
 /** Must match the fade-out time in stage.css. */
 const FADE_OUT_MS = 900;

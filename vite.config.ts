@@ -2,7 +2,7 @@ import { defineConfig } from "vite";
 import { resolve } from "node:path";
 
 export default defineConfig({
-  // Pages live under src/, so a page at src/light/index.html is served as light/index.html.
+  // Pages live under src/, so a page at src/stage/index.html is served as stage/index.html.
   root: "src",
   clearScreen: false,
   server: { port: 1420, strictPort: true },
@@ -11,7 +11,6 @@ export default defineConfig({
     emptyOutDir: true,
     rollupOptions: {
       input: {
-        light: resolve(import.meta.dirname, "src/light/index.html"),
         lyrics: resolve(import.meta.dirname, "src/lyrics/index.html"),
         player: resolve(import.meta.dirname, "src/player/index.html"),
         wallpaper: resolve(import.meta.dirname, "src/wallpaper/index.html"),
