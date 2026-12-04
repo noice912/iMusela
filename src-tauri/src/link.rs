@@ -39,21 +39,50 @@ const REQUEST_WITHIN: Duration = Duration::from_secs(10);
 /// The connections open now, by device (see `app_core::link::Places`).
 static PLACES: Mutex<Places> = Mutex::new(Places::new());
 
-/// A connection read against a deadline: each read waits only as long as is
-/// left, so a request sent a byte at a time cannot hold its place for long.
+/// How long an answer may take to be taken in: the page's largest file goes in
+/// well under a second on a home network.
+const ANSWER_WITHIN: Duration = Duration::from_secs(20);
+
+/// A connection read or written against a deadline: each read or write waits
+/// only as long as is left, so a request sent a byte at a time, or an answer
+/// never taken in, cannot hold its place for long.
 struct Timed {
     stream: TcpStream,
     until: Instant,
 }
 
-impl Read for Timed {
-    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+impl Timed {
+    fn left(&self) -> std::io::Result<Duration> {
         let left = self.until.saturating_duration_since(Instant::now());
         if left.is_zero() {
             return Err(std::io::ErrorKind::TimedOut.into());
         }
+        Ok(left)
+    }
+
+    fn within(&mut self, time: Duration) -> &mut Self {
+        self.until = Instant::now() + time;
+        self
+    }
+}
+
+impl Read for Timed {
+    fn read(&mut self, buf: &mut [u8]) -> std::io::Result<usize> {
+        let left = self.left()?;
         self.stream.set_read_timeout(Some(left))?;
         self.stream.read(buf)
+    }
+}
+
+impl Write for Timed {
+    fn write(&mut self, buf: &[u8]) -> std::io::Result<usize> {
+        let left = self.left()?;
+        self.stream.set_write_timeout(Some(left))?;
+        self.stream.write(buf)
+    }
+
+    fn flush(&mut self) -> std::io::Result<()> {
+        self.stream.flush()
     }
 }
 
@@ -264,16 +293,18 @@ fn accept(app: &AppHandle, listener: TcpListener, code: &str, stop: &AtomicBool)
 fn answer(app: &AppHandle, stream: TcpStream, code: &str) -> std::io::Result<()> {
     stream.set_nonblocking(false)?;
     let mut reader = BufReader::new(Timed { stream: stream.try_clone()?, until: Instant::now() });
-    let mut out = stream;
+    let mut timed_out = Timed { stream, until: Instant::now() };
     let name = own_name();
     loop {
         // The head and the question both within the time, from now.
-        reader.get_mut().until = Instant::now() + REQUEST_WITHIN;
+        reader.get_mut().within(REQUEST_WITHIN);
         let Some(head) = read_head(&mut reader)? else {
             return Ok(());
         };
+        // Each answer has its own time to be taken in, from when it is ready.
+        let out = &mut timed_out;
         let Some(request) = Request::parse(&head) else {
-            return send(&mut out, 400, "text/plain", &[], b"Bad request");
+            return send(out.within(ANSWER_WITHIN), 400, "text/plain", &[], b"Bad request");
         };
         // Only requests made to this computer by its own names, from its own
         // pages: not a website that has pointed a name of its own here.
@@ -282,11 +313,11 @@ fn answer(app: &AppHandle, stream: TcpStream, code: &str) -> std::io::Result<()>
             origin.split_once("://").is_some_and(|(_, host)| link::allowed_host(host, name.as_deref()))
         });
         if !host_ok || !origin_ok {
-            return refused(&mut out);
+            return refused(out.within(ANSWER_WITHIN));
         }
         let mut body = vec![0; request.content_length().min(MOST_ASKED + 1)];
         if body.len() > MOST_ASKED {
-            return send(&mut out, 413, "text/plain", &[], b"Too much");
+            return send(out.within(ANSWER_WITHIN), 413, "text/plain", &[], b"Too much");
         }
         reader.read_exact(&mut body)?;
         if still_running(code).is_none() {
@@ -303,29 +334,32 @@ fn answer(app: &AppHandle, stream: TcpStream, code: &str) -> std::io::Result<()>
             Route::Enter => {
                 with_door(Door::right_code);
                 let Some(session) = random::<16>().map(link::session_from) else {
-                    return refused(&mut out);
+                    return refused(out.within(ANSWER_WITHIN));
                 };
                 let kept = session.clone();
                 tray::change_settings(app, |settings| link::remember(&mut settings.tv_link_sessions, kept));
                 let cookie = format!("{COOKIE}={session}; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000");
-                send(&mut out, 303, "text/plain", &[("Location", "/"), ("Set-Cookie", &cookie)], b"")?;
+                let headers = [("Location", "/"), ("Set-Cookie", cookie.as_str())];
+                send(out.within(ANSWER_WITHIN), 303, "text/plain", &headers, b"")?;
             }
+            // Not let in: answered, and the connection closed, so it cannot be
+            // kept open by asking again and again.
             Route::WrongCode | Route::WrongSession => {
                 with_door(|door| door.wrong_code(Instant::now()));
-                refused(&mut out)?;
+                return refused(out.within(ANSWER_WITHIN));
             }
-            Route::Refused => refused(&mut out)?,
-            Route::Events => return listen(&mut out, code),
+            Route::Refused => return refused(out.within(ANSWER_WITHIN)),
+            Route::Events => return listen(out, code),
             Route::Call(name) => {
                 let args: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
                 match call(app, &name, &args) {
                     Some(answer) => {
-                        send(&mut out, 200, "application/json", &[], answer.to_string().as_bytes())?;
+                        send(out.within(ANSWER_WITHIN), 200, "application/json", &[], answer.to_string().as_bytes())?;
                     }
-                    None => send(&mut out, 400, "text/plain", &[], b"Bad question")?,
+                    None => send(out.within(ANSWER_WITHIN), 400, "text/plain", &[], b"Bad question")?,
                 }
             }
-            Route::File(path) => file(app, &mut out, &path)?,
+            Route::File(path) => file(app, out.within(ANSWER_WITHIN), &path)?,
         }
     }
 }
@@ -377,7 +411,7 @@ fn read_head(reader: &mut impl BufRead) -> std::io::Result<Option<String>> {
     }
 }
 
-fn send(out: &mut TcpStream, status: u16, kind: &str, headers: &[(&str, &str)], body: &[u8]) -> std::io::Result<()> {
+fn send(out: &mut impl Write, status: u16, kind: &str, headers: &[(&str, &str)], body: &[u8]) -> std::io::Result<()> {
     let reason = match status {
         200 => "OK",
         303 => "See Other",
@@ -401,15 +435,15 @@ fn send(out: &mut TcpStream, status: u16, kind: &str, headers: &[(&str, &str)], 
     out.flush()
 }
 
-fn refused(out: &mut TcpStream) -> std::io::Result<()> {
+fn refused(out: &mut impl Write) -> std::io::Result<()> {
     let page = "<!doctype html><meta charset=utf-8><title>App Name</title>\
         <body style=\"background:#0d0e11;color:#eee;font:28px system-ui;display:grid;place-items:center;height:96vh;margin:0\">\
         <p>Open the address shown in App Name's menu, by the clock on the computer.</p>";
-    send(out, 403, "text/html; charset=utf-8", &[], page.as_bytes())
+    send(out, 403, "text/html; charset=utf-8", &[("Connection", "close")], page.as_bytes())
 }
 
 /// One of the page's files, from those built into the app.
-fn file(app: &AppHandle, out: &mut TcpStream, path: &str) -> std::io::Result<()> {
+fn file(app: &AppHandle, out: &mut impl Write, path: &str) -> std::io::Result<()> {
     let resolver = app.asset_resolver();
     let found = resolver
         .get(format!("/{path}"))
@@ -426,8 +460,8 @@ fn file(app: &AppHandle, out: &mut TcpStream, path: &str) -> std::io::Result<()>
 }
 
 /// Keeps the connection open and writes the app's events to it as they come.
-fn listen(out: &mut TcpStream, code: &str) -> std::io::Result<()> {
-    out.write_all(
+fn listen(out: &mut Timed, code: &str) -> std::io::Result<()> {
+    out.within(ANSWER_WITHIN).write_all(
         b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-store\r\nConnection: keep-alive\r\n\r\n: hello\n\n",
     )?;
     out.flush()?;
@@ -442,7 +476,9 @@ fn listen(out: &mut TcpStream, code: &str) -> std::io::Result<()> {
         if still_running(code).is_none() {
             return Ok(());
         }
-        out.write_all(text.as_bytes())?;
+        // Each event within its own time: a page that stops taking them in
+        // is let go.
+        out.within(ANSWER_WITHIN).write_all(text.as_bytes())?;
         out.flush()?;
     }
 }

@@ -175,6 +175,25 @@ fn one_device_cannot_take_every_place() {
 }
 
 #[test]
+fn a_device_is_known_by_its_network_not_each_address() {
+    let mut places = Places::default();
+    // One device can give itself any number of addresses in its /64.
+    let taken = (0..MOST_CONNECTIONS as u16)
+        .filter(|n| places.take(format!("fd12:3456:789a:1::{n:x}").parse().unwrap()))
+        .count();
+    assert_eq!(taken, MOST_FROM_ONE);
+    assert!(places.take("fd12:3456:789a:2::1".parse().unwrap()), "another network is another device");
+    // The same IPv4 address, written as IPv6, is the same device.
+    let mut places = Places::default();
+    for _ in 0..MOST_FROM_ONE {
+        assert!(places.take("10.0.0.66".parse().unwrap()));
+    }
+    assert!(!places.take("::ffff:10.0.0.66".parse().unwrap()));
+    places.give("::ffff:10.0.0.66".parse().unwrap());
+    assert!(places.take("10.0.0.66".parse().unwrap()));
+}
+
+#[test]
 fn there_are_only_so_many_places() {
     let mut places = Places::default();
     let mut taken = 0;

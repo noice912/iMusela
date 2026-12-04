@@ -236,6 +236,21 @@ pub const MOST_CONNECTIONS: usize = 32;
 /// (before it has even been let in) and keep the TV out.
 pub const MOST_FROM_ONE: usize = 12;
 
+/// Which device an address belongs to: an IPv4 address is itself, however it
+/// is written; an IPv6 device may take any address in its /64, so that is it.
+fn device_of(address: IpAddr) -> IpAddr {
+    match address {
+        IpAddr::V4(_) => address,
+        IpAddr::V6(v6) => match v6.to_ipv4_mapped() {
+            Some(v4) => IpAddr::V4(v4),
+            None => {
+                let s = v6.segments();
+                IpAddr::from([s[0], s[1], s[2], s[3], 0, 0, 0, 0])
+            }
+        },
+    }
+}
+
 /// The connections open now, by device.
 #[derive(Debug, Default)]
 pub struct Places {
@@ -249,6 +264,7 @@ impl Places {
 
     /// Takes a place for a connection from `device`; false when there is none.
     pub fn take(&mut self, device: IpAddr) -> bool {
+        let device = device_of(device);
         let total: usize = self.taken.iter().map(|(_, count)| count).sum();
         let index = self.taken.iter().position(|(ip, _)| *ip == device);
         let mine = index.map_or(0, |i| self.taken[i].1);
@@ -264,6 +280,7 @@ impl Places {
 
     /// Gives back a place taken for `device`.
     pub fn give(&mut self, device: IpAddr) {
+        let device = device_of(device);
         if let Some(i) = self.taken.iter().position(|(ip, _)| *ip == device) {
             self.taken[i].1 -= 1;
             if self.taken[i].1 == 0 {
