@@ -53,11 +53,14 @@ import { clockSvg } from "./digits";
 import { matchPlayed, stepLine, wheelSteps } from "./find";
 import { pager, placeAt, STEP } from "./flow";
 import { fitScale, lookClasses, lookFor, room, scribble as scribblePath, songSeed, stageClasses } from "./look";
+import { edgeLight } from "./edge";
 import { dragScroll, restart } from "./motion";
 import { tintAt, tintCss } from "./tint";
 import { pieces, progress, revealed } from "./words";
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+/** The light around the big screen, in the clock's colours. */
+const edge = edgeLight(byId("edge-light"));
 
 // In a TV's browser (see lib/events.ts) there is nothing to cast or close.
 document.body.classList.toggle("on-tv", onTv);
@@ -365,6 +368,7 @@ function showClock() {
   );
   showSeek();
   embers.setRunning(songClock.playing && !calm);
+  showEdge();
   video.follow();
 }
 
@@ -400,7 +404,14 @@ function showSources() {
   byId("queue-sub").textContent = name ? `Playing on ${name}` : "Recently played";
 }
 
+/** The light around the screen shows while a song plays, if it is switched on. */
+function showEdge() {
+  edge.calm(calm);
+  edge.show(songClock.playing && (look?.light ?? false));
+}
+
 function showLook() {
+  showEdge();
   byId("light-button").classList.toggle("on", look?.light ?? false);
   byId("calm-button").classList.toggle("on", look?.calm ?? false);
   byId("lyrics-button").classList.toggle("on", lyricsView);
@@ -1270,6 +1281,7 @@ void onCalm((next) => {
 void onPlaying(() => showClock());
 void onBeat((frame) => {
   embers.beat(frame.level, frame.onset);
+  edge.beat(frame);
   // The big word kicks with the beat (not when calm, or while scrolled away).
   if (frame.onset && frame.level > 0.35 && lyricsView && peek === null && !document.body.classList.contains("still")) {
     restart(byId("words"), "thump");

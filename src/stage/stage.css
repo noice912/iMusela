@@ -1104,3 +1104,63 @@ body.still .card.middle .art {
     opacity: 0.25;
   }
 }
+
+/* ---- The light around the screen ----------------------------------------------
+   The same glow as the light windows, drawn here instead so it is only around
+   the app, in the clock's colours: --copper-2 at the very edge, --copper further
+   in. Fades out over 900 ms on pause and in over 600 ms on play (edge.ts). Each
+   edge is a strip as deep as the glow gets on a beat (--reach); only its opacity
+   and scale change from frame to frame. */
+.edge-light {
+  position: fixed;
+  inset: 0;
+  z-index: 50;
+  pointer-events: none;
+  opacity: 0;
+  transition: opacity 900ms ease-out;
+}
+.edge-light.on {
+  opacity: 1;
+  transition-duration: 600ms;
+}
+.edge-light .edge {
+  position: absolute;
+  opacity: 0;
+  will-change: opacity, transform;
+  --glow:
+    var(--copper-2) 0%, var(--copper) 18%,
+    color-mix(in srgb, var(--copper) 55%, transparent) 42%,
+    color-mix(in srgb, var(--copper) 20%, transparent) 68%, transparent 100%;
+}
+.edge-light .top,
+.edge-light .bottom {
+  left: 0;
+  right: 0;
+  height: var(--reach);
+}
+.edge-light .left,
+.edge-light .right {
+  top: 0;
+  bottom: 0;
+  width: var(--reach);
+}
+.edge-light .top {
+  top: 0;
+  transform-origin: top;
+  background: linear-gradient(to bottom, var(--glow));
+}
+.edge-light .bottom {
+  bottom: 0;
+  transform-origin: bottom;
+  background: linear-gradient(to top, var(--glow));
+}
+.edge-light .left {
+  left: 0;
+  transform-origin: left;
+  background: linear-gradient(to right, var(--glow));
+}
+.edge-light .right {
+  right: 0;
+  transform-origin: right;
+  background: linear-gradient(to left, var(--glow));
+}

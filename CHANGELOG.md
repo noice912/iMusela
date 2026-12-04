@@ -3,6 +3,15 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.24.0 (2026-12-04)
+
+- The light around the screen is only around the app now, and is the colour
+  of the clock, the date and the text: while the big screen shows, it draws
+  the light itself, in the music video's colours, gliding with them, and the
+  light windows around the other monitors are closed. It still swells on the
+  beat, keeps still in calm, and the light switch turns it off. Without the
+  big screen, the light is as before.
+
 ## 0.23.2 (2026-12-04)
 
 - A song picked in search now starts playing in Spotify. Spotify only shows

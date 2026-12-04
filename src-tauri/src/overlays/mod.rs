@@ -157,13 +157,17 @@ fn sync_now(app: &AppHandle) {
     // lyrics, as if it were not there.
     let connected = connected_displays(app);
     let displays = showing(&connected, &power_facts(app), &settings);
-    let lights = reconcile(&displays, &open.lights, &settings, active);
-    apply(app, &LIGHT, lights, &mut open.lights);
 
     // The big screen stays while it is switched on, playing or not: it is the clock then.
     let main = app.primary_monitor().ok().flatten().and_then(|monitor| monitor.name().cloned());
     let stage = stage_display(&connected, &settings, main.as_deref(), crate::cast::tv_id().as_deref());
     let stage_id = stage.as_ref().map(|d| d.id.clone());
+
+    // While the big screen shows, the light is only around it, drawn by the
+    // big screen itself in its own colours; no display has a light window.
+    let lit: &[Display] = if stage_id.is_some() { &[] } else { &displays };
+    let lights = reconcile(lit, &open.lights, &settings, active);
+    apply(app, &LIGHT, lights, &mut open.lights);
     let actions = reconcile_wanted(&stage.into_iter().collect::<Vec<_>>(), &open.stage);
     apply(app, &STAGE, actions, &mut open.stage);
     let showing_now = !open.stage.is_empty();
