@@ -30,6 +30,7 @@ import {
   stageCastState,
   stageClose,
   stageVideo,
+  stageVideoTimeline,
   type StageCast,
   type FoundSong,
   type LyricLine,
@@ -41,6 +42,7 @@ import {
   type PlayerSong,
   type PlayerSources,
   type StageVideo,
+  type VideoTimeline,
 } from "../lib/events";
 import { lineAt, positionAt, type SongClock } from "../lyrics/lines";
 import { clock as timeText, fraction, fromFraction } from "../player/time";
@@ -126,8 +128,9 @@ const video = (() => {
   let candidates: StageVideo[] = [];
   let shape = 16 / 9;
   let frame: HTMLIFrameElement | null = null;
-  /** The video being shown, for its colours. */
+  /** The video being shown, and its colours as it plays. */
   let playing: StageVideo | null = null;
+  let timeline: VideoTimeline | null = null;
   let ready = false;
   /** Where the video says it is, and how long it is, in seconds. */
   let at = 0;
@@ -150,6 +153,7 @@ const video = (() => {
     frame?.remove();
     frame = null;
     playing = null;
+    timeline = null;
     ready = false;
     at = 0;
     duration = 0;
@@ -163,6 +167,11 @@ const video = (() => {
     const id = next.id;
     shape = next.shape;
     playing = next;
+    void stageVideoTimeline(id).then((found) => {
+      if (playing?.id !== id) return;
+      timeline = found;
+      retint();
+    });
     const start = Math.floor(positionAt(songClock, performance.now()) / 1000);
     const query = new URLSearchParams({
       enablejsapi: "1",
@@ -174,8 +183,9 @@ const video = (() => {
       iv_load_policy: "3",
       playsinline: "1",
       rel: "0",
-      // Asks for high definition; YouTube still has the last word.
-      vq: "hd1080",
+      // Asks for the best it has (4K and up where there is one); YouTube still
+      // has the last word.
+      vq: "highres",
       start: String(start),
       origin: location.origin,
     });
@@ -223,7 +233,7 @@ const video = (() => {
     if (data.event === "onReady") {
       ready = true;
       send("mute");
-      send("setPlaybackQuality", ["hd1080"]);
+      send("setPlaybackQuality", ["highres"]);
       captionsOff();
       follow();
     } else if (data.event === "onError") {
@@ -286,7 +296,7 @@ ${song.artist}`.toLowerCase() : "";
     /** The shown video's colours and where it is, for the clock's colour. */
     place() {
       const shown = layer.classList.contains("shown");
-      return { colours: shown ? playing?.colours : undefined, at, duration };
+      return { colours: shown ? playing?.colours : undefined, timeline: shown ? timeline : null, at, duration };
     },
     follow() {
       // Found while paused or calm, and now wanted: start it.
@@ -303,12 +313,13 @@ ${song.artist}`.toLowerCase() : "";
 let shownTint = "";
 function retint() {
   const place = video.place();
-  const palette = tintAt(place.colours, place.at, place.duration, coverColours);
+  const palette = tintAt(place.colours, place.at, place.duration, coverColours, place.timeline);
   if (!palette) return;
   const css = tintCss(palette);
   const key = `${css["--copper"]} ${css["--copper-2"]}`;
   if (key === shownTint) return;
   shownTint = key;
+  embers.tint(palette.primary);
   for (const [name, value] of Object.entries(css)) document.documentElement.style.setProperty(name, value);
 }
 
@@ -1024,6 +1035,8 @@ interface Ember {
   vy: number;
   life: number;
   size: number;
+  /** Where in its flicker it starts. */
+  phase: number;
 }
 
 const embers = (() => {
@@ -1034,6 +1047,10 @@ const embers = (() => {
   let frame = 0;
   let last = 0;
   let boost = 0;
+  /** The video's colour (see retint), which the embers burn in. */
+  let tint: [number, number, number] = [255, 150, 70];
+  /** Their motion is reckoned per thirtieth of a second, drawn at every
+   * frame the screen shows. */
   const STEP = 1000 / 30;
 
   function resize() {
@@ -1050,35 +1067,39 @@ const embers = (() => {
     // Most rise from the bottom; some drift in from the sides and the top.
     const spark: Ember =
       edge < 0.55
-        ? { x: Math.random() * w, y: h - Math.random() * 6, vx: (Math.random() - 0.5) * 0.4, vy: -0.4 - Math.random() * 0.9, life: 1, size: 0.6 + Math.random() * 1.4 }
+        ? { x: Math.random() * w, y: h - Math.random() * 6, vx: (Math.random() - 0.5) * 0.4, vy: -0.4 - Math.random() * 0.9, life: 1, size: 0.6 + Math.random() * 1.4, phase: Math.random() * 6.3 }
         : edge < 0.8
-          ? { x: edge < 0.675 ? Math.random() * 6 : w - Math.random() * 6, y: Math.random() * h, vx: (edge < 0.675 ? 1 : -1) * (0.2 + Math.random() * 0.5), vy: -0.2 - Math.random() * 0.3, life: 1, size: 0.5 + Math.random() * 1.2 }
-          : { x: Math.random() * w, y: Math.random() * 6, vx: (Math.random() - 0.5) * 0.4, vy: 0.2 + Math.random() * 0.4, life: 1, size: 0.5 + Math.random() * 1.1 };
+          ? { x: edge < 0.675 ? Math.random() * 6 : w - Math.random() * 6, y: Math.random() * h, vx: (edge < 0.675 ? 1 : -1) * (0.2 + Math.random() * 0.5), vy: -0.2 - Math.random() * 0.3, life: 1, size: 0.5 + Math.random() * 1.2, phase: Math.random() * 6.3 }
+          : { x: Math.random() * w, y: Math.random() * 6, vx: (Math.random() - 0.5) * 0.4, vy: 0.2 + Math.random() * 0.4, life: 1, size: 0.5 + Math.random() * 1.1, phase: Math.random() * 6.3 };
     sparks.push(spark);
   }
 
   function draw(now: number) {
     frame = requestAnimationFrame(draw);
-    if (now - last < STEP) return;
+    // How many thirtieths of a second this frame stands for (at most a few,
+    // after a pause).
+    const steps = last === 0 ? 1 : Math.min(4, (now - last) / STEP);
     last = now;
-    const target = 70 + boost * 90;
-    for (let i = 0; i < 4 && sparks.length < target; i++) spawn();
-    boost *= 0.9;
+    const target = 220 + boost * 300;
+    for (let i = 0; i < Math.ceil(12 * steps) && sparks.length < target; i++) spawn();
+    boost *= 0.9 ** steps;
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, canvas.width, canvas.height);
     context.setTransform(2, 0, 0, 2, 0, 0);
     context.globalCompositeOperation = "lighter";
     for (let i = sparks.length - 1; i >= 0; i--) {
       const spark = sparks[i];
-      spark.x += spark.vx;
-      spark.y += spark.vy;
-      spark.life -= 0.012;
+      spark.x += spark.vx * steps;
+      spark.y += spark.vy * steps;
+      spark.life -= 0.012 * steps;
       if (spark.life <= 0) {
         sparks.splice(i, 1);
         continue;
       }
-      const flicker = 0.6 + Math.random() * 0.4;
-      context.fillStyle = `rgba(255, ${150 + Math.round(spark.life * 70)}, 70, ${spark.life * flicker})`;
+      const flicker = 0.7 + 0.3 * Math.sin(now / 70 + spark.phase);
+      // Hotter (whiter) while young.
+      const [r, g, b] = tint.map((part) => Math.round(part + (255 - part) * 0.45 * spark.life));
+      context.fillStyle = `rgba(${r}, ${g}, ${b}, ${spark.life * flicker})`;
       context.beginPath();
       context.arc(spark.x, spark.y, spark.size, 0, Math.PI * 2);
       context.fill();
@@ -1087,6 +1108,10 @@ const embers = (() => {
 
   return {
     resize,
+    /** The colour to burn in: the video's. */
+    tint(rgb: readonly number[]) {
+      tint = [rgb[0], rgb[1], rgb[2]];
+    },
     beat(level: number, onset: boolean) {
       if (onset) boost = Math.min(1, boost + level);
     },
@@ -1097,6 +1122,7 @@ const embers = (() => {
         frame = requestAnimationFrame(draw);
       } else {
         cancelAnimationFrame(frame);
+        last = 0;
         sparks.length = 0;
         context.clearRect(0, 0, canvas.width, canvas.height);
       }

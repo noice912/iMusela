@@ -1,8 +1,29 @@
 // The big screen's own colour: the clock, the date and every accent take the
-// colours of the music video as it plays (from the frames YouTube keeps of it
-// at a quarter, half and three quarters through), or the cover's without one.
+// colours of the music video as it plays: its frame every couple of seconds
+// (the timeline, from YouTube's frames for its progress bar), else the
+// nearest of the three frames YouTube keeps of it, else the cover's.
 
-import type { Palette } from "../lib/events";
+import type { Palette, VideoTimeline } from "../lib/events";
+
+/** How many frames either side a frame without a colour may borrow from. */
+const REACH = 2;
+
+/** The colour of the timeline's frame at `at` seconds of `duration`, or the
+ * nearest frame's near it (the earlier on a tie); null when none is near. */
+export function timelineAt(timeline: VideoTimeline | null | undefined, at: number, duration: number): Palette | null {
+  const colours = timeline?.colours ?? [];
+  if (!timeline || colours.length === 0) return null;
+  let index: number;
+  if (timeline.every_ms > 0) index = Math.floor((at * 1000) / timeline.every_ms);
+  else if (duration > 0) index = Math.floor((at / duration) * colours.length);
+  else return null;
+  index = Math.min(colours.length - 1, Math.max(0, index));
+  for (let step = 0; step <= REACH; step++) {
+    const found = colours[index - step] ?? colours[index + step];
+    if (found) return found;
+  }
+  return null;
+}
 
 /** Which of the three frames is nearest the video's place, `at` seconds of `duration`. */
 export function frameAt(at: number, duration: number): number {
@@ -20,7 +41,10 @@ export function tintAt(
   at: number,
   duration: number,
   cover: Palette | null,
+  timeline?: VideoTimeline | null,
 ): Palette | null {
+  const now = timelineAt(timeline, at, duration);
+  if (now) return now;
   if (!colours || colours.length === 0) return cover;
   const near = frameAt(at, duration);
   const order = Array.from(colours.keys()).sort((a, b) => Math.abs(a - near) - Math.abs(b - near) || a - b);

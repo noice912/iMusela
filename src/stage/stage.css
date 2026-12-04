@@ -18,7 +18,9 @@
   color-scheme: dark;
   --copper: #f39249;
   --copper-2: #ffc46b;
-  transition: --copper 2.4s ease, --copper-2 2.4s ease;
+  /* About as long as a frame of the video's timeline lasts, so the colour
+     flows from one to the next rather than stepping. */
+  transition: --copper 1.9s linear, --copper-2 1.9s linear;
   --text: rgba(255, 255, 255, 0.92);
   --quiet: rgba(255, 255, 255, 0.58);
   /* The middle of the cover flow and the bar, as in the look this copies. */

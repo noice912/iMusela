@@ -34,8 +34,8 @@ const SOURCES_EVENT: &str = "player:sources";
 const SETTLE: Duration = Duration::from_millis(400);
 /// The most covers in the cover flow, and how many pixels wide each is asked for.
 const MOST_COVERS: usize = 9;
-/// Large enough to stay sharp on the big screen's cover flow.
-const COVER_PIXELS: u32 = 600;
+/// Large enough to stay sharp on the big screen's cover flow, even close up.
+const COVER_PIXELS: u32 = 1200;
 
 type Source = Arc<dyn Catalog + Send + Sync>;
 

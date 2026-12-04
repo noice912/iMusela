@@ -3,6 +3,19 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.17.0 (2026-12-03)
+
+- The clock, the date and the accents follow the music video live: its
+  colours every couple of seconds, read from the frames YouTube shows over
+  its own progress bar (the largest it has; asked once per video, by the
+  video's id alone, and kept for a month), flowing from one to the next.
+  The three frames, then the cover, are still there when a video has none.
+- Everything turned up: the video asks YouTube for the best it has (4K and
+  up where there is one); the embers run at the screen's full refresh rate,
+  three times as many, burning in the video's colour; covers are fetched at
+  1200 pixels and Continue Playing keeps its covers at 320; the cache on
+  disk may grow to 2 GB.
+
 ## 0.16.0 (2026-12-03)
 
 - The clock, the date and every orange touch on the big screen take the

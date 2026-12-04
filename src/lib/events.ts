@@ -315,6 +315,18 @@ export interface StageVideo {
   colours?: (Palette | null)[];
 }
 
+/** A video's colours as it plays: one frame's every `every_ms` (0: spread
+ * evenly over the video), null for a frame with no vivid colour. */
+export interface VideoTimeline {
+  every_ms: number;
+  colours: (Palette | null)[];
+}
+
+/** The colours of video `id` as it plays, or null when it has none to give. */
+export function stageVideoTimeline(id: string): Promise<VideoTimeline | null> {
+  return invoke("stage_video_timeline", { id });
+}
+
 /** The song's music videos, best first; empty when none were found. */
 export function stageVideo(title: string, artist: string): Promise<StageVideo[]> {
   return invoke("stage_video", { title, artist });

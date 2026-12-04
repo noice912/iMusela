@@ -89,3 +89,27 @@ pub fn stage_video(title: String, artist: String) -> Vec<Video> {
     }
     ids
 }
+
+/// The colours of video `id` as it plays (see `app_core::storyboard`), for
+/// the big screen's clock and accents: asked by its page when a video starts.
+/// Only the video's id is sent. Kept on disk for a month; `None` when the
+/// video has none to give.
+#[tauri::command(async)]
+pub fn stage_video_timeline(id: String) -> Option<app_core::storyboard::Timeline> {
+    if !app_core::storyboard::is_video_id(&id) {
+        return None;
+    }
+    if let Some(kept) = crate::cache::get("timeline", &id, 30 * crate::cache::DAY) {
+        return Some(kept);
+    }
+    match app_core::storyboard::timeline(&Web::new(), &id) {
+        Ok(timeline) => {
+            crate::cache::put("timeline", &id, &timeline);
+            Some(timeline)
+        }
+        Err(error) => {
+            eprintln!("could not read the video's colours: {error}");
+            None
+        }
+    }
+}

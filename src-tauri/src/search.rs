@@ -20,7 +20,7 @@ use crate::{now_ms, overlays, tray, MediaState, SettingsState};
 
 const HISTORY_EVENT: &str = "player:history";
 /// How many pixels a kept cover is on its longer side.
-const COVER_SIZE: u32 = 160;
+const COVER_SIZE: u32 = 320;
 
 pub struct Search {
     history: Mutex<History>,

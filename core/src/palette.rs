@@ -79,7 +79,11 @@ pub fn vivid(bytes: &[u8]) -> Option<Palette> {
 }
 
 fn analyse(bytes: &[u8]) -> Option<Palette> {
-    let img = image::load_from_memory(bytes).ok()?;
+    vivid_image(&image::load_from_memory(bytes).ok()?)
+}
+
+/// As `vivid`, for a picture already read (one frame cut from a sheet of them).
+pub fn vivid_image(img: &image::DynamicImage) -> Option<Palette> {
     let small = img.thumbnail(ANALYSIS_SIZE, ANALYSIS_SIZE).to_rgb8();
     let pixel_count = small.width() as f32 * small.height() as f32;
     if pixel_count == 0.0 {

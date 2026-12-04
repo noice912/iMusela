@@ -11,7 +11,7 @@ use serde::{de::DeserializeOwned, Serialize};
 
 static CACHE: OnceLock<DiskCache> = OnceLock::new();
 /// The most the cache takes on disk; past it, what was used least recently goes.
-const MOST_BYTES: u64 = 256 * 1024 * 1024;
+const MOST_BYTES: u64 = 2 * 1024 * 1024 * 1024;
 pub const DAY: Duration = Duration::from_secs(24 * 60 * 60);
 
 /// Called once as the app starts, with the folder to keep the cache in.

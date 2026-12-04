@@ -98,6 +98,7 @@ fn main() {
             welcome::welcome_close,
             stage::stage_close,
             stage::stage_video,
+            stage::stage_video_timeline,
             cast::stage_cast,
             cast::stage_cast_state
         ])
