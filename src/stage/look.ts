@@ -1,7 +1,8 @@
 // How each line of the big lyrics looks: a typeface, a colour and an angle,
 // a way for its words to come in, a way for the line to move while it is
 // sung and a way for it to go, the liquid glass behind it, the light over it
-// and how its letters are set. A song goes through every typeface-colour-angle
+// and how its letters are set; and around it, the squiggle's ink, the light
+// behind the lyrics and what marks the line. A song goes through every typeface-colour-angle
 // look, every way in, every way of moving and every way out in its own order
 // before any of them comes back, and no line shares its typeface, colour, way
 // in, moving or way out with the line before. Then the squiggle drawn under
@@ -48,6 +49,12 @@ export const SETS = [
   "own", "tight", "wide", "airy", "caps", "caps-wide", "lower", "small-caps", "italic", "italic-wide",
   "heavy", "light", "spaced",
 ] as const;
+/** How the squiggle under the line is drawn (ink-..., on the lyrics area). */
+export const INKS = ["plain", "thick", "hairline", "neon", "gold", "ink", "marker", "glow", "echo", "rainbow"] as const;
+/** The light behind the lyrics, in the video's colour (aura-...). */
+export const AURAS = ["none", "spot", "dawn", "vignette", "rays", "rings", "grid", "stars", "smoke", "prism"] as const;
+/** What marks the line: quotes, a bar, notes and so on (mark-...). */
+export const MARKS = ["none", "quotes", "bar", "notes", "stars", "arrow", "sweep", "corners", "slashes", "sparks"] as const;
 
 export interface Look {
   type: (typeof TYPES)[number];
@@ -59,6 +66,9 @@ export interface Look {
   glass: (typeof GLASSES)[number];
   glint: (typeof GLINTS)[number];
   set: (typeof SETS)[number];
+  ink: (typeof INKS)[number];
+  aura: (typeof AURAS)[number];
+  mark: (typeof MARKS)[number];
 }
 
 /** How many typeface-colour-angle looks there are. */
@@ -162,7 +172,15 @@ export function lookFor(seed: number, index: number): Look {
     glass: cycled(GLASSES, seed, 4, line),
     glint: cycled(GLINTS, seed, 5, line),
     set: cycled(SETS, seed, 6, line),
+    ink: cycled(INKS, seed, 7, line),
+    aura: cycled(AURAS, seed, 8, line),
+    mark: cycled(MARKS, seed, 9, line),
   };
+}
+
+/** The look's choices for the lyrics area around the words, as its classes. */
+export function stageClasses(chosen: Look): string {
+  return `ink-${chosen.ink} aura-${chosen.aura} mark-${chosen.mark}`;
 }
 
 /** The look as classes for the words. */

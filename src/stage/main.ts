@@ -50,7 +50,7 @@ import { clockText, untilNextMinute } from "./clock";
 import { clockSvg } from "./digits";
 import { matchPlayed, stepLine, wheelSteps } from "./find";
 import { pager, placeAt } from "./flow";
-import { fitScale, lookClasses, lookFor, room, scribble as scribblePath, songSeed } from "./look";
+import { fitScale, lookClasses, lookFor, room, scribble as scribblePath, songSeed, stageClasses } from "./look";
 import { dragScroll, restart } from "./motion";
 import { tintAt, tintCss } from "./tint";
 import { pieces, progress, revealed } from "./words";
@@ -726,7 +726,14 @@ function showLyrics() {
     // Each line is set its own way, with its own way in, of moving and out,
     // in the song's own order, sharing nothing much with the line before.
     const seed = songSeed(song.title, song.artist);
-    words.className = `words ${lookClasses(lookFor(seed, index))}`;
+    const chosen = lookFor(seed, index);
+    words.className = `words ${lookClasses(chosen)}`;
+    // And around it: the squiggle's ink, the light behind, what marks it.
+    const area = byId("lyrics");
+    for (const name of Array.from(area.classList)) {
+      if (/^(ink|aura|mark)-/.test(name)) area.classList.remove(name);
+    }
+    area.classList.add(...stageClasses(chosen).split(" "));
     words.classList.toggle("back", !forward);
     // The next line waits behind, written by hand, and drifts in.
     byId("ghost").textContent = lines[index + 1]?.text ?? "";

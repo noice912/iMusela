@@ -480,6 +480,8 @@ body.lyrics-view .queue {
   pointer-events: none;
   transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
   transform-origin: 0 50%;
+  /* The light behind the line stays behind it, not behind the page. */
+  isolation: isolate;
 }
 body.cover-hidden .lyrics {
   transform: translate(-170px, -20px) scale(1.4);
@@ -1895,3 +1897,253 @@ body.still .words::after {
 .words.set-heavy span:not(.script) { font-weight: 900; }
 .words.set-light span:not(.script) { font-weight: 300; }
 .words.set-spaced span:not(.script) { margin-right: 0.22em; }
+
+/* ---- Around the line: the squiggle's ink, the light behind, what marks it
+   (ink-..., aura-... and mark-... on .lyrics; see look.ts). The light is
+   .lyrics::before, the marks .lyrics::after; both in the video's colour. */
+
+.lyrics.ink-thick .scribble { stroke-width: 7; stroke-linecap: round; }
+.lyrics.ink-hairline .scribble { stroke-width: 1.5; stroke: rgba(255, 255, 255, 0.7); }
+.lyrics.ink-neon .scribble {
+  stroke: var(--copper);
+  stroke-width: 3.5;
+  filter: drop-shadow(0 0 4px var(--copper)) drop-shadow(0 0 14px var(--copper));
+}
+.lyrics.ink-gold .scribble {
+  stroke: #f3d58a;
+  stroke-width: 3.5;
+  filter: drop-shadow(0 1px 0 rgba(120, 80, 10, 0.8));
+}
+.lyrics.ink-ink .scribble { stroke: rgba(255, 255, 255, 0.82); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
+.lyrics.ink-marker .scribble {
+  stroke: var(--copper-2);
+  stroke-width: 12;
+  stroke-linecap: square;
+  opacity: 0.5;
+  mix-blend-mode: screen;
+}
+.lyrics.ink-glow .scribble {
+  stroke: #fff;
+  stroke-width: 2.5;
+  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 18px var(--copper));
+}
+.lyrics.ink-echo .scribble {
+  stroke: rgba(255, 255, 255, 0.6);
+  filter: drop-shadow(6px 5px 0 var(--copper)) drop-shadow(12px 10px 0 color-mix(in srgb, var(--copper-2) 60%, transparent));
+}
+.lyrics.ink-rainbow .scribble {
+  stroke: var(--copper);
+  stroke-width: 4;
+  stroke-linecap: round;
+  animation: ink-hue 4s linear infinite;
+}
+@keyframes ink-hue {
+  to { filter: hue-rotate(360deg); }
+}
+
+.lyrics:not(.aura-none)::before {
+  content: "";
+  position: absolute;
+  inset: -120px -220px -120px -160px;
+  z-index: -1;
+  pointer-events: none;
+  opacity: 0.38;
+  transition: opacity 0.8s;
+}
+.lyrics.aura-spot::before {
+  background: radial-gradient(ellipse 45% 40% at 40% 45%, var(--copper), transparent 70%);
+  animation: aura-breathe 6s ease-in-out infinite alternate;
+}
+.lyrics.aura-dawn::before {
+  background: radial-gradient(ellipse 80% 55% at 45% 100%, var(--copper), color-mix(in srgb, var(--copper-2) 40%, transparent) 45%, transparent 75%);
+  animation: aura-rise 9s ease-in-out infinite alternate;
+}
+.lyrics.aura-vignette::before {
+  /* A ring of colour round a clear middle, fading out before the edges. */
+  background: radial-gradient(ellipse 50% 45% at 42% 45%, transparent 38%, color-mix(in srgb, var(--copper) 75%, black) 62%, transparent 100%);
+  opacity: 0.45;
+}
+.lyrics.aura-rays::before {
+  background: repeating-conic-gradient(from 0deg at 40% 45%, var(--copper) 0deg 6deg, transparent 6deg 20deg);
+  mask-image: radial-gradient(ellipse 50% 50% at 40% 45%, black, transparent 75%);
+  animation: aura-turn 40s linear infinite;
+  opacity: 0.22;
+}
+.lyrics.aura-rings::before {
+  background: repeating-radial-gradient(circle at 40% 45%, transparent 0 28px, var(--copper) 29px 31px, transparent 32px 60px);
+  mask-image: radial-gradient(ellipse 50% 50% at 40% 45%, black, transparent 72%);
+  animation: aura-breathe 3s ease-in-out infinite alternate;
+  opacity: 0.3;
+}
+.lyrics.aura-grid::before {
+  background:
+    linear-gradient(var(--copper) 1px, transparent 1px) 0 0 / 40px 40px,
+    linear-gradient(90deg, var(--copper) 1px, transparent 1px) 0 0 / 40px 40px;
+  mask-image: radial-gradient(ellipse 50% 50% at 40% 45%, black, transparent 70%);
+  animation: aura-slide 12s linear infinite;
+  opacity: 0.2;
+}
+.lyrics.aura-stars::before {
+  background:
+    radial-gradient(circle at 12% 20%, #fff 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 78% 14%, var(--copper) 0 2px, transparent 3px),
+    radial-gradient(circle at 30% 82%, #fff 0 1px, transparent 2px),
+    radial-gradient(circle at 88% 70%, #fff 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 55% 8%, var(--copper-2) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 5% 60%, var(--copper) 0 1.5px, transparent 2.5px),
+    radial-gradient(circle at 66% 92%, #fff 0 1px, transparent 2px),
+    radial-gradient(ellipse 50% 45% at 40% 45%, color-mix(in srgb, var(--copper) 45%, transparent), transparent 75%);
+  animation: aura-twinkle 2.6s ease-in-out infinite alternate;
+  opacity: 0.6;
+}
+.lyrics.aura-smoke::before {
+  background:
+    radial-gradient(ellipse 30% 22% at 25% 40%, var(--copper), transparent 70%),
+    radial-gradient(ellipse 26% 30% at 60% 55%, var(--copper-2), transparent 70%),
+    radial-gradient(ellipse 22% 18% at 45% 30%, var(--copper), transparent 70%);
+  filter: blur(30px);
+  animation: aura-drift 14s ease-in-out infinite alternate;
+}
+.lyrics.aura-prism::before {
+  background: conic-gradient(from 0deg at 40% 45%, var(--copper), #ff4f9a, #ffd24f, #4fffc1, #4fa8ff, var(--copper-2), var(--copper));
+  mask-image: radial-gradient(ellipse 45% 42% at 40% 45%, black, transparent 72%);
+  filter: blur(24px);
+  animation: aura-turn 18s linear infinite;
+  opacity: 0.3;
+}
+@keyframes aura-breathe {
+  from { scale: 0.92; }
+  to { scale: 1.08; }
+}
+@keyframes aura-rise {
+  from { translate: 0 30px; }
+  to { translate: 0 -20px; }
+}
+@keyframes aura-turn {
+  to { rotate: 360deg; }
+}
+@keyframes aura-slide {
+  to { background-position: 40px 40px, 40px 40px; }
+}
+@keyframes aura-twinkle {
+  from { opacity: 0.35; }
+  to { opacity: 0.75; }
+}
+@keyframes aura-drift {
+  0% { translate: -30px 10px; scale: 1; }
+  50% { translate: 20px -20px; scale: 1.12; }
+  100% { translate: 40px 15px; scale: 0.95; }
+}
+
+.lyrics:not(.mark-none)::after {
+  position: absolute;
+  pointer-events: none;
+  color: var(--copper);
+  line-height: 1;
+  text-shadow: 0 0 14px color-mix(in srgb, var(--copper) 60%, transparent);
+}
+.lyrics.mark-quotes::after {
+  content: "\201C";
+  left: -18px;
+  top: -10px;
+  font: 700 120px/1 Georgia, "Times New Roman", serif;
+  opacity: 0.7;
+}
+.lyrics.mark-bar::after {
+  content: "";
+  left: 14px;
+  top: 44px;
+  width: 6px;
+  height: 120px;
+  border-radius: 3px;
+  background: linear-gradient(var(--copper), var(--copper-2));
+  box-shadow: 0 0 14px var(--copper);
+}
+.lyrics.mark-notes::after {
+  content: "\266A  \266B";
+  left: 30px;
+  top: -16px;
+  font-size: 40px;
+  white-space: pre;
+  animation: mark-float 3s ease-in-out infinite alternate;
+}
+.lyrics.mark-stars::after {
+  content: "\2726  \2727";
+  right: 20px;
+  top: 0;
+  font-size: 36px;
+  white-space: pre;
+  animation: mark-twinkle 1.8s ease-in-out infinite alternate;
+}
+.lyrics.mark-arrow::after {
+  content: "\2192";
+  left: -14px;
+  top: 52px;
+  font-size: 52px;
+  font-weight: 700;
+  animation: mark-nudge 1.2s ease-in-out infinite alternate;
+}
+.lyrics.mark-sweep::after {
+  content: "";
+  left: 40px;
+  top: 176px;
+  width: 300px;
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(90deg, transparent, var(--copper), var(--copper-2), transparent);
+  background-size: 200% 100%;
+  animation: mark-sweep 2.4s linear infinite;
+}
+.lyrics.mark-corners::after {
+  content: "";
+  left: 18px;
+  top: 22px;
+  width: 520px;
+  height: 160px;
+  --tick: var(--copper);
+  background:
+    linear-gradient(var(--tick), var(--tick)) 0 0 / 28px 3px,
+    linear-gradient(var(--tick), var(--tick)) 0 0 / 3px 28px,
+    linear-gradient(var(--tick), var(--tick)) 100% 100% / 28px 3px,
+    linear-gradient(var(--tick), var(--tick)) 100% 100% / 3px 28px;
+  background-repeat: no-repeat;
+  text-shadow: none;
+  filter: drop-shadow(0 0 6px var(--copper));
+}
+.lyrics.mark-slashes::after {
+  content: "//";
+  left: -8px;
+  top: 8px;
+  font: 800 italic 46px/1 system-ui, sans-serif;
+  letter-spacing: -0.08em;
+  opacity: 0.8;
+}
+.lyrics.mark-sparks::after {
+  content: "\273A";
+  right: 30px;
+  top: 150px;
+  font-size: 44px;
+  animation: aura-turn 6s linear infinite;
+}
+@keyframes mark-float {
+  from { translate: 0 6px; rotate: -6deg; }
+  to { translate: 0 -8px; rotate: 6deg; }
+}
+@keyframes mark-twinkle {
+  from { opacity: 0.35; scale: 0.85; }
+  to { opacity: 1; scale: 1.1; }
+}
+@keyframes mark-nudge {
+  from { translate: -6px 0; }
+  to { translate: 6px 0; }
+}
+@keyframes mark-sweep {
+  from { background-position: 100% 0; }
+  to { background-position: -100% 0; }
+}
+/* Paused or calm: these keep still too. */
+body.still .lyrics::before,
+body.still .lyrics::after,
+body.still .lyrics .scribble {
+  animation: none !important;
+}

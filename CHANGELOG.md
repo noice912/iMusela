@@ -3,6 +3,21 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.18.0 (2026-12-03)
+
+- Over a trillion new ways for a big lyric line to look (1,060,362,576,000
+  more than 0.17.0), from three new choices made afresh for every line, each
+  song in its own order, never the same twice in a row:
+  - the squiggle's ink: thick, hairline, neon, gold, ink, marker, glow,
+    echo, rainbow, or plain;
+  - the light behind the line, in the video's colour: a spotlight, dawn
+    rising from below, a ring of shade, turning rays, pulsing rings, a
+    drifting grid, twinkling stars, drifting smoke, a prism, or none;
+  - what marks the line: a big quote mark, a bar beside it, floating notes,
+    twinkling stars, a nudging arrow, a light sweeping under it, corner
+    ticks, slashes, a turning spark, or nothing.
+- Paused or calm, all of it keeps still.
+
 ## 0.17.0 (2026-12-03)
 
 - The clock, the date and the accents follow the music video live: its
