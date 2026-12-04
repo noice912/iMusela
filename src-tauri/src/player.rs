@@ -258,7 +258,7 @@ fn shown_session(app: &AppHandle, settings: &Settings) -> (Option<Session>, bool
         .0
         .lock()
         .map(|state| {
-            let session = state.current().cloned().filter(|_| settings.player_on || crate::overlays::stage_showing());
+            let session = state.current().cloned().filter(|_| settings.player_on || crate::link::big_screen_anywhere());
             (session, state.is_active(time), sources_state(&state))
         })
         .unwrap_or_default()

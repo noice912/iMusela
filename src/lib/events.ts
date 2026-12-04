@@ -1,8 +1,64 @@
 // Everything the pages hear from, and ask of, the app. The names and shapes
 // here must match what the Rust side sends (src-tauri/src/feed.rs, lyrics.rs and player.rs).
 
-import { invoke } from "@tauri-apps/api/core";
-import { listen, type UnlistenFn } from "@tauri-apps/api/event";
+import { invoke as askApp, isTauri } from "@tauri-apps/api/core";
+import { listen as hearApp, type UnlistenFn } from "@tauri-apps/api/event";
+
+// ---- In the app's windows, or in a TV's browser ------------------------------
+// In the app's own windows the pages talk to it directly. The big screen can
+// also be opened in a TV's browser over the home network (src-tauri/src/link.rs):
+// there the same questions go to the app as requests, and what it tells the
+// page arrives as server-sent events.
+
+/** True when the page is in a TV's browser rather than one of the app's windows. */
+export const onTv = !isTauri();
+
+/** What only the computer's big screen does; on the TV, answered here. */
+const ANSWERED_HERE: Record<string, unknown> = {
+  player_typing: null,
+  stage_cast: null,
+  stage_cast_state: { state: "off" },
+  stage_close: null,
+};
+
+function invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> {
+  if (!onTv) return askApp<T>(command, args);
+  if (command in ANSWERED_HERE) return Promise.resolve(ANSWERED_HERE[command] as T);
+  return fetch(`/api/call/${command}`, {
+    method: "POST",
+    headers: { "Content-Type": "application/json" },
+    body: JSON.stringify(args ?? {}),
+  }).then((answer) => {
+    if (!answer.ok) throw new Error(`${command}: ${answer.status}`);
+    return answer.json() as Promise<T>;
+  });
+}
+
+let events: EventSource | null = null;
+/** One line from the app for the whole page. If it drops (the computer went
+ * to sleep, say), the page starts again once the app answers, so nothing it
+ * shows is stale. */
+function appEvents(): EventSource {
+  if (events) return events;
+  const source = new EventSource("/api/events");
+  let dropped = false;
+  source.addEventListener("error", () => {
+    dropped = true;
+  });
+  source.addEventListener("open", () => {
+    if (dropped) location.reload();
+  });
+  events = source;
+  return source;
+}
+
+function listen<T>(name: string, handler: (event: { payload: T }) => void): Promise<UnlistenFn> {
+  if (!onTv) return hearApp<T>(name, handler);
+  const source = appEvents();
+  const heard = (event: Event) => handler({ payload: JSON.parse((event as MessageEvent<string>).data) as T });
+  source.addEventListener(name, heard);
+  return Promise.resolve(() => source.removeEventListener(name, heard));
+}
 
 /** Red, green and blue, each 0 to 255. */
 export type Rgb = [number, number, number];

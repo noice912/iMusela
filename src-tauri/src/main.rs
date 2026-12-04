@@ -5,6 +5,7 @@ mod cast;
 mod companion;
 mod feed;
 mod icon;
+mod link;
 mod lyrics;
 mod overlays;
 mod player;
@@ -121,6 +122,7 @@ fn main() {
             app.manage(wallpaper::Wallpaper::default());
             app.manage(feed::Feed::new(Box::new(SystemAudioTap::new())));
             tray::install(app)?;
+            link::sync(app.handle());
 
             // The system's media events are passed on to one thread, which the
             // tray can wake too.

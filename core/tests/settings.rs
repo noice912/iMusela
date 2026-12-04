@@ -29,6 +29,8 @@ fn save_then_load_round_trips() {
         stage_on: false,
         stage_here: true,
         lyrics_deeper: false,
+        tv_link: true,
+        tv_link_code: Some("004211".into()),
     };
     save(&path, &s).unwrap();
     assert_eq!(load(&path), s);
@@ -195,4 +197,11 @@ fn the_deeper_lyrics_search_is_on_unless_switched_off() {
     assert!(load(&path).lyrics_deeper);
     std::fs::write(&path, r#"{ "lyrics_deeper": false }"#).unwrap();
     assert!(!load(&path).lyrics_deeper);
+}
+
+#[test]
+fn the_tv_link_starts_off_with_no_code() {
+    let settings = Settings::default();
+    assert!(!settings.tv_link);
+    assert_eq!(settings.tv_link_code, None);
 }

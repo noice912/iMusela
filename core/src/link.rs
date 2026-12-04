@@ -1,0 +1,215 @@
+//! The big screen in a TV's own browser: the app serves the big screen's page
+//! on the home network, and the TV opens it at `http://<this computer>:47920/<code>`.
+//! The TV then draws the page at its own resolution and plays the music video
+//! itself, instead of being sent a picture of the screen over the air.
+//!
+//! These are the parts that need no network: the code, who may ask, reading
+//! a request and deciding what it is for. The server is in the app
+//! (src-tauri/src/link.rs).
+
+use std::net::IpAddr;
+use std::time::{Duration, Instant};
+
+/// The port the TV opens; fixed, so a bookmark on the TV keeps working.
+pub const PORT: u16 = 47920;
+
+/// The cookie that says the browser was given the code.
+pub const COOKIE: &str = "link";
+
+/// What the app tells the big screen's page; passed on to the TV as they happen.
+pub const EVENTS: &[&str] = &[
+    "light:palette",
+    "light:playing",
+    "light:calm",
+    "light:beat",
+    "lyrics:lines",
+    "lyrics:clock",
+    "player:song",
+    "player:clock",
+    "player:albums",
+    "player:settings",
+    "player:sources",
+    "player:history",
+];
+
+/// What the page on the TV may ask of the app: what the big screen asks,
+/// less what only makes sense on the computer (casting, closing, the
+/// keyboard), which the page answers itself.
+pub const COMMANDS: &[&str] = &[
+    "light_state",
+    "lyrics_state",
+    "player_state",
+    "player_command",
+    "player_setting",
+    "player_search",
+    "player_open",
+    "player_history",
+    "player_resume",
+    "stage_video",
+    "stage_video_timeline",
+];
+
+/// A code of six digits, easy to type with a TV's remote, from any number.
+pub fn code_from(number: u64) -> String {
+    format!("{:06}", number % 1_000_000)
+}
+
+/// Whether `text` is a code: six digits.
+pub fn is_code(text: &str) -> bool {
+    text.len() == 6 && text.bytes().all(|byte| byte.is_ascii_digit())
+}
+
+/// Whether `address` is on the home network (or this computer): only those
+/// are answered, whatever the firewall allows.
+pub fn allowed_peer(address: IpAddr) -> bool {
+    match address {
+        IpAddr::V4(v4) => v4.is_loopback() || v4.is_private() || v4.is_link_local(),
+        IpAddr::V6(v6) => {
+            if let Some(v4) = v6.to_ipv4_mapped() {
+                return allowed_peer(IpAddr::V4(v4));
+            }
+            let first = v6.segments()[0];
+            v6.is_loopback()
+                // Unique local (fc00::/7) and link-local (fe80::/10).
+                || (first & 0xfe00) == 0xfc00
+                || (first & 0xffc0) == 0xfe80
+        }
+    }
+}
+
+/// A request's first line and headers.
+#[derive(Debug, Clone, PartialEq)]
+pub struct Request {
+    pub method: String,
+    /// The path, without the query.
+    pub path: String,
+    headers: Vec<(String, String)>,
+}
+
+impl Request {
+    /// Reads the head of a request (everything before the empty line).
+    pub fn parse(head: &str) -> Option<Request> {
+        let mut lines = head.split("\r\n");
+        let mut first = lines.next()?.split(' ');
+        let method = first.next()?.to_string();
+        let target = first.next()?;
+        if !first.next()?.starts_with("HTTP/1.") || !target.starts_with('/') {
+            return None;
+        }
+        let path = target.split(['?', '#']).next().unwrap_or("/").to_string();
+        let headers = lines
+            .filter(|line| !line.is_empty())
+            .filter_map(|line| line.split_once(':'))
+            .map(|(name, value)| (name.trim().to_ascii_lowercase(), value.trim().to_string()))
+            .collect();
+        Some(Request { method, path, headers })
+    }
+
+    pub fn header(&self, name: &str) -> Option<&str> {
+        let name = name.to_ascii_lowercase();
+        self.headers.iter().find(|(key, _)| *key == name).map(|(_, value)| value.as_str())
+    }
+
+    /// How long the body is; 0 when not said.
+    pub fn content_length(&self) -> usize {
+        self.header("content-length").and_then(|value| value.parse().ok()).unwrap_or(0)
+    }
+
+    pub fn cookie(&self, name: &str) -> Option<&str> {
+        self.header("cookie")?
+            .split(';')
+            .filter_map(|pair| pair.trim().split_once('='))
+            .find(|(key, _)| *key == name)
+            .map(|(_, value)| value)
+    }
+}
+
+/// What a request is for.
+#[derive(Debug, Clone, PartialEq)]
+pub enum Route {
+    /// The address with the code: the browser is let in, and sent to the page.
+    Enter,
+    /// The page listening for what happens.
+    Events,
+    /// The page asking the app something.
+    Call(String),
+    /// One of the page's files, by its path in the app's pages.
+    File(String),
+    /// A wrong code: counted, so codes cannot be guessed one after another.
+    WrongCode,
+    /// Not let in, or not something the page asks for.
+    Refused,
+}
+
+/// Decides what `request` is for, given the code.
+pub fn route(request: &Request, code: &str) -> Route {
+    let path = request.path.trim_end_matches('/');
+    let segment = path.trim_start_matches('/');
+    if request.method == "GET" && is_code(segment) {
+        return if segment == code { Route::Enter } else { Route::WrongCode };
+    }
+    if request.cookie(COOKIE) != Some(code) {
+        return Route::Refused;
+    }
+    match (request.method.as_str(), path) {
+        ("GET", "/api/events") => Route::Events,
+        ("POST", _) => match path.strip_prefix("/api/call/") {
+            Some(name) if COMMANDS.contains(&name) => Route::Call(name.to_string()),
+            _ => Route::Refused,
+        },
+        ("GET", "") => Route::File("stage/index.html".to_string()),
+        ("GET", _) => {
+            let file = segment.to_string();
+            let safe = !file.split('/').any(|part| part.is_empty() || part == "." || part == "..")
+                && !file.contains('\\');
+            if safe {
+                Route::File(file)
+            } else {
+                Route::Refused
+            }
+        }
+        _ => Route::Refused,
+    }
+}
+
+/// One event for the page, as server-sent events write it.
+pub fn event_text(name: &str, json: &str) -> String {
+    // JSON never needs more than one line, but the format would be broken by one.
+    let data = json.replace(['\r', '\n'], " ");
+    format!("event: {name}\ndata: {data}\n\n")
+}
+
+/// Wrong codes allowed in a row before the door is shut for a while.
+pub const WRONG_CODES_ALLOWED: usize = 8;
+/// How long the door stays shut.
+pub const SHUT_FOR: Duration = Duration::from_secs(60);
+
+/// Counts wrong codes: after a few in a row, codes are not even looked at for
+/// a minute, so six digits cannot be tried through.
+#[derive(Debug, Default)]
+pub struct Door {
+    wrong: usize,
+    shut_until: Option<Instant>,
+}
+
+impl Door {
+    /// Whether codes are looked at, at `now`.
+    pub fn open(&self, now: Instant) -> bool {
+        self.shut_until.is_none_or(|until| now >= until)
+    }
+
+    pub fn wrong_code(&mut self, now: Instant) {
+        if !self.open(now) {
+            return;
+        }
+        self.wrong += 1;
+        if self.wrong >= WRONG_CODES_ALLOWED {
+            self.wrong = 0;
+            self.shut_until = Some(now + SHUT_FOR);
+        }
+    }
+
+    pub fn right_code(&mut self) {
+        self.wrong = 0;
+    }
+}

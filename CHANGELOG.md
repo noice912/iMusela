@@ -3,6 +3,22 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.22.0 (2026-12-03)
+
+- The big screen in a TV's own browser. Wireless casting tops out at 720p on
+  some TVs; instead, switch on "Big screen in a TV's browser" in the tray
+  menu and open the address it shows in the TV's web browser, once. The TV
+  draws the big screen at its own resolution and plays the music video
+  itself, while the clock, the song, the lyrics, the albums and Continue
+  Playing follow the computer live. The buttons work from the TV too.
+- The address ends in a six-digit code, kept from then on, so the TV can
+  bookmark it. Only devices on the home network are answered; wrong codes
+  shut the door for a minute after a few tries. Windows asks once whether
+  the app may be reached on the network: allow it on private networks.
+- Open the address with the computer's name (name.local): YouTube plays
+  its videos only in a page opened by a name. The address by number works
+  too, with the cover instead of the music video.
+
 ## 0.21.0 (2026-12-03)
 
 - The media bar is back along the bottom of the big screen, in the new

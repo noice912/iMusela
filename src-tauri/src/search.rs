@@ -119,7 +119,7 @@ pub fn sync(app: &AppHandle) {
     // Continue Playing is part of the player and the big screen: with both off,
     // nothing is noted.
     let on = app.state::<SettingsState>().0.lock().map(|s| s.player_on).unwrap_or(false)
-        || crate::overlays::stage_showing();
+        || crate::link::big_screen_anywhere();
     let seen = app.state::<MediaState>().0.lock().ok().and_then(|state| {
         let session = state.current().filter(|_| on)?;
         let track = session.track.as_ref()?;

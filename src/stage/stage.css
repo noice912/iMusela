@@ -403,6 +403,11 @@ body.cover-hidden .rail {
 }
 
 /* ---- The tools, at the top right --------------------------------------------- */
+/* In a TV's browser the page is already on the TV, and is not the app's to close. */
+body.on-tv #cast-button,
+body.on-tv #collapse {
+  display: none;
+}
 .tools {
   position: absolute;
   right: 56px;

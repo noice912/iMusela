@@ -30,6 +30,11 @@ pub struct Settings {
     /// When the exact lyrics are not found, search more ways (YouTube's names
     /// tidied, a few seconds' leeway) and settle for lyrics without times.
     pub lyrics_deeper: bool,
+    /// The big screen in a TV's own browser, over the home network (see `link`).
+    pub tv_link: bool,
+    /// The code the TV's address ends in; made the first time, then kept so a
+    /// bookmark on the TV keeps working.
+    pub tv_link_code: Option<String>,
 }
 
 /// When the light runs in its calmer, cheaper mode.
@@ -61,6 +66,8 @@ impl Default for Settings {
             stage_on: true,
             stage_here: false,
             lyrics_deeper: true,
+            tv_link: false,
+            tv_link_code: None,
         }
     }
 }

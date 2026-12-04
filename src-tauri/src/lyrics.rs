@@ -85,7 +85,7 @@ pub fn sync(app: &AppHandle) {
         .unwrap_or_default();
     // The big screen shows the lyrics too, even with their own window switched off.
     let on = app.state::<SettingsState>().0.lock().map(|s| s.lyrics_on).unwrap_or(false)
-        || crate::overlays::stage_showing();
+        || crate::link::big_screen_anywhere();
     // Switched off, the lyrics follow nothing: no asking, no clock.
     let followed = followed.filter(|_| on);
     let song = followed.as_ref().and_then(|s| s.track.as_ref()).and_then(Song::from_track);

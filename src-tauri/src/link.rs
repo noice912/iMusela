@@ -1,0 +1,410 @@
+//! The big screen in a TV's own browser (see `app_core::link`): while its
+//! switch is on, the app answers on port 47920, on the home network only.
+//! The TV is given the big screen's page, what the app tells the page as it
+//! happens (server-sent events), and answers to what the page asks.
+//!
+//! Nothing here leaves the home network: the TV itself fetches the music
+//! video from YouTube, as the big screen does.
+
+use std::{
+    collections::hash_map::RandomState,
+    hash::{BuildHasher, Hasher},
+    io::{BufRead, BufReader, Read, Write},
+    net::{IpAddr, TcpListener, TcpStream, UdpSocket},
+    sync::{
+        atomic::{AtomicBool, Ordering},
+        mpsc, Arc, Mutex, OnceLock,
+    },
+    time::{Duration, Instant, SystemTime},
+};
+
+use app_core::link::{self, Door, Request, Route, COOKIE, EVENTS, PORT};
+use serde::Serialize;
+use serde_json::Value;
+use tauri::{AppHandle, Listener, Manager};
+
+use crate::{tray, SettingsState};
+
+/// The page's own rules in the TV's browser: its files, its pictures, the
+/// app's answers and the music video; nothing else.
+const POLICY: &str = "default-src 'self'; img-src 'self' data: https://*.mzstatic.com; \
+                      connect-src 'self'; frame-src https://www.youtube-nocookie.com";
+/// The most a question from the page may be.
+const MOST_ASKED: usize = 64 * 1024;
+/// A quiet line to a listening page this often, so a page that has gone is noticed.
+const PING_EVERY: Duration = Duration::from_secs(15);
+
+/// How the link stands, for the tray.
+#[derive(Clone, Debug, PartialEq)]
+pub enum Status {
+    Off,
+    /// Answering. The address to open on the TV, by this computer's name
+    /// (YouTube plays its videos only in a page opened by a name), and by its
+    /// number, for a TV that cannot find names (the music video then gives way
+    /// to the cover).
+    On { by_name: Option<String>, by_number: String },
+    /// Switched on, but it could not start (the port taken, say).
+    Failed(String),
+}
+
+struct Running {
+    code: String,
+    stop: Arc<AtomicBool>,
+    status: Status,
+}
+
+static RUNNING: Mutex<Option<Running>> = Mutex::new(None);
+/// The pages listening, each a line to its connection's thread.
+static LISTENING: Mutex<Vec<mpsc::Sender<String>>> = Mutex::new(Vec::new());
+static DOOR: Mutex<Option<Door>> = Mutex::new(None);
+/// The app's events are heard once, for as long as the app runs.
+static HEARING: OnceLock<()> = OnceLock::new();
+
+/// Whether a TV may be showing the big screen: it needs the lyrics too.
+pub fn serving() -> bool {
+    RUNNING.lock().map(|running| running.as_ref().is_some_and(|r| matches!(r.status, Status::On { .. }))).unwrap_or(false)
+}
+
+/// Whether the big screen is showing anywhere: on a monitor, or able to be
+/// on a TV. What it shows (the song, the lyrics, Continue Playing) is
+/// followed even with their own windows switched off.
+pub fn big_screen_anywhere() -> bool {
+    crate::overlays::stage_showing() || serving()
+}
+
+pub fn status() -> Status {
+    RUNNING.lock().ok().and_then(|running| running.as_ref().map(|r| r.status.clone())).unwrap_or(Status::Off)
+}
+
+/// Starts or stops answering, as the setting says. Called when the settings change.
+pub fn sync(app: &AppHandle) {
+    let (on, code) = app
+        .state::<SettingsState>()
+        .0
+        .lock()
+        .map(|settings| (settings.tv_link, settings.tv_link_code.clone()))
+        .unwrap_or((false, None));
+    let code = match (on, code) {
+        (true, Some(code)) if link::is_code(&code) => Some(code),
+        (true, _) => {
+            // The first time: a code of its own, kept from then on.
+            let code = link::code_from(random());
+            tray::change_settings(app, |settings| settings.tv_link_code = Some(code.clone()));
+            // change_settings calls back here, with the code saved.
+            return;
+        }
+        (false, _) => None,
+    };
+    let mut running = RUNNING.lock().unwrap_or_else(|e| e.into_inner());
+    match (code, running.as_ref()) {
+        (Some(code), Some(now)) if now.code == code => {}
+        (Some(code), _) => {
+            if let Some(old) = running.take() {
+                old.stop.store(true, Ordering::Relaxed);
+            }
+            hear(app);
+            *running = Some(start(app, code));
+            drop(running);
+            tray::refresh(app);
+        }
+        (None, Some(_)) => {
+            if let Some(old) = running.take() {
+                old.stop.store(true, Ordering::Relaxed);
+            }
+            LISTENING.lock().map(|mut pages| pages.clear()).ok();
+            drop(running);
+            tray::refresh(app);
+        }
+        (None, None) => {}
+    }
+}
+
+fn start(app: &AppHandle, code: String) -> Running {
+    let stop = Arc::new(AtomicBool::new(false));
+    // A test copy answers only this computer, so Windows does not ask about
+    // its firewall on the screen of whoever is testing.
+    #[cfg(debug_assertions)]
+    let host = if std::env::var_os("APP_TEST_ID").is_some() { "127.0.0.1" } else { "0.0.0.0" };
+    #[cfg(not(debug_assertions))]
+    let host = "0.0.0.0";
+    let status = match TcpListener::bind((host, PORT)).and_then(|listener| {
+        listener.set_nonblocking(true)?;
+        Ok(listener)
+    }) {
+        Ok(listener) => {
+            let (app, mine, stop) = (app.clone(), code.clone(), stop.clone());
+            let spawned = std::thread::Builder::new()
+                .name("tv-link".into())
+                .spawn(move || accept(&app, listener, &mine, &stop));
+            match spawned {
+                Ok(_) => Status::On { by_name: by_name(&code), by_number: by_number(&code) },
+                Err(error) => Status::Failed(format!("could not start ({error})")),
+            }
+        }
+        Err(error) => {
+            eprintln!("tv link: could not listen on port {PORT}: {error}");
+            Status::Failed(format!("port {PORT} is in use"))
+        }
+    };
+    Running { code, stop, status }
+}
+
+/// The address by this computer's name, as Windows announces it on the
+/// home network (name.local).
+fn by_name(code: &str) -> Option<String> {
+    let name = std::env::var("COMPUTERNAME").ok()?.to_ascii_lowercase();
+    let fits = !name.is_empty() && name.bytes().all(|byte| byte.is_ascii_alphanumeric() || byte == b'-');
+    fits.then(|| format!("http://{name}.local:{PORT}/{code}"))
+}
+
+/// The address by this computer's number on the home network.
+fn by_number(code: &str) -> String {
+    let here = home_address().map_or_else(|| "this-computer".to_string(), |ip| ip.to_string());
+    format!("http://{here}:{PORT}/{code}")
+}
+
+/// This computer's address on the home network: the one its traffic would
+/// leave from. Connecting a UDP socket sends nothing; it only picks the route.
+fn home_address() -> Option<IpAddr> {
+    let socket = UdpSocket::bind("0.0.0.0:0").ok()?;
+    socket.connect("10.255.255.254:9").ok()?;
+    let ip = socket.local_addr().ok()?.ip();
+    (link::allowed_peer(ip) && !ip.is_loopback()).then_some(ip)
+}
+
+fn random() -> u64 {
+    let mut hasher = RandomState::new().build_hasher();
+    hasher.write_u128(SystemTime::now().duration_since(SystemTime::UNIX_EPOCH).map_or(0, |d| d.as_nanos()));
+    hasher.finish()
+}
+
+/// Passes the app's events on to every listening page.
+fn hear(app: &AppHandle) {
+    HEARING.get_or_init(|| {
+        for name in EVENTS {
+            app.listen_any(*name, move |event| {
+                let mut pages = LISTENING.lock().unwrap_or_else(|e| e.into_inner());
+                if pages.is_empty() {
+                    return;
+                }
+                let text = link::event_text(name, event.payload());
+                pages.retain(|page| page.send(text.clone()).is_ok());
+            });
+        }
+    });
+}
+
+fn accept(app: &AppHandle, listener: TcpListener, code: &str, stop: &AtomicBool) {
+    while !stop.load(Ordering::Relaxed) {
+        match listener.accept() {
+            Ok((stream, peer)) => {
+                if !link::allowed_peer(peer.ip()) {
+                    continue;
+                }
+                let (app, code) = (app.clone(), code.to_string());
+                let _ = std::thread::Builder::new()
+                    .name("tv-link-page".into())
+                    .spawn(move || {
+                        if let Err(error) = answer(&app, stream, &code) {
+                            #[cfg(debug_assertions)]
+                            eprintln!("tv link: {error}");
+                            let _ = error;
+                        }
+                    });
+            }
+            Err(error) if error.kind() == std::io::ErrorKind::WouldBlock => {
+                std::thread::sleep(Duration::from_millis(120));
+            }
+            Err(error) => {
+                eprintln!("tv link: {error}");
+                std::thread::sleep(Duration::from_millis(500));
+            }
+        }
+    }
+}
+
+/// Answers the requests on one connection, one after another.
+fn answer(app: &AppHandle, stream: TcpStream, code: &str) -> std::io::Result<()> {
+    stream.set_nonblocking(false)?;
+    stream.set_read_timeout(Some(Duration::from_secs(20)))?;
+    let mut reader = BufReader::new(stream.try_clone()?);
+    let mut out = stream;
+    loop {
+        let Some(head) = read_head(&mut reader)? else {
+            return Ok(());
+        };
+        let Some(request) = Request::parse(&head) else {
+            return send(&mut out, 400, "text/plain", &[], b"Bad request");
+        };
+        let mut body = vec![0; request.content_length().min(MOST_ASKED + 1)];
+        if body.len() > MOST_ASKED {
+            return send(&mut out, 413, "text/plain", &[], b"Too much");
+        }
+        reader.read_exact(&mut body)?;
+        if still_running(code).is_none() {
+            return Ok(());
+        }
+
+        let mut route = link::route(&request, code);
+        let door_open = with_door(|door| door.open(Instant::now()));
+        if matches!(route, Route::Enter | Route::WrongCode) && !door_open {
+            route = Route::Refused;
+        }
+        match route {
+            Route::Enter => {
+                with_door(Door::right_code);
+                let cookie = format!("{COOKIE}={code}; Path=/; HttpOnly; SameSite=Strict; Max-Age=31536000");
+                send(&mut out, 303, "text/plain", &[("Location", "/"), ("Set-Cookie", &cookie)], b"")?;
+            }
+            Route::WrongCode => {
+                with_door(|door| door.wrong_code(Instant::now()));
+                refused(&mut out)?;
+            }
+            Route::Refused => refused(&mut out)?,
+            Route::Events => return listen(&mut out, code),
+            Route::Call(name) => {
+                let args: Value = serde_json::from_slice(&body).unwrap_or(Value::Null);
+                match call(app, &name, &args) {
+                    Some(answer) => {
+                        send(&mut out, 200, "application/json", &[], answer.to_string().as_bytes())?;
+                    }
+                    None => send(&mut out, 400, "text/plain", &[], b"Bad question")?,
+                }
+            }
+            Route::File(path) => file(app, &mut out, &path)?,
+        }
+    }
+}
+
+fn still_running(code: &str) -> Option<()> {
+    let running = RUNNING.lock().ok()?;
+    (running.as_ref()?.code == code).then_some(())
+}
+
+fn with_door<T>(use_door: impl FnOnce(&mut Door) -> T) -> T {
+    let mut door = DOOR.lock().unwrap_or_else(|e| e.into_inner());
+    use_door(door.get_or_insert_with(Door::default))
+}
+
+/// Everything up to the empty line; `None` when the other side has gone.
+fn read_head(reader: &mut impl BufRead) -> std::io::Result<Option<String>> {
+    let mut head = String::new();
+    loop {
+        let mut line = String::new();
+        if reader.read_line(&mut line)? == 0 {
+            return Ok(None);
+        }
+        if line == "\r\n" || line == "\n" {
+            if head.is_empty() {
+                continue;
+            }
+            return Ok(Some(head));
+        }
+        head.push_str(&line);
+        if head.len() > 16 * 1024 {
+            return Ok(None);
+        }
+    }
+}
+
+fn send(out: &mut TcpStream, status: u16, kind: &str, headers: &[(&str, &str)], body: &[u8]) -> std::io::Result<()> {
+    let reason = match status {
+        200 => "OK",
+        303 => "See Other",
+        400 => "Bad Request",
+        403 => "Forbidden",
+        404 => "Not Found",
+        413 => "Payload Too Large",
+        _ => "Error",
+    };
+    let mut head = format!(
+        "HTTP/1.1 {status} {reason}\r\nContent-Type: {kind}\r\nContent-Length: {}\r\nCache-Control: no-store\r\n\
+         X-Content-Type-Options: nosniff\r\nReferrer-Policy: no-referrer\r\n",
+        body.len()
+    );
+    for (name, value) in headers {
+        head.push_str(&format!("{name}: {value}\r\n"));
+    }
+    head.push_str("\r\n");
+    out.write_all(head.as_bytes())?;
+    out.write_all(body)?;
+    out.flush()
+}
+
+fn refused(out: &mut TcpStream) -> std::io::Result<()> {
+    let page = "<!doctype html><meta charset=utf-8><title>App Name</title>\
+        <body style=\"background:#0d0e11;color:#eee;font:28px system-ui;display:grid;place-items:center;height:96vh;margin:0\">\
+        <p>Open the address shown in App Name's menu, by the clock on the computer.</p>";
+    send(out, 403, "text/html; charset=utf-8", &[], page.as_bytes())
+}
+
+/// One of the page's files, from those built into the app.
+fn file(app: &AppHandle, out: &mut TcpStream, path: &str) -> std::io::Result<()> {
+    let resolver = app.asset_resolver();
+    let found = resolver
+        .get(format!("/{path}"))
+        .or_else(|| (!path.contains('.')).then(|| resolver.get(format!("/{path}/index.html"))).flatten());
+    let Some(asset) = found else {
+        return send(out, 404, "text/plain", &[], b"Not found");
+    };
+    let kind = asset.mime_type().to_string();
+    if kind.starts_with("text/html") {
+        send(out, 200, &kind, &[("Content-Security-Policy", POLICY)], asset.bytes())
+    } else {
+        send(out, 200, &kind, &[], asset.bytes())
+    }
+}
+
+/// Keeps the connection open and writes the app's events to it as they come.
+fn listen(out: &mut TcpStream, code: &str) -> std::io::Result<()> {
+    out.write_all(
+        b"HTTP/1.1 200 OK\r\nContent-Type: text/event-stream\r\nCache-Control: no-store\r\nConnection: keep-alive\r\n\r\n: hello\n\n",
+    )?;
+    out.flush()?;
+    let (tx, rx) = mpsc::channel::<String>();
+    LISTENING.lock().unwrap_or_else(|e| e.into_inner()).push(tx);
+    loop {
+        let text = match rx.recv_timeout(PING_EVERY) {
+            Ok(text) => text,
+            Err(mpsc::RecvTimeoutError::Timeout) => ": ping\n\n".to_string(),
+            Err(mpsc::RecvTimeoutError::Disconnected) => return Ok(()),
+        };
+        if still_running(code).is_none() {
+            return Ok(());
+        }
+        out.write_all(text.as_bytes())?;
+        out.flush()?;
+    }
+}
+
+fn to_json<T: Serialize>(value: T) -> Value {
+    serde_json::to_value(value).unwrap_or(Value::Null)
+}
+
+/// Asks the app what the page asked, as the big screen's own window would.
+fn call(app: &AppHandle, name: &str, args: &Value) -> Option<Value> {
+    let text = |key: &str| args.get(key).and_then(Value::as_str).map(str::to_string);
+    let index = |key: &str| args.get(key).and_then(Value::as_u64).map(|n| n as usize);
+    Some(match name {
+        "light_state" => to_json(crate::feed::light_state(app.state())),
+        "lyrics_state" => to_json(crate::lyrics::lyrics_state(app.clone(), app.state())),
+        "player_state" => to_json(crate::player::player_state(app.clone(), app.state())),
+        "player_command" => {
+            let position = args.get("positionMs").and_then(Value::as_u64);
+            crate::player::player_command(app.clone(), text("name")?, position);
+            Value::Null
+        }
+        "player_setting" => {
+            let on = args.get("on").and_then(Value::as_bool)?;
+            crate::player::player_setting(app.clone(), text("name")?, on);
+            Value::Null
+        }
+        "player_search" => to_json(crate::search::player_search(app.state(), text("text")?)),
+        "player_open" => to_json(crate::search::player_open(app.clone(), app.state(), index("index")?)),
+        "player_history" => to_json(crate::search::player_history(app.state())),
+        "player_resume" => to_json(crate::search::player_resume(app.clone(), app.state(), index("index")?)),
+        "stage_video" => to_json(crate::stage::stage_video(text("title")?, text("artist")?)),
+        "stage_video_timeline" => to_json(crate::stage::stage_video_timeline(text("id")?)),
+        _ => return None,
+    })
+}

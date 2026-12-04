@@ -27,6 +27,7 @@ import {
   playerState,
   playerTyping,
   onStageCast,
+  onTv,
   stageCast,
   stageCastState,
   stageClose,
@@ -57,6 +58,9 @@ import { tintAt, tintCss } from "./tint";
 import { pieces, progress, revealed } from "./words";
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
+
+// In a TV's browser (see lib/events.ts) there is nothing to cast or close.
+document.body.classList.toggle("on-tv", onTv);
 
 // ---- What is known -------------------------------------------------------
 
