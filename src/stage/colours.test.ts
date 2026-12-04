@@ -2,7 +2,10 @@ import { readFileSync } from "node:fs";
 import { describe, expect, it } from "vitest";
 import { PAINTS } from "./look";
 
-const css = readFileSync(new URL("./stage.css", import.meta.url), "utf8");
+// The stage's colours (stage.css) and the lyric looks laid over it (looks.css).
+const css = ["./stage.css", "./looks.css"]
+  .map((file) => readFileSync(new URL(file, import.meta.url), "utf8"))
+  .join("\n");
 
 /** Every innermost `selector { body }` of the stylesheet, keyframe steps too. */
 function rules(): { selector: string; body: string }[] {

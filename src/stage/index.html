@@ -4,6 +4,7 @@
     <meta charset="UTF-8" />
     <title>Big screen</title>
     <link rel="stylesheet" href="./stage.css" />
+    <link rel="stylesheet" href="./looks.css" />
   </head>
   <body>
     <!-- Liquid glass: what is behind a glass panel bends a little, as through
@@ -25,13 +26,66 @@
     <canvas id="embers" aria-hidden="true"></canvas>
 
     <div id="stage" class="stage">
-      <div class="clock">
-        <div id="date" class="date"></div>
-        <div id="time" class="time"></div>
+      <!-- The rail: liquid glass down the left, with the clock and the song. -->
+      <aside class="rail">
+        <div class="clock">
+          <div id="time" class="time"></div>
+          <div id="date" class="date"></div>
+        </div>
+
+        <section class="song">
+          <div class="now-label label">
+            <span id="badge" class="badge" title=""></span>
+            Now playing
+          </div>
+          <div id="bar-art" class="bar-art"></div>
+          <div class="bar-text">
+            <div id="bar-title" class="bar-title">Not playing</div>
+            <div id="bar-sub" class="bar-sub"></div>
+          </div>
+          <div id="seek" class="seek"><div id="seek-done" class="seek-done"></div></div>
+          <div id="bar-time" class="bar-time"></div>
+          <div class="bar">
+            <button type="button" id="previous" class="key" title="Previous">
+              <svg viewBox="0 0 24 24"><path class="fill" d="M11.5 6 3 12l8.5 6V6zm10 0L13 12l8.5 6V6z" /></svg>
+            </button>
+            <button type="button" id="toggle" class="key big" title="Play or pause">
+              <svg viewBox="0 0 24 24"><path id="toggle-glyph" class="fill" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" /></svg>
+            </button>
+            <button type="button" id="next" class="key" title="Next">
+              <svg viewBox="0 0 24 24"><path class="fill" d="M12.5 6 21 12l-8.5 6V6zm-10 0L11 12l-8.5 6V6z" /></svg>
+            </button>
+            <button type="button" id="lyrics-button" class="key small" title="Lyrics">
+              <svg viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" /><path class="fill" d="M8.2 9.2h2.4v2.4l-1.2 2H8.3l.9-2h-1zm5 0h2.4v2.4l-1.2 2h-1.1l.9-2h-1z" /></svg>
+            </button>
+            <button type="button" id="calm-button" class="key small" title="Calm">
+              <svg viewBox="0 0 24 24"><path class="fill" d="M20 14.6A8.2 8.2 0 0 1 9.4 4 8.2 8.2 0 1 0 20 14.6z" /></svg>
+            </button>
+          </div>
+        </section>
+      </aside>
+
+      <!-- The tools, at the top right; the eye only in the lyrics view. -->
+      <div class="tools">
+        <button type="button" id="eye" class="round eye" title="Hide or show the side panel" hidden>
+          <svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /><path class="slash" d="M4 4l16 16" /></svg>
+        </button>
+        <button type="button" id="search-button" class="round" title="Search">
+          <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
+        </button>
+        <button type="button" id="light-button" class="round" title="The light around the screen">
+          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.6" class="fill" /></svg>
+        </button>
+        <button type="button" id="cast-button" class="round" title="Cast to a TV">
+          <svg viewBox="0 0 24 24"><path d="M3 9V6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5H13" /><path d="M3 19h.01M3 15a4 4 0 0 1 4 4M3 11a8 8 0 0 1 8 8" /></svg>
+        </button>
+        <button type="button" id="collapse" class="round" title="Leave the big screen">
+          <svg viewBox="0 0 24 24"><path d="M4 10h6V4M10 10 3.5 3.5M20 14h-6v6M14 14l6.5 6.5" /></svg>
+        </button>
       </div>
 
       <div class="scene">
-        <!-- Continue Playing, turned towards the middle. -->
+        <!-- Continue Playing, down the right. -->
         <aside id="queue" class="queue">
           <header class="queue-head">
             <div id="collage" class="collage"></div>
@@ -54,8 +108,9 @@
           <div id="rows" class="rows"></div>
         </aside>
 
-        <!-- The cover flow, or in the lyrics view the one cover. -->
+        <!-- The shelf of the artist's albums; hidden in the lyrics view. -->
         <section id="flow" class="flow"></section>
+        <div id="dots" class="dots"></div>
         <div id="nothing" class="nothing" hidden>Play a song anywhere and it shows here</div>
 
         <section id="lyrics" class="lyrics" hidden>
@@ -75,56 +130,6 @@
           <div id="search-said" class="search-said"></div>
           <div id="search-results" class="search-results"></div>
         </div>
-      </div>
-
-      <div class="under">
-        <div id="dots" class="dots"></div>
-        <button type="button" id="eye" class="round eye" title="Show or hide the cover" hidden>
-          <svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /><path class="slash" d="M4 4l16 16" /></svg>
-        </button>
-        <div class="tools">
-          <button type="button" id="search-button" class="round" title="Search">
-            <svg viewBox="0 0 24 24"><circle cx="11" cy="11" r="6.5" /><path d="M16 16l4.5 4.5" /></svg>
-          </button>
-          <button type="button" id="light-button" class="round" title="The light around the screen">
-            <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.5" /><circle cx="12" cy="12" r="5" /><circle cx="12" cy="12" r="1.6" class="fill" /></svg>
-          </button>
-          <button type="button" id="cast-button" class="round" title="Cast to a TV">
-            <svg viewBox="0 0 24 24"><path d="M3 9V6.5A1.5 1.5 0 0 1 4.5 5h15A1.5 1.5 0 0 1 21 6.5v11a1.5 1.5 0 0 1-1.5 1.5H13" /><path d="M3 19h.01M3 15a4 4 0 0 1 4 4M3 11a8 8 0 0 1 8 8" /></svg>
-          </button>
-          <button type="button" id="collapse" class="round" title="Leave the big screen">
-            <svg viewBox="0 0 24 24"><path d="M4 10h6V4M10 10 3.5 3.5M20 14h-6v6M14 14l6.5 6.5" /></svg>
-          </button>
-        </div>
-      </div>
-
-      <!-- The control bar. -->
-      <div class="bar">
-        <div id="badge" class="badge" title="">
-          <svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="7" /><path d="M10.2 9v6l5-3z" class="fill" /></svg>
-        </div>
-        <button type="button" id="previous" class="key" title="Previous">
-          <svg viewBox="0 0 24 24"><path class="fill" d="M11.5 6 3 12l8.5 6V6zm10 0L13 12l8.5 6V6z" /></svg>
-        </button>
-        <button type="button" id="toggle" class="key big" title="Play or pause">
-          <svg viewBox="0 0 24 24"><path id="toggle-glyph" class="fill" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" /></svg>
-        </button>
-        <button type="button" id="next" class="key" title="Next">
-          <svg viewBox="0 0 24 24"><path class="fill" d="M12.5 6 21 12l-8.5 6V6zm-10 0L11 12l-8.5 6V6z" /></svg>
-        </button>
-        <div id="bar-art" class="bar-art"></div>
-        <div class="bar-text">
-          <div id="bar-title" class="bar-title">Not playing</div>
-          <div id="bar-sub" class="bar-sub"></div>
-          <div id="seek" class="seek"><div id="seek-done" class="seek-done"></div></div>
-        </div>
-        <div id="bar-time" class="bar-time"></div>
-        <button type="button" id="lyrics-button" class="key small" title="Lyrics">
-          <svg viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" /><path class="fill" d="M8.2 9.2h2.4v2.4l-1.2 2H8.3l.9-2h-1zm5 0h2.4v2.4l-1.2 2h-1.1l.9-2h-1z" /></svg>
-        </button>
-        <button type="button" id="calm-button" class="key small" title="Calm">
-          <svg viewBox="0 0 24 24"><path class="fill" d="M20 14.6A8.2 8.2 0 0 1 9.4 4 8.2 8.2 0 1 0 20 14.6z" /></svg>
-        </button>
       </div>
     </div>
     <script type="module" src="./main.ts"></script>

@@ -76,11 +76,12 @@ describe("placeAt", () => {
   it("slides between places part way", () => {
     const half = placeAt(0.5);
     expect(half.x).toBeCloseTo((place(0).x + place(1).x) / 2);
-    expect(half.turn).toBeCloseTo(15);
+    expect(half.turn).toBe(0);
+    expect(half.scale).toBeCloseTo((place(0).scale + place(1).scale) / 2);
     expect(placeAt(-0.5).x).toBeCloseTo((place(-1).x + place(0).x) / 2);
   });
   it("hides cards well off to the side", () => {
-    expect(placeAt(2.4).hidden).toBe(false);
-    expect(placeAt(2.6).hidden).toBe(true);
+    expect(placeAt(3.4).hidden).toBe(false);
+    expect(placeAt(3.6).hidden).toBe(true);
   });
 });

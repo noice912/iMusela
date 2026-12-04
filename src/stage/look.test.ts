@@ -46,7 +46,7 @@ describe("lookFor", () => {
   });
 
   it("has a style for every colour, moving and way out", () => {
-    const css = readFileSync(new URL("./stage.css", import.meta.url), "utf8");
+    const css = readFileSync(new URL("./looks.css", import.meta.url), "utf8");
     const missing = [
       ...PAINTS.filter((paint) => paint !== "plain").map((paint) => `.paint-${paint}`),
       ...LIVES.filter((life) => life !== "still").map((life) => `.life-${life}`),
@@ -197,10 +197,11 @@ describe("fitting", () => {
     expect(fitScale(500, 540, { width: 900, height: 270 })).toBeCloseTo(0.5);
   });
 
-  it("has less room with the cover hidden, as the words are set larger", () => {
+  it("has the width beside the rail, and more with the rail slid away, set larger", () => {
     const open = room(false);
     const hidden = room(true);
-    expect(hidden.width).toBeLessThan(open.width);
-    expect(open.width).toBeGreaterThan(800);
+    expect(open.width).toBe(1120);
+    expect(hidden.width).toBeGreaterThan(open.width);
+    expect(hidden.height).toBeGreaterThan(400);
   });
 });

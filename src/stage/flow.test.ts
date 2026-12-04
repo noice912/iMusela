@@ -1,24 +1,29 @@
 import { describe, expect, it } from "vitest";
-import { place, pager } from "./flow";
+import { CARD, place, pager, STEP } from "./flow";
 
 describe("place", () => {
-  it("leaves the middle card flat and full size, in front", () => {
+  it("leaves the middle card full size, in front", () => {
     expect(place(0)).toMatchObject({ x: 0, turn: 0, scale: 1, hidden: false });
     expect(place(0).depth).toBeGreaterThan(place(1).depth);
   });
-  it("mirrors the two sides, each turned away towards its edge", () => {
+  it("keeps every card flat on the shelf, the two sides mirrored", () => {
+    for (const offset of [-3, -2, -1, 1, 2, 3]) expect(place(offset).turn).toBe(0);
     expect(place(-1).x).toBe(-place(1).x);
-    expect(place(-1).turn).toBe(-place(1).turn);
-    expect(place(1).turn).toBeGreaterThan(0);
+    expect(place(-2).x).toBe(-place(2).x);
   });
-  it("puts the second card further out, smaller and behind the first", () => {
-    expect(place(2).x).toBeGreaterThan(place(1).x);
-    expect(place(2).scale).toBeLessThan(place(1).scale);
-    expect(place(2).depth).toBeLessThan(place(1).depth);
+  it("sets the cards side by side, smaller, none overlapping the middle one", () => {
+    expect(place(1).scale).toBeLessThan(1);
+    const half = (offset: number) => (CARD * place(offset).scale) / 2;
+    expect(place(1).x - half(1)).toBeGreaterThan(half(0));
+    expect(place(2).x - place(1).x).toBeCloseTo(STEP);
+    expect(place(2).x - half(2)).toBeGreaterThan(place(1).x + half(1));
   });
-  it("shows two cards at each side and hides the rest", () => {
-    expect(place(2).hidden).toBe(false);
-    expect(place(-3).hidden).toBe(true);
+  it("shows three cards at each side, all on the screen beside the rail, and hides the rest", () => {
+    expect(place(3).hidden).toBe(false);
+    expect(place(-4).hidden).toBe(true);
+    // The shelf's middle is at 1260; the rail ends at 600, the screen at 1920.
+    expect(1260 + place(3).x + (CARD * place(3).scale) / 2).toBeLessThanOrEqual(1920);
+    expect(1260 + place(-3).x - (CARD * place(-3).scale) / 2).toBeGreaterThanOrEqual(600);
   });
 });
 

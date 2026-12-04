@@ -318,20 +318,24 @@ export interface Room {
 }
 
 /** The space the words have on the 1920 x 1080 stage, in their own pixels:
- * from where they start to the screen's right edge (less a margin), and down
- * to the row of buttons. With the cover hidden they start further left but are
- * set 1.4 times larger, so they have fewer of their own pixels. */
-export function room(coverHidden: boolean): Room {
+ * from where they start (beside the rail) to the screen's right edge, and
+ * down to near the bottom, less margins. With the rail slid away they start
+ * further left and are set 1.3 times larger: more room on screen, and still
+ * more of their own pixels across. */
+export function room(railHidden: boolean): Room {
   const right = 1860;
-  const bottom = 750;
-  if (coverHidden) {
-    // The lyrics box (left 880, top 440, 300 high) is moved 170 left and 20
-    // up, and enlarged 1.4 times about its left middle; the words sit 40 in.
-    const left = 880 - 170 + 40 * 1.4;
-    const top = 440 + 150 - 20 + (40 - 150) * 1.4;
-    return { width: (right - left) / 1.4, height: (bottom - top) / 1.4 };
+  const bottom = 900;
+  // The lyrics box (stage.css): left 700, top 300, 420 high; the words sit 40 in.
+  const [boxLeft, boxTop, boxHeight, inset] = [700, 300, 420, 40];
+  if (railHidden) {
+    // Moved 520 left and 40 up, and enlarged 1.3 times about its left middle.
+    const grow = 1.3;
+    const left = boxLeft - 520 + inset * grow;
+    const middle = boxTop + boxHeight / 2 - 40;
+    const top = middle + (inset - boxHeight / 2) * grow;
+    return { width: (right - left) / grow, height: (bottom - top) / grow };
   }
-  return { width: right - (880 + 40), height: bottom - (440 + 40) };
+  return { width: right - (boxLeft + inset), height: bottom - (boxTop + inset) };
 }
 
 /** How much words `width` by `height` must shrink to fit `space`; 1 when they fit. */

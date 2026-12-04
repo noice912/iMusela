@@ -1,6 +1,7 @@
-// The big screen: the clock, Continue Playing, the cover flow (or the lyrics),
-// and the control bar, over the cover drifting huge and soft. Everything it
-// shows comes from the same events the small player and the lyrics hear.
+// The big screen: the music video (or the cover, drifting huge and soft)
+// behind a rail of glass with the clock and the song, a shelf of the artist's
+// albums (or the lyrics), Continue Playing, and the tools. Everything it shows
+// comes from the same events the small player and the lyrics hear.
 
 import {
   lightState,
@@ -49,7 +50,7 @@ import { clock as timeText, fraction, fromFraction } from "../player/time";
 import { clockText, untilNextMinute } from "./clock";
 import { clockSvg } from "./digits";
 import { matchPlayed, stepLine, wheelSteps } from "./find";
-import { pager, placeAt } from "./flow";
+import { pager, placeAt, STEP } from "./flow";
 import { fitScale, lookClasses, lookFor, room, scribble as scribblePath, songSeed, stageClasses } from "./look";
 import { dragScroll, restart } from "./motion";
 import { tintAt, tintCss } from "./tint";
@@ -342,7 +343,6 @@ function showSong() {
   }
   byId("bar-title").textContent = song?.title ?? "Not playing";
   byId("bar-sub").textContent = song ? [song.artist, song.album].filter(Boolean).join(" — ") : "";
-  picture(byId("bar-art"), song?.cover);
   byId("nothing").hidden = playing;
   showBackground(song?.cover ?? null);
   video.song();
@@ -523,6 +523,8 @@ function showFlow() {
   const flow = byId("flow");
   const { list, current } = cards();
   const middle = Math.min(list.length - 1, Math.max(0, browsing ?? current));
+  // The rail's cover: the album's own, large, once it is known.
+  picture(byId("bar-art"), list[current]?.cover ?? null);
   // Built afresh only when the cards themselves change.
   const key = list.map((card) => `${card.title}|${card.cover}`).join("\n");
   if (flow.dataset.key !== key) {
@@ -548,11 +550,9 @@ function showFlow() {
   (Array.from(flow.children) as HTMLElement[]).forEach((element, index) => {
     const offset = index - middle;
     if (lyricsView) {
-      // Only the song's own card stays, at the left, turned a little.
-      const mine = index === current;
-      element.className = `card${mine ? " middle" : " gone"}${mine && coverHidden ? " gone" : ""}`;
-      element.style.transform = mine ? "translateX(-186px) translateY(-4px) rotateY(12deg)" : "scale(0.6)";
-      element.style.zIndex = mine ? "10" : "0";
+      // The words take the shelf's place; the cover is in the rail.
+      element.className = "card gone";
+      element.style.transform = `translateX(${placeAt(offset).x}px) translateY(60px) scale(0.9)`;
       return;
     }
     // While dragged, the cards slide part way between their places.
@@ -589,7 +589,7 @@ function browse(index: number) {
 /** How far the cards are dragged from their places, in cards. */
 let dragShift = 0;
 /** One card's width of dragging. */
-const CARD_STEP = 205;
+const CARD_STEP = STEP;
 
 {
   const flow = byId("flow");
@@ -833,9 +833,9 @@ function fitWords() {
   const scale = fitScale(words.offsetWidth, words.offsetHeight, space);
   words.style.transform = scale < 1 ? `scale(${scale.toFixed(3)})` : "";
   // The squiggle goes just under the words, wherever they end, but never
-  // down into the row of buttons (sooner when the words are set larger).
+  // out of the lyrics box (420 high, the squiggle 90).
   const under = 40 + words.offsetHeight * scale + 4;
-  byId("scribble").style.top = `${Math.round(Math.min(under, coverHidden ? 184 : 216))}px`;
+  byId("scribble").style.top = `${Math.round(Math.min(under, 330))}px`;
 }
 
 // ---- Search ---------------------------------------------------------------------

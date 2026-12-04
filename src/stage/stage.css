@@ -1,5 +1,10 @@
-/* The big screen. Everything is laid out on a 1920 x 1080 stage, scaled to the
-   monitor; the background and the embers fill the monitor itself. */
+/* The big screen, "Cinema": the music video fills the screen, clear; a slab
+   of liquid glass down the left holds the clock and the song (its cover, its
+   name, where it is, the buttons); the artist's albums stand on a shelf along
+   the bottom, Continue Playing down the right, the tools at the top right.
+   Everything is laid out on a 1920 x 1080 stage, scaled to the monitor; the
+   background and the embers fill the monitor itself. The lyric looks are in
+   looks.css. */
 
 /* The accent: the music video's colours as it plays, or the cover's (set by
    main.ts, see tint.ts). Registered, so a new colour fades in. */
@@ -31,12 +36,18 @@
   --lyric-turn: oklch(from var(--copper) max(l, 0.76) max(c, 0.12) calc(h + 55));
   --lyric-far: oklch(from var(--copper) max(l, 0.72) max(c, 0.14) calc(h + 180));
   --lyric-deep: oklch(from var(--copper) min(l, 0.34) c h);
-  --text: rgba(255, 255, 255, 0.92);
+  --text: rgba(255, 255, 255, 0.94);
   --quiet: rgba(255, 255, 255, 0.58);
-  /* The middle of the cover flow and the bar, as in the look this copies. */
-  --cx: 884px;
-  --ui: "Segoe UI Variable Display", "Segoe UI", system-ui, sans-serif;
+  --hairline: rgba(255, 255, 255, 0.12);
+  /* The glass's own tint: dark, with a touch of the video's colour. */
+  --ink: color-mix(in srgb, var(--copper) 9%, rgba(8, 9, 12, 0.58));
+  /* The rail's width, and the middle of the screen beside it. */
+  --rail: 600px;
+  --mid: 1260px;
+  --ui: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  --display: "Bahnschrift", "Segoe UI", sans-serif;
   --tall: "Bahnschrift", "Segoe UI", sans-serif;
+  --ease: cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 
 * {
@@ -53,7 +64,8 @@ body {
   width: 100%;
   height: 100%;
   overflow: hidden;
-  background: radial-gradient(120% 90% at 70% 30%, #13312f 0%, #0a1416 45%, #050607 100%);
+  background:
+    radial-gradient(90% 80% at 72% 30%, color-mix(in srgb, var(--copper) 20%, #0d0e12) 0%, #08090b 58%, #040405 100%);
   color: var(--text);
   font-family: var(--ui);
   user-select: none;
@@ -74,7 +86,7 @@ svg {
   height: 100%;
   fill: none;
   stroke: currentColor;
-  stroke-width: 1.8;
+  stroke-width: 1.7;
   stroke-linecap: round;
   stroke-linejoin: round;
 }
@@ -83,7 +95,17 @@ svg .fill {
   stroke: none;
 }
 
-/* The background: the cover, huge and soft, drifting a few pixels a second. */
+/* A small label: capitals, spaced out. */
+.label {
+  font: 600 13px/1 var(--ui);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--quiet);
+}
+
+/* ---- Behind everything --------------------------------------------------------
+   The music video, clear and bright, when there is one; else the cover, huge
+   and soft, drifting. Shaded only where words sit over it. */
 .backdrop {
   position: fixed;
   inset: 0;
@@ -94,7 +116,7 @@ svg .fill {
   inset: -10%;
   background-size: cover;
   background-position: center;
-  filter: blur(46px) saturate(1.35) brightness(0.6);
+  filter: blur(40px) saturate(1.4) brightness(0.72);
   opacity: 0;
   transition: opacity 1.6s ease;
   animation: drift 64s steps(128) infinite alternate;
@@ -113,8 +135,6 @@ body.still .bg {
     transform: scale(1.16) translate(2%, 1.5%);
   }
 }
-/* The song's music video, when there is one: muted, dimmed, filling the
-   screen however its shape compares, faded in only once it really plays. */
 .video {
   position: absolute;
   inset: 0;
@@ -134,14 +154,21 @@ body.still .bg {
      and not its black bars fills the screen. */
   transform: translate(-50%, -50%);
   border: 0;
-  filter: brightness(0.55) saturate(1.1);
+  filter: brightness(0.9) saturate(1.12);
+  transition: filter 0.8s ease;
+}
+/* The words of the lyrics want a quieter picture behind them. */
+body.lyrics-view .video iframe {
+  filter: brightness(0.62) saturate(1.1);
 }
 .shade {
   position: absolute;
   inset: 0;
   background:
-    radial-gradient(ellipse 80% 70% at 50% 45%, rgba(0, 0, 0, 0.05), rgba(0, 0, 0, 0.6)),
-    linear-gradient(to bottom, rgba(0, 0, 0, 0.15), rgba(0, 0, 0, 0) 30%, rgba(0, 0, 0, 0.35));
+    linear-gradient(to top, rgba(0, 0, 0, 0.72), rgba(0, 0, 0, 0) 38%),
+    linear-gradient(to left, rgba(0, 0, 0, 0.42), rgba(0, 0, 0, 0) 32%),
+    linear-gradient(to bottom, rgba(0, 0, 0, 0.32), rgba(0, 0, 0, 0) 18%);
+  transition: opacity 0.8s ease;
 }
 
 #embers {
@@ -161,31 +188,39 @@ body.still .bg {
   transform: translate(-50%, -50%) scale(var(--fit, 1));
 }
 
-/* The clock: the date small and in the accent colour, the time tall and thin
-   (the accent follows the video; see tint.ts). */
-.clock {
+/* ---- The rail: liquid glass down the left ----------------------------------- */
+.rail {
   position: absolute;
-  left: calc(var(--cx) - 300px);
-  width: 600px;
-  top: 64px;
-  text-align: center;
+  left: 0;
+  top: 0;
+  width: var(--rail);
+  height: 1080px;
+  padding: 58px 64px 56px;
+  display: flex;
+  flex-direction: column;
+  z-index: 3;
+  transition:
+    transform 0.75s var(--ease),
+    opacity 0.6s ease;
+}
+/* In the lyrics view the eye slides it away, for the words. */
+body.cover-hidden .rail {
+  transform: translateX(-100%);
+  opacity: 0;
   pointer-events: none;
 }
-.date {
-  font-size: 15px;
-  font-weight: 600;
-  color: var(--copper);
-  letter-spacing: 0.2px;
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+
+/* The clock: the time tall and thin, drawn (see digits.ts), the date under
+   it; both in the video's colour as it plays (see tint.ts). */
+.clock {
+  pointer-events: none;
 }
-/* Drawn, not typeset: see digits.ts. A light edge shows round the copper. */
 .time svg {
   display: block;
-  margin: 8px auto 0;
-  height: 272px;
+  height: 150px;
   width: auto;
   overflow: visible;
-  filter: drop-shadow(0 3px 10px rgba(0, 0, 0, 0.55));
+  filter: drop-shadow(0 4px 14px rgba(0, 0, 0, 0.45));
 }
 .time .edge path {
   fill: none;
@@ -209,39 +244,234 @@ body.still .bg {
 .time .body circle {
   fill: color-mix(in srgb, var(--copper) 62%, black);
 }
+.date {
+  margin-top: 16px;
+  font: 600 15px/1 var(--ui);
+  letter-spacing: 0.26em;
+  text-transform: uppercase;
+  color: var(--copper);
+}
+
+/* The song: its cover, its name, where it is, and the buttons. */
+.song {
+  margin-top: auto;
+  display: flex;
+  flex-direction: column;
+}
+.now-label {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  margin-bottom: 18px;
+}
+.badge {
+  width: 10px;
+  height: 10px;
+  flex: none;
+  border-radius: 50%;
+  background: #7c818a;
+  box-shadow: 0 0 0 3px rgba(255, 255, 255, 0.08);
+}
+.bar-art {
+  width: 392px;
+  height: 392px;
+  border-radius: 10px;
+  background: rgba(255, 255, 255, 0.06) center / cover;
+  box-shadow:
+    0 34px 70px rgba(0, 0, 0, 0.55),
+    0 0 0 1px rgba(255, 255, 255, 0.1),
+    0 0 90px color-mix(in srgb, var(--copper) 26%, transparent);
+}
+.bar-text {
+  margin-top: 30px;
+  min-width: 0;
+}
+.bar-title {
+  font: 700 50px/1 var(--display);
+  font-stretch: 75%;
+  letter-spacing: -0.005em;
+  color: #fff;
+  display: -webkit-box;
+  -webkit-box-orient: vertical;
+  -webkit-line-clamp: 2;
+  overflow: hidden;
+  overflow-wrap: anywhere;
+}
+.bar-sub {
+  margin-top: 10px;
+  font-size: 19px;
+  color: var(--quiet);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.seek {
+  position: relative;
+  height: 4px;
+  margin-top: 28px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.16);
+  cursor: pointer;
+}
+.seek::before {
+  /* A taller place to click than the line itself. */
+  content: "";
+  position: absolute;
+  inset: -12px 0;
+}
+.seek-done {
+  position: relative;
+  height: 100%;
+  width: 0;
+  border-radius: 2px;
+  background: var(--lyric);
+  box-shadow: 0 0 14px color-mix(in srgb, var(--copper) 70%, transparent);
+}
+.seek-done::after {
+  content: "";
+  position: absolute;
+  right: -6px;
+  top: -4px;
+  width: 12px;
+  height: 12px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--copper) 35%, transparent);
+}
+.bar-time {
+  margin-top: 12px;
+  font: 600 14px/1 var(--ui);
+  font-variant-numeric: tabular-nums;
+  letter-spacing: 0.06em;
+  color: var(--quiet);
+}
+.bar {
+  margin-top: 26px;
+  display: flex;
+  align-items: center;
+  gap: 12px;
+}
+.key {
+  width: 58px;
+  height: 58px;
+  flex: none;
+  display: grid;
+  place-items: center;
+  border-radius: 14px;
+  color: rgba(255, 255, 255, 0.94);
+  border: 1px solid var(--hairline);
+  background: rgba(255, 255, 255, 0.04);
+}
+.key:hover {
+  background: rgba(255, 255, 255, 0.12);
+}
+.key svg {
+  width: 26px;
+  height: 26px;
+}
+/* Play and pause: a solid block of the video's colour. */
+.key.big {
+  width: 76px;
+  height: 76px;
+  border-radius: 20px;
+  border: 0;
+  color: #0b0b0d;
+  background: var(--lyric);
+  box-shadow: 0 12px 30px color-mix(in srgb, var(--copper) 40%, transparent);
+}
+.key.big:hover {
+  background: var(--lyric-pale);
+}
+.key.big svg {
+  width: 32px;
+  height: 32px;
+}
+.key.small {
+  width: 52px;
+  height: 52px;
+  border-radius: 12px;
+}
+.key.small svg {
+  width: 23px;
+  height: 23px;
+}
+#lyrics-button {
+  margin-left: auto;
+}
+.key.on {
+  color: var(--lyric);
+  border-color: color-mix(in srgb, var(--copper) 60%, transparent);
+  background: color-mix(in srgb, var(--copper) 16%, transparent);
+}
+
+/* ---- The tools, at the top right --------------------------------------------- */
+.tools {
+  position: absolute;
+  right: 56px;
+  top: 58px;
+  display: flex;
+  gap: 12px;
+  z-index: 4;
+}
+.round {
+  width: 54px;
+  height: 54px;
+  border-radius: 14px;
+  display: grid;
+  place-items: center;
+  color: rgba(255, 255, 255, 0.9);
+}
+.round:hover {
+  color: #fff;
+}
+.round svg {
+  width: 22px;
+  height: 22px;
+}
+.round.on {
+  color: var(--lyric);
+}
+.eye .slash {
+  display: none;
+}
+body.cover-hidden .eye .slash {
+  display: inline;
+}
 
 .scene {
   position: absolute;
   inset: 0;
-  perspective: 1700px;
 }
 
-/* Continue Playing, turned towards the middle. */
+/* ---- Continue Playing, down the right ------------------------------------------ */
 .queue {
   position: absolute;
-  left: 268px;
-  top: 312px;
-  width: 280px;
-  transform: rotateY(17deg);
-  transform-origin: 0 50%;
-  transition: opacity 0.5s;
+  right: 56px;
+  top: 146px;
+  width: 392px;
+  padding: 20px 14px 10px;
+  border-radius: 18px;
+  transition:
+    opacity 0.5s ease,
+    translate 0.6s var(--ease);
 }
 .queue-head {
   display: flex;
   align-items: center;
-  gap: 12px;
-  margin-bottom: 10px;
+  gap: 14px;
+  padding: 0 8px 14px;
+  margin-bottom: 6px;
+  border-bottom: 1px solid var(--hairline);
 }
 .collage {
-  width: 52px;
-  height: 52px;
-  border-radius: 9px;
+  width: 46px;
+  height: 46px;
+  border-radius: 8px;
   overflow: hidden;
   display: grid;
   grid-template-columns: 1fr 1fr;
   grid-template-rows: 1fr 1fr;
   background: rgba(255, 255, 255, 0.08);
-  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.4);
   flex: none;
 }
 .collage div {
@@ -251,33 +481,35 @@ body.still .bg {
 .queue-title {
   display: flex;
   align-items: center;
-  gap: 4px;
-  font-size: 21px;
-  font-weight: 600;
-  text-shadow: 0 2px 6px rgba(0, 0, 0, 0.6);
+  gap: 6px;
+  font: 700 24px/1.05 var(--display);
+  font-stretch: 75%;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
 .chev {
   width: 14px;
   height: 14px;
   stroke-width: 2.6;
-  opacity: 0.8;
+  opacity: 0.7;
 }
 .queue-sub {
+  margin-top: 4px;
   font-size: 13px;
   color: var(--quiet);
-  margin-top: 1px;
 }
 .row {
   display: flex;
   align-items: center;
   gap: 14px;
   height: 62px;
+  padding: 0 8px;
   cursor: pointer;
-  border-radius: 12px;
+  border-radius: 10px;
   transition: background 0.2s;
 }
 .rows .row:hover {
-  background: rgba(255, 255, 255, 0.06);
+  background: rgba(255, 255, 255, 0.07);
 }
 .thumb {
   width: 44px;
@@ -285,12 +517,10 @@ body.still .bg {
   flex: none;
   border-radius: 6px;
   background: rgba(255, 255, 255, 0.1) center / cover;
-  box-shadow: 0 3px 8px rgba(0, 0, 0, 0.45);
   display: grid;
   place-items: center;
-  font-weight: 700;
-  font-size: 18px;
-  color: rgba(255, 255, 255, 0.7);
+  font: 700 18px var(--display);
+  color: rgba(255, 255, 255, 0.75);
 }
 .row-text {
   min-width: 0;
@@ -303,18 +533,18 @@ body.still .bg {
   text-overflow: ellipsis;
 }
 .row-title {
-  font-size: 17px;
-  font-weight: 500;
-  color: rgba(255, 255, 255, 0.86);
-  text-shadow: 0 1px 4px rgba(0, 0, 0, 0.6);
+  font-size: 16px;
+  font-weight: 600;
+  color: rgba(255, 255, 255, 0.9);
 }
 .row-artist {
-  font-size: 14px;
+  margin-top: 2px;
+  font-size: 13.5px;
   color: var(--quiet);
 }
 /* It scrolls (wheel or drag); its ends fade only where there is more. */
 .rows {
-  max-height: 440px;
+  max-height: 372px;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -322,16 +552,16 @@ body.still .bg {
   touch-action: none;
 }
 .rows.more-below {
-  -webkit-mask-image: linear-gradient(to bottom, #000 78%, transparent);
-  mask-image: linear-gradient(to bottom, #000 78%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, #000 80%, transparent);
+  mask-image: linear-gradient(to bottom, #000 80%, transparent);
 }
 .rows.more-above {
   -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%);
   mask-image: linear-gradient(to bottom, transparent, #000 14%);
 }
 .rows.more-above.more-below {
-  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 78%, transparent);
-  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 78%, transparent);
+  -webkit-mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 80%, transparent);
+  mask-image: linear-gradient(to bottom, transparent, #000 14%, #000 80%, transparent);
 }
 .rows.dragging {
   cursor: grabbing;
@@ -340,46 +570,43 @@ body.still .bg {
 .search-results .row {
   user-select: none;
 }
-/* The song playing now: raised, glass, copper. */
+/* The song playing now, at the head of the list: a bar of its colour. */
 .row.now {
-  height: 86px;
-  margin: 4px -12px 8px -16px;
-  padding: 0 16px;
-  background: linear-gradient(180deg, rgba(128, 118, 108, 0.55), rgba(72, 62, 56, 0.6));
-  border: 1.5px solid color-mix(in srgb, var(--copper) 60%, transparent);
-  border-radius: 14px;
-  box-shadow:
-    0 10px 26px rgba(0, 0, 0, 0.5),
-    0 0 18px color-mix(in srgb, var(--copper) 22%, transparent),
-    inset 0 1px 0 rgba(255, 255, 255, 0.2);
-  backdrop-filter: blur(14px);
+  position: relative;
+  height: 70px;
+  margin: 2px 0 6px;
+  background: color-mix(in srgb, var(--copper) 13%, transparent);
   cursor: default;
 }
+.row.now::before {
+  content: "";
+  position: absolute;
+  left: 0;
+  top: 12px;
+  bottom: 12px;
+  width: 3px;
+  border-radius: 2px;
+  background: var(--lyric);
+}
 .row.now .thumb {
-  width: 50px;
-  height: 50px;
+  width: 48px;
+  height: 48px;
+  margin-left: 6px;
 }
 .row.now .row-title {
-  font-size: 20px;
-  font-weight: 600;
-  color: var(--copper);
-}
-.row.now .row-artist {
-  font-size: 15px;
-  color: rgba(255, 255, 255, 0.72);
+  color: var(--lyric);
 }
 .bars {
   display: flex;
   align-items: flex-end;
   gap: 2px;
   height: 16px;
-  align-self: flex-end;
-  margin-bottom: 18px;
+  margin-right: 6px;
 }
 .bars i {
   width: 3px;
   height: 100%;
-  background: var(--copper);
+  background: var(--lyric);
   border-radius: 1px;
   transform-origin: bottom;
   transform: scaleY(0.35);
@@ -405,531 +632,339 @@ body.playing .bars i {
   }
 }
 
-/* The cover flow. */
+/* ---- The shelf: the artist's albums along the bottom --------------------------
+   Flat, side by side, standing on one line; the one in the middle larger and
+   named (placed by flow.ts). */
 .flow {
   position: absolute;
   inset: 0;
-  transform-style: preserve-3d;
   pointer-events: none;
+}
+.flow:has(.card.side:not(.gone))::before {
+  content: "Albums";
+  position: absolute;
+  left: calc(var(--rail) + 48px);
+  top: 664px;
+  font: 600 13px/1 var(--ui);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--quiet);
 }
 .card {
   position: absolute;
-  left: calc(var(--cx) - 125px);
-  top: 408px;
-  width: 250px;
-  height: 318px;
-  padding: 8px;
-  border-radius: 16px;
-  background: rgba(26, 40, 42, 0.74);
-  border: 1px solid rgba(255, 255, 255, 0.18);
-  box-shadow:
-    0 20px 44px rgba(0, 0, 0, 0.55),
-    inset 0 1px 0 rgba(255, 255, 255, 0.12);
-  backdrop-filter: blur(14px);
+  left: calc(var(--mid) - 118px);
+  top: 704px;
+  width: 236px;
+  height: 236px;
+  transform-origin: 50% 100%;
   transition:
-    transform 0.55s cubic-bezier(0.2, 0.8, 0.2, 1),
+    transform 0.6s var(--ease),
     opacity 0.45s ease,
     filter 0.45s ease;
   pointer-events: auto;
   cursor: pointer;
 }
 .card.side {
-  filter: brightness(0.78);
+  filter: brightness(0.62) saturate(0.9);
+}
+.card.side:hover {
+  filter: brightness(0.95);
 }
 .card.middle {
   cursor: default;
-  border-color: rgba(255, 255, 255, 0.26);
 }
 .card.gone {
   opacity: 0;
   pointer-events: none;
 }
 .art {
-  width: 234px;
-  height: 234px;
-  border-radius: 11px;
+  width: 100%;
+  height: 100%;
+  border-radius: 8px;
   background: rgba(255, 255, 255, 0.08) center / cover;
+  box-shadow:
+    0 24px 50px rgba(0, 0, 0, 0.6),
+    0 0 0 1px rgba(255, 255, 255, 0.1);
+}
+/* A faint reflection on the shelf's floor. */
+.card.middle .art {
+  -webkit-box-reflect: below 2px linear-gradient(transparent 72%, rgba(255, 255, 255, 0.16));
 }
 .card .t,
 .card .a {
+  position: absolute;
+  left: -82px;
+  width: 400px;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  opacity: 0;
+  transition: opacity 0.4s ease;
+}
+.card.middle .t,
+.card.middle .a {
+  opacity: 1;
 }
 .card .t {
-  margin-top: 12px;
-  font-size: 19px;
-  font-weight: 600;
+  top: calc(100% + 22px);
+  font: 700 26px/1.1 var(--display);
+  font-stretch: 75%;
 }
 .card .a {
-  font-size: 16px;
+  top: calc(100% + 56px);
+  font-size: 15px;
   color: var(--quiet);
+}
+
+/* The dots: short dashes under the shelf. */
+.dots {
+  position: absolute;
+  left: var(--rail);
+  right: 0;
+  top: 1040px;
+  display: flex;
+  justify-content: center;
+  gap: 8px;
+}
+.dots i {
+  width: 18px;
+  height: 3px;
+  border-radius: 2px;
+  background: rgba(255, 255, 255, 0.26);
+  transition:
+    background 0.3s,
+    width 0.3s var(--ease);
+}
+.dots i.lit {
+  width: 34px;
+  background: var(--lyric);
 }
 
 .nothing {
   position: absolute;
-  left: calc(var(--cx) - 320px);
-  width: 640px;
-  top: 560px;
+  left: var(--rail);
+  right: 0;
+  top: 500px;
   text-align: center;
-  font-size: 20px;
-  color: var(--quiet);
+  font: 700 40px/1.1 var(--display);
+  font-stretch: 75%;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.5);
 }
 
-/* The lyrics view: the one cover at the left, the words set big beside it. */
+/* ---- The lyrics view: the words, big, where the shelf and the list were ------ */
 body.lyrics-view .queue {
-  opacity: 0.92;
+  opacity: 0;
+  translate: 40px 0;
+  pointer-events: none;
+}
+body.lyrics-view .dots {
+  visibility: hidden;
 }
 .lyrics {
   position: absolute;
-  left: 880px;
-  top: 440px;
-  width: 560px;
-  height: 300px;
+  left: 700px;
+  top: 300px;
+  width: 1160px;
+  height: 420px;
   pointer-events: none;
-  transition: transform 0.6s cubic-bezier(0.2, 0.8, 0.2, 1);
+  transition: transform 0.75s var(--ease);
   transform-origin: 0 50%;
   /* The light behind the line stays behind it, not behind the page. */
   isolation: isolate;
 }
+/* The rail slid away: the words move into its room and grow. */
 body.cover-hidden .lyrics {
-  transform: translate(-170px, -20px) scale(1.4);
+  transform: translate(-520px, -40px) scale(1.3);
 }
-.words {
+/* Scrolled to another line: a note above it says where. */
+.peek {
   position: absolute;
   left: 40px;
-  top: 40px;
-  /* Its own width, not the box's: long lines wrap at --room (set by main.ts
-     to the space left before the screen's edge), then the whole is shrunk
-     only as far as it must be to fit. */
-  width: max-content;
-  display: flex;
-  flex-direction: column;
-  align-items: flex-start;
-  transform-origin: 0 0;
-}
-.words span {
-  display: inline-block;
-  opacity: 0;
-  transform: translateY(14px);
-  filter: blur(6px);
-  transition:
-    opacity 0.28s ease,
-    transform 0.32s cubic-bezier(0.2, 0.8, 0.2, 1),
-    filter 0.32s ease;
-  text-shadow: 0 3px 14px rgba(0, 0, 0, 0.55);
-}
-.words span.on {
-  opacity: 1;
-  transform: none;
-  filter: none;
-}
-.words .line {
-  display: flex;
-  flex-wrap: wrap;
-  max-width: var(--room, 900px);
-  column-gap: 10px;
-  align-items: baseline;
-}
-.words .lead {
-  font-family: var(--tall);
-  font-weight: 700;
-  font-size: 27px;
+  top: -40px;
+  padding: 7px 14px;
+  border-radius: 8px;
+  font: 600 13px/1 var(--ui);
+  letter-spacing: 0.14em;
   text-transform: uppercase;
-  letter-spacing: 1px;
-}
-.words .hero {
-  font-family: Impact, "Bahnschrift", sans-serif;
-  font-size: 94px;
-  line-height: 0.95;
-  text-transform: uppercase;
-  letter-spacing: 3px;
-  color: var(--lyric-pale);
-}
-.words .lead,
-.words .tail {
-  color: var(--lyric);
-}
-.words .tail {
-  font-family: var(--tall);
-  font-weight: 700;
-  font-size: 23px;
-  text-transform: uppercase;
-  letter-spacing: 1px;
-}
-.words .tail-line {
-  align-self: flex-end;
-}
-.words .script {
-  font-family: "Ink Free", "Segoe Print", cursive;
-  font-size: 36px;
-  color: color-mix(in srgb, var(--lyric-2) 70%, transparent);
-  transform: rotate(-5deg);
-}
-.words .script.on {
-  transform: rotate(-5deg);
-}
-
-/* The other five ways a line can be set (the one above is "impact"); never
-   the same twice in a row. Bahnschrift and Segoe UI Variable are variable
-   fonts, so any weight and width between their ends can be had. */
-.words.style-thin .hero {
-  font-family: "Bahnschrift", sans-serif;
-  font-weight: 300;
-  font-stretch: 75%;
-  font-size: 124px;
-  line-height: 0.9;
-  letter-spacing: 0;
-  color: oklch(from var(--copper) max(l, 0.86) calc(c * 0.6) h);
-}
-.words.style-thin .lead,
-.words.style-thin .tail {
-  font-family: var(--ui);
-  font-weight: 300;
-  text-transform: lowercase;
-  letter-spacing: 5px;
-  font-size: 26px;
-}
-.words.style-serif .hero {
-  font-family: "Sitka Banner", "Sitka Heading", Georgia, serif;
-  font-style: italic;
-  font-weight: 600;
-  font-size: 104px;
-  text-transform: none;
-  letter-spacing: -1px;
-  line-height: 1;
-}
-.words.style-serif .lead,
-.words.style-serif .tail {
-  font-family: Georgia, serif;
-  font-weight: 400;
-  font-variant: small-caps;
-  text-transform: lowercase;
-  letter-spacing: 3px;
-  font-size: 30px;
-}
-.words.style-heavy .hero {
-  font-family: "Arial Black", "Segoe UI Black", sans-serif;
-  font-weight: 900;
-  font-size: 92px;
-  text-transform: lowercase;
-  letter-spacing: -4px;
-  line-height: 1;
-  color: var(--lyric);
-}
-.words.style-heavy .lead,
-.words.style-heavy .tail {
-  font-family: "Ink Free", "Segoe Print", cursive;
-  font-weight: 400;
-  text-transform: none;
-  letter-spacing: 0;
-  font-size: 34px;
-}
-.words.style-hand .hero {
-  font-family: "Ink Free", "Segoe Print", cursive;
-  font-size: 108px;
-  text-transform: none;
-  letter-spacing: 0;
-  line-height: 1.05;
-}
-.words.style-outline .hero {
-  font-family: var(--ui);
-  font-weight: 800;
-  font-size: 104px;
-  letter-spacing: 2px;
-  color: transparent;
-  -webkit-text-stroke: 2px var(--lyric-2);
-}
-.words.style-outline .lead,
-.words.style-outline .tail {
-  font-family: var(--ui);
-  font-weight: 600;
-  letter-spacing: 7px;
-  font-size: 20px;
-}
-.ghost {
-  position: absolute;
-  left: 10px;
-  top: 10px;
-  font-family: "Ink Free", "Segoe Print", cursive;
-  font-size: 44px;
-  line-height: 1.1;
-  color: color-mix(in srgb, var(--lyric) 20%, transparent);
-  transform: rotate(-4deg);
-  max-width: var(--room, 520px);
-  /* A long next line shows its start only. */
-  display: -webkit-box;
-  -webkit-box-orient: vertical;
-  -webkit-line-clamp: 2;
-  overflow: hidden;
-  transition: opacity 0.6s;
-}
-.scribble {
-  position: absolute;
-  left: 0;
-  top: 190px;
-  width: 300px;
-  height: 90px;
-  stroke: rgba(255, 255, 255, 0.32);
-  stroke-width: 3;
-  /* --length is each squiggle's own, measured by main.ts. */
-  stroke-dasharray: var(--length, 1400);
-  stroke-dashoffset: var(--length, 1400);
-  transform: rotate(var(--turn, 0deg));
-  transform-origin: 0 50%;
-}
-.scribble.drawn {
-  transition: stroke-dashoffset 2.4s ease-out;
-  stroke-dashoffset: 0;
-}
-.no-lyrics {
-  position: absolute;
-  left: 40px;
-  top: 110px;
-  font-size: 22px;
-  color: var(--quiet);
-}
-
-/* Under the cover flow: the dots, or the eye; and the round tools. */
-.under {
-  position: absolute;
-  left: 507px;
-  top: 763px;
-  width: 750px;
-  height: 40px;
-}
-.dots {
-  position: absolute;
-  left: 9px;
-  top: 16px;
-  display: flex;
-  gap: 15px;
-}
-.dots i {
-  width: 7px;
-  height: 7px;
-  border-radius: 50%;
-  background: rgba(255, 255, 255, 0.32);
-  transition: background 0.3s;
-}
-.dots i.lit {
-  background: #fff;
-}
-.round {
-  width: 40px;
-  height: 40px;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: rgba(255, 255, 255, 0.07);
-  color: rgba(255, 255, 255, 0.85);
-  transition:
-    background 0.2s,
-    color 0.2s;
-}
-.round:hover {
-  background: rgba(255, 255, 255, 0.16);
-}
-.round svg {
-  width: 21px;
-  height: 21px;
-}
-.round.on {
-  color: var(--copper);
-}
-.eye {
-  position: absolute;
-  left: 30px;
-  top: 4px;
-  width: 36px;
-  height: 36px;
-}
-.eye .slash {
-  display: none;
-}
-body.cover-hidden .eye .slash {
-  display: inline;
-}
-.tools {
-  position: absolute;
-  right: 0;
-  top: 0;
-  display: flex;
-  gap: 17px;
-}
-
-/* The control bar. */
-.bar {
-  position: absolute;
-  left: 507px;
-  top: 817px;
-  width: 750px;
-  height: 66px;
-  border-radius: 33px;
-  padding: 0 20px 0 16px;
-  display: flex;
-  align-items: center;
-  gap: 10px;
-  background: rgba(36, 38, 42, 0.74);
-  border: 1px solid rgba(255, 255, 255, 0.12);
-  box-shadow:
-    0 14px 34px rgba(0, 0, 0, 0.5),
-    inset 0 1px 0 rgba(255, 255, 255, 0.08);
-  backdrop-filter: blur(20px) saturate(1.4);
-}
-.badge {
-  width: 30px;
-  height: 30px;
-  flex: none;
-  border-radius: 50%;
-  display: grid;
-  place-items: center;
-  background: #ee2b3b;
-  color: #fff;
-  margin-right: 6px;
-}
-.badge svg {
-  width: 22px;
-  height: 22px;
-  stroke-width: 1.6;
-}
-.key {
-  width: 38px;
-  height: 38px;
-  flex: none;
-  display: grid;
-  place-items: center;
-  border-radius: 50%;
-  color: rgba(255, 255, 255, 0.95);
-  transition: background 0.2s;
-}
-.key:hover {
-  background: rgba(255, 255, 255, 0.1);
-}
-.key svg {
-  width: 26px;
-  height: 26px;
-}
-.key.big svg {
-  width: 30px;
-  height: 30px;
-}
-.key.small svg {
-  width: 23px;
-  height: 23px;
-}
-.key.on {
-  background: rgba(255, 255, 255, 0.16);
-}
-.bar-art {
-  width: 42px;
-  height: 42px;
-  flex: none;
-  margin-left: 14px;
-  border-radius: 6px;
-  background: rgba(255, 255, 255, 0.08) center / cover;
-}
-.bar-text {
-  flex: 1;
-  min-width: 0;
-  padding-top: 6px;
-}
-.bar-title,
-.bar-sub {
+  color: rgba(255, 255, 255, 0.86);
   white-space: nowrap;
-  overflow: hidden;
-  text-overflow: ellipsis;
+  animation: pop 0.3s var(--ease);
 }
-.bar-title {
-  font-size: 15px;
-  font-weight: 600;
-}
-.bar-sub {
-  font-size: 13px;
-  color: var(--quiet);
-}
-.seek {
-  position: relative;
-  height: 3px;
-  margin-top: 6px;
-  border-radius: 2px;
-  background: rgba(255, 255, 255, 0.2);
-  cursor: pointer;
-}
-.seek::before {
-  /* A taller place to click than the line itself. */
-  content: "";
-  position: absolute;
-  inset: -8px 0;
-}
-.seek-done {
-  height: 100%;
-  width: 0;
-  border-radius: 2px;
-  background: #fff;
-}
-.bar-time {
-  font-size: 12px;
-  color: var(--quiet);
-  font-variant-numeric: tabular-nums;
-  min-width: 70px;
-  text-align: right;
-  margin-right: 4px;
+@keyframes pop {
+  from {
+    opacity: 0;
+    scale: 0.96;
+    translate: 0 8px;
+  }
 }
 
-/* Search, in place of the cover flow. */
+/* ---- Search: a sheet over the middle ------------------------------------------- */
 .search {
   position: absolute;
-  left: calc(var(--cx) - 330px);
-  top: 372px;
-  width: 660px;
-  padding: 16px;
-  border-radius: 18px;
-  background: rgba(26, 36, 38, 0.82);
-  border: 1px solid rgba(255, 255, 255, 0.16);
-  box-shadow: 0 20px 50px rgba(0, 0, 0, 0.55);
-  backdrop-filter: blur(18px);
+  left: calc(var(--mid) - 470px);
+  top: 168px;
+  width: 940px;
+  padding: 26px 26px 18px;
+  border-radius: 22px;
+  z-index: 5;
 }
 .search input {
   width: 100%;
-  font: inherit;
-  font-size: 20px;
+  font: 700 44px/1.1 var(--display);
+  font-stretch: 75%;
   color: var(--text);
-  background: rgba(255, 255, 255, 0.08);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  border-radius: 10px;
-  padding: 10px 14px;
+  background: none;
+  border: 0;
+  border-bottom: 2px solid rgba(255, 255, 255, 0.2);
+  border-radius: 0;
+  padding: 4px 2px 14px;
   outline: none;
+  transition: border-color 0.2s;
+}
+.search input::placeholder {
+  color: rgba(255, 255, 255, 0.32);
 }
 .search input:focus {
-  border-color: color-mix(in srgb, var(--copper) 70%, transparent);
+  border-bottom-color: var(--lyric);
 }
 .search-said {
-  margin: 8px 4px 0;
-  font-size: 14px;
+  margin: 12px 2px 0;
+  font: 600 13px/1.2 var(--ui);
+  letter-spacing: 0.14em;
+  text-transform: uppercase;
   color: var(--quiet);
-  min-height: 18px;
+  min-height: 16px;
+}
+.search-results {
+  max-height: 520px;
+  margin-top: 8px;
+  overflow-x: hidden;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  scrollbar-width: thin;
+  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
+  touch-action: none;
 }
 .search-results .row {
-  padding: 0 8px;
+  height: 62px;
+}
+.search-results .row:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+.search-results .row.picked {
+  background: color-mix(in srgb, var(--copper) 18%, transparent);
+  box-shadow: inset 3px 0 0 var(--lyric);
+}
+.results-head {
+  margin: 14px 8px 6px;
+  font: 600 12px/1 var(--ui);
+  letter-spacing: 0.24em;
+  text-transform: uppercase;
+  color: var(--quiet);
 }
 body.searching .flow,
 body.searching .lyrics,
-body.searching .nothing {
+body.searching .nothing,
+body.searching .queue,
+body.searching .dots {
   visibility: hidden;
+}
+
+/* ---- Glass ----------------------------------------------------------------------
+   The rail, the list, the search sheet, the tools and the note are thick,
+   clear glass: what is behind them bends a little (the #liquid filter in
+   index.html), blurs and grows richer; their edges catch the light, a sheen
+   crosses now and then, and they are tinted with the video's colour. Without
+   the bending (where the filter is not understood) the first backdrop-filter
+   stays. */
+.glass-lens {
+  position: absolute;
+  pointer-events: none;
+}
+.rail,
+.queue,
+.search,
+.round,
+.peek {
+  background:
+    linear-gradient(150deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.02) 38%, rgba(255, 255, 255, 0.05)),
+    var(--ink);
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.4),
+    inset 0 -1px 1px rgba(255, 255, 255, 0.12),
+    0 22px 50px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(22px) saturate(1.7) brightness(0.95);
+  backdrop-filter: url(#liquid) blur(20px) saturate(1.7) brightness(0.95);
+}
+/* The rail is a slab, square to the screen's edge, lit along its own. */
+.rail {
+  border: 0;
+  border-right: 1px solid color-mix(in srgb, var(--copper) 45%, rgba(255, 255, 255, 0.16));
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--copper) 16%, transparent), transparent 46%),
+    linear-gradient(90deg, rgba(255, 255, 255, 0.02), rgba(255, 255, 255, 0.07)),
+    color-mix(in srgb, var(--copper) 6%, rgba(8, 9, 12, 0.66));
+  box-shadow:
+    inset -1.5px 0 0 rgba(255, 255, 255, 0.14),
+    inset -40px 0 60px -50px rgba(255, 255, 255, 0.25),
+    40px 0 90px rgba(0, 0, 0, 0.4);
+  backdrop-filter: blur(30px) saturate(1.6) brightness(0.9);
+  backdrop-filter: url(#liquid) blur(28px) saturate(1.6) brightness(0.9);
+}
+.round {
+  box-shadow:
+    inset 0 1.5px 0 rgba(255, 255, 255, 0.35),
+    0 10px 24px rgba(0, 0, 0, 0.35);
+}
+.rail::after,
+.queue::after,
+.search::after {
+  content: "";
+  position: absolute;
+  inset: 0;
+  border-radius: inherit;
+  pointer-events: none;
+  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.14) 48%, rgba(255, 255, 255, 0.03) 54%, transparent 62%);
+  background-size: 260% 100%;
+  background-position: 120% 0;
+  mix-blend-mode: screen;
+  animation: glass-sheen 13s ease-in-out infinite;
+}
+.queue::after {
+  animation-delay: -4s;
+}
+.search::after {
+  animation-delay: -1.5s;
+}
+@keyframes glass-sheen {
+  0%,
+  62% {
+    background-position: 120% 0;
+  }
+  100% {
+    background-position: -20% 0;
+  }
+}
+body.still .rail::after,
+body.still .queue::after,
+body.still .search::after {
+  animation: none;
 }
 
 /* ---- Movement ------------------------------------------------------------------ */
 
 /* Rows slide in, one after another, when a list changes. */
 .row.enter {
-  animation: row-in 0.45s cubic-bezier(0.2, 0.8, 0.2, 1) both;
+  animation: row-in 0.45s var(--ease) both;
 }
 @keyframes row-in {
   from {
     opacity: 0;
-    translate: -22px 0;
+    translate: 22px 0;
   }
 }
 .rows .row .thumb,
@@ -940,25 +975,34 @@ body.searching .nothing {
 .search-results .row:hover .thumb {
   scale: 1.07;
 }
-/* A new song: the raised row and the bar's words come up into place. */
+/* A new song: its row, its cover and its name come up into place. */
 .row.now.fresh {
-  animation: now-in 0.7s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: now-in 0.7s var(--ease);
 }
 @keyframes now-in {
   from {
     opacity: 0.2;
     translate: 0 14px;
-    border-color: color-mix(in srgb, var(--copper) 100%, transparent);
   }
 }
-.bar-text.fresh,
-.bar-art.fresh {
-  animation: bar-in 0.55s cubic-bezier(0.2, 0.8, 0.2, 1);
+.bar-text.fresh {
+  animation: name-in 0.7s var(--ease);
 }
-@keyframes bar-in {
+@keyframes name-in {
   from {
     opacity: 0;
-    translate: 0 10px;
+    translate: 0 18px;
+    filter: blur(8px);
+  }
+}
+.bar-art.fresh {
+  animation: cover-in 0.8s var(--ease);
+}
+@keyframes cover-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+    filter: blur(10px);
   }
 }
 
@@ -966,6 +1010,8 @@ body.searching .nothing {
 .key {
   transition:
     background 0.2s,
+    color 0.2s,
+    border-color 0.2s,
     scale 0.14s ease;
 }
 .round {
@@ -976,11 +1022,11 @@ body.searching .nothing {
 }
 .key:active,
 .round:active {
-  scale: 0.86;
+  scale: 0.9;
 }
 
-/* The cover flow: dragged, the cards follow the pointer at once; the middle
-   one floats a little; the others brighten under the pointer. */
+/* The shelf: dragged, the cards follow the pointer at once; the middle one
+   floats a little. */
 .flow.dragging .card {
   transition:
     transform 0.08s linear,
@@ -1003,11 +1049,8 @@ body.searching .nothing {
 body.still .card.middle .art {
   animation: none;
 }
-.card.side:hover {
-  filter: brightness(1);
-}
 
-/* The clock: a digit that changes draws itself in, the copper after its edge. */
+/* The clock: a digit that changes draws itself in, the colour after its edge. */
 .time .new path {
   stroke-dasharray: 1;
   animation: draw 1.1s cubic-bezier(0.5, 0, 0.3, 1) both;
@@ -1024,134 +1067,15 @@ body.still .card.middle .art {
   }
 }
 
-/* Each way of setting a line brings its words in its own way. */
-.words.style-thin span:not(.script) {
-  transform: translateX(-30px) skewX(-14deg);
-}
-.words.style-serif span:not(.script) {
-  transform: translateY(-18px) rotate(-6deg);
-  filter: blur(3px);
-}
-.words.style-heavy span:not(.script) {
-  transform: translateY(-48px) scale(1.25);
-  transition-timing-function: ease, cubic-bezier(0.3, 1.7, 0.5, 1), ease;
-}
-.words.style-outline span:not(.script) {
-  transform: scale(1.6);
-  filter: blur(10px);
-}
-.words span.on:not(.script) {
-  transform: none;
-  filter: none;
-}
-/* Handwriting is written on, left to right. */
-.words.style-hand span:not(.script) {
-  transform: none;
-  filter: none;
-  clip-path: inset(-20% 100% -20% 0);
-  transition:
-    clip-path 0.55s ease-out,
-    opacity 0.15s ease;
-}
-.words.style-hand span.on:not(.script) {
-  clip-path: inset(-20% -10% -20% 0);
-}
-
-/* The line going drifts away as the next comes in: up and back as the song
-   goes on, down when scrolling back; each line leaves its own way (exit-...,
-   further down). */
-.words.leaving {
-  pointer-events: none;
-  animation: leave-ahead 0.75s cubic-bezier(0.4, 0, 0.7, 1) forwards;
-}
-.words.leaving.behind {
-  animation-name: leave-behind;
-}
-@keyframes leave-ahead {
-  to {
-    opacity: 0;
-    translate: -30px -80px;
-    filter: blur(12px);
-  }
-}
-@keyframes leave-behind {
-  to {
-    opacity: 0;
-    translate: 20px 80px;
-    filter: blur(12px);
-  }
-}
-@keyframes leave-grow {
-  to {
-    opacity: 0;
-    scale: 1.3;
-    filter: blur(14px);
-  }
-}
-@keyframes leave-drop {
-  to {
-    opacity: 0;
-    translate: 0 120px;
-    rotate: 4deg;
-  }
-}
-/* The big word kicks with the beat, on top of whatever else it is doing
-   (see "Ways in, moving and ways out" below). */
-.words.thump .hero.on:not(.script) {
-  animation: var(--word-in), var(--word-life), var(--word-shine), thump 0.26s ease-out;
-}
-@keyframes thump {
-  35% {
-    scale: 1.08;
-  }
-}
-/* The next line drifts in behind. */
-.ghost.arrive {
-  animation: ghost-in 0.9s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-@keyframes ghost-in {
-  from {
-    opacity: 0;
-    translate: 40px 20px;
-  }
-}
-
-/* Scrolled to another line: it can be clicked to play from there. */
-body.peeking .words:not(.leaving) {
-  pointer-events: auto;
-  cursor: pointer;
-}
-.peek {
-  position: absolute;
-  left: 40px;
-  top: -34px;
-  padding: 4px 12px;
-  border-radius: 999px;
-  font-size: 14px;
-  color: rgba(255, 255, 255, 0.8);
-  background: rgba(20, 22, 26, 0.55);
-  border: 1px solid rgba(255, 255, 255, 0.14);
-  backdrop-filter: blur(8px);
-  white-space: nowrap;
-  animation: pop 0.3s cubic-bezier(0.2, 0.8, 0.2, 1);
-}
-@keyframes pop {
-  from {
-    opacity: 0;
-    scale: 0.96;
-    translate: 0 8px;
-  }
-}
-
-/* Search: it pops up, shows a running line while it looks, and its results
-   scroll; the one picked with the arrow keys is lit. */
+/* Search: it rises into place and shows a running line while it looks. */
 .search.arrive {
-  animation: pop 0.35s cubic-bezier(0.2, 0.8, 0.2, 1);
+  animation: pop 0.35s var(--ease);
 }
 .search.busy input {
-  background-image: linear-gradient(90deg, transparent, color-mix(in srgb, var(--copper) 80%, transparent), transparent);
+  background-image: linear-gradient(90deg, transparent, var(--lyric), transparent);
   background-size: 35% 2px;
   background-repeat: no-repeat;
+  background-position: -40% 100%;
   animation: looking 1s linear infinite;
 }
 @keyframes looking {
@@ -1162,38 +1086,10 @@ body.peeking .words:not(.leaving) {
     background-position: 140% 100%;
   }
 }
-.search-results {
-  max-height: 280px;
-  margin-top: 6px;
-  overflow-x: hidden;
-  overflow-y: auto;
-  overscroll-behavior: contain;
-  scrollbar-width: thin;
-  scrollbar-color: rgba(255, 255, 255, 0.25) transparent;
-  touch-action: none;
-}
-.search-results .row {
-  height: 56px;
-}
-.search-results .row:hover {
-  background: rgba(255, 255, 255, 0.06);
-}
-.search-results .row.picked {
-  background: color-mix(in srgb, var(--copper) 16%, transparent);
-  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--copper) 45%, transparent);
-}
-.results-head {
-  margin: 10px 8px 4px;
-  font-size: 12px;
-  font-weight: 600;
-  letter-spacing: 1.5px;
-  text-transform: uppercase;
-  color: var(--quiet);
-}
 
 /* Cast: the waves breathe while a TV is picked and connects. */
 .round.looking {
-  color: var(--copper);
+  color: var(--lyric);
 }
 .round.looking svg path + path {
   animation: cast-breathe 1.4s ease-in-out infinite;
@@ -1202,984 +1098,4 @@ body.peeking .words:not(.leaving) {
   50% {
     opacity: 0.25;
   }
-}
-
-/* ---- Looks -------------------------------------------------
-   A line's look is its typeface (style-...) with a colour (paint-...), a way
-   for its words to arrive (motion-...) and an angle (angle-...); see look.ts. */
-
-/* Colours. "plain" keeps the typeface's own. */
-.words.paint-fire .hero,
-.words.paint-ice .hero {
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  text-shadow: none;
-  padding: 0 0.06em;
-}
-.words.paint-fire .hero {
-  background-image: linear-gradient(
-    100deg,
-    oklch(from var(--copper-2) max(l, 0.9) c calc(h + 20)) 0%,
-    var(--lyric) 45%,
-    oklch(from var(--copper) max(l, 0.68) max(c, 0.18) calc(h - 35)) 100%
-  );
-}
-.words.paint-ice .hero {
-  background-image: linear-gradient(170deg, var(--lyric-pale) 0%, var(--lyric-2) 50%, var(--lyric-turn) 100%);
-}
-.words.paint-fire .lead,
-.words.paint-fire .tail {
-  color: oklch(from var(--copper) max(l, 0.86) c calc(h + 15));
-}
-.words.paint-ice .lead,
-.words.paint-ice .tail {
-  color: var(--lyric-pale);
-}
-.words.paint-neon .hero {
-  color: var(--lyric-pale);
-  -webkit-text-stroke-color: var(--lyric);
-  text-shadow:
-    0 0 6px var(--lyric-pale),
-    0 0 18px var(--lyric),
-    0 0 44px var(--lyric),
-    0 0 90px var(--lyric-far);
-}
-.words.paint-neon .lead,
-.words.paint-neon .tail {
-  color: var(--lyric-far);
-  text-shadow: 0 0 12px color-mix(in srgb, var(--lyric-far) 80%, transparent);
-}
-.words.paint-block .hero {
-  color: var(--lyric-pale);
-  -webkit-text-stroke-color: var(--lyric-pale);
-  text-shadow:
-    4px 4px 0 var(--lyric),
-    8px 8px 0 var(--lyric-deep),
-    14px 14px 22px rgba(0, 0, 0, 0.5);
-}
-.words.paint-block .lead,
-.words.paint-block .tail {
-  color: var(--lyric);
-}
-.words.paint-gold .hero,
-.words.paint-aurora .hero {
-  -webkit-background-clip: text;
-  background-clip: text;
-  -webkit-text-fill-color: transparent;
-  padding: 0 0.06em;
-}
-.words.paint-gold .hero {
-  /* Polished metal, of the video's colour. */
-  background-image: linear-gradient(
-    105deg,
-    oklch(from var(--copper) 0.45 c h) 0%,
-    oklch(from var(--copper) 0.86 c h) 22%,
-    oklch(from var(--copper) 0.97 calc(c * 0.35) h) 34%,
-    oklch(from var(--copper) 0.72 c h) 52%,
-    oklch(from var(--copper) 0.93 calc(c * 0.55) h) 68%,
-    oklch(from var(--copper) 0.48 c h) 100%
-  );
-  text-shadow: none;
-  filter: drop-shadow(0 3px 0 oklch(from var(--copper) 0.3 c h / 0.85)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
-}
-.words.paint-aurora .hero {
-  /* The video's colour and the hues around it, flowing. */
-  background-image: linear-gradient(
-    120deg,
-    var(--lyric) 0%,
-    var(--lyric-turn) 30%,
-    var(--lyric-2) 60%,
-    var(--lyric-far) 80%,
-    var(--lyric) 100%
-  );
-  text-shadow: none;
-  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--lyric) 35%, transparent));
-}
-.words.paint-gold .lead,
-.words.paint-gold .tail {
-  color: oklch(from var(--copper) max(l, 0.88) calc(c * 0.7) h);
-}
-.words.paint-aurora .lead,
-.words.paint-aurora .tail {
-  color: var(--lyric-turn);
-}
-
-/* Arrivals. "own" keeps the typeface's own way in. */
-.words.motion-rise span:not(.script) {
-  transform: translateY(64px);
-  filter: blur(6px);
-  transition-timing-function: cubic-bezier(0.2, 0.9, 0.25, 1);
-}
-.words.motion-pop span:not(.script) {
-  transform: scale(0.3) rotate(-10deg);
-  filter: none;
-  transition-timing-function: cubic-bezier(0.3, 1.8, 0.5, 1), ease, ease;
-}
-.words.motion-swing span:not(.script) {
-  transform: perspective(700px) rotateX(-88deg);
-  transform-origin: 50% 100%;
-  filter: none;
-}
-.words.motion-slide span:not(.script) {
-  transform: translateX(90px) skewX(-16deg);
-  filter: blur(4px);
-}
-/* Sung words stand still, however they came in. */
-.words.words span.on:not(.script) {
-  transform: none;
-  filter: none;
-}
-
-/* Angles. */
-.words.angle-lean {
-  rotate: -2.5deg;
-  transform-origin: 0 50%;
-}
-
-/* ---- Ways in, moving and ways out -----------------------------------------
-   Each word plays up to three animations at once: its way in (--arrive, for
-   the ways in that are played through: "keyed"), how it moves while the line
-   is sung (--life) and how its colour moves (--shine). Each is "none" unless a
-   class below names it. */
-.words span:not(.script) {
-  --word-in: var(--arrive, none) var(--arrive-time, 0.6s) var(--arrive-ease, cubic-bezier(0.2, 0.8, 0.2, 1)) both;
-  --word-life: var(--life, none) var(--life-time, 2.6s) ease-in-out calc(var(--i, 0) * -0.33s) infinite alternate;
-  --word-shine: var(--shine, none) var(--shine-time, 5s) linear infinite;
-}
-.words span.on:not(.script) {
-  animation: var(--word-in), var(--word-life), var(--word-shine);
-}
-/* A played-through way in does it all itself: the word waits unseen and
-   unmoved until it is sung. */
-.words.keyed span:not(.script) {
-  transition: none;
-  transform: none;
-  filter: none;
-  clip-path: none;
-}
-/* The line going is a copy: its words must not come in again. */
-.words.leaving span {
-  animation: none !important;
-}
-/* Paused, or calm: the words stay still once in. */
-body.still .words span {
-  --life: none !important;
-  --shine: none !important;
-}
-body.still .words:not(.leaving) {
-  animation: none !important;
-}
-
-/* Ways in. */
-.words.motion-drop { --arrive: in-drop; --arrive-time: 0.75s; --arrive-ease: ease-out; }
-.words.motion-zoom { --arrive: in-zoom; --arrive-time: 0.55s; }
-.words.motion-spin { --arrive: in-spin; --arrive-time: 0.7s; }
-.words.motion-flip { --arrive: in-flip; --arrive-time: 0.7s; --arrive-ease: ease-out; }
-.words.motion-unfold { --arrive: in-unfold; --arrive-time: 0.6s; --arrive-ease: ease-out; }
-.words.motion-stretch { --arrive: in-stretch; --arrive-time: 0.65s; --arrive-ease: ease-out; }
-.words.motion-squash { --arrive: in-squash; --arrive-time: 0.65s; --arrive-ease: ease-out; }
-.words.motion-glitch { --arrive: in-glitch; --arrive-time: 0.45s; --arrive-ease: linear; }
-.words.motion-flicker { --arrive: in-flicker; --arrive-time: 0.7s; --arrive-ease: linear; }
-.words.motion-bounce { --arrive: in-bounce; --arrive-time: 0.9s; --arrive-ease: ease-out; }
-.words.motion-tumble { --arrive: in-tumble; --arrive-time: 0.65s; }
-.words.motion-whip { --arrive: in-whip; --arrive-time: 0.6s; --arrive-ease: ease-out; }
-.words.motion-shake { --arrive: in-shake; --arrive-time: 0.6s; --arrive-ease: linear; }
-.words.motion-jelly { --arrive: in-jelly; --arrive-time: 0.8s; --arrive-ease: linear; }
-.words.motion-focus { --arrive: in-focus; --arrive-time: 0.8s; }
-.words.motion-smash { --arrive: in-smash; --arrive-time: 0.5s; --arrive-ease: ease-out; }
-.words.motion-rollup { --arrive: in-rollup; --arrive-time: 0.5s; }
-.words.motion-wipe { --arrive: in-wipe; --arrive-time: 0.45s; --arrive-ease: ease-out; }
-.words.motion-split { --arrive: in-split; --arrive-time: 0.5s; }
-.words.motion-swirl { --arrive: in-swirl; --arrive-time: 0.7s; }
-.words.motion-rubber { --arrive: in-rubber; --arrive-time: 0.7s; --arrive-ease: linear; }
-.words.motion-fly { --arrive: in-fly; --arrive-time: 0.6s; }
-.words.motion-unfold span:not(.script) { transform-origin: 50% 0; }
-.words.motion-stretch span:not(.script) { transform-origin: 50% 100%; }
-.words.motion-rubber span:not(.script) { transform-origin: 0 50%; }
-
-@keyframes in-drop {
-  from { opacity: 0; transform: translateY(-140px); }
-  55% { opacity: 1; transform: translateY(12px); }
-  78% { transform: translateY(-5px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes in-zoom {
-  from { opacity: 0; transform: scale(3); filter: blur(12px); }
-  to { opacity: 1; transform: none; filter: none; }
-}
-@keyframes in-spin {
-  from { opacity: 0; transform: rotate(-300deg) scale(0.2); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes in-flip {
-  from { opacity: 0; transform: perspective(600px) rotateY(95deg); }
-  70% { opacity: 1; transform: perspective(600px) rotateY(-12deg); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes in-unfold {
-  from { opacity: 0; transform: perspective(600px) rotateX(-95deg); }
-  70% { opacity: 1; transform: perspective(600px) rotateX(12deg); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes in-stretch {
-  from { opacity: 0; transform: scaleY(0); }
-  55% { opacity: 1; transform: scaleY(1.35); }
-  80% { transform: scaleY(0.9); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes in-squash {
-  from { opacity: 0; transform: scale(2.4, 0.3); }
-  55% { opacity: 1; transform: scale(0.85, 1.2); }
-  80% { transform: scale(1.06, 0.95); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes in-glitch {
-  from { opacity: 0; transform: translateX(-30px) skewX(30deg); filter: hue-rotate(90deg); }
-  15% { opacity: 1; transform: translateX(18px) skewX(-20deg); }
-  30% { opacity: 0.3; transform: translateX(-10px); filter: hue-rotate(-60deg); }
-  45% { opacity: 1; transform: translateX(6px) skewX(10deg); }
-  60% { transform: translateX(-3px); filter: none; }
-  75% { opacity: 0.6; }
-  to { opacity: 1; transform: none; filter: none; }
-}
-@keyframes in-flicker {
-  from { opacity: 0; }
-  10% { opacity: 1; }
-  20% { opacity: 0.1; }
-  30% { opacity: 0.9; }
-  40% { opacity: 0.2; }
-  55% { opacity: 1; }
-  70% { opacity: 0.5; }
-  to { opacity: 1; }
-}
-@keyframes in-bounce {
-  from { opacity: 0; transform: translateY(-90px); }
-  40% { opacity: 1; transform: none; }
-  55% { transform: translateY(-34px); }
-  70% { transform: none; }
-  82% { transform: translateY(-10px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes in-tumble {
-  from { opacity: 0; transform: translate(-70px, -70px) rotate(-140deg); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes in-whip {
-  from { opacity: 0; transform: translateX(-220px) skewX(45deg); }
-  60% { opacity: 1; transform: translateX(14px) skewX(-14deg); }
-  80% { transform: translateX(-4px) skewX(5deg); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes in-shake {
-  from { opacity: 0; }
-  10% { opacity: 1; transform: translateX(-16px) rotate(-3deg); }
-  25% { transform: translateX(14px) rotate(3deg); }
-  40% { transform: translateX(-10px) rotate(-2deg); }
-  55% { transform: translateX(8px) rotate(1deg); }
-  70% { transform: translateX(-4px); }
-  85% { transform: translateX(2px); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes in-jelly {
-  from { opacity: 0; transform: scale(0.4); }
-  30% { opacity: 1; transform: scale(1.25, 0.75); }
-  45% { transform: scale(0.8, 1.2); }
-  60% { transform: scale(1.12, 0.9); }
-  75% { transform: scale(0.96, 1.04); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes in-focus {
-  from { opacity: 0; transform: scale(1.12); filter: blur(22px); }
-  to { opacity: 1; transform: none; filter: none; }
-}
-@keyframes in-smash {
-  from { opacity: 0; transform: scale(4); }
-  55% { opacity: 1; transform: scale(0.88); }
-  75% { transform: scale(1.04); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes in-rollup {
-  from { opacity: 1; clip-path: inset(100% -10% -20% -10%); transform: translateY(40px); }
-  to { opacity: 1; clip-path: inset(-20% -10% -20% -10%); transform: none; }
-}
-@keyframes in-wipe {
-  from { opacity: 1; clip-path: inset(-20% 100% -20% -10%); }
-  to { opacity: 1; clip-path: inset(-20% -10% -20% -10%); }
-}
-@keyframes in-split {
-  from { opacity: 1; clip-path: inset(50% -10% 50% -10%); transform: scaleY(1.4); }
-  to { opacity: 1; clip-path: inset(-20% -10% -20% -10%); transform: none; }
-}
-@keyframes in-swirl {
-  from { opacity: 0; transform: translate(90px, 50px) rotate(30deg) scale(0.4); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes in-rubber {
-  from { opacity: 0; transform: scaleX(0.15); }
-  45% { opacity: 1; transform: scaleX(1.3); }
-  65% { transform: scaleX(0.9); }
-  82% { transform: scaleX(1.05); }
-  to { opacity: 1; transform: none; }
-}
-@keyframes in-fly {
-  from { opacity: 0; transform: perspective(600px) translateZ(520px); filter: blur(8px); }
-  to { opacity: 1; transform: none; filter: none; }
-}
-
-/* Moving while sung: the whole line, or each word. */
-.words.life-float:not(.leaving) { animation: life-float 3.2s ease-in-out infinite alternate; }
-.words.life-drift:not(.leaving) { animation: life-drift 4s ease-in-out infinite alternate; }
-.words.life-breathe:not(.leaving) { animation: life-breathe 2.4s ease-in-out infinite alternate; }
-.words.life-orbit:not(.leaving) { animation: life-orbit 5s linear infinite; }
-.words.life-ripple { --life: life-ripple; }
-.words.life-wobble .hero { --life: life-wobble; --life-time: 1.8s; }
-.words.life-sway:not(.leaving) { animation: life-sway 3.6s ease-in-out infinite alternate; transform-origin: 50% 100%; }
-.words.life-pulse .hero { --life: life-pulse; --life-time: 0.9s; }
-.words.life-hop { --life: life-hop; --life-time: 1.1s; }
-@keyframes life-sway {
-  from { rotate: -1.4deg; }
-  to { rotate: 1.4deg; }
-}
-@keyframes life-pulse {
-  from { scale: 1; }
-  to { scale: 1.07; }
-}
-@keyframes life-hop {
-  0%, 60% { translate: 0 0; }
-  100% { translate: 0 -12px; }
-}
-@keyframes life-float {
-  from { translate: 0 6px; }
-  to { translate: 0 -8px; }
-}
-@keyframes life-drift {
-  from { translate: -8px 0; }
-  to { translate: 12px 0; }
-}
-@keyframes life-breathe {
-  from { scale: 1; }
-  to { scale: 1.035; }
-}
-@keyframes life-orbit {
-  0%, 100% { translate: 0 0; }
-  25% { translate: 7px -5px; }
-  50% { translate: 0 -10px; }
-  75% { translate: -7px -5px; }
-}
-@keyframes life-ripple {
-  from { translate: 0 5px; }
-  to { translate: 0 -5px; }
-}
-@keyframes life-wobble {
-  from { rotate: -1.6deg; }
-  to { rotate: 1.6deg; }
-}
-
-/* Moving colours. */
-.words.paint-fire .hero,
-.words.paint-ice .hero {
-  background-size: 220% 100%;
-  --shine: shine-slide;
-}
-.words.paint-neon .hero { --shine: shine-buzz; --shine-time: 3.4s; }
-.words.paint-block .hero { --shine: shine-shift; --shine-time: 4s; }
-.words.paint-gold .hero { background-size: 260% 100%; --shine: shine-slide; --shine-time: 3.2s; }
-.words.paint-aurora .hero { background-size: 300% 100%; --shine: shine-slide; --shine-time: 9s; }
-@keyframes shine-slide {
-  0%, 100% { background-position: 0% 50%; }
-  50% { background-position: 100% 50%; }
-}
-@keyframes shine-buzz {
-  0%, 86%, 91%, 95%, 100% {
-    text-shadow: 0 0 6px var(--lyric-pale), 0 0 18px var(--lyric), 0 0 44px var(--lyric), 0 0 90px var(--lyric-far);
-  }
-  88% { text-shadow: 0 0 3px color-mix(in srgb, var(--lyric-pale) 50%, transparent), 0 0 8px var(--lyric); }
-  93% { text-shadow: 0 0 4px color-mix(in srgb, var(--lyric-pale) 70%, transparent), 0 0 12px var(--lyric), 0 0 30px var(--lyric); }
-}
-@keyframes shine-shift {
-  0%, 100% {
-    text-shadow: 4px 4px 0 var(--lyric), 8px 8px 0 var(--lyric-deep), 14px 14px 22px rgba(0, 0, 0, 0.5);
-  }
-  50% {
-    text-shadow: 6px 2px 0 var(--lyric), 11px 5px 0 var(--lyric-deep), 16px 10px 22px rgba(0, 0, 0, 0.5);
-  }
-}
-
-/* Ways out, as the song goes on ("up" is the plain one above). */
-.words.leaving.ahead.exit-grow { animation-name: leave-grow; }
-.words.leaving.ahead.exit-drop { animation-name: leave-drop; }
-.words.leaving.ahead.exit-left { animation-name: leave-left; }
-.words.leaving.ahead.exit-right { animation-name: leave-right; }
-.words.leaving.ahead.exit-shrink { animation-name: leave-shrink; }
-.words.leaving.ahead.exit-spin { animation-name: leave-spin; }
-.words.leaving.ahead.exit-blur { animation-name: leave-blur; }
-.words.leaving.ahead.exit-smash { animation-name: leave-smash; }
-.words.leaving.ahead.exit-tilt { animation-name: leave-tilt; }
-.words.leaving.ahead.exit-squeeze { animation-name: leave-squeeze; }
-.words.leaving.ahead.exit-stretch { animation-name: leave-stretch; }
-.words.leaving.ahead.exit-burn { animation-name: leave-burn; }
-.words.leaving.ahead.exit-sink { animation-name: leave-sink; }
-.words.leaving.ahead.exit-float { animation-name: leave-float; }
-.words.leaving.ahead.exit-rise { animation-name: leave-rise; }
-.words.leaving.ahead.exit-fall { animation-name: leave-fall; }
-.words.leaving.ahead.exit-zoom { animation-name: leave-zoom; }
-.words.leaving.ahead.exit-flip { animation-name: leave-flip; }
-.words.leaving.ahead.exit-twist { animation-name: leave-twist; }
-.words.leaving.ahead.exit-fade { animation-name: leave-fade; }
-.words.leaving.ahead.exit-slam { animation-name: leave-slam; }
-.words.leaving.ahead.exit-swirl { animation-name: leave-swirl; }
-.words.leaving.ahead.exit-dim { animation-name: leave-dim; }
-.words.leaving.ahead.exit-skid { animation-name: leave-skid; }
-@keyframes leave-left {
-  to { opacity: 0; translate: -260px 0; filter: blur(8px); }
-}
-@keyframes leave-right {
-  to { opacity: 0; translate: 260px -20px; filter: blur(8px); }
-}
-@keyframes leave-shrink {
-  to { opacity: 0; scale: 0.3; translate: 40px 40px; }
-}
-@keyframes leave-spin {
-  to { opacity: 0; rotate: -25deg; scale: 0.6; translate: -60px -40px; }
-}
-@keyframes leave-blur {
-  to { opacity: 0; filter: blur(24px); }
-}
-@keyframes leave-smash {
-  30% { opacity: 1; scale: 1.08; }
-  to { opacity: 0; scale: 1.8; filter: blur(6px); }
-}
-@keyframes leave-tilt {
-  to { opacity: 0; rotate: 10deg; translate: 30px 160px; }
-}
-@keyframes leave-squeeze {
-  to { opacity: 0; scale: 1 0; }
-}
-@keyframes leave-stretch {
-  to { opacity: 0; scale: 1.5 0.15; }
-}
-@keyframes leave-burn {
-  to { opacity: 0; scale: 1.05; filter: brightness(3) blur(10px); }
-}
-@keyframes leave-sink {
-  to { opacity: 0; translate: 0 40px; filter: blur(3px); }
-}
-@keyframes leave-float {
-  to { opacity: 0; translate: 20px -40px; filter: blur(4px); }
-}
-@keyframes leave-rise {
-  to { opacity: 0; translate: 0 -240px; filter: blur(6px); }
-}
-@keyframes leave-fall {
-  to { opacity: 0; translate: 40px 240px; rotate: -8deg; }
-}
-@keyframes leave-zoom {
-  to { opacity: 0; scale: 3; filter: blur(18px); }
-}
-@keyframes leave-flip {
-  to { opacity: 0; rotate: x 90deg; }
-}
-@keyframes leave-twist {
-  to { opacity: 0; rotate: 40deg; scale: 0.2; }
-}
-@keyframes leave-fade {
-  to { opacity: 0; }
-}
-@keyframes leave-slam {
-  25% { opacity: 1; translate: 0 -24px; }
-  to { opacity: 0; translate: 0 160px; scale: 1.1 0.6; }
-}
-@keyframes leave-swirl {
-  to { opacity: 0; rotate: -200deg; scale: 0; }
-}
-@keyframes leave-dim {
-  to { opacity: 0; filter: brightness(0.1) saturate(0); }
-}
-@keyframes leave-skid {
-  to { opacity: 0; translate: -220px 10px; rotate: -6deg; scale: 1.1 1; }
-}
-
-/* ---- Liquid glass --------------------------------------------------------
-   The panels are thick, clear glass: what is behind them bends a little
-   (the #liquid filter in index.html), blurs and grows richer; their edges
-   catch the light, a sheen slides across now and then, and they are tinted
-   a touch with the video's colour. Without the bending (where the filter is
-   not understood) the first backdrop-filter stays. */
-.glass-lens {
-  position: absolute;
-  pointer-events: none;
-}
-.row.now,
-.card,
-.bar,
-.search,
-.peek {
-  background:
-    linear-gradient(135deg, rgba(255, 255, 255, 0.18), rgba(255, 255, 255, 0.03) 42%, rgba(255, 255, 255, 0.07)),
-    color-mix(in srgb, var(--copper) 9%, rgba(20, 22, 26, 0.32));
-  border: 1px solid rgba(255, 255, 255, 0.32);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.6),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.2),
-    inset 12px 0 26px -20px rgba(255, 255, 255, 0.45),
-    inset 0 0 22px rgba(255, 255, 255, 0.07),
-    0 18px 44px rgba(0, 0, 0, 0.42);
-  backdrop-filter: blur(16px) saturate(1.8) brightness(1.06);
-  backdrop-filter: url(#liquid) blur(14px) saturate(1.8) brightness(1.06);
-}
-.row.now {
-  position: relative;
-  border-color: color-mix(in srgb, var(--copper) 70%, white);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.6),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.2),
-    inset 12px 0 26px -20px rgba(255, 255, 255, 0.45),
-    0 10px 26px rgba(0, 0, 0, 0.45),
-    0 0 22px color-mix(in srgb, var(--copper) 30%, transparent);
-}
-.row.now::after,
-.card::after,
-.bar::after,
-.search::after,
-.peek::after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  border-radius: inherit;
-  pointer-events: none;
-  background: linear-gradient(115deg, transparent 38%, rgba(255, 255, 255, 0.2) 48%, rgba(255, 255, 255, 0.04) 54%, transparent 62%);
-  background-size: 260% 100%;
-  background-position: 120% 0;
-  mix-blend-mode: screen;
-  animation: glass-sheen 11s ease-in-out infinite;
-}
-.card::after { animation-delay: -3s; }
-.bar::after { animation-delay: -6s; }
-.search::after { animation-delay: -1.5s; }
-@keyframes glass-sheen {
-  0%, 62% { background-position: 120% 0; }
-  100% { background-position: -20% 0; }
-}
-body.still .row.now::after,
-body.still .card::after,
-body.still .bar::after,
-body.still .search::after,
-body.still .peek::after {
-  animation: none;
-}
-/* The round buttons are small glass beads. */
-.key:hover {
-  background: radial-gradient(circle at 35% 30%, rgba(255, 255, 255, 0.3), rgba(255, 255, 255, 0.06) 60%);
-  box-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.5), 0 4px 12px rgba(0, 0, 0, 0.3);
-}
-
-/* ---- Glass behind the line, light over it, how its letters are set --------
-   (glass-..., glint-... and set-...; see look.ts). The glass is a layer
-   behind the words and the light one over them, both inside the line, so
-   they come, move and go with it. */
-.words {
-  isolation: isolate;
-}
-.words:not(.glass-clear)::before {
-  content: "";
-  position: absolute;
-  z-index: -1;
-  pointer-events: none;
-  inset: -16px -28px;
-  border-radius: 22px;
-  background:
-    linear-gradient(140deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 45%, rgba(255, 255, 255, 0.06)),
-    color-mix(in srgb, var(--copper) 8%, rgba(12, 14, 20, 0.3));
-  border: 1px solid rgba(255, 255, 255, 0.26);
-  box-shadow:
-    inset 0 1.5px 0 rgba(255, 255, 255, 0.5),
-    inset 0 -1px 1px rgba(255, 255, 255, 0.16),
-    inset 14px 0 30px -24px rgba(255, 255, 255, 0.4),
-    0 16px 40px rgba(0, 0, 0, 0.35);
-  backdrop-filter: blur(12px) saturate(1.7);
-  backdrop-filter: url(#liquid) blur(10px) saturate(1.7);
-}
-.words.glass-pill::before { inset: -14px -38px; border-radius: 999px; }
-.words.glass-slab::before { inset: -20px -30px; border-radius: 20px; }
-.words.glass-tilted::before { inset: -20px -30px; border-radius: 20px; rotate: -2.5deg; }
-.words.glass-bubble::before {
-  inset: -36px -44px;
-  border-radius: 46% 54% 42% 58% / 58% 50% 50% 42%;
-}
-.words.glass-bar::before { inset: auto -24px -16px; height: 42%; border-radius: 14px; }
-.words.glass-halo::before { inset: -44px -64px; border-radius: 50%; }
-.words.glass-frame::before {
-  inset: -18px -26px;
-  border-radius: 18px;
-  background: none;
-  backdrop-filter: none;
-  border: 2px solid rgba(255, 255, 255, 0.42);
-  box-shadow:
-    inset 0 0 14px rgba(255, 255, 255, 0.12),
-    0 0 18px color-mix(in srgb, var(--copper) 35%, transparent);
-}
-.words.glass-drop::before { inset: 12px -44px -34px 22px; border-radius: 24px; }
-.words.glass-corner::before { inset: -28px 40% 30% -32px; border-radius: 22px; }
-.words.glass-ribbon::before { inset: 22% -48px; border-radius: 8px; transform: skewX(-14deg); }
-.words.glass-lens::before { inset: -30px auto auto -30px; width: 150px; height: 150px; border-radius: 50%; }
-
-.words:not(.glint-none)::after {
-  content: "";
-  position: absolute;
-  inset: -10px -16px;
-  border-radius: 18px;
-  pointer-events: none;
-  mix-blend-mode: screen;
-}
-.words.glint-sweep::after {
-  background: linear-gradient(105deg, transparent 40%, rgba(255, 255, 255, 0.34) 50%, transparent 60%) 140% 0 / 260% 100% no-repeat;
-  animation: glint-across 3.6s ease-in-out infinite;
-}
-.words.glint-return::after {
-  background: linear-gradient(75deg, transparent 40%, rgba(255, 255, 255, 0.3) 50%, transparent 60%) -40% 0 / 260% 100% no-repeat;
-  animation: glint-across 4.2s ease-in-out infinite reverse;
-}
-.words.glint-flash::after {
-  background: rgba(255, 255, 255, 0.22);
-  animation: glint-flash 2.8s ease-out infinite;
-}
-.words.glint-sparkle::after {
-  background:
-    radial-gradient(circle, rgba(255, 255, 255, 0.9) 0 1.5px, transparent 2.5px) 0 0 / 46px 38px,
-    radial-gradient(circle, rgba(255, 255, 255, 0.7) 0 1px, transparent 2px) 23px 19px / 46px 38px;
-  animation: glint-twinkle 1.6s steps(4) infinite;
-}
-.words.glint-beam::after {
-  background: linear-gradient(90deg, transparent 46%, rgba(255, 255, 255, 0.4) 50%, transparent 54%) 120% 0 / 220% 100% no-repeat;
-  animation: glint-across 2.6s linear infinite;
-}
-.words.glint-rain::after {
-  background: repeating-linear-gradient(100deg, transparent 0 14px, rgba(255, 255, 255, 0.12) 14px 16px);
-  background-size: 100% 200%;
-  animation: glint-fall 1.4s linear infinite;
-}
-.words.glint-scan::after {
-  background: repeating-linear-gradient(180deg, transparent 0 3px, rgba(255, 255, 255, 0.1) 3px 4px);
-  animation: glint-flicker 3s steps(1) infinite;
-}
-.words.glint-spin::after {
-  inset: -30px;
-  border-radius: 50%;
-  background: conic-gradient(from 0deg, transparent 0 70%, rgba(255, 255, 255, 0.26) 80%, transparent 90%);
-  animation: glint-turn 5s linear infinite;
-}
-.words.glint-glow::after {
-  inset: -40px -60px;
-  background: radial-gradient(ellipse at 30% 50%, color-mix(in srgb, var(--copper) 55%, transparent), transparent 65%) 0 0 / 200% 100%;
-  animation: glint-across 7s ease-in-out infinite alternate;
-}
-.words.glint-bloom::after {
-  background: radial-gradient(ellipse at center, rgba(255, 255, 255, 0.3), transparent 62%);
-  animation: glint-bloom 2.2s ease-in-out infinite alternate;
-}
-.words.glint-grain::after {
-  background:
-    repeating-radial-gradient(circle at 17% 31%, rgba(255, 255, 255, 0.08) 0 1px, transparent 1px 3px),
-    repeating-radial-gradient(circle at 71% 64%, rgba(255, 255, 255, 0.06) 0 1px, transparent 1px 4px);
-  animation: glint-shift 0.5s steps(3) infinite;
-}
-@keyframes glint-across {
-  from { background-position-x: 140%; }
-  to { background-position-x: -40%; }
-}
-@keyframes glint-flash {
-  0%, 70%, 100% { opacity: 0; }
-  76% { opacity: 1; }
-}
-@keyframes glint-twinkle {
-  0%, 100% { opacity: 0.9; }
-  50% { opacity: 0.3; }
-}
-@keyframes glint-fall {
-  from { background-position-y: 0; }
-  to { background-position-y: 100%; }
-}
-@keyframes glint-flicker {
-  0%, 100% { opacity: 1; }
-  48% { opacity: 0.5; }
-}
-@keyframes glint-turn {
-  to { rotate: 360deg; }
-}
-@keyframes glint-bloom {
-  from { opacity: 0.35; scale: 0.9; }
-  to { opacity: 1; scale: 1.05; }
-}
-@keyframes glint-shift {
-  0% { background-position: 0 0, 0 0; }
-  50% { background-position: 3px 2px, -2px 3px; }
-  100% { background-position: -2px 1px, 2px -2px; }
-}
-/* Paused or calm: the light keeps still too. */
-body.still .words::after {
-  animation: none !important;
-}
-
-.words.set-tight span:not(.script) { letter-spacing: -0.035em; }
-.words.set-wide span:not(.script) { letter-spacing: 0.08em; }
-.words.set-airy span:not(.script) { letter-spacing: 0.18em; }
-.words.set-caps span:not(.script) { text-transform: uppercase; }
-.words.set-caps-wide span:not(.script) { text-transform: uppercase; letter-spacing: 0.12em; }
-.words.set-lower span:not(.script) { text-transform: lowercase; }
-.words.set-small-caps span:not(.script) { font-variant-caps: all-small-caps; letter-spacing: 0.04em; }
-.words.set-italic span:not(.script) { font-style: italic; }
-.words.set-italic-wide span:not(.script) { font-style: italic; letter-spacing: 0.1em; }
-.words.set-heavy span:not(.script) { font-weight: 900; }
-.words.set-light span:not(.script) { font-weight: 300; }
-.words.set-spaced span:not(.script) { margin-right: 0.22em; }
-
-/* ---- Around the line: the squiggle's ink, the light behind, what marks it
-   (ink-..., aura-... and mark-... on .lyrics; see look.ts). The light is
-   .lyrics::before, the marks .lyrics::after; both in the video's colour. */
-
-.lyrics.ink-thick .scribble { stroke-width: 7; stroke-linecap: round; }
-.lyrics.ink-hairline .scribble { stroke-width: 1.5; stroke: rgba(255, 255, 255, 0.7); }
-.lyrics.ink-neon .scribble {
-  stroke: var(--copper);
-  stroke-width: 3.5;
-  filter: drop-shadow(0 0 4px var(--copper)) drop-shadow(0 0 14px var(--copper));
-}
-.lyrics.ink-gold .scribble {
-  stroke: #f3d58a;
-  stroke-width: 3.5;
-  filter: drop-shadow(0 1px 0 rgba(120, 80, 10, 0.8));
-}
-.lyrics.ink-ink .scribble { stroke: rgba(255, 255, 255, 0.82); stroke-width: 4; stroke-linecap: round; stroke-linejoin: round; }
-.lyrics.ink-marker .scribble {
-  stroke: var(--copper-2);
-  stroke-width: 12;
-  stroke-linecap: square;
-  opacity: 0.5;
-  mix-blend-mode: screen;
-}
-.lyrics.ink-glow .scribble {
-  stroke: #fff;
-  stroke-width: 2.5;
-  filter: drop-shadow(0 0 6px rgba(255, 255, 255, 0.9)) drop-shadow(0 0 18px var(--copper));
-}
-.lyrics.ink-echo .scribble {
-  stroke: rgba(255, 255, 255, 0.6);
-  filter: drop-shadow(6px 5px 0 var(--copper)) drop-shadow(12px 10px 0 color-mix(in srgb, var(--copper-2) 60%, transparent));
-}
-.lyrics.ink-rainbow .scribble {
-  stroke: var(--copper);
-  stroke-width: 4;
-  stroke-linecap: round;
-  animation: ink-hue 4s linear infinite;
-}
-@keyframes ink-hue {
-  to { filter: hue-rotate(360deg); }
-}
-
-.lyrics:not(.aura-none)::before {
-  content: "";
-  position: absolute;
-  inset: -120px -220px -120px -160px;
-  z-index: -1;
-  pointer-events: none;
-  opacity: 0.38;
-  transition: opacity 0.8s;
-}
-.lyrics.aura-spot::before {
-  background: radial-gradient(ellipse 45% 40% at 40% 45%, var(--copper), transparent 70%);
-  animation: aura-breathe 6s ease-in-out infinite alternate;
-}
-.lyrics.aura-dawn::before {
-  background: radial-gradient(ellipse 80% 55% at 45% 100%, var(--copper), color-mix(in srgb, var(--copper-2) 40%, transparent) 45%, transparent 75%);
-  animation: aura-rise 9s ease-in-out infinite alternate;
-}
-.lyrics.aura-vignette::before {
-  /* A ring of colour round a clear middle, fading out before the edges. */
-  background: radial-gradient(ellipse 50% 45% at 42% 45%, transparent 38%, color-mix(in srgb, var(--copper) 75%, black) 62%, transparent 100%);
-  opacity: 0.45;
-}
-.lyrics.aura-rays::before {
-  background: repeating-conic-gradient(from 0deg at 40% 45%, var(--copper) 0deg 6deg, transparent 6deg 20deg);
-  mask-image: radial-gradient(ellipse 50% 50% at 40% 45%, black, transparent 75%);
-  animation: aura-turn 40s linear infinite;
-  opacity: 0.22;
-}
-.lyrics.aura-rings::before {
-  background: repeating-radial-gradient(circle at 40% 45%, transparent 0 28px, var(--copper) 29px 31px, transparent 32px 60px);
-  mask-image: radial-gradient(ellipse 50% 50% at 40% 45%, black, transparent 72%);
-  animation: aura-breathe 3s ease-in-out infinite alternate;
-  opacity: 0.3;
-}
-.lyrics.aura-grid::before {
-  background:
-    linear-gradient(var(--copper) 1px, transparent 1px) 0 0 / 40px 40px,
-    linear-gradient(90deg, var(--copper) 1px, transparent 1px) 0 0 / 40px 40px;
-  mask-image: radial-gradient(ellipse 50% 50% at 40% 45%, black, transparent 70%);
-  animation: aura-slide 12s linear infinite;
-  opacity: 0.2;
-}
-.lyrics.aura-stars::before {
-  background:
-    radial-gradient(circle at 12% 20%, #fff 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 78% 14%, var(--copper) 0 2px, transparent 3px),
-    radial-gradient(circle at 30% 82%, #fff 0 1px, transparent 2px),
-    radial-gradient(circle at 88% 70%, #fff 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 55% 8%, var(--copper-2) 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 5% 60%, var(--copper) 0 1.5px, transparent 2.5px),
-    radial-gradient(circle at 66% 92%, #fff 0 1px, transparent 2px),
-    radial-gradient(ellipse 50% 45% at 40% 45%, color-mix(in srgb, var(--copper) 45%, transparent), transparent 75%);
-  animation: aura-twinkle 2.6s ease-in-out infinite alternate;
-  opacity: 0.6;
-}
-.lyrics.aura-smoke::before {
-  background:
-    radial-gradient(ellipse 30% 22% at 25% 40%, var(--copper), transparent 70%),
-    radial-gradient(ellipse 26% 30% at 60% 55%, var(--copper-2), transparent 70%),
-    radial-gradient(ellipse 22% 18% at 45% 30%, var(--copper), transparent 70%);
-  filter: blur(30px);
-  animation: aura-drift 14s ease-in-out infinite alternate;
-}
-.lyrics.aura-prism::before {
-  background: conic-gradient(from 0deg at 40% 45%, var(--copper), #ff4f9a, #ffd24f, #4fffc1, #4fa8ff, var(--copper-2), var(--copper));
-  mask-image: radial-gradient(ellipse 45% 42% at 40% 45%, black, transparent 72%);
-  filter: blur(24px);
-  animation: aura-turn 18s linear infinite;
-  opacity: 0.3;
-}
-@keyframes aura-breathe {
-  from { scale: 0.92; }
-  to { scale: 1.08; }
-}
-@keyframes aura-rise {
-  from { translate: 0 30px; }
-  to { translate: 0 -20px; }
-}
-@keyframes aura-turn {
-  to { rotate: 360deg; }
-}
-@keyframes aura-slide {
-  to { background-position: 40px 40px, 40px 40px; }
-}
-@keyframes aura-twinkle {
-  from { opacity: 0.35; }
-  to { opacity: 0.75; }
-}
-@keyframes aura-drift {
-  0% { translate: -30px 10px; scale: 1; }
-  50% { translate: 20px -20px; scale: 1.12; }
-  100% { translate: 40px 15px; scale: 0.95; }
-}
-
-.lyrics:not(.mark-none)::after {
-  position: absolute;
-  pointer-events: none;
-  color: var(--copper);
-  line-height: 1;
-  text-shadow: 0 0 14px color-mix(in srgb, var(--copper) 60%, transparent);
-}
-.lyrics.mark-quotes::after {
-  content: "\201C";
-  left: -18px;
-  top: -10px;
-  font: 700 120px/1 Georgia, "Times New Roman", serif;
-  opacity: 0.7;
-}
-.lyrics.mark-bar::after {
-  content: "";
-  left: 14px;
-  top: 44px;
-  width: 6px;
-  height: 120px;
-  border-radius: 3px;
-  background: linear-gradient(var(--copper), var(--copper-2));
-  box-shadow: 0 0 14px var(--copper);
-}
-.lyrics.mark-notes::after {
-  content: "\266A  \266B";
-  left: 30px;
-  top: -16px;
-  font-size: 40px;
-  white-space: pre;
-  animation: mark-float 3s ease-in-out infinite alternate;
-}
-.lyrics.mark-stars::after {
-  content: "\2726  \2727";
-  right: 20px;
-  top: 0;
-  font-size: 36px;
-  white-space: pre;
-  animation: mark-twinkle 1.8s ease-in-out infinite alternate;
-}
-.lyrics.mark-arrow::after {
-  content: "\2192";
-  left: -14px;
-  top: 52px;
-  font-size: 52px;
-  font-weight: 700;
-  animation: mark-nudge 1.2s ease-in-out infinite alternate;
-}
-.lyrics.mark-sweep::after {
-  content: "";
-  left: 40px;
-  top: 176px;
-  width: 300px;
-  height: 4px;
-  border-radius: 2px;
-  background: linear-gradient(90deg, transparent, var(--copper), var(--copper-2), transparent);
-  background-size: 200% 100%;
-  animation: mark-sweep 2.4s linear infinite;
-}
-.lyrics.mark-corners::after {
-  content: "";
-  left: 18px;
-  top: 22px;
-  width: 520px;
-  height: 160px;
-  --tick: var(--copper);
-  background:
-    linear-gradient(var(--tick), var(--tick)) 0 0 / 28px 3px,
-    linear-gradient(var(--tick), var(--tick)) 0 0 / 3px 28px,
-    linear-gradient(var(--tick), var(--tick)) 100% 100% / 28px 3px,
-    linear-gradient(var(--tick), var(--tick)) 100% 100% / 3px 28px;
-  background-repeat: no-repeat;
-  text-shadow: none;
-  filter: drop-shadow(0 0 6px var(--copper));
-}
-.lyrics.mark-slashes::after {
-  content: "//";
-  left: -8px;
-  top: 8px;
-  font: 800 italic 46px/1 system-ui, sans-serif;
-  letter-spacing: -0.08em;
-  opacity: 0.8;
-}
-.lyrics.mark-sparks::after {
-  content: "\273A";
-  right: 30px;
-  top: 150px;
-  font-size: 44px;
-  animation: aura-turn 6s linear infinite;
-}
-@keyframes mark-float {
-  from { translate: 0 6px; rotate: -6deg; }
-  to { translate: 0 -8px; rotate: 6deg; }
-}
-@keyframes mark-twinkle {
-  from { opacity: 0.35; scale: 0.85; }
-  to { opacity: 1; scale: 1.1; }
-}
-@keyframes mark-nudge {
-  from { translate: -6px 0; }
-  to { translate: 6px 0; }
-}
-@keyframes mark-sweep {
-  from { background-position: 100% 0; }
-  to { background-position: -100% 0; }
-}
-/* Paused or calm: these keep still too. */
-body.still .lyrics::before,
-body.still .lyrics::after,
-body.still .lyrics .scribble {
-  animation: none !important;
 }

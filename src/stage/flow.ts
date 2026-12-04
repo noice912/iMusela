@@ -1,20 +1,30 @@
-// Where each card of the big screen's cover flow goes. Pure: the page turns
-// these into styles. Measured from the look it copies: the first card at each
-// side is turned away a little and stands most of a card's width out.
+// Where each card of the big screen's shelf goes. Pure: the page turns these
+// into styles. The albums stand flat, side by side, on one line along the
+// bottom: the one in the middle full size, the others smaller, three to a side.
 
 export interface Card {
-  /** Pixels from the centre on the 1920-wide stage. */
+  /** Pixels from the middle of the shelf, on the 1920-wide stage. */
   x: number;
-  /** Degrees about the upright axis; positive turns the right edge away. */
+  /** Degrees about the upright axis (the shelf keeps every card flat). */
   turn: number;
+  /** Scaled about the card's foot, so every card stands on the shelf. */
   scale: number;
   /** Higher is nearer the eye. */
   depth: number;
   hidden: boolean;
 }
 
-/** The most dots under the cover flow. */
+/** The most dots under the shelf. */
 const MOST_DOTS = 8;
+/** The middle card's side, the others' size beside it, and the gaps. */
+export const CARD = 236;
+const SIDE = 0.66;
+const GAP = 24;
+const SIDE_GAP = 16;
+/** How far apart the cards at the sides stand: one card's width of dragging. */
+export const STEP = CARD * SIDE + SIDE_GAP;
+/** Cards shown at each side. */
+const EACH_SIDE = 3;
 
 /** Where the card `offset` places from the middle one goes. */
 export function place(offset: number): Card {
@@ -22,11 +32,11 @@ export function place(offset: number): Card {
   const side = Math.sign(offset);
   if (away === 0) return { x: 0, turn: 0, scale: 1, depth: 10, hidden: false };
   return {
-    x: side * (205 + (away - 1) * 125),
-    turn: side * 30,
-    scale: 0.89 - (away - 1) * 0.11,
+    x: side * (CARD / 2 + GAP + (CARD * SIDE) / 2 + (away - 1) * STEP),
+    turn: 0,
+    scale: SIDE,
     depth: 10 - away,
-    hidden: away > 2,
+    hidden: away > EACH_SIDE,
   };
 }
 
@@ -45,7 +55,7 @@ export function placeAt(offset: number): Card {
     turn: mix(a.turn, b.turn),
     scale: mix(a.scale, b.scale),
     depth: Math.round(mix(a.depth, b.depth)),
-    hidden: Math.abs(offset) > 2.5,
+    hidden: Math.abs(offset) > EACH_SIDE + 0.5,
   };
 }
 
