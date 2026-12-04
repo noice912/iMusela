@@ -141,6 +141,12 @@ pub fn again(app: &AppHandle) -> Vec<Session> {
 /// Asks the browser to open `site`'s own search for `words`. False when no
 /// browser with the extension is connected.
 pub fn search_on(app: &AppHandle, site: Site, words: &str) -> bool {
+    tell_browser(app, site, &companion::search_message(site, words))
+}
+
+/// Sends `message` to the browser playing `site` (or any browser with the
+/// extension). False when none is connected.
+pub fn tell_browser(app: &AppHandle, site: Site, message: &str) -> bool {
     let pipe = app
         .state::<Companion>()
         .inner
@@ -163,11 +169,7 @@ pub fn search_on(app: &AppHandle, site: Site, words: &str) -> bool {
     let Some(pipe) = pipe else {
         return false;
     };
-    companion::write_frame(
-        &mut &*pipe,
-        companion::search_message(site, words).as_bytes(),
-    )
-    .is_ok()
+    companion::write_frame(&mut &*pipe, message.as_bytes()).is_ok()
 }
 
 fn wake(app: &AppHandle) {

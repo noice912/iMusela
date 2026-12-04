@@ -234,6 +234,7 @@ fn a_song_is_read_with_its_names_page_and_cover() {
             album: "Discovery".into(),
             page: PAGE.into(),
             cover_url: ART.into(),
+            spotify_id: None,
         }]
     );
 }

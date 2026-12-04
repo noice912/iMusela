@@ -11,8 +11,25 @@
     return Number.isFinite(value) ? value * 1000 : null;
   };
 
+  // The play button of the first song in a search that can be played.
+  const FIRST = '.searchList__item .sc-button-play:not(.sc-button-disabled)';
+  const WAIT_MS = 10000;
+
   globalThis.companionSite = {
     key: 'soundcloud',
+    // Presses play on the first song found, once the search has shown it.
+    playFirst() {
+      const started = performance.now();
+      const look = () => {
+        const button = document.querySelector(FIRST);
+        if (button) {
+          button.click();
+        } else if (performance.now() - started < WAIT_MS) {
+          setTimeout(look, 300);
+        }
+      };
+      look();
+    },
     read() {
       const bar = document.querySelector(BAR);
       if (!bar) return null;

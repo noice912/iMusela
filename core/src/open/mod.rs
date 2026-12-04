@@ -1,8 +1,10 @@
 //! Opening a song in the app the user listens on, by a link that app has
 //! registered with the system. The app only ever opens links built here.
 
+use crate::catalog::spotify::is_spotify_id;
 use crate::catalog::{is_apple_music_page, is_plain_in_a_page};
 use crate::media::SourceApp;
+use crate::words::{letters_and_digits, without_brackets};
 
 #[cfg(windows)]
 pub mod windows;
@@ -11,6 +13,10 @@ pub mod windows;
 pub use windows::{open, show_folder};
 
 const SPOTIFY_SEARCH: &str = "spotify:search:";
+const SPOTIFY_TRACK: &str = "spotify:track:";
+/// A time to start at. Spotify may only show a song opened plainly, but plays
+/// one opened at a time in it.
+const FROM_START: &str = "#0:01";
 const APPLE_MUSIC: &str = "music://music.apple.com/";
 /// The longest link that is opened.
 const MOST_LINK_CHARS: usize = 600;
@@ -46,6 +52,9 @@ pub fn may_open(link: &str) -> bool {
     if link.len() > MOST_LINK_CHARS {
         return false;
     }
+    if let Some(rest) = link.strip_prefix(SPOTIFY_TRACK) {
+        return is_spotify_id(rest.strip_suffix(FROM_START).unwrap_or(rest));
+    }
     if let Some(words) = link.strip_prefix(SPOTIFY_SEARCH) {
         return !words.is_empty() && words.chars().all(|c| is_unreserved(c) || c == '%');
     }
@@ -53,6 +62,25 @@ pub fn may_open(link: &str) -> bool {
         Some(rest) => !rest.is_empty() && rest.chars().all(is_plain_in_a_page),
         None => false,
     }
+}
+
+/// The link that opens the Spotify song `id` itself; `from_start` asks Spotify
+/// to start it at its beginning, for when opening it plainly did not play it.
+pub fn spotify_track(id: &str, from_start: bool) -> Option<String> {
+    is_spotify_id(id).then(|| format!("{SPOTIFY_TRACK}{id}{}", if from_start { FROM_START } else { "" }))
+}
+
+/// Whether the song a player says is playing, `playing`, is the one picked,
+/// `picked`, however each writes the name: "Song (feat. X)", "Song - feat. X"
+/// and "SONG" are one song.
+pub fn is_the_song(picked: &str, playing: &str) -> bool {
+    let plain = |name: &str| {
+        let lower = name.to_lowercase();
+        let cut = without_brackets(&lower);
+        letters_and_digits(cut.split(" - ").next().unwrap_or(""))
+    };
+    let picked = plain(picked);
+    !picked.is_empty() && picked == plain(playing)
 }
 
 fn is_unreserved(c: char) -> bool {

@@ -3,6 +3,24 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.23.0 (2026-12-04)
+
+- Picking a song in search plays that song, in the service you are
+  listening on, instead of opening a search there.
+  - **Spotify:** the results come from Spotify itself, through the app's
+    own small search server, so nobody signs in to anything. Picking one
+    opens that exact song; if Spotify only shows it, the app opens it again
+    from its start, which plays it, and otherwise asks you to press play.
+    Until the search server is set up (see `search-server/README.md`),
+    search works as before.
+  - **YouTube Music:** the tab goes straight to the song's own video, which
+    plays. YouTube is told only the song's title and artist.
+  - **SoundCloud:** the tab opens its search for tracks and plays the first.
+  - **Amazon Music:** its search opens in its tab, as before.
+- Continue Playing plays the song itself in the same ways.
+- The browser extension is version 0.2.0: reload it (or restart the
+  browser) to get the new playing.
+
 ## 0.22.0 (2026-12-03)
 
 - The big screen in a TV's own browser. Wireless casting tops out at 720p on

@@ -76,6 +76,14 @@ impl Site {
             Site::AmazonMusic => format!("https://music.amazon.com/search/{words}"),
         }
     }
+
+    /// The address of the site's own search for songs (tracks) only.
+    pub fn tracks_url(self, words: &str) -> String {
+        match self {
+            Site::SoundCloud => format!("https://soundcloud.com/search/sounds?q={}", encoded(words)),
+            _ => self.search_url(words),
+        }
+    }
 }
 
 /// What a tab says is playing in it.
@@ -225,6 +233,22 @@ fn loose(title: &str) -> String {
 pub const ASK: &str = r#"{"type":"ask"}"#;
 
 /// The message that asks the extension to open the site's search for `words`.
+/// Asks the browser to send the YouTube Music tab to the video `id`, which it
+/// then plays. `None` for anything that is not a video's id.
+pub fn watch_message(id: &str) -> Option<String> {
+    let is_id = id.len() == 11 && id.bytes().all(|b| b.is_ascii_alphanumeric() || b == b'-' || b == b'_');
+    is_id.then(|| {
+        json!({ "type": "play", "site": Site::YoutubeMusic.key(), "url": format!("https://music.youtube.com/watch?v={id}") })
+            .to_string()
+    })
+}
+
+/// Asks the browser to open `site`'s search for songs matching `words` and to
+/// play the first one, where the extension knows how (SoundCloud).
+pub fn play_first_message(site: Site, words: &str) -> String {
+    json!({ "type": "open", "site": site.key(), "url": site.tracks_url(words), "first": true }).to_string()
+}
+
 pub fn search_message(site: Site, words: &str) -> String {
     json!({ "type": "open", "site": site.key(), "url": site.search_url(words) }).to_string()
 }

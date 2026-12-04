@@ -19,12 +19,20 @@ const AMAZON = [
 ];
 const SITES = {
   'youtube-music': { tabs: ['https://music.youtube.com/*'], search: 'https://music.youtube.com/search?q=' },
-  soundcloud: { tabs: ['https://soundcloud.com/*'], search: 'https://soundcloud.com/search?q=' },
+  soundcloud: {
+    tabs: ['https://soundcloud.com/*'],
+    search: 'https://soundcloud.com/search?q=',
+    tracks: 'https://soundcloud.com/search/sounds?q=',
+  },
   'amazon-music': { tabs: AMAZON, search: 'https://music.amazon.com/search/' },
 };
 const EVERY_TAB = Object.values(SITES).flatMap((site) => site.tabs);
 const RETRY_MS = 5000;
 const MOST_URL = 700;
+// A song's own page on YouTube Music, by its video's id: going there plays it.
+const WATCH = /^https:\/\/music\.youtube\.com\/watch\?v=[A-Za-z0-9_-]{11}$/;
+// How long a page may take to load before it is asked to play its first song.
+const LOAD_MS = 15000;
 
 let port = null;
 let triedAt = 0;
@@ -114,21 +122,58 @@ function fromApp(message) {
     chrome.tabs.query({ url: EVERY_TAB }).then((tabs) => tabs.forEach((tab) => ask(tab.id)));
   } else if (message.type === 'open') {
     open(message).catch(() => {});
+  } else if (message.type === 'play') {
+    play(message).catch(() => {});
   }
 }
 
-// Opens a search on one of the three sites, in that site's tab when there is one.
-async function open({ site, url }) {
+// Opens a search on one of the three sites, in that site's tab when there is
+// one; with `first`, the page is then asked to play the first song it found.
+async function open({ site, url, first }) {
   const known = SITES[site];
-  if (!known || typeof url !== 'string' || url.length > MOST_URL || !url.startsWith(known.search)) return;
-  const rest = url.slice(new URL(known.search).origin.length);
+  if (!known || typeof url !== 'string' || url.length > MOST_URL) return;
+  if (!url.startsWith(known.search) && !(known.tracks && url.startsWith(known.tracks))) return;
+  const tabId = await go(known, url);
+  if (first === true && tabId !== null) {
+    await loaded(tabId);
+    chrome.tabs.sendMessage(tabId, { type: 'play-first' }).catch(() => {});
+  }
+}
+
+// Sends the YouTube Music tab to a song's own page, which plays it.
+async function play({ site, url }) {
+  if (site !== 'youtube-music' || typeof url !== 'string' || !WATCH.test(url)) return;
+  await go(SITES[site], url);
+}
+
+// Takes the site's tab (the one playing, else any) to `url`, or opens a tab
+// there. Gives the tab's id.
+async function go(known, url) {
+  const rest = url.slice(new URL(url).origin.length);
   const tabs = await chrome.tabs.query({ url: known.tabs });
   const tab = tabs.find((one) => one.id === current) || tabs.find((one) => one.audible) || tabs[0];
   if (!tab) {
-    await chrome.tabs.create({ url });
-    return;
+    const made = await chrome.tabs.create({ url });
+    return made.id ?? null;
   }
   // The tab keeps its own country's address (music.amazon.co.uk and the like).
   await chrome.tabs.update(tab.id, { url: new URL(tab.url).origin + rest, active: true });
   await chrome.windows.update(tab.windowId, { focused: true });
+  return tab.id;
+}
+
+// Resolves once the tab has finished loading, or after a while regardless.
+function loaded(tabId) {
+  return new Promise((resolve) => {
+    const done = () => {
+      clearTimeout(timer);
+      chrome.tabs.onUpdated.removeListener(seen);
+      resolve();
+    };
+    const seen = (id, change) => {
+      if (id === tabId && change.status === 'complete') done();
+    };
+    const timer = setTimeout(done, LOAD_MS);
+    chrome.tabs.onUpdated.addListener(seen);
+  });
 }

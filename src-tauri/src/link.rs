@@ -25,7 +25,7 @@ use crate::{tray, SettingsState};
 
 /// The page's own rules in the TV's browser: its files, its pictures, the
 /// app's answers and the music video; nothing else.
-const POLICY: &str = "default-src 'self'; img-src 'self' data: https://*.mzstatic.com; \
+const POLICY: &str = "default-src 'self'; img-src 'self' data: https://*.mzstatic.com https://i.scdn.co; \
                       connect-src 'self'; frame-src https://www.youtube-nocookie.com";
 /// The most a question from the page may be.
 const MOST_ASKED: usize = 64 * 1024;
@@ -505,7 +505,7 @@ fn call(app: &AppHandle, name: &str, args: &Value) -> Option<Value> {
             crate::player::player_setting(app.clone(), text("name")?, on);
             Value::Null
         }
-        "player_search" => to_json(crate::search::player_search(app.state(), text("text")?)),
+        "player_search" => to_json(crate::search::player_search(app.clone(), app.state(), text("text")?)),
         "player_open" => to_json(crate::search::player_open(app.clone(), app.state(), index("index")?)),
         "player_history" => to_json(crate::search::player_history(app.state())),
         "player_resume" => to_json(crate::search::player_resume(app.clone(), app.state(), index("index")?)),

@@ -101,10 +101,14 @@
   if (heading) new MutationObserver(nudge).observe(heading, { childList: true, characterData: true, subtree: true });
   if (typeof site.watch === 'function') site.watch(nudge);
 
-  chrome.runtime.onMessage.addListener((message) => {
+  chrome.runtime.onMessage.addListener((message, sender) => {
+    if (sender.id !== chrome.runtime.id) return;
     if (message && message.type === 'ask') {
       sent = '';
       check();
+    } else if (message && message.type === 'play-first' && typeof site.playFirst === 'function') {
+      // The app asked for a song: this page is its search, so its first song is it.
+      site.playFirst();
     }
   });
   addEventListener('pagehide', () => {

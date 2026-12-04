@@ -1,7 +1,7 @@
 {
   "manifest_version": 3,
   "name": "App Name Companion",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Tells the App Name desktop app which song is playing on YouTube Music, SoundCloud and Amazon Music. Nothing leaves your computer.",
   "minimum_chrome_version": "111",
   "key": "MIIBIjANBgkqhkiG9w0BAQEFAAOCAQ8AMIIBCgKCAQEA0JBJISjPJ2knalDnu4ueQZKK/UMlZOOOP6lJfihjw+X1u9uEFMYDQLcFRLLZZKrq/0totviD9Jqn+58LnY89UTv+oL5766aAIUbiywZpibBWsgY0oWKhTV6kWUp3ghzwvcUHNJw9Lt/BsvX7WJlSrp8KBUjUgEjxrZW0kW+CEwoilIqdXZkC20a62DMMX/CEpQJ7SGvS3dCe5eJhTnoDNRGe0mjXHpPmNG7O1YB6HHBxqtzJ48HakmSsLOsSxnhchEaH0xbSwJLT6w7IrmeP4TOe+N1nqSXH+nlY1Bxn9sXoltcCgCT3Jcv59vinSbUjeVQb2bFx5j8z+f8bK2i0DwIDAQAB",

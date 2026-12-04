@@ -32,6 +32,19 @@ pub fn video_ids(page: &str, most: usize) -> Vec<String> {
     ids
 }
 
+/// What is searched for to play a song: the artist and the song.
+pub fn song_words(title: &str, artist: &str) -> String {
+    [artist.trim(), title.trim()].iter().filter(|part| !part.is_empty()).copied().collect::<Vec<_>>().join(" ")
+}
+
+/// The song's first video on YouTube's search page, to play it by; `None`
+/// when there is none. Only the song's title and artist are sent.
+pub fn song_video(web: &Web, title: &str, artist: &str) -> Result<Option<String>, String> {
+    let words = song_words(title, artist);
+    let page = web.text(SEARCH, &[("search_query", words.as_str())], MOST_BYTES)?;
+    Ok(video_ids(&page, 1).into_iter().next())
+}
+
 /// What is searched for: the artist, the song, and "official video".
 pub fn search_words(title: &str, artist: &str) -> String {
     [artist.trim(), title.trim(), "official video"]

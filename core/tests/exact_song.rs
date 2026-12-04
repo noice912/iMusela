@@ -1,0 +1,127 @@
+use app_core::catalog::spotify::{is_spotify_picture, songs_from_server};
+use app_core::catalog::FoundSong;
+use app_core::open::{is_the_song, may_open, spotify_track};
+
+const ID: &str = "4cOdK2wGLETKBW3PvgPWqT";
+const COVER: &str = "https://i.scdn.co/image/ab67616d00004851aaaa";
+
+fn server_song(id: &str, title: &str, cover: &str) -> String {
+    format!(r#"{{"id":"{id}","title":"{title}","artist":"Calvin Harris, Example","album":"18 Months","cover":"{cover}"}}"#)
+}
+
+#[test]
+fn the_search_servers_songs_are_read_with_their_spotify_ids() {
+    let body = format!(r#"{{"songs":[{}]}}"#, server_song(ID, "We'll Be Coming Back", COVER));
+    assert_eq!(
+        songs_from_server(&body),
+        Some(vec![FoundSong {
+            title: "We'll Be Coming Back".into(),
+            artist: "Calvin Harris, Example".into(),
+            album: "18 Months".into(),
+            page: String::new(),
+            cover_url: COVER.into(),
+            spotify_id: Some(ID.into()),
+        }])
+    );
+}
+
+#[test]
+fn a_song_without_a_plain_id_is_dropped_and_a_cover_from_elsewhere_is_not_shown() {
+    let body = format!(
+        r#"{{"songs":[{},{},{},{}]}}"#,
+        server_song("spotify:track:x", "Bad", COVER),
+        server_song("0123456789012345678901&", "Bad", COVER),
+        server_song(ID, "", COVER),
+        server_song(ID, "Good", "https://evil.example/i.scdn.co/image/x"),
+    );
+    let songs = songs_from_server(&body).unwrap();
+    assert_eq!(songs.len(), 1);
+    assert_eq!(songs[0].title, "Good");
+    assert_eq!(songs[0].cover_url, "");
+}
+
+#[test]
+fn at_most_ten_songs_are_taken() {
+    let many: Vec<String> = (0..30).map(|_| server_song(ID, "Song", COVER)).collect();
+    let songs = songs_from_server(&format!(r#"{{"songs":[{}]}}"#, many.join(","))).unwrap();
+    assert_eq!(songs.len(), 10);
+}
+
+#[test]
+fn an_answer_that_is_not_the_servers_is_not_songs() {
+    assert_eq!(songs_from_server(""), None);
+    assert_eq!(songs_from_server("<html>"), None);
+    assert_eq!(songs_from_server(r#"{"error":"not set up"}"#), None);
+    assert_eq!(songs_from_server(r#"{"songs":[]}"#), Some(vec![]));
+}
+
+#[test]
+fn only_spotifys_picture_server_is_trusted() {
+    assert!(is_spotify_picture(COVER));
+    assert!(!is_spotify_picture("http://i.scdn.co/image/x"));
+    assert!(!is_spotify_picture("https://i.scdn.co.evil.example/image/x"));
+    assert!(!is_spotify_picture("https://i.scdn.co/image/x\"onerror=1"));
+}
+
+#[test]
+fn a_spotify_song_is_opened_by_its_id_and_from_the_start_on_a_second_try() {
+    assert_eq!(spotify_track(ID, false).as_deref(), Some("spotify:track:4cOdK2wGLETKBW3PvgPWqT"));
+    assert_eq!(spotify_track(ID, true).as_deref(), Some("spotify:track:4cOdK2wGLETKBW3PvgPWqT#0:01"));
+    assert_eq!(spotify_track("short", false), None);
+    assert_eq!(spotify_track("4cOdK2wGLETKBW3PvgPWq:", false), None);
+    assert!(may_open("spotify:track:4cOdK2wGLETKBW3PvgPWqT"));
+    assert!(may_open("spotify:track:4cOdK2wGLETKBW3PvgPWqT#0:01"));
+    assert!(!may_open("spotify:track:4cOdK2wGLETKBW3PvgPWqT#evil"));
+    assert!(!may_open("spotify:track:4cOdK2wGLETKBW3PvgPWqT:play"));
+    assert!(!may_open("spotify:track:"));
+}
+
+#[test]
+fn the_picked_song_is_known_however_the_player_writes_its_name() {
+    let picked = "We'll Be Coming Back (feat. Example)";
+    assert!(is_the_song(picked, "We'll Be Coming Back (feat. Example)"));
+    assert!(is_the_song(picked, "We'll Be Coming Back - feat. Example"));
+    assert!(is_the_song(picked, "WE'LL BE COMING BACK"));
+    assert!(!is_the_song(picked, "Feel So Close"));
+    assert!(!is_the_song(picked, ""));
+    assert!(!is_the_song("", "Anything"));
+}
+
+#[test]
+fn youtube_music_is_sent_to_the_songs_own_video() {
+    use app_core::companion::watch_message;
+    let message: serde_json::Value = serde_json::from_str(&watch_message("dQw4w9WgXcQ").unwrap()).unwrap();
+    assert_eq!(
+        message,
+        serde_json::json!({ "type": "play", "site": "youtube-music", "url": "https://music.youtube.com/watch?v=dQw4w9WgXcQ" })
+    );
+    assert_eq!(watch_message("short"), None);
+    assert_eq!(watch_message("dQw4w9WgXc&"), None);
+}
+
+#[test]
+fn soundcloud_is_asked_for_tracks_and_to_play_the_first() {
+    use app_core::companion::{play_first_message, Site};
+    let message: serde_json::Value = serde_json::from_str(&play_first_message(Site::SoundCloud, "a b")).unwrap();
+    assert_eq!(
+        message,
+        serde_json::json!({ "type": "open", "site": "soundcloud", "url": "https://soundcloud.com/search/sounds?q=a%20b", "first": true })
+    );
+    // Amazon has nothing to press yet: its search is opened, the user picks.
+    let amazon: serde_json::Value = serde_json::from_str(&play_first_message(Site::AmazonMusic, "a")).unwrap();
+    assert_eq!(amazon["url"], "https://music.amazon.com/search/a");
+}
+
+#[test]
+fn a_songs_video_is_searched_for_by_its_names_alone() {
+    assert_eq!(app_core::video::song_words("We'll Be Coming Back", " Calvin Harris "), "Calvin Harris We'll Be Coming Back");
+}
+
+/// Asks YouTube itself, so it is run by hand: `cargo test -p app-core --test exact_song -- --ignored`.
+#[test]
+#[ignore]
+fn a_songs_video_is_found_on_youtube() {
+    let id = app_core::video::song_video(&app_core::net::Web::new(), "One More Time", "Daft Punk").unwrap();
+    let id = id.expect("a video");
+    assert!(app_core::companion::watch_message(&id).is_some(), "{id}");
+}

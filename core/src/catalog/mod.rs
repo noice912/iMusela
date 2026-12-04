@@ -3,6 +3,7 @@
 //! no network code.
 
 pub mod itunes;
+pub mod spotify;
 
 use serde::{Deserialize, Serialize};
 use serde_json::Value;
@@ -36,6 +37,8 @@ pub struct FoundSong {
     pub page: String,
     /// A small picture of the cover; empty when there is none to trust.
     pub cover_url: String,
+    /// The song's own id in Spotify, when it was found there.
+    pub spotify_id: Option<String>,
 }
 
 /// The most songs taken from one answer.
@@ -64,6 +67,7 @@ pub fn songs_from_json(body: &str) -> Vec<FoundSong> {
             album: short("collectionName"),
             page: page.to_string(),
             cover_url: if is_apple_picture(cover) { cover.to_string() } else { String::new() },
+            spotify_id: None,
         });
         if songs.len() == MOST_SONGS {
             break;

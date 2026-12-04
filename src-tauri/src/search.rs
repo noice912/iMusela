@@ -6,12 +6,17 @@
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
+use std::time::{Duration, Instant};
+
 use app_core::{
-    catalog::{itunes::Itunes, FoundSong},
+    catalog::{itunes::Itunes, spotify::SpotifySearch, FoundSong},
+    companion::{play_first_message, watch_message, Site},
     history::{self, cover_name, stray_covers, History, Played},
     media::{source_app_from_id, SourceApp},
-    open::link_for,
+    net::Web,
+    open::{is_the_song, link_for, spotify_track},
     picture::{data_url, thumbnail},
+    video::song_video,
 };
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager};
@@ -33,6 +38,24 @@ pub struct Search {
     found: Mutex<Vec<FoundSong>>,
     /// Made at the first search, so an app that never searches holds nothing.
     catalog: OnceLock<Itunes>,
+    /// Spotify's own search, through the app's search server; `None` in a
+    /// build made without one.
+    spotify: OnceLock<Option<SpotifySearch>>,
+}
+
+/// How long a song picked in Spotify has to start before it is opened again
+/// from its start, and then before the user is asked to press play.
+const START_WITHIN: Duration = Duration::from_millis(3500);
+
+/// The search server's address, built into the app (`APP_SEARCH_SERVER` when
+/// it is built). A debug build may take it from its surroundings instead, for
+/// tests. Only a secure address is used, or this computer's own in a debug build.
+fn search_server() -> Option<String> {
+    #[cfg(debug_assertions)]
+    if let Ok(server) = std::env::var("APP_SEARCH_SERVER") {
+        return (server.starts_with("https://") || server.starts_with("http://127.0.0.1:")).then_some(server);
+    }
+    option_env!("APP_SEARCH_SERVER").filter(|server| server.starts_with("https://")).map(str::to_string)
 }
 
 impl Search {
@@ -41,7 +64,14 @@ impl Search {
         let file = app.path().app_config_dir().ok().map(|dir| dir.join("history.json"));
         let covers = file.as_deref().and_then(Path::parent).map(|dir| dir.join("covers"));
         let history = file.as_deref().map(history::load).unwrap_or_default();
-        Search { history: Mutex::new(history), file, covers, found: Mutex::default(), catalog: OnceLock::new() }
+        Search {
+            history: Mutex::new(history),
+            file,
+            covers,
+            found: Mutex::default(),
+            catalog: OnceLock::new(),
+            spotify: OnceLock::new(),
+        }
     }
 }
 
@@ -150,10 +180,30 @@ pub fn sync(app: &AppHandle) {
     let _ = app.emit(HISTORY_EVENT, rows);
 }
 
-/// The user pressed Enter in the search field. Only what they typed is sent.
+/// The app the user is listening on now, if anything plays.
+fn listening_on(app: &AppHandle) -> Option<SourceApp> {
+    let app_now = app.state::<MediaState>().0.lock().ok()?.current().map(|session| session.app.clone())?;
+    Some(stand_in(&app_now))
+}
+
+/// The user pressed Enter in the search field. Only what they typed is sent:
+/// to Spotify's search (through the app's search server) when Spotify is
+/// playing, so every song found is one Spotify can play; else, or when that
+/// fails, to Apple's public catalogue.
 #[tauri::command(async)]
-pub fn player_search(search: tauri::State<'_, Search>, text: String) -> SearchAnswer {
-    let answer = search.catalog.get_or_init(Itunes::new).songs(&text);
+pub fn player_search(app: AppHandle, search: tauri::State<'_, Search>, text: String) -> SearchAnswer {
+    let spotify = (listening_on(&app) == Some(SourceApp::Spotify))
+        .then(|| search.spotify.get_or_init(|| search_server().map(|server| SpotifySearch::new(&server))).as_ref())
+        .flatten();
+    let from_spotify = spotify.map(|spotify| spotify.songs(&text));
+    let answer = match from_spotify {
+        Some(Ok(songs)) => Ok(songs),
+        Some(Err(error)) => {
+            eprintln!("could not search Spotify, so Apple's catalogue instead: {error}");
+            search.catalog.get_or_init(Itunes::new).songs(&text)
+        }
+        None => search.catalog.get_or_init(Itunes::new).songs(&text),
+    };
     let failed = answer.is_err();
     let songs = answer.unwrap_or_else(|error| {
         eprintln!("could not search: {error}");
@@ -181,16 +231,84 @@ pub fn player_open(app: AppHandle, search: tauri::State<'_, Search>, index: usiz
     let Some(song) = search.found.lock().ok().and_then(|found| found.get(index).cloned()) else {
         return OpenAnswer { opened: false, said: "That song is gone; search again.".into() };
     };
-    let listening_on = app
-        .state::<MediaState>()
-        .0
-        .lock()
-        .ok()
-        .and_then(|state| state.current().map(|session| session.app.clone()));
-    let Some(listening_on) = listening_on else {
+    let Some(listening_on) = listening_on(&app) else {
         return OpenAnswer { opened: false, said: "Nothing is playing.".into() };
     };
+    if let (SourceApp::Spotify, Some(id)) = (&listening_on, &song.spotify_id) {
+        return play_on_spotify(&app, id, &song.title);
+    }
+    if let SourceApp::Browser(site_name) = &listening_on {
+        if let Some(site) = Site::from_name(site_name) {
+            return play_in_browser(&app, site, &song.title, &song.artist);
+        }
+    }
     open_in(&app, &listening_on, &song.title, &song.artist, Some(&song.page))
+}
+
+/// Opens the Spotify song `id` itself, and makes sure it starts: Spotify may
+/// only show a song opened plainly, so if it has not started soon it is opened
+/// again at its start, which Spotify plays.
+fn play_on_spotify(app: &AppHandle, id: &str, title: &str) -> OpenAnswer {
+    for from_start in [false, true] {
+        let Some(link) = spotify_track(id, from_start) else {
+            return OpenAnswer { opened: false, said: "That song cannot be opened.".into() };
+        };
+        if let Err(error) = hand_over(&link) {
+            eprintln!("could not open the song: {error}");
+            return OpenAnswer { opened: false, said: "Spotify could not be opened.".into() };
+        }
+        if starts_playing(app, title, START_WITHIN) {
+            return OpenAnswer { opened: true, said: "Playing in Spotify.".into() };
+        }
+    }
+    OpenAnswer { opened: true, said: "Opened in Spotify. Press play there.".into() }
+}
+
+/// Whether, within `within`, the song called `title` is what plays.
+fn starts_playing(app: &AppHandle, title: &str, within: Duration) -> bool {
+    let until = Instant::now() + within;
+    loop {
+        let playing = app.state::<MediaState>().0.lock().ok().is_some_and(|state| {
+            state.current().is_some_and(|session| {
+                session.playing && session.track.as_ref().is_some_and(|track| is_the_song(title, &track.title))
+            })
+        });
+        if playing {
+            return true;
+        }
+        if Instant::now() >= until {
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+}
+
+/// Plays the song in the browser tab of `site`: YouTube Music is sent to the
+/// song's own video (found on YouTube by its title and artist alone);
+/// SoundCloud opens its search for tracks and plays the first; Amazon Music
+/// opens its search, where the user picks.
+fn play_in_browser(app: &AppHandle, site: Site, title: &str, artist: &str) -> OpenAnswer {
+    let name = site.name();
+    let video = match site {
+        Site::YoutubeMusic => song_video(&Web::new(), title, artist).unwrap_or_else(|error| {
+            eprintln!("could not find the song's video: {error}");
+            None
+        }),
+        _ => None,
+    };
+    let words = format!("{artist} {title}");
+    let (message, said) = match video.as_deref().and_then(watch_message) {
+        Some(message) => (message, format!("Playing on {name}.")),
+        None if site == Site::SoundCloud => {
+            (play_first_message(site, words.trim()), format!("Playing on {name}."))
+        }
+        None => (play_first_message(site, words.trim()), format!("Searching {name}. Pick the song there.")),
+    };
+    if crate::companion::tell_browser(app, site, &message) {
+        OpenAnswer { opened: true, said }
+    } else {
+        OpenAnswer { opened: false, said: format!("{name} could not be reached in the browser.") }
+    }
 }
 
 /// What was listened to, newest first; asked when the search opens.
@@ -207,7 +325,22 @@ pub fn player_resume(app: AppHandle, search: tauri::State<'_, Search>, index: us
     else {
         return OpenAnswer { opened: false, said: "That song is gone.".into() };
     };
-    open_in(&app, &source_app_from_id(&song.app), &song.title, &song.artist, None)
+    let played_in = stand_in(&source_app_from_id(&song.app));
+    if played_in == SourceApp::Spotify {
+        // Found again in Spotify's own catalogue, so the song itself is played.
+        let spotify = search.spotify.get_or_init(|| search_server().map(|server| SpotifySearch::new(&server)));
+        let found = spotify.as_ref().and_then(|spotify| spotify.songs(&format!("{} {}", song.artist, song.title)).ok());
+        let same = found.into_iter().flatten().find(|found| is_the_song(&song.title, &found.title));
+        if let Some(id) = same.and_then(|found| found.spotify_id) {
+            return play_on_spotify(&app, &id, &song.title);
+        }
+    }
+    if let SourceApp::Browser(site_name) = &played_in {
+        if let Some(site) = Site::from_name(site_name) {
+            return play_in_browser(&app, site, &song.title, &song.artist);
+        }
+    }
+    open_in(&app, &played_in, &song.title, &song.artist, None)
 }
 
 /// The search field opened or closed: while it is open the player's window
