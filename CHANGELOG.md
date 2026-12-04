@@ -3,6 +3,13 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.23.1 (2026-12-04)
+
+- Spotify search is switched on: the app's search server is running, so
+  when Spotify is playing, search shows Spotify's own songs and picking one
+  plays that exact song in Spotify. The search server can now be deployed
+  without a dev server (see `search-server/README.md`).
+
 ## 0.23.0 (2026-12-04)
 
 - Picking a song in search plays that song, in the service you are
