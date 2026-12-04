@@ -81,7 +81,7 @@ describe("placeAt", () => {
     expect(placeAt(-0.5).x).toBeCloseTo((place(-1).x + place(0).x) / 2);
   });
   it("hides cards well off to the side", () => {
-    expect(placeAt(3.4).hidden).toBe(false);
-    expect(placeAt(3.6).hidden).toBe(true);
+    expect(placeAt(2.4).hidden).toBe(false);
+    expect(placeAt(2.6).hidden).toBe(true);
   });
 });

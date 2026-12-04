@@ -18,12 +18,12 @@ describe("place", () => {
     expect(place(2).x - place(1).x).toBeCloseTo(STEP);
     expect(place(2).x - half(2)).toBeGreaterThan(place(1).x + half(1));
   });
-  it("shows three cards at each side, all on the screen beside the rail, and hides the rest", () => {
-    expect(place(3).hidden).toBe(false);
-    expect(place(-4).hidden).toBe(true);
-    // The shelf's middle is at 1260; the rail ends at 600, the screen at 1920.
-    expect(1260 + place(3).x + (CARD * place(3).scale) / 2).toBeLessThanOrEqual(1920);
-    expect(1260 + place(-3).x - (CARD * place(-3).scale) / 2).toBeGreaterThanOrEqual(600);
+  it("shows two cards at each side, clear of Continue Playing, and hides the rest", () => {
+    expect(place(2).hidden).toBe(false);
+    expect(place(-3).hidden).toBe(true);
+    // The shelf's middle is at 960; Continue Playing starts at 1472.
+    expect(960 + place(2).x + (CARD * place(2).scale) / 2).toBeLessThan(1472);
+    expect(960 + place(-2).x - (CARD * place(-2).scale) / 2).toBeGreaterThan(0);
   });
 });
 

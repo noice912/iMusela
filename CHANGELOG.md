@@ -3,6 +3,19 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.21.0 (2026-12-03)
+
+- The media bar is back along the bottom of the big screen, in the new
+  style: where the music is playing (a square of Spotify's, Apple's or
+  YouTube's colour), back, play and pause (a solid block of the video's
+  colour), next, the song's cover and its name in condensed capitals, the
+  artist and album, the time line, the time, and the lyrics and calm
+  buttons, all on one long pane of liquid glass lit along its top.
+- The clock and the date stay at the top left, on a pane of glass of their
+  own; the eye in the lyrics view slides them away and the words move up
+  and grow.
+- The albums' shelf is centred above the bar, two albums at each side.
+
 ## 0.20.0 (2026-12-03)
 
 - A whole new look, "Cinema". On the big screen the music video now fills

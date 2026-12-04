@@ -23,8 +23,9 @@ const GAP = 24;
 const SIDE_GAP = 16;
 /** How far apart the cards at the sides stand: one card's width of dragging. */
 export const STEP = CARD * SIDE + SIDE_GAP;
-/** Cards shown at each side. */
-const EACH_SIDE = 3;
+/** Cards shown at each side: two, so the shelf stays clear of Continue
+ * Playing at the right. */
+const EACH_SIDE = 2;
 
 /** Where the card `offset` places from the middle one goes. */
 export function place(offset: number): Card {

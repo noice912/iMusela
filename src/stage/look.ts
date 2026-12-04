@@ -318,20 +318,21 @@ export interface Room {
 }
 
 /** The space the words have on the 1920 x 1080 stage, in their own pixels:
- * from where they start (beside the rail) to the screen's right edge, and
- * down to near the bottom, less margins. With the rail slid away they start
- * further left and are set 1.3 times larger: more room on screen, and still
- * more of their own pixels across. */
-export function room(railHidden: boolean): Room {
-  const right = 1860;
-  const bottom = 900;
-  // The lyrics box (stage.css): left 700, top 300, 420 high; the words sit 40 in.
-  const [boxLeft, boxTop, boxHeight, inset] = [700, 300, 420, 40];
-  if (railHidden) {
-    // Moved 520 left and 40 up, and enlarged 1.3 times about its left middle.
-    const grow = 1.3;
-    const left = boxLeft - 520 + inset * grow;
-    const middle = boxTop + boxHeight / 2 - 40;
+ * from where they start to near the screen's right edge, and down to just
+ * above the media bar, less margins. With the clock slid away they move up
+ * into its room and are set 1.15 times larger: more room on screen, and
+ * more of their own pixels down. */
+export function room(clockHidden: boolean): Room {
+  const right = 1840;
+  // The media bar starts at 916 (stage.css).
+  const bottom = 890;
+  // The lyrics box (stage.css): left 140, top 340, 440 high; the words sit 40 in.
+  const [boxLeft, boxTop, boxHeight, inset] = [140, 340, 440, 40];
+  if (clockHidden) {
+    // Moved 130 up, and enlarged 1.15 times about its left middle.
+    const grow = 1.15;
+    const left = boxLeft + inset * grow;
+    const middle = boxTop + boxHeight / 2 - 130;
     const top = middle + (inset - boxHeight / 2) * grow;
     return { width: (right - left) / grow, height: (bottom - top) / grow };
   }

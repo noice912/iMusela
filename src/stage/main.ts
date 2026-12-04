@@ -1,6 +1,6 @@
 // The big screen: the music video (or the cover, drifting huge and soft)
-// behind a rail of glass with the clock and the song, a shelf of the artist's
-// albums (or the lyrics), Continue Playing, and the tools. Everything it shows
+// behind the clock on its pane of glass, the media bar, a shelf of the
+// artist's albums (or the lyrics), Continue Playing, and the tools. Everything it shows
 // comes from the same events the small player and the lyrics hear.
 
 import {
@@ -343,6 +343,7 @@ function showSong() {
   }
   byId("bar-title").textContent = song?.title ?? "Not playing";
   byId("bar-sub").textContent = song ? [song.artist, song.album].filter(Boolean).join(" — ") : "";
+  picture(byId("bar-art"), song?.cover);
   byId("nothing").hidden = playing;
   showBackground(song?.cover ?? null);
   video.song();
@@ -523,8 +524,6 @@ function showFlow() {
   const flow = byId("flow");
   const { list, current } = cards();
   const middle = Math.min(list.length - 1, Math.max(0, browsing ?? current));
-  // The rail's cover: the album's own, large, once it is known.
-  picture(byId("bar-art"), list[current]?.cover ?? null);
   // Built afresh only when the cards themselves change.
   const key = list.map((card) => `${card.title}|${card.cover}`).join("\n");
   if (flow.dataset.key !== key) {
@@ -550,7 +549,7 @@ function showFlow() {
   (Array.from(flow.children) as HTMLElement[]).forEach((element, index) => {
     const offset = index - middle;
     if (lyricsView) {
-      // The words take the shelf's place; the cover is in the rail.
+      // The words take the shelf's place; the cover is in the bar.
       element.className = "card gone";
       element.style.transform = `translateX(${placeAt(offset).x}px) translateY(60px) scale(0.9)`;
       return;
@@ -833,9 +832,9 @@ function fitWords() {
   const scale = fitScale(words.offsetWidth, words.offsetHeight, space);
   words.style.transform = scale < 1 ? `scale(${scale.toFixed(3)})` : "";
   // The squiggle goes just under the words, wherever they end, but never
-  // out of the lyrics box (420 high, the squiggle 90).
+  // out of the lyrics box (440 high, the squiggle 90).
   const under = 40 + words.offsetHeight * scale + 4;
-  byId("scribble").style.top = `${Math.round(Math.min(under, 330))}px`;
+  byId("scribble").style.top = `${Math.round(Math.min(under, 350))}px`;
 }
 
 // ---- Search ---------------------------------------------------------------------

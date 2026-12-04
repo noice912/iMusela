@@ -26,48 +26,17 @@
     <canvas id="embers" aria-hidden="true"></canvas>
 
     <div id="stage" class="stage">
-      <!-- The rail: liquid glass down the left, with the clock and the song. -->
+      <!-- The clock and the date, on a pane of liquid glass at the top left. -->
       <aside class="rail">
         <div class="clock">
           <div id="time" class="time"></div>
           <div id="date" class="date"></div>
         </div>
-
-        <section class="song">
-          <div class="now-label label">
-            <span id="badge" class="badge" title=""></span>
-            Now playing
-          </div>
-          <div id="bar-art" class="bar-art"></div>
-          <div class="bar-text">
-            <div id="bar-title" class="bar-title">Not playing</div>
-            <div id="bar-sub" class="bar-sub"></div>
-          </div>
-          <div id="seek" class="seek"><div id="seek-done" class="seek-done"></div></div>
-          <div id="bar-time" class="bar-time"></div>
-          <div class="bar">
-            <button type="button" id="previous" class="key" title="Previous">
-              <svg viewBox="0 0 24 24"><path class="fill" d="M11.5 6 3 12l8.5 6V6zm10 0L13 12l8.5 6V6z" /></svg>
-            </button>
-            <button type="button" id="toggle" class="key big" title="Play or pause">
-              <svg viewBox="0 0 24 24"><path id="toggle-glyph" class="fill" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" /></svg>
-            </button>
-            <button type="button" id="next" class="key" title="Next">
-              <svg viewBox="0 0 24 24"><path class="fill" d="M12.5 6 21 12l-8.5 6V6zm-10 0L11 12l-8.5 6V6z" /></svg>
-            </button>
-            <button type="button" id="lyrics-button" class="key small" title="Lyrics">
-              <svg viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" /><path class="fill" d="M8.2 9.2h2.4v2.4l-1.2 2H8.3l.9-2h-1zm5 0h2.4v2.4l-1.2 2h-1.1l.9-2h-1z" /></svg>
-            </button>
-            <button type="button" id="calm-button" class="key small" title="Calm">
-              <svg viewBox="0 0 24 24"><path class="fill" d="M20 14.6A8.2 8.2 0 0 1 9.4 4 8.2 8.2 0 1 0 20 14.6z" /></svg>
-            </button>
-          </div>
-        </section>
       </aside>
 
       <!-- The tools, at the top right; the eye only in the lyrics view. -->
       <div class="tools">
-        <button type="button" id="eye" class="round eye" title="Hide or show the side panel" hidden>
+        <button type="button" id="eye" class="round eye" title="Hide or show the clock" hidden>
           <svg viewBox="0 0 24 24"><path d="M2 12s3.6-7 10-7 10 7 10 7-3.6 7-10 7S2 12 2 12z" /><circle cx="12" cy="12" r="3" /><path class="slash" d="M4 4l16 16" /></svg>
         </button>
         <button type="button" id="search-button" class="round" title="Search">
@@ -130,6 +99,35 @@
           <div id="search-said" class="search-said"></div>
           <div id="search-results" class="search-results"></div>
         </div>
+      </div>
+
+      <!-- The media bar, along the bottom. -->
+      <div class="bar">
+        <div id="badge" class="badge" title="">
+          <svg viewBox="0 0 24 24"><path d="M9.6 7.4v9.2l7.4-4.6z" class="fill" /></svg>
+        </div>
+        <button type="button" id="previous" class="key" title="Previous">
+          <svg viewBox="0 0 24 24"><path class="fill" d="M11.5 6 3 12l8.5 6V6zm10 0L13 12l8.5 6V6z" /></svg>
+        </button>
+        <button type="button" id="toggle" class="key big" title="Play or pause">
+          <svg viewBox="0 0 24 24"><path id="toggle-glyph" class="fill" d="M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" /></svg>
+        </button>
+        <button type="button" id="next" class="key" title="Next">
+          <svg viewBox="0 0 24 24"><path class="fill" d="M12.5 6 21 12l-8.5 6V6zm-10 0L11 12l-8.5 6V6z" /></svg>
+        </button>
+        <div id="bar-art" class="bar-art"></div>
+        <div class="bar-text">
+          <div id="bar-title" class="bar-title">Not playing</div>
+          <div id="bar-sub" class="bar-sub"></div>
+          <div id="seek" class="seek"><div id="seek-done" class="seek-done"></div></div>
+        </div>
+        <div id="bar-time" class="bar-time"></div>
+        <button type="button" id="lyrics-button" class="key small" title="Lyrics">
+          <svg viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" /><path class="fill" d="M8.2 9.2h2.4v2.4l-1.2 2H8.3l.9-2h-1zm5 0h2.4v2.4l-1.2 2h-1.1l.9-2h-1z" /></svg>
+        </button>
+        <button type="button" id="calm-button" class="key small" title="Calm">
+          <svg viewBox="0 0 24 24"><path class="fill" d="M20 14.6A8.2 8.2 0 0 1 9.4 4 8.2 8.2 0 1 0 20 14.6z" /></svg>
+        </button>
       </div>
     </div>
     <script type="module" src="./main.ts"></script>

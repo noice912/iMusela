@@ -200,8 +200,9 @@ describe("fitting", () => {
   it("has the width beside the rail, and more with the rail slid away, set larger", () => {
     const open = room(false);
     const hidden = room(true);
-    expect(open.width).toBe(1120);
-    expect(hidden.width).toBeGreaterThan(open.width);
-    expect(hidden.height).toBeGreaterThan(400);
+    expect(open.width).toBe(1660);
+    expect(open.height).toBe(510);
+    expect(hidden.height).toBeGreaterThan(open.height);
+    expect(hidden.width).toBeGreaterThan(1200);
   });
 });
