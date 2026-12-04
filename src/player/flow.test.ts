@@ -16,25 +16,27 @@ describe("the cover flow", () => {
     }
   });
 
-  it("turns the covers at the sides towards the middle", () => {
+  it("stands the covers at the sides flat beside the middle one, mirrored", () => {
     const places = layout(7, 3);
-    // Left of the middle: moved left, turned to face right. Right: the mirror image.
     expect(places[2].x).toBeLessThan(0);
-    expect(places[2].turn).toBeGreaterThan(0);
     expect(places[4].x).toBe(-places[2].x);
-    expect(places[4].turn).toBe(-places[2].turn);
+    for (const place of places) expect(Math.abs(place.turn)).toBe(0);
   });
 
-  it("makes covers smaller, further out and further back the further they are from the middle", () => {
+  it("sets the covers at the sides smaller, further out and further back, none overlapping", () => {
     const places = layout(9, 4);
+    // A cover in the middle is about 26 hundredths of the card across.
+    const half = (scale: number) => (26 * scale) / 2;
+    expect(places[5].scale).toBeLessThan(1);
+    expect(places[5].x - half(places[5].scale)).toBeGreaterThan(half(1));
     for (let away = 1; away < SIDE_COVERS; away++) {
       const nearer = places[4 + away];
       const further = places[4 + away + 1];
       expect(further.x).toBeGreaterThan(nearer.x);
-      expect(further.scale).toBeLessThan(nearer.scale);
+      expect(further.scale).toBeLessThanOrEqual(nearer.scale);
       expect(further.depth).toBeLessThan(nearer.depth);
+      expect(further.x - half(further.scale)).toBeGreaterThan(nearer.x + half(nearer.scale));
     }
-    expect(places[5].scale).toBeLessThan(1);
   });
 
   it("hides covers too far from the middle to fit", () => {

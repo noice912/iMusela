@@ -1,4 +1,6 @@
 import {
+  lightState,
+  onPalette,
   onPlayerAlbums,
   onPlayerClock,
   onPlayerHistory,
@@ -16,6 +18,7 @@ import {
   playerState,
   playerTyping,
   type OpenAnswer,
+  type Palette,
   type PlayedSong,
   type PlayerAlbum,
   type PlayerAlbums,
@@ -231,6 +234,7 @@ function bringToMiddle(index: number): void {
     picture.style.transform = `translateX(${place.x}vw) rotateY(${place.turn}deg) scale(${place.scale})`;
     picture.style.zIndex = String(place.depth);
     picture.classList.toggle("away", place.hidden);
+    picture.classList.toggle("middle", place.offset === 0);
   }
   const album = covers[middle]?.album;
   albumTitle.textContent = album?.title ?? "";
@@ -365,6 +369,16 @@ searchField.addEventListener("input", () => {
   if (searchField.value === "") showHistory();
 });
 
+// ---- The colour ----
+
+/** The album's colours, for the accents: kept light enough to read on the
+ * dark glass whatever the cover (see player.css). */
+function setPalette(palette: Palette): void {
+  const css = ([r, g, b]: readonly number[]) => `rgb(${r} ${g} ${b})`;
+  document.documentElement.style.setProperty("--accent", css(palette.primary));
+  document.documentElement.style.setProperty("--accent-2", css(palette.secondary));
+}
+
 async function start(): Promise<void> {
   // Listen first, then ask, so nothing that happens in between is missed.
   await Promise.all([
@@ -373,6 +387,7 @@ async function start(): Promise<void> {
     onPlayerAlbums(setAlbums),
     onPlayerSettings(setSettings),
     onPlayerSources(setSources),
+    onPalette(setPalette),
     onPlayerHistory((songs) => {
       history = songs;
       if (searching() && searchField.value === "") showHistory();
@@ -386,6 +401,7 @@ async function start(): Promise<void> {
   setSources(state.sources);
   setSong(state.song);
   setClock(state.clock);
+  setPalette((await lightState()).palette);
 }
 
 void start();

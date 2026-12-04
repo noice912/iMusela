@@ -1,3 +1,31 @@
+/* The small player, "Cinema": dark glass with a line of the album's colour
+   along its top; the song's name set condensed and bold; square-cornered
+   buttons, play and pause a solid block of the colour; the albums flat on a
+   shelf, as on the big screen. */
+
+@property --accent {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #f39249;
+}
+@property --accent-2 {
+  syntax: "<color>";
+  inherits: true;
+  initial-value: #ffc46b;
+}
+
+:root {
+  --accent: #f39249;
+  --accent-2: #ffc46b;
+  transition: --accent 1.5s linear, --accent-2 1.5s linear;
+  /* The album's colour, kept light enough to read on the dark glass. */
+  --bright: oklch(from var(--accent) max(l, 0.76) c h);
+  --pale: oklch(from var(--accent) max(l, 0.93) calc(c * 0.45) h);
+  --quiet: rgb(255 255 255 / 0.6);
+  --hairline: rgb(255 255 255 / 0.12);
+  --display: "Bahnschrift", "Segoe UI", sans-serif;
+}
+
 html,
 body {
   margin: 0;
@@ -9,7 +37,7 @@ body {
 }
 
 /* The window itself is the glass: Windows blurs what is behind it and rounds
-   its corners. The page only adds what sits on the glass. */
+   its corners. The page adds the tint, the edge and what sits on the glass. */
 #player {
   position: fixed;
   inset: 0;
@@ -21,12 +49,17 @@ body {
     "Segoe UI",
     system-ui,
     sans-serif;
-  box-shadow: inset 0 0 0 1px rgb(255 255 255 / 0.09);
+  background: linear-gradient(180deg, color-mix(in srgb, var(--accent) 10%, transparent), transparent 70%);
+  box-shadow:
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    inset 0 2px 0 color-mix(in srgb, var(--bright) 80%, transparent);
 }
 /* Without real glass (Windows refused, or calm mode): paint, nearly solid, so
    what is behind does not show through the words. */
 #player.painted {
-  background: rgb(22 22 27 / 0.94);
+  background:
+    linear-gradient(180deg, color-mix(in srgb, var(--accent) 12%, transparent), transparent 70%),
+    rgb(16 17 21 / 0.96);
 }
 
 button {
@@ -56,12 +89,14 @@ svg {
 #player:not([data-shape="handle"]) #grip {
   display: none;
 }
+/* The handle: a short line of the album's colour. */
 #grip {
   margin: auto;
-  width: 36px;
+  width: 40px;
   height: 3px;
   border-radius: 2px;
-  background: rgb(255 255 255 / 0.7);
+  background: var(--bright);
+  box-shadow: 0 0 10px color-mix(in srgb, var(--accent) 70%, transparent);
 }
 
 /* ---- The bar ---- */
@@ -75,28 +110,39 @@ svg {
 }
 #source {
   flex: none;
-  max-width: 96px;
-  padding: 5px 10px;
-  border-radius: 999px;
-  background: rgb(255 255 255 / 0.12);
-  font-size: 12px;
+  max-width: 104px;
+  padding: 6px 9px;
+  border-radius: 6px;
+  border: 1px solid var(--hairline);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.12em;
+  text-transform: uppercase;
+  color: var(--quiet);
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
+  transition:
+    background 0.15s,
+    color 0.15s;
+}
+#source:hover {
+  color: #fff;
 }
 #source:hover,
 #search-button:hover,
 #settings-button:hover,
-#transport button:hover {
-  background: rgb(255 255 255 / 0.2);
+#transport button:not(#toggle):hover {
+  background: rgb(255 255 255 / 0.12);
 }
 #cover-button {
   flex: none;
   width: 44px;
   height: 44px;
-  border-radius: 7px;
+  border-radius: 6px;
   overflow: hidden;
-  background: rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: 0 0 0 1px rgb(255 255 255 / 0.1);
 }
 #cover {
   width: 100%;
@@ -118,29 +164,42 @@ svg {
   text-overflow: ellipsis;
 }
 #title {
-  font-weight: 650;
-  font-size: 14px;
+  font: 700 18px / 1.1 var(--display);
+  font-stretch: 75%;
+  letter-spacing: 0.005em;
 }
 #artist {
-  color: rgb(255 255 255 / 0.68);
+  margin-top: 1px;
+  color: var(--quiet);
 }
 #transport {
   flex: none;
   display: flex;
   align-items: center;
-  gap: 2px;
+  gap: 4px;
 }
 #transport button {
   width: 34px;
   height: 34px;
-  padding: 8px;
-  border-radius: 50%;
+  padding: 9px;
+  border-radius: 9px;
+  transition:
+    background 0.15s,
+    scale 0.12s;
 }
 #transport #toggle {
   width: 40px;
   height: 40px;
-  padding: 9px;
-  background: rgb(255 255 255 / 0.14);
+  padding: 11px;
+  border-radius: 11px;
+  color: #0b0b0d;
+  background: var(--bright);
+}
+#transport #toggle:hover {
+  background: var(--pale);
+}
+#transport button:active {
+  scale: 0.9;
 }
 #toggle .pause,
 #player.playing #toggle .play {
@@ -150,14 +209,15 @@ svg {
   display: block;
 }
 #seek {
-  flex: 0 1 250px;
-  min-width: 120px;
+  flex: 0 1 196px;
+  min-width: 110px;
   display: flex;
   align-items: center;
   gap: 8px;
   font-size: 11px;
+  font-weight: 600;
   font-variant-numeric: tabular-nums;
-  color: rgb(255 255 255 / 0.68);
+  color: var(--quiet);
 }
 #seek[hidden] {
   display: none;
@@ -167,15 +227,14 @@ svg {
   flex: 1;
   height: 18px;
   cursor: pointer;
-  background: linear-gradient(rgb(255 255 255 / 0.22), rgb(255 255 255 / 0.22)) center / 100% 4px
-    no-repeat;
-  border-radius: 2px;
+  background: linear-gradient(rgb(255 255 255 / 0.18), rgb(255 255 255 / 0.18)) center / 100% 3px no-repeat;
   overflow: hidden;
 }
 #done {
-  height: 4px;
-  margin-top: 7px;
-  background: #fff;
+  height: 3px;
+  margin-top: 7.5px;
+  background: var(--bright);
+  box-shadow: 0 0 8px color-mix(in srgb, var(--accent) 70%, transparent);
   transform-origin: left center;
   transform: scaleX(0);
 }
@@ -184,8 +243,10 @@ svg {
   flex: none;
   width: 32px;
   height: 32px;
-  padding: 6px;
-  border-radius: 50%;
+  padding: 7px;
+  border-radius: 9px;
+  color: rgb(255 255 255 / 0.85);
+  transition: background 0.15s;
 }
 
 /* ---- What sits above the bar in the card ---- */
@@ -193,7 +254,7 @@ svg {
   flex: 1 1 0;
   min-height: 0;
   position: relative;
-  border-bottom: 1px solid rgb(255 255 255 / 0.08);
+  border-bottom: 1px solid var(--hairline);
 }
 #top > section {
   display: none;
@@ -208,12 +269,12 @@ svg {
   flex-direction: column;
 }
 
-/* The cover flow. Each cover is placed by the page from flow.ts. */
+/* The shelf. Each cover is placed by the page from flow.ts, standing on one
+   line; the ones at the sides dimmer. */
 #flow {
   flex: 1 1 0;
   min-height: 0;
   position: relative;
-  perspective: 900px;
   overflow: hidden;
 }
 #flow img {
@@ -224,13 +285,25 @@ svg {
   aspect-ratio: 1;
   margin: 0;
   translate: -50% -50%;
+  transform-origin: 50% 100%;
   object-fit: cover;
   border-radius: 6px;
-  box-shadow: 0 10px 28px rgb(0 0 0 / 0.5);
+  box-shadow:
+    0 12px 28px rgb(0 0 0 / 0.5),
+    0 0 0 1px rgb(255 255 255 / 0.1);
   cursor: pointer;
+  filter: brightness(0.6) saturate(0.9);
   transition:
-    transform 420ms cubic-bezier(0.2, 0.8, 0.2, 1),
-    opacity 300ms ease-out;
+    transform 450ms cubic-bezier(0.2, 0.8, 0.2, 1),
+    opacity 300ms ease-out,
+    filter 300ms ease-out;
+}
+#flow img:hover {
+  filter: brightness(0.9);
+}
+#flow img.middle {
+  filter: none;
+  cursor: default;
 }
 #flow img.away {
   opacity: 0;
@@ -243,14 +316,17 @@ svg {
   padding: 0 24px;
 }
 #album-title {
-  font-weight: 650;
+  font: 700 17px / 1.15 var(--display);
+  font-stretch: 75%;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
 }
 #album-year {
-  color: rgb(255 255 255 / 0.68);
-  font-size: 12px;
+  color: var(--quiet);
+  font-size: 11px;
+  font-weight: 600;
+  letter-spacing: 0.16em;
 }
 
 /* Switches and the list of sources. */
@@ -258,7 +334,7 @@ svg {
 #sources-panel {
   box-sizing: border-box;
   padding: 18px 28px;
-  gap: 4px;
+  gap: 2px;
   overflow-y: auto;
   justify-content: center;
 }
@@ -269,12 +345,13 @@ svg {
   justify-content: space-between;
   gap: 16px;
   padding: 10px 14px;
-  border-radius: 10px;
+  border-radius: 8px;
   font-size: 14px;
+  transition: background 0.15s;
 }
 #settings-panel button:hover,
 #sources-panel button:hover {
-  background: rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.08);
 }
 #sources-panel button span {
   min-width: 0;
@@ -282,20 +359,25 @@ svg {
   overflow: hidden;
   text-overflow: ellipsis;
 }
+#sources-panel button[aria-checked="true"] {
+  box-shadow: inset 3px 0 0 var(--bright);
+  background: color-mix(in srgb, var(--accent) 12%, transparent);
+}
 #sources-panel button[aria-checked="true"]::after {
   content: "";
   flex: none;
   width: 8px;
   height: 8px;
-  border-radius: 50%;
-  background: #fff;
+  border-radius: 2px;
+  background: var(--bright);
 }
 [role="switch"] i {
   flex: none;
-  width: 38px;
+  width: 40px;
   height: 22px;
-  border-radius: 11px;
-  background: rgb(255 255 255 / 0.22);
+  border-radius: 7px;
+  background: rgb(255 255 255 / 0.16);
+  box-shadow: inset 0 0 0 1px var(--hairline);
   position: relative;
   transition: background 160ms ease-out;
 }
@@ -306,15 +388,16 @@ svg {
   left: 3px;
   width: 16px;
   height: 16px;
-  border-radius: 50%;
+  border-radius: 5px;
   background: #fff;
-  transition: transform 160ms ease-out;
+  transition: transform 180ms cubic-bezier(0.2, 0.8, 0.2, 1);
 }
 [role="switch"][aria-checked="true"] i {
-  background: rgb(120 200 140 / 0.95);
+  background: var(--bright);
 }
 [role="switch"][aria-checked="true"] i::after {
-  transform: translateX(16px);
+  transform: translateX(18px);
+  background: #0b0b0d;
 }
 
 /* ---- Search and Continue Playing ---- */
@@ -328,26 +411,30 @@ svg {
   box-sizing: border-box;
   flex: none;
   width: 100%;
-  padding: 9px 14px;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 0.12);
-  font-size: 14px;
+  padding: 4px 2px 8px;
+  border-bottom: 2px solid rgb(255 255 255 / 0.18);
+  font: 700 22px / 1.1 var(--display);
+  font-stretch: 75%;
   cursor: text;
   user-select: text;
+  transition: border-color 0.15s;
 }
 #search-field::placeholder {
-  color: rgb(255 255 255 / 0.55);
+  color: rgb(255 255 255 / 0.4);
 }
 #search-field:focus {
-  background: rgb(255 255 255 / 0.18);
+  border-bottom-color: var(--bright);
 }
 #search-heading,
 #search-said {
   flex: none;
   min-height: 16px;
   padding: 0 4px;
-  font-size: 12px;
-  color: rgb(255 255 255 / 0.68);
+  font-size: 10.5px;
+  font-weight: 650;
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: var(--quiet);
 }
 #search-list {
   flex: 1 1 0;
@@ -363,9 +450,11 @@ svg {
   width: 100%;
   padding: 5px 8px;
   border-radius: 8px;
+  transition: background 0.15s;
 }
 #search-list button:hover {
-  background: rgb(255 255 255 / 0.1);
+  background: rgb(255 255 255 / 0.08);
+  box-shadow: inset 3px 0 0 var(--bright);
 }
 #search-list img,
 #search-list .no-cover {
@@ -389,5 +478,5 @@ svg {
 }
 #search-list .names div:last-child {
   font-size: 12px;
-  color: rgb(255 255 255 / 0.68);
+  color: var(--quiet);
 }

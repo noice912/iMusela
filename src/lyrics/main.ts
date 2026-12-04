@@ -1,4 +1,4 @@
-import { lyricsState, onLyricsClock, onLyricsLines, type LyricsClock } from "../lib/events";
+import { lightState, lyricsState, onLyricsClock, onLyricsLines, onPalette, type LyricsClock, type Palette } from "../lib/events";
 import { lineAt, positionAt, showing, untilNext, type Line, type SongClock } from "./lines";
 
 /** How long a line takes to rise into place. */
@@ -79,13 +79,20 @@ function setClock(next: LyricsClock): void {
   update();
 }
 
+/** The album's colour, for the bar beside the line and the lines before. */
+function setPalette(palette: Palette): void {
+  const [r, g, b] = palette.primary;
+  document.documentElement.style.setProperty("--accent", `rgb(${r} ${g} ${b})`);
+}
+
 async function start(): Promise<void> {
   // Listen first, then ask, so nothing that happens in between is missed.
-  await Promise.all([onLyricsLines(setLines), onLyricsClock(setClock)]);
+  await Promise.all([onLyricsLines(setLines), onLyricsClock(setClock), onPalette(setPalette)]);
   const state = await lyricsState();
   lines = state.lines;
   current = -2;
   setClock(state);
+  setPalette((await lightState()).palette);
 }
 
 void start();

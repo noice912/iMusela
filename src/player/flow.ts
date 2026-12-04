@@ -1,16 +1,21 @@
-// Where each cover goes in the cover flow. Pure: the page turns these into styles.
+// Where each cover goes in the cover flow. Pure: the page turns these into
+// styles. As on the big screen, the albums stand flat, side by side, on one
+// line: the middle one full size, two smaller ones at each side.
 
 /** How many covers show at each side of the middle one. */
-export const SIDE_COVERS = 3;
+export const SIDE_COVERS = 2;
 
-/** How far the first cover at each side is from the centre, and each one after it from the last. */
-const FIRST_STEP = 21;
-const NEXT_STEP = 9;
-/** How far the covers at the sides are turned, in degrees. */
-const TURN = 58;
-/** The size of the first cover at each side, and how much each one after it loses. */
-const SIDE_SCALE = 0.74;
-const SHRINK = 0.07;
+/** How far the first cover at each side is from the centre, and each one
+ * after it from the last, in hundredths of the card's width (a cover in the
+ * middle is about 26 across). */
+const FIRST_STEP = 23;
+const NEXT_STEP = 17;
+/** The shelf keeps every cover flat. */
+const TURN = 0;
+/** The size of the covers at the sides, and how much each one after the
+ * first loses. */
+const SIDE_SCALE = 0.6;
+const SHRINK = 0;
 
 export interface Place {
   /** How many covers this one is from the middle; negative is to the left. */

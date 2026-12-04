@@ -1,8 +1,15 @@
+/* The welcome, "Cinema": dark, the heading in tall condensed capitals, small
+   spaced-out labels, square-cornered buttons, and the light itself as a hint
+   along the window's edges, in the colours an album might give it. */
+
 :root {
   color-scheme: dark;
-  --amber: #ffb547;
-  --text: #f2eee8;
-  --quiet: #a8a29a;
+  --accent: #ff9a4d;
+  --accent-2: #ff5f8f;
+  --text: #f4f1ec;
+  --quiet: #a3a09b;
+  --hairline: rgb(255 255 255 / 0.12);
+  --display: "Bahnschrift", "Segoe UI", sans-serif;
   font-family: "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
 }
 
@@ -10,7 +17,9 @@ html,
 body {
   margin: 0;
   height: 100%;
-  background: #16161b;
+  background:
+    radial-gradient(120% 70% at 100% 100%, rgb(255 120 80 / 0.12), transparent 60%),
+    #0d0e11;
   color: var(--text);
   user-select: none;
 }
@@ -19,37 +28,52 @@ main {
   position: relative;
   box-sizing: border-box;
   height: 100%;
-  padding: 36px 40px 28px;
+  padding: 38px 42px 28px;
   display: flex;
   flex-direction: column;
   gap: 14px;
   overflow: hidden;
 }
 
-/* The light itself, as a hint: a warm glow along the window's edges. */
+/* The light itself, as a hint: a glow along the window's edges, brightest at
+   the bottom, in an album's colours. */
 #glow {
   position: absolute;
   inset: 0;
   pointer-events: none;
   box-shadow:
-    inset 0 0 0 1px rgb(255 181 71 / 0.35),
-    inset 0 -40px 60px -30px rgb(255 140 40 / 0.45),
-    inset 0 0 40px rgb(255 181 71 / 0.12);
+    inset 0 0 0 1px rgb(255 255 255 / 0.08),
+    inset 0 -46px 60px -34px color-mix(in srgb, var(--accent) 60%, transparent),
+    inset 0 0 44px color-mix(in srgb, var(--accent-2) 14%, transparent);
+}
+#glow::after {
+  content: "";
+  position: absolute;
+  left: 0;
+  right: 0;
+  bottom: 0;
+  height: 3px;
+  background: linear-gradient(90deg, var(--accent-2), var(--accent), #ffd36b);
 }
 
 h1 {
   margin: 0;
-  font-size: 26px;
-  font-weight: 600;
+  font: 700 40px / 1 var(--display);
+  font-stretch: 75%;
+  letter-spacing: 0.01em;
+  text-transform: uppercase;
 }
 h2 {
-  margin: 0 0 4px;
-  font-size: 15px;
-  font-weight: 600;
+  margin: 0 0 2px;
+  font-size: 11px;
+  font-weight: 650;
+  letter-spacing: 0.2em;
+  text-transform: uppercase;
+  color: var(--accent);
 }
 p {
   margin: 0;
-  line-height: 1.5;
+  line-height: 1.55;
   font-size: 14px;
   color: var(--quiet);
 }
@@ -69,7 +93,7 @@ p.small {
   cursor: pointer;
 }
 .switch input {
-  accent-color: var(--amber);
+  accent-color: var(--accent);
   width: 16px;
   height: 16px;
 }
@@ -78,34 +102,45 @@ p.small {
   display: flex;
   flex-direction: column;
   gap: 8px;
-  padding: 14px 16px;
-  border-radius: 10px;
-  background: rgb(255 255 255 / 0.04);
+  padding: 16px 18px;
+  border-radius: 8px;
+  border: 1px solid var(--hairline);
+  background: rgb(255 255 255 / 0.03);
+  box-shadow: inset 3px 0 0 var(--accent);
 }
 
 button {
   align-self: flex-start;
   font: inherit;
-  font-size: 13.5px;
+  font-size: 13px;
+  font-weight: 600;
   color: var(--text);
-  background: rgb(255 255 255 / 0.08);
-  border: 1px solid rgb(255 255 255 / 0.12);
-  border-radius: 6px;
-  padding: 6px 12px;
+  background: rgb(255 255 255 / 0.06);
+  border: 1px solid var(--hairline);
+  border-radius: 7px;
+  padding: 7px 13px;
   cursor: pointer;
+  transition:
+    background 0.15s,
+    scale 0.12s;
 }
 button:hover {
-  background: rgb(255 255 255 / 0.13);
+  background: rgb(255 255 255 / 0.12);
+}
+button:active {
+  scale: 0.97;
 }
 button.primary {
   margin-top: auto;
   align-self: flex-end;
-  color: #1a1408;
-  background: var(--amber);
+  color: #120c06;
+  background: var(--accent);
   border-color: transparent;
-  padding: 8px 22px;
-  font-weight: 600;
+  padding: 10px 26px;
+  font-weight: 700;
+  letter-spacing: 0.08em;
+  text-transform: uppercase;
 }
 button.primary:hover {
-  background: #ffc46b;
+  background: #ffb877;
 }
