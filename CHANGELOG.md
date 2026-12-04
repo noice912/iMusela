@@ -3,6 +3,17 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.19.0 (2026-12-03)
+
+- The lyrics follow the music video's colours live, as the clock and the
+  date do: every word, in every typeface and colour style, is made from the
+  video's colours every couple of seconds, flowing from one to the next.
+  Each style keeps its character: fire runs warm from the video's colour,
+  ice cools it, neon glows in it and its opposite, block casts its shadow
+  in it, gold is polished metal of it, and aurora spreads across the hues
+  around it. Even the next line's ghost is tinted. However dark the video,
+  the words are kept light enough to read.
+
 ## 0.18.0 (2026-12-03)
 
 - Over a trillion new ways for a big lyric line to look (1,060,362,576,000

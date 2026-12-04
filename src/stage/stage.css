@@ -21,6 +21,16 @@
   /* About as long as a frame of the video's timeline lasts, so the colour
      flows from one to the next rather than stepping. */
   transition: --copper 1.9s linear, --copper-2 1.9s linear;
+  /* The lyrics' colours, made from the video's as it plays (so they flow
+     with it, as the clock does), each kept light enough to read on a dark
+     screen however dark the video: its colour, its second, nearly white
+     with a touch of it, its neighbouring hue and its opposite. */
+  --lyric: oklch(from var(--copper) max(l, 0.74) c h);
+  --lyric-2: oklch(from var(--copper-2) max(l, 0.78) c h);
+  --lyric-pale: oklch(from var(--copper) max(l, 0.93) calc(c * 0.45) h);
+  --lyric-turn: oklch(from var(--copper) max(l, 0.76) max(c, 0.12) calc(h + 55));
+  --lyric-far: oklch(from var(--copper) max(l, 0.72) max(c, 0.14) calc(h + 180));
+  --lyric-deep: oklch(from var(--copper) min(l, 0.34) c h);
   --text: rgba(255, 255, 255, 0.92);
   --quiet: rgba(255, 255, 255, 0.58);
   /* The middle of the cover flow and the bar, as in the look this copies. */
@@ -535,7 +545,11 @@ body.cover-hidden .lyrics {
   line-height: 0.95;
   text-transform: uppercase;
   letter-spacing: 3px;
-  color: #fbfbf8;
+  color: var(--lyric-pale);
+}
+.words .lead,
+.words .tail {
+  color: var(--lyric);
 }
 .words .tail {
   font-family: var(--tall);
@@ -550,7 +564,7 @@ body.cover-hidden .lyrics {
 .words .script {
   font-family: "Ink Free", "Segoe Print", cursive;
   font-size: 36px;
-  color: rgba(255, 255, 255, 0.62);
+  color: color-mix(in srgb, var(--lyric-2) 70%, transparent);
   transform: rotate(-5deg);
 }
 .words .script.on {
@@ -567,7 +581,7 @@ body.cover-hidden .lyrics {
   font-size: 124px;
   line-height: 0.9;
   letter-spacing: 0;
-  color: #f7caa5;
+  color: oklch(from var(--copper) max(l, 0.86) calc(c * 0.6) h);
 }
 .words.style-thin .lead,
 .words.style-thin .tail {
@@ -602,7 +616,7 @@ body.cover-hidden .lyrics {
   text-transform: lowercase;
   letter-spacing: -4px;
   line-height: 1;
-  color: var(--copper);
+  color: var(--lyric);
 }
 .words.style-heavy .lead,
 .words.style-heavy .tail {
@@ -625,7 +639,7 @@ body.cover-hidden .lyrics {
   font-size: 104px;
   letter-spacing: 2px;
   color: transparent;
-  -webkit-text-stroke: 2px #fbfbf8;
+  -webkit-text-stroke: 2px var(--lyric-2);
 }
 .words.style-outline .lead,
 .words.style-outline .tail {
@@ -641,7 +655,7 @@ body.cover-hidden .lyrics {
   font-family: "Ink Free", "Segoe Print", cursive;
   font-size: 44px;
   line-height: 1.1;
-  color: rgba(255, 255, 255, 0.16);
+  color: color-mix(in srgb, var(--lyric) 20%, transparent);
   transform: rotate(-4deg);
   max-width: var(--room, 520px);
   /* A long next line shows its start only. */
@@ -1204,44 +1218,49 @@ body.peeking .words:not(.leaving) {
   padding: 0 0.06em;
 }
 .words.paint-fire .hero {
-  background-image: linear-gradient(100deg, #ffe08a 0%, var(--copper) 45%, #ff4f7e 100%);
+  background-image: linear-gradient(
+    100deg,
+    oklch(from var(--copper-2) max(l, 0.9) c calc(h + 20)) 0%,
+    var(--lyric) 45%,
+    oklch(from var(--copper) max(l, 0.68) max(c, 0.18) calc(h - 35)) 100%
+  );
 }
 .words.paint-ice .hero {
-  background-image: linear-gradient(170deg, #ffffff 0%, #9fdcff 45%, #a58cff 100%);
+  background-image: linear-gradient(170deg, var(--lyric-pale) 0%, var(--lyric-2) 50%, var(--lyric-turn) 100%);
 }
 .words.paint-fire .lead,
 .words.paint-fire .tail {
-  color: #ffc58a;
+  color: oklch(from var(--copper) max(l, 0.86) c calc(h + 15));
 }
 .words.paint-ice .lead,
 .words.paint-ice .tail {
-  color: #bfe6ff;
+  color: var(--lyric-pale);
 }
 .words.paint-neon .hero {
-  color: #ffffff;
-  -webkit-text-stroke-color: #7ef9ff;
+  color: var(--lyric-pale);
+  -webkit-text-stroke-color: var(--lyric);
   text-shadow:
-    0 0 6px rgba(255, 255, 255, 0.9),
-    0 0 18px #36e6ff,
-    0 0 44px #36e6ff,
-    0 0 90px #ff3fd0;
+    0 0 6px var(--lyric-pale),
+    0 0 18px var(--lyric),
+    0 0 44px var(--lyric),
+    0 0 90px var(--lyric-far);
 }
 .words.paint-neon .lead,
 .words.paint-neon .tail {
-  color: #ff8be6;
-  text-shadow: 0 0 12px rgba(255, 63, 208, 0.8);
+  color: var(--lyric-far);
+  text-shadow: 0 0 12px color-mix(in srgb, var(--lyric-far) 80%, transparent);
 }
 .words.paint-block .hero {
-  color: #fffaf0;
-  -webkit-text-stroke-color: #fffaf0;
+  color: var(--lyric-pale);
+  -webkit-text-stroke-color: var(--lyric-pale);
   text-shadow:
-    4px 4px 0 var(--copper),
-    8px 8px 0 rgba(120, 40, 20, 0.9),
+    4px 4px 0 var(--lyric),
+    8px 8px 0 var(--lyric-deep),
     14px 14px 22px rgba(0, 0, 0, 0.5);
 }
 .words.paint-block .lead,
 .words.paint-block .tail {
-  color: var(--copper);
+  color: var(--lyric);
 }
 .words.paint-gold .hero,
 .words.paint-aurora .hero {
@@ -1251,22 +1270,39 @@ body.peeking .words:not(.leaving) {
   padding: 0 0.06em;
 }
 .words.paint-gold .hero {
-  background-image: linear-gradient(105deg, #8a5a12 0%, #f7d774 22%, #fff6cf 34%, #e0a93a 52%, #fff1b8 68%, #9c6a1c 100%);
+  /* Polished metal, of the video's colour. */
+  background-image: linear-gradient(
+    105deg,
+    oklch(from var(--copper) 0.45 c h) 0%,
+    oklch(from var(--copper) 0.86 c h) 22%,
+    oklch(from var(--copper) 0.97 calc(c * 0.35) h) 34%,
+    oklch(from var(--copper) 0.72 c h) 52%,
+    oklch(from var(--copper) 0.93 calc(c * 0.55) h) 68%,
+    oklch(from var(--copper) 0.48 c h) 100%
+  );
   text-shadow: none;
-  filter: drop-shadow(0 3px 0 rgba(90, 55, 10, 0.85)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
+  filter: drop-shadow(0 3px 0 oklch(from var(--copper) 0.3 c h / 0.85)) drop-shadow(0 10px 18px rgba(0, 0, 0, 0.45));
 }
 .words.paint-aurora .hero {
-  background-image: linear-gradient(120deg, #3cffb0 0%, #2ad1ff 30%, #8f6bff 60%, #ff7ad9 80%, #3cffb0 100%);
+  /* The video's colour and the hues around it, flowing. */
+  background-image: linear-gradient(
+    120deg,
+    var(--lyric) 0%,
+    var(--lyric-turn) 30%,
+    var(--lyric-2) 60%,
+    var(--lyric-far) 80%,
+    var(--lyric) 100%
+  );
   text-shadow: none;
-  filter: drop-shadow(0 0 18px rgba(60, 255, 200, 0.35));
+  filter: drop-shadow(0 0 18px color-mix(in srgb, var(--lyric) 35%, transparent));
 }
 .words.paint-gold .lead,
 .words.paint-gold .tail {
-  color: #f3d58a;
+  color: oklch(from var(--copper) max(l, 0.88) calc(c * 0.7) h);
 }
 .words.paint-aurora .lead,
 .words.paint-aurora .tail {
-  color: #9ff5e0;
+  color: var(--lyric-turn);
 }
 
 /* Arrivals. "own" keeps the typeface's own way in. */
@@ -1556,17 +1592,17 @@ body.still .words:not(.leaving) {
 }
 @keyframes shine-buzz {
   0%, 86%, 91%, 95%, 100% {
-    text-shadow: 0 0 6px rgba(255, 255, 255, 0.9), 0 0 18px #36e6ff, 0 0 44px #36e6ff, 0 0 90px #ff3fd0;
+    text-shadow: 0 0 6px var(--lyric-pale), 0 0 18px var(--lyric), 0 0 44px var(--lyric), 0 0 90px var(--lyric-far);
   }
-  88% { text-shadow: 0 0 3px rgba(255, 255, 255, 0.5), 0 0 8px #36e6ff; }
-  93% { text-shadow: 0 0 4px rgba(255, 255, 255, 0.7), 0 0 12px #36e6ff, 0 0 30px #36e6ff; }
+  88% { text-shadow: 0 0 3px color-mix(in srgb, var(--lyric-pale) 50%, transparent), 0 0 8px var(--lyric); }
+  93% { text-shadow: 0 0 4px color-mix(in srgb, var(--lyric-pale) 70%, transparent), 0 0 12px var(--lyric), 0 0 30px var(--lyric); }
 }
 @keyframes shine-shift {
   0%, 100% {
-    text-shadow: 4px 4px 0 var(--copper), 8px 8px 0 rgba(120, 40, 20, 0.9), 14px 14px 22px rgba(0, 0, 0, 0.5);
+    text-shadow: 4px 4px 0 var(--lyric), 8px 8px 0 var(--lyric-deep), 14px 14px 22px rgba(0, 0, 0, 0.5);
   }
   50% {
-    text-shadow: 6px 2px 0 var(--copper), 11px 5px 0 rgba(120, 40, 20, 0.9), 16px 10px 22px rgba(0, 0, 0, 0.5);
+    text-shadow: 6px 2px 0 var(--lyric), 11px 5px 0 var(--lyric-deep), 16px 10px 22px rgba(0, 0, 0, 0.5);
   }
 }
 
