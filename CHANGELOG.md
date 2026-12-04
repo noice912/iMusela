@@ -3,6 +3,25 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.20.0 (2026-12-03)
+
+- A whole new look, "Cinema". On the big screen the music video now fills
+  the screen, clear rather than dimmed. A slab of liquid glass down the left
+  holds the clock, then the song: its album's cover large, the name in tall
+  condensed capitals, the artist and album, the time line and the buttons.
+  The artist's albums stand flat on a shelf along the bottom, Continue
+  Playing is a glass column on the right, and the tools are glass squares
+  in the top corner. Everything is tinted by the video's colours, as before.
+- The lyrics view slides the glass slab away and sets the words larger, in
+  the room it leaves.
+- The small player matches: a line of the album's colour along its top, the
+  song's name condensed and bold, play and pause a solid block of the
+  colour, the albums flat on a shelf, square-cornered switches and buttons.
+- The desktop lyrics are condensed capitals with a bar of the album's
+  colour by the line being sung, and the lines before it in the colour.
+- The welcome window is restyled to match.
+- The light around the screen and the wallpaper are unchanged.
+
 ## 0.19.0 (2026-12-03)
 
 - The lyrics follow the music video's colours live, as the clock and the
