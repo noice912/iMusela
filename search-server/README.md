@@ -23,12 +23,15 @@ app. It answers one address, `GET /spotify/search?q=<what was typed>`.
 
    ```powershell
    npm install
-   cf auth login
+   npx cf auth login
    npm run deploy
    ```
 
-   The last line prints the Worker's address, something like
-   `https://app-name-search.<your-name>.workers.dev`.
+   `npx cf auth login` opens Cloudflare in the browser: approve it there.
+   The deploy prints the Worker's address, something like
+   `https://app-name-search.<your-name>.workers.dev`. (A Cloudflare account
+   that has never had a Worker may first be asked to pick its
+   `workers.dev` name.)
 4. **Check it** by opening
    `https://app-name-search.<your-name>.workers.dev/spotify/search?q=calvin%20harris`
    in a browser: it should list songs.
@@ -46,6 +49,16 @@ app. It answers one address, `GET /spotify/search?q=<what was typed>`.
   minute, so no one can use up the key's quota.
 - If the Worker is not set up or fails, the app searches Apple's catalogue as
   before.
+
+## How it is built
+
+`npm run deploy` runs `build.mjs`, which takes the TypeScript types out of
+`src/index.ts` (Node does this itself) and writes the Worker where cf reads
+a build from (`.cloudflare/output/`), then `cf deploy --prebuilt` uploads it
+with the two secrets. There is no Vite or Wrangler: the Worker is one file
+with no imports, and the Cloudflare Vite plugin hung on this computer
+starting the Workers runtime. If `src/index.ts` ever imports something, the
+build stops and says so.
 
 ## Tests
 
