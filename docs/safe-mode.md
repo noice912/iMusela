@@ -1,0 +1,39 @@
+# Safe mode for kids
+
+Safe mode makes iMusela fit for children watching or listening along. Switch
+it on or off in the tray menu: **Safe mode for kids**.
+
+## What it does
+
+While it is on:
+
+- **Lyrics:** swear words are masked, keeping their first letter
+  ("f***", "b*****"), on the desktop, on the big screen and on a TV. Words
+  that only contain those letters ("class", "cocktail", "shoes") are left
+  alone, and so are the spellings lyrics sites use to get past filters
+  ("fuk", "biatch"), which are masked too.
+- **Music videos:** none. The big screen shows the song's cover instead,
+  because masking words cannot hide what a video shows.
+- **Emojis:** words for grown-ups (drugs, guns, drink, sex and the like) get
+  no emoji beside them. Fire, roses, stars and the rest still do.
+- **Search:** songs that Apple or Spotify mark explicit are left out of the
+  results. (Without safe mode they show a small "E".)
+- **The big screen** says "Safe mode" under the date, so it is plain that it
+  is on.
+
+Switching it on or off takes effect at once, even in the middle of a song.
+
+## What it does not do
+
+Safe mode is a help, not a parental control:
+
+- Anyone at the computer can switch it off from the tray.
+- It does not change what Spotify, Apple Music or a browser play or show.
+  Use their own settings for that: Spotify and Apple Music can both block
+  explicit songs, and YouTube has Restricted Mode.
+- Album covers are still shown.
+- Hiding explicit songs relies on the music services marking them, and
+  masking relies on a list of words; neither catches everything.
+
+See section 5 of the [Terms of Use](../legal/TERMS_OF_USE.md) for who is
+responsible for what is played.

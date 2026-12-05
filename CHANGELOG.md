@@ -3,6 +3,11 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.41.0 (2026-12-05)
+
+- docs/safe-mode.md explains safe mode: what it hides, what it does not,
+  and where to block explicit songs in the music services themselves.
+
 ## 0.40.0 (2026-12-05)
 
 - Safe mode also masks the spellings lyrics sites use to get swearing past
