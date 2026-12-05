@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.23.0 (2026-12-05)
+
+- Ctrl+F opens the player's search, as it does on the big screen.
+
 ## 1.22.0 (2026-12-05)
 
 - The lyrics on the desktop can show only the line being sung, two lines, or three (as before): tray menu, Lyrics size, side and lines.

@@ -30,7 +30,7 @@ the page answers none of them.
 | Space | Play or pause |
 | N | Next song |
 | P | Previous song |
-| / | Search |
+| / or Ctrl+F | Search |
 | Tab | Move between the buttons and the seek line; Enter or Space presses the button ringed |
 | ← → (on the seek line) | Back or on five seconds; Page Up and Page Down thirty, Home to the start |
 

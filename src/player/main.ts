@@ -142,11 +142,12 @@ for (const button of all("[data-command]")) {
 
 // Keys, while the player has the focus and nothing is being typed, as on the
 // big screen: Space plays or pauses, N and P go to the next or previous song,
-// and "/" opens the search. (See docs/keyboard.md.)
+// and "/" or Ctrl+F opens the search. (See docs/keyboard.md.)
 const COMMAND_KEYS: Record<string, string> = { " ": "toggle", n: "next", p: "previous" };
 addEventListener("keydown", (event) => {
-  if (event.target instanceof HTMLInputElement || event.ctrlKey || event.altKey || event.metaKey) return;
-  if (event.key === "/") {
+  const ctrlF = event.key.toLowerCase() === "f" && event.ctrlKey && !event.altKey && !event.metaKey;
+  if (!ctrlF && (event.target instanceof HTMLInputElement || event.ctrlKey || event.altKey || event.metaKey)) return;
+  if (event.key === "/" || ctrlF) {
     event.preventDefault();
     if (!searching()) openPanel("search");
     else searchField.focus();
