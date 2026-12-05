@@ -27,7 +27,7 @@ export const KEY_HELP: [string, string][] = [
   ["0–9", "Go to that tenth of the song: 5 is halfway"],
   ["[ ]", "Lyrics running late or early: move them earlier or later"],
   ["\\", "Lyrics back on their own timing"],
-  ["/", "Search"],
+  ["/ or Ctrl+F", "Search"],
   ["Esc", "Close, or go back to the line being sung"],
   ["?", "Show or hide this list"],
 ];

@@ -1542,7 +1542,8 @@ addEventListener("keydown", (event) => {
     showKeys(false);
     return;
   }
-  if (event.key === "/" || (event.key === "f" && event.ctrlKey)) {
+  // Ctrl+F with Caps Lock on says "F".
+  if (event.key === "/" || (event.key.toLowerCase() === "f" && event.ctrlKey)) {
     event.preventDefault();
     openSearch(true);
   } else if (event.key === "Escape") {

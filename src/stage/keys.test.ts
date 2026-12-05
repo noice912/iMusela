@@ -15,6 +15,6 @@ describe("the big screen's keys", () => {
 
   it("lists the keys the page answers besides", () => {
     const listed = KEY_HELP.map(([key]) => key);
-    for (const key of ["/", "Esc", "?", "[ ]", "\\", "0–9"]) expect(listed).toContain(key);
+    for (const key of ["/ or Ctrl+F", "Esc", "?", "[ ]", "\\", "0–9"]) expect(listed).toContain(key);
   });
 });
