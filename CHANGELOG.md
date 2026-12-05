@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.15.0 (2026-12-05)
+
+- More animals in the lyrics get emojis on the big screen: sheep and lamb 🐑, rooster 🐓, worm 🪱, bug and caterpillar 🐛, robin 🐦, hamster 🐹.
+
 ## 1.14.0 (2026-12-05)
 
 - Words about the post in the lyrics get emojis on the big screen: envelope ✉️, mailbox 📫, package and parcel 📦, postman 📮.

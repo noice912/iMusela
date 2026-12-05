@@ -226,4 +226,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows small creatures", () => {
+    for (const [word, emoji] of Object.entries({"sheep": "🐑", "lamb": "🐑", "rooster": "🐓", "worm": "🪱", "bug": "🐛", "caterpillar": "🐛", "robin": "🐦", "hamster": "🐹"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
