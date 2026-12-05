@@ -184,6 +184,8 @@ const EMOJI: Record<string, string> = {
   camping: "⛺", camp: "⛺", tent: "⛺", campfire: "🔥", hike: "🥾", hiking: "🥾", trail: "🥾", cabin: "🛖",
   // Sand and snow
   sand: "🏖️", sunscreen: "🧴", tide: "🌊", sled: "🛷", mittens: "🧤", icicle: "🧊", blizzard: "🌨️",
+  // Celebrations
+  confetti: "🎊", celebrate: "🎉", celebration: "🎉", pinata: "🪅", fiesta: "🎉",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

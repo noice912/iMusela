@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.35.0 (2026-12-05)
+
+- Celebrations in the lyrics get emojis on the big screen: confetti 🎊, celebrate and fiesta 🎉, piñata 🪅.
+
 ## 1.34.0 (2026-12-05)
 
 - More of the beach and the snow in the lyrics gets emojis on the big screen: sand 🏖️, sunscreen 🧴, tide 🌊, sled 🛷, mittens 🧤, icicle 🧊, blizzard 🌨️.
