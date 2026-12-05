@@ -213,6 +213,8 @@ export interface PlayerSettings {
   sleep_until_ms: number | null;
   /** The sleep timer pauses at the end of the song. */
   sleep_end_of_song: boolean;
+  /** The sleep timer has paused the music, and it has not played since. */
+  sleep_done: boolean;
 }
 
 export type PlayerSwitch = "light" | "lyrics" | "icon" | "fullscreen" | "calm";

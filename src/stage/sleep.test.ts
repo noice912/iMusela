@@ -23,6 +23,12 @@ describe("the sleep timer under the clock", () => {
     expect(sleepText(now + 120 * 60_000, false, now)).toBe("Pausing in 2 h");
   });
 
+  it("says it paused the music, until the music plays again", () => {
+    expect(sleepText(null, false, now, true, false)).toBe("Paused by the sleep timer");
+    expect(sleepText(null, false, now, true, true)).toBe("");
+    expect(sleepText(now + 30 * 60_000, false, now, true, true)).toBe("Pausing in 30 min");
+  });
+
   it("says when it waits for the end of the song", () => {
     expect(sleepText(null, true, now)).toBe("Pausing after this song");
   });

@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.26.0 (2026-12-05)
+
+- When the sleep timer has paused the music, the big screen says "Paused by the sleep timer" under the clock until the music plays again (or the note is clicked).
+
 ## 1.25.0 (2026-12-05)
 
 - T on the big screen switches the time under the song between its length and the time left, as clicking the time does; "?" lists it.

@@ -392,6 +392,7 @@ function showSong() {
 }
 
 function showClock() {
+  showSleep();
   document.body.classList.toggle("playing", songClock.playing);
   document.body.classList.toggle("still", !songClock.playing || calm);
   byId("toggle-glyph").setAttribute(
@@ -545,7 +546,13 @@ byId("sleep").addEventListener("click", () => {
 
 /** Says when the sleep timer pauses, if it is set. */
 function showSleep() {
-  const text = sleepText(look?.sleep_until_ms ?? null, look?.sleep_end_of_song ?? false, Date.now());
+  const text = sleepText(
+    look?.sleep_until_ms ?? null,
+    look?.sleep_end_of_song ?? false,
+    Date.now(),
+    look?.sleep_done ?? false,
+    songClock.playing,
+  );
   const badge = byId("sleep");
   badge.textContent = text;
   badge.hidden = text === "";

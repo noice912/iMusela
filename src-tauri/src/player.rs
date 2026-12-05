@@ -131,6 +131,8 @@ pub struct LookState {
     sleep_until_ms: Option<u64>,
     /// The sleep timer pauses at the end of the song.
     sleep_end_of_song: bool,
+    /// The sleep timer has paused the music, and it has not played since.
+    sleep_done: bool,
 }
 
 #[derive(Clone, PartialEq, Serialize)]
@@ -235,7 +237,7 @@ fn song_state(session: &Session, safe: bool) -> Option<SongState> {
 }
 
 fn settings_state(app: &AppHandle, settings: &Settings, glass: bool) -> LookState {
-    let (sleep_until_ms, sleep_end_of_song) = crate::sleep::shown(app);
+    let (sleep_until_ms, sleep_end_of_song, sleep_done) = crate::sleep::shown(app);
     LookState {
         light: settings.light_on,
         lyrics: settings.lyrics_on,
@@ -247,6 +249,7 @@ fn settings_state(app: &AppHandle, settings: &Settings, glass: bool) -> LookStat
         hours24: app_core::clock::uses_24_hours(),
         sleep_until_ms,
         sleep_end_of_song,
+        sleep_done,
     }
 }
 

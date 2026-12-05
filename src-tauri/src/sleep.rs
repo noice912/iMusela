@@ -1,7 +1,7 @@
 //! The sleep timer, from the tray: pauses the music after a while, or when
 //! the song playing ends. The timing is `app_core::sleep`.
 
-use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::Duration;
 
@@ -19,16 +19,20 @@ pub struct Sleep {
     /// When minutes chosen are due, in milliseconds since 1970, for the big
     /// screen to count down to.
     until_wall_ms: AtomicU64,
+    /// The timer has paused the music, and it has not played since: the big
+    /// screen says so.
+    slept: AtomicBool,
 }
 
 /// What the big screen shows of the timer: when it pauses (milliseconds since
-/// 1970), or that it pauses at the end of the song.
-pub fn shown(app: &AppHandle) -> (Option<u64>, bool) {
+/// 1970), that it pauses at the end of the song, and that it has paused.
+pub fn shown(app: &AppHandle) -> (Option<u64>, bool, bool) {
     let sleep = app.state::<Sleep>();
+    let slept = sleep.slept.load(Ordering::Relaxed);
     match choice(app) {
-        SleepChoice::Minutes(_) => (Some(sleep.until_wall_ms.load(Ordering::Relaxed)), false),
-        SleepChoice::EndOfSong => (None, true),
-        SleepChoice::Off => (None, false),
+        SleepChoice::Minutes(_) => (Some(sleep.until_wall_ms.load(Ordering::Relaxed)), false, slept),
+        SleepChoice::EndOfSong => (None, true, slept),
+        SleepChoice::Off => (None, false, slept),
     }
 }
 
@@ -62,6 +66,7 @@ pub fn set(app: &AppHandle, choice: SleepChoice) {
         timer.left_ms(now_ms(app))
     });
     let chosen = sleep.chosen.fetch_add(1, Ordering::Relaxed) + 1;
+    sleep.slept.store(false, Ordering::Relaxed);
     sleep.until_wall_ms.store(left.map_or(0, |left| wall_ms() + left), Ordering::Relaxed);
     // Minutes are waited for on a thread of their own; a later choice makes it do nothing.
     if let Some(left) = left {
@@ -86,13 +91,19 @@ pub fn stage_sleep_off(app: AppHandle) {
 /// media state, off the main thread.
 pub fn sync(app: &AppHandle) {
     let song = song_now(app);
-    let due = app.state::<Sleep>().timer.lock().is_ok_and(|mut timer| timer.due(now_ms(app), song.as_deref()));
-    if !due {
-        return;
-    }
+    let sleep = app.state::<Sleep>();
+    let due = sleep.timer.lock().is_ok_and(|mut timer| timer.due(now_ms(app), song.as_deref()));
     let playing = app.state::<MediaState>().0.lock().ok().and_then(|state| {
         state.current().filter(|session| session.playing).map(|session| session.id.clone())
     });
+    if !due {
+        // Music playing again after the timer paused it: the big screen stops saying so.
+        if playing.is_some() && sleep.slept.swap(false, Ordering::Relaxed) {
+            tell(app);
+        }
+        return;
+    }
+    sleep.slept.store(true, Ordering::Relaxed);
     // Asking waits for the system's answer: on a thread of its own.
     if let Some(id) = playing {
         std::thread::spawn(move || {
