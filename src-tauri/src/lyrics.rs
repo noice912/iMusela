@@ -103,18 +103,24 @@ pub fn lyrics_state(app: AppHandle, lyrics: tauri::State<'_, Lyrics>) -> LyricsS
     }
 }
 
-/// Moves the song's lyrics `by_ms` later (or earlier, when less than nothing)
-/// and remembers it for the song. Answers how far they are moved now, or
-/// nothing when there are no lyrics to move.
+/// Moves the song's lyrics `by_ms` later (or earlier, when less than nothing),
+/// or with `reset` back to their own timing, and remembers it for the song.
+/// Answers how far they are moved now, or nothing when there are no lyrics.
 #[tauri::command(async)]
-pub fn nudge_lyrics(app: AppHandle, lyrics: tauri::State<'_, Lyrics>, by_ms: i64) -> Option<i64> {
+pub fn nudge_lyrics(
+    app: AppHandle,
+    lyrics: tauri::State<'_, Lyrics>,
+    by_ms: i64,
+    reset: Option<bool>,
+) -> Option<i64> {
     let lines = lyrics.now.lock().map(|now| now.shelf.lines().to_vec()).unwrap_or_default();
     let (key, offset_ms) = {
         let mut nudge = lyrics.nudge.lock().ok()?;
         if nudge.key.is_empty() || lines.is_empty() {
             return None;
         }
-        nudge.offset_ms = app_core::lyrics::nudged(nudge.offset_ms, by_ms);
+        nudge.offset_ms =
+            if reset == Some(true) { 0 } else { app_core::lyrics::nudged(nudge.offset_ms, by_ms) };
         (nudge.key.clone(), nudge.offset_ms)
     };
     if !from_file() {

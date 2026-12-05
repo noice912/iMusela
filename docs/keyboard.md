@@ -12,6 +12,7 @@
 | ← → | Turn the album covers (when the lyrics are hidden) |
 | ↑ ↓ | Look back or ahead in the lyrics (when they are shown) |
 | [ ] | Lyrics running late or early: [ moves them earlier, ] later, a quarter second a press (remembered for the song) |
+| `\` | Lyrics back on their own timing |
 | / or Ctrl+F | Search |
 | ? | Show or hide the list of these keys on the screen |
 | Escape | Close the search, or go back to the line being sung |

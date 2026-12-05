@@ -20,6 +20,7 @@ export const KEY_HELP: [string, string][] = [
   ["← →", "Turn the album covers"],
   ["↑ ↓", "Look back or ahead in the lyrics"],
   ["[ ]", "Lyrics running late or early: move them earlier or later"],
+  ["\\", "Lyrics back on their own timing"],
   ["/", "Search"],
   ["Esc", "Close, or go back to the line being sung"],
   ["?", "Show or hide this list"],

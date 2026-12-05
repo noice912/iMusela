@@ -59,7 +59,7 @@ import { pager, placeAt, STEP } from "./flow";
 import { fitScale, lookClasses, lookFor, room, scribble as scribblePath, songSeed, stageClasses } from "./look";
 import { edgeLight } from "./edge";
 import { KEY_HELP, SHORTCUTS } from "./keys";
-import { nudgeFor, nudgeText } from "./nudge";
+import { NUDGE_RESET_KEY, nudgeFor, nudgeText } from "./nudge";
 import { sleepText } from "./sleep";
 import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
@@ -1465,8 +1465,8 @@ void onBeat((frame) => {
 let nudgeTimer = 0;
 
 /** Moves the lyrics a step with [ or ], and says for a moment how far they are moved. */
-async function nudge(byMs: number) {
-  const offset = await nudgeLyrics(byMs);
+async function nudge(byMs: number, reset = false) {
+  const offset = await nudgeLyrics(byMs, reset);
   const note = byId("nudge");
   clearTimeout(nudgeTimer);
   note.textContent = offset === null ? "No lyrics to move" : nudgeText(offset);
@@ -1511,6 +1511,9 @@ addEventListener("keydown", (event) => {
     openSearch(true);
   } else if (event.key === "Escape") {
     endPeek();
+  } else if (lyricsView && event.key === NUDGE_RESET_KEY) {
+    event.preventDefault();
+    void nudge(0, true);
   } else if (lyricsView && nudgeFor(event.key) !== null) {
     event.preventDefault();
     void nudge(nudgeFor(event.key)!);

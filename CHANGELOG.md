@@ -5,6 +5,12 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.2.0 (2026-12-05)
+
+- On the big screen, `\` puts a song's nudged lyrics back on their own
+  timing (and forgets the nudge for that song).
+- docs: keyboard, troubleshooting, and the ? list.
+
 ## 1.1.0 (2026-12-05)
 
 - Click the song's length, in the player or on the big screen's bar, to see

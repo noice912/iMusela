@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { NUDGE_STEP_MS, nudgeFor, nudgeText } from "./nudge";
+import { NUDGE_RESET_KEY, NUDGE_STEP_MS, nudgeFor, nudgeText } from "./nudge";
 
 describe("nudging lyrics", () => {
   it("moves them earlier with [ and later with ]", () => {
@@ -7,6 +7,11 @@ describe("nudging lyrics", () => {
     expect(nudgeFor("]")).toBe(NUDGE_STEP_MS);
     expect(nudgeFor("{")).toBeNull();
     expect(nudgeFor("l")).toBeNull();
+  });
+
+  it("puts them back with \, which is no nudge of its own", () => {
+    expect(NUDGE_RESET_KEY).toBe("\\");
+    expect(nudgeFor(NUDGE_RESET_KEY)).toBeNull();
   });
 
   it("says how far they are moved", () => {

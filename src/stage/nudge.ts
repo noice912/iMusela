@@ -3,6 +3,9 @@
 /** How far one press of [ or ] moves the lyrics, in milliseconds. */
 export const NUDGE_STEP_MS = 250;
 
+/** The key that puts the lyrics back on their own timing. */
+export const NUDGE_RESET_KEY = "\\";
+
 /** The nudge for a key, or null when the key is not one of the two. */
 export function nudgeFor(key: string): number | null {
   if (key === "[") return -NUDGE_STEP_MS;
