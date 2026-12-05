@@ -237,6 +237,8 @@ const EMOJI: Record<string, string> = {
   judo: "🥋", rugby: "🏉", badminton: "🏸", archery: "🏹", rowing: "🚣", snowboard: "🏂", sledding: "🛷",
   // Pantry
   stew: "🍲", curry: "🍛", peanut: "🥜", chestnut: "🌰", kiwi: "🥝", olive: "🫒", chili: "🌶️",
+  // Boats and wheels
+  submarine: "🤿", sailboat: "⛵", kayak: "🛶", ferry: "⛴️", bicycle: "🚲", van: "🚐",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

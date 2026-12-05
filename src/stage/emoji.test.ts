@@ -430,4 +430,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows boats and wheels", () => {
+    for (const [word, emoji] of Object.entries({"submarine": "🤿", "sailboat": "⛵", "kayak": "🛶", "ferry": "⛴️", "bicycle": "🚲", "van": "🚐"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
