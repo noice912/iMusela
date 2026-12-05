@@ -207,6 +207,8 @@ const EMOJI: Record<string, string> = {
   circle: "⭕", square: "🟥", triangle: "🔺", cube: "🧊", spiral: "🌀", zigzag: "〰️", dots: "⚫",
   // Kinds of music
   blues: "🎷", reggae: "🎶", hiphop: "🎤", opera: "🎭", choir: "🎶", band: "🎸", karaoke: "🎤", ballad: "🎶",
+  // Dances
+  ballet: "🩰", ballerina: "🩰", tango: "💃", salsa: "💃", waltz: "💃", breakdance: "🕺", dancefloor: "🪩",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

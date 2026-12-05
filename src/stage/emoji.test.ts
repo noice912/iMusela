@@ -352,4 +352,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows dances", () => {
+    for (const [word, emoji] of Object.entries({"ballet": "🩰", "ballerina": "🩰", "tango": "💃", "salsa": "💃", "waltz": "💃", "breakdance": "🕺", "dancefloor": "🪩"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
