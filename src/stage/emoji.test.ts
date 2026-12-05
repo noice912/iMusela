@@ -340,4 +340,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows shapes", () => {
+    for (const [word, emoji] of Object.entries({"circle": "⭕", "square": "🟥", "triangle": "🔺", "cube": "🧊", "spiral": "🌀", "zigzag": "〰️", "dots": "⚫"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

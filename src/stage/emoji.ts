@@ -203,6 +203,8 @@ const EMOJI: Record<string, string> = {
   glue: "🧴", crayon: "🖍️", ruler: "📏", paperclip: "📎", diary: "📔", journal: "📓", poem: "📜", poetry: "📜",
   // Rescue
   firetruck: "🚒", siren: "🚨", bandage: "🩹", fireman: "🧑‍🚒", helmet: "⛑️",
+  // Shapes
+  circle: "⭕", square: "🟥", triangle: "🔺", cube: "🧊", spiral: "🌀", zigzag: "〰️", dots: "⚫",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
