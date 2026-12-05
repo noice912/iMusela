@@ -163,6 +163,8 @@ const EMOJI: Record<string, string> = {
   // Science
   science: "🔬", microscope: "🔬", chemistry: "🧪", experiment: "🧪", laboratory: "🧪", lab: "🧪", atom: "⚛️", dna: "🧬",
   electric: "⚡", electricity: "⚡",
+  // Mail
+  envelope: "✉️", mailbox: "📫", package: "📦", parcel: "📦", postman: "📮",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

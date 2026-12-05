@@ -220,4 +220,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows mail", () => {
+    for (const [word, emoji] of Object.entries({"envelope": "✉️", "mailbox": "📫", "package": "📦", "parcel": "📦", "postman": "📮"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
