@@ -22,6 +22,7 @@ import {
   onPlaying,
   playerCommand,
   playerDjButton,
+  playerForget,
   onPlayerDj,
   playerHistory,
   playerOpen,
@@ -1006,6 +1007,7 @@ function openSearch(open: boolean) {
     found = [];
     foundFor = "";
     picked = -1;
+    pickAfterForget = null;
     byId("search-said").textContent = "Type a song or an artist";
     showResults();
     restart(byId("search"), "arrive");
@@ -1056,8 +1058,12 @@ interface Result {
   /** From the history, which needs no search to be current. */
   played: boolean;
   open: () => Promise<OpenAnswer>;
+  /** Takes a song played before out of Continue Playing. */
+  forget?: () => Promise<void>;
 }
 let results: Result[] = [];
+/** The place in the list to choose again once a forgotten song has gone. */
+let pickAfterForget: number | null = null;
 
 /** Shows what matches now: songs played before, then the catalogue's. */
 function showResults(failed = false) {
@@ -1072,21 +1078,26 @@ function showResults(failed = false) {
     list.replaceChildren();
     results = [];
     let at = 0;
-    const add = (row: HTMLElement, played: boolean, open: () => Promise<OpenAnswer>) => {
+    const add = (
+      row: HTMLElement,
+      played: boolean,
+      open: () => Promise<OpenAnswer>,
+      forget?: () => Promise<void>,
+    ) => {
       row.classList.add("enter");
       row.style.animationDelay = `${Math.min(at++, 8) * 35}ms`;
       const index = results.length;
       row.addEventListener("click", () => choose(index));
       row.addEventListener("pointermove", () => pick(index, false));
-      results.push({ row, played, open });
+      results.push({ row, played, open, forget });
       list.append(row);
     };
     if (playedMatches.length > 0) list.append(heading("Played before"));
     for (const index of playedMatches) {
       const played = history[index];
       const row = playedRow(played);
-      row.title = `Play in ${played.app}`;
-      add(row, true, () => playerResume(index));
+      row.title = `Play in ${played.app} · Shift+Delete forgets it`;
+      add(row, true, () => playerResume(index), () => playerForget(index, played.title));
     }
     if (catalogue.length > 0) list.append(heading("Songs"));
     catalogue.forEach((item, index) => {
@@ -1109,6 +1120,10 @@ function showResults(failed = false) {
     });
     list.scrollTop = 0;
     picked = results.length > 0 && text ? 0 : -1;
+    if (pickAfterForget !== null) {
+      picked = Math.min(pickAfterForget, results.length - 1);
+      pickAfterForget = null;
+    }
   }
   pick(picked, false);
   const said = byId("search-said");
@@ -1167,6 +1182,12 @@ field.addEventListener("keydown", (event) => {
   } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     event.preventDefault();
     pick(picked + (event.key === "ArrowDown" ? 1 : -1));
+  } else if (event.key === "Delete" && event.shiftKey && results[picked]?.forget) {
+    // Shift+Delete forgets the song of Continue Playing chosen, as it takes
+    // a suggestion out of a list in Windows; the list comes again without it.
+    event.preventDefault();
+    pickAfterForget = picked;
+    void results[picked].forget!();
   } else if (event.key === "PageUp" || event.key === "PageDown") {
     // The first or the last song (Home and End stay the field's own).
     event.preventDefault();
@@ -1504,6 +1525,7 @@ void onPlayerSettings((next) => {
 void onPlayerHistory((rows) => {
   history = rows;
   showQueue();
+  if (!byId("search").hidden) showResults();
 });
 void onLyricsLines((next) => {
   lines = next;
