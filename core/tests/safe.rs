@@ -109,3 +109,16 @@ fn korean_swearing_is_masked_too() {
     assert_eq!(masked("시발점에서"), "시발점에서");
     assert_eq!(masked("사랑해"), "사랑해");
 }
+
+
+#[test]
+fn dutch_swearing_is_masked_too() {
+    assert_eq!(masked("wat een klootzak"), "wat een k*******");
+    assert_eq!(masked("kut!"), "k**!");
+    assert!(is_swearing("neuken"));
+    assert!(is_swearing("hoer"));
+    // "Kutless" is a band, and "lullig" only means silly: neither is a word on its own.
+    assert_eq!(masked("Kutless"), "Kutless");
+    assert_eq!(masked("lullig"), "lullig");
+    assert_eq!(masked("ik hou van jou"), "ik hou van jou");
+}

@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.44.0 (2026-12-05)
+
+Safe mode masks Dutch swearing too ("klootzak", "kut", "neuken" and slurs), in the lyrics and in song names. Words that only contain one, such as the band Kutless or "lullig" (silly), are left alone.
+
 ## 2.43.0 (2026-12-05)
 
 Bandcamp is named wherever the music sites are listed: the players table (with what a song picked in search does there), troubleshooting, the README and the welcome window. The measurements page says how far Bandcamp was tried: in public album pages with the sound muted, not yet from the installed extension.

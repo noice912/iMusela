@@ -39,6 +39,9 @@ const WORDS: &[&str] = &[
     "minchia", "coglione", "coglioni", "bastardo", "bastardi",
     // Korean.
     "시발", "존나", "졸라",
+    // Dutch.
+    "kut", "klootzak", "klootzakken", "lul", "hoer", "hoeren", "teef", "neuken", "neukt", "neuk", "mongool",
+    "mongolen", "flikker", "flikkers", "kutwijf", "kankerlijer",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",
