@@ -255,6 +255,9 @@ const EMOJI: Record<string, string> = {
   amor: "❤️", corazon: "❤️", beso: "💋", besame: "💋", lagrima: "😢", llorar: "😢", sonrisa: "😊", feliz: "😊",
   triste: "😔", sueno: "💭", dios: "🙏", reina: "👑", rey: "👑", chica: "👧", chico: "👦", nena: "👧", muerte: "💀",
   diablo: "😈",
+  // Spanish nature
+  fuego: "🔥", luna: "🌙", sol: "☀️", estrella: "⭐", cielo: "🌌", mar: "🌊", playa: "🏖️", lluvia: "🌧️", noche: "🌙",
+  flor: "🌸", rosa: "🌹", arcoiris: "🌈", nube: "☁️", viento: "🌬️", tierra: "🌍", montana: "⛰️",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

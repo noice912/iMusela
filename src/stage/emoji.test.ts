@@ -491,4 +491,10 @@ describe("emojiFor", () => {
     expect(emojiFor("sueño")).toBe("💭");
     expect(emojiFor("corazones")).toBe("❤️");
   });
+
+  it("knows spanish nature", () => {
+    for (const [word, emoji] of Object.entries({"fuego": "🔥", "luna": "🌙", "sol": "☀️", "estrella": "⭐", "cielo": "🌌", "mar": "🌊", "playa": "🏖️", "lluvia": "🌧️", "noche": "🌙", "flor": "🌸", "rosa": "🌹", "arcoiris": "🌈", "nube": "☁️", "viento": "🌬️", "tierra": "🌍", "montana": "⛰️"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
