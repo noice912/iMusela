@@ -179,6 +179,12 @@ addEventListener("keydown", (event) => {
     if (shape === "card") document.querySelector<HTMLButtonElement>("[data-setting]")?.focus();
     return;
   }
+  // A opens the artist's albums; again closes them.
+  if (event.key.toLowerCase() === "a") {
+    event.preventDefault();
+    openPanel("flow");
+    return;
+  }
   // With the albums open, ← → turn them, as the wheel does; Home and End go
   // to the first and the last.
   if (shape === "card" && panel === "flow" && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {

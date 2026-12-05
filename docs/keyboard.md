@@ -41,6 +41,7 @@ the page answers none of them.
 | P | Previous song |
 | / or Ctrl+F | Search |
 | , | The settings; again to close them |
+| A | The artist's albums; again to close them |
 | ← → (with the albums open) | Turn the albums; Home and End go to the first and the last |
 | Escape | Close the search or the settings |
 | Tab | Move between the buttons and the seek line; Enter or Space presses the button ringed |

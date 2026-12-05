@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.48.0 (2026-12-05)
+
+In the player, A opens the artist's albums and closes them again, as "," does the settings; the albums button names its key. Listed in docs/keyboard.md.
+
 ## 2.47.0 (2026-12-05)
 
 Safe mode masks Russian swearing too, in all its endings ("нахуй", "пиздец", "ёбаный", "блядь", "сука"), in the lyrics and in song names. Words that only look alike, such as "хлеба" (bread), are left alone.
