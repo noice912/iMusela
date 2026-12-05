@@ -602,4 +602,26 @@ describe("emojiFor", () => {
       expect(emojiFor(word, true)).toBeNull();
     }
   });
+
+  it("knows turkish", () => {
+    for (const [word, emoji] of Object.entries({"kalp": "❤️", "opucuk": "💋", "gozyasi": "😭", "aglamak": "😢", "gulumseme": "😊", "mutlu": "😊", "uzgun": "😔", "ruya": "💭", "kralice": "👑", "kral": "👑", "kiz": "👧", "oglan": "👦", "olum": "💀", "seytan": "😈", "ates": "🔥", "gunes": "☀️", "yildiz": "⭐", "yildizlar": "⭐", "deniz": "🌊", "yagmur": "🌧️", "gece": "🌙", "cicek": "🌸", "cicekler": "🌸", "bulut": "☁️", "dunya": "🌍", "dag": "⛰️", "muzik": "🎵", "sarki": "🎵", "araba": "🚗", "kopek": "🐶", "kedi": "🐱", "bira": "🍺", "sarap": "🍷", "kelebek": "🦋", "ruzgar": "🌬️"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives turkish for grown-ups no emoji in safe mode", () => {
+    for (const word of ["opucuk", "olum", "seytan", "bira", "sarap"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
+
+  it("reads Turkish as it is written, with its dotless i and its marks", () => {
+    expect(emojiFor("Yıldız")).toBe("⭐");
+    expect(emojiFor("gözyaşı")).toBe(emojiFor("tears"));
+    expect(emojiFor("Güneş")).toBe(emojiFor("sun"));
+    expect(emojiFor("şarkı")).toBe(emojiFor("song"));
+    // "Aşk" (love) would read as the English "ask": it has none.
+    expect(emojiFor("ask")).toBeNull();
+  });
 });

@@ -292,6 +292,11 @@ const EMOJI: Record<string, string> = {
   maan: "🌙", zon: "☀️", ster: "⭐", sterren: "⭐", hemel: "☁️", zee: "🌊", bloem: "🌸", bloemen: "🌸", wolk: "☁️",
   wolken: "☁️", aarde: "🌍", dansen: "💃", muziek: "🎵", huis: "🏠", hond: "🐶", kat: "🐱", paard: "🐎", wijn: "🍷",
   regenboog: "🌈", sneeuw: "❄️",
+  // Turkish
+  kalp: "❤️", opucuk: "💋", gozyasi: "😭", aglamak: "😢", gulumseme: "😊", mutlu: "😊", uzgun: "😔", ruya: "💭",
+  kralice: "👑", kral: "👑", kiz: "👧", oglan: "👦", olum: "💀", seytan: "😈", ates: "🔥", gunes: "☀️", yildiz: "⭐",
+  yildizlar: "⭐", deniz: "🌊", yagmur: "🌧️", gece: "🌙", cicek: "🌸", cicekler: "🌸", bulut: "☁️", dunya: "🌍", dag: "⛰️",
+  muzik: "🎵", sarki: "🎵", araba: "🚗", kopek: "🐶", kedi: "🐱", bira: "🍺", sarap: "🍷", kelebek: "🦋", ruzgar: "🌬️",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
@@ -315,10 +320,12 @@ const GROWN_UP = new Set([
   "bacio", "diavolo", "birra",
   // Dutch
   "kus", "dood", "duivel", "wijn",
+  // Turkish
+  "opucuk", "olum", "seytan", "bira", "sarap",
 ]);
 
 /** The emoji for `word`, or null when it has none. Case, the marks around a
- * word ("fire!", "(love)"), accents ("piñata"), and a plural ("roses",
+ * word ("fire!", "(love)"), accents ("piñata", "yıldız"), and a plural ("roses",
  * "cherries", "peaches") or "-in'" ending do not matter.
  * In `safe` mode, words for grown-ups have none. */
 export function emojiFor(word: string, safe = false): string | null {
@@ -327,6 +334,11 @@ export function emojiFor(word: string, safe = false): string | null {
     // "piñata" and "fiancé" are looked up as "pinata" and "fiance".
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
+    // Letters read as plain ones that carry no separate mark: Turkish "ı",
+    // Polish "ł", Danish and Norwegian "ø".
+    .replace(/ı/g, "i")
+    .replace(/ł/g, "l")
+    .replace(/ø/g, "o")
     .replace(/[’']/g, "'")
     .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}']+$/gu, "")
     .replace(/'s$/, "")

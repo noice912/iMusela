@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.59.0 (2026-12-05)
+
+Turkish words get their emojis beside the lyrics too: the heart, tears and smiles, dreams, kings and queens, fire, the sun and the stars, the sea, flowers, music, animals and more ("kalp" ❤️, "yıldız" ⭐, "çiçek" 🌸). Turkish letters are read as they are written: the dotless "ı" counts as "i" (as do Polish "ł" as "l" and Danish and Norwegian "ø" as "o"). In safe mode the grown-up words ("öpücük", "ölüm", "şeytan", "bira", "şarap") get none. "Aşk" is left without one, as it would read as the English "ask".
+
 ## 2.58.0 (2026-12-05)
 
 Safe mode masks Tagalog swearing too ("putangina", "tangina", "gago", "pakyu" and more), in the lyrics and in song names. "Bobo" (silly) and Lady Gaga are left alone.
