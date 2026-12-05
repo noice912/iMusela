@@ -34,6 +34,7 @@ show in their own letters. Nothing is translated.
 | Tagalog | Yes | Yes |
 | Indonesian and Malay | Yes | Yes |
 | Korean | No | Yes |
+| Vietnamese, with its tone marks | No | Yes |
 | Hindi and Urdu, in Latin letters | No | Yes |
 
 In every language with emojis, safe mode leaves the grown-up words (drink,

@@ -105,6 +105,8 @@ const WORDS: &[&str] = &[
     "poutana", "poutanes", "skata", "pousti", "poustis", "mouni", "arxidia", "kariolis", "kariola",
     // Ukrainian.
     "гівно", "гівна", "гівні", "дупа", "дупу", "дупи", "срака", "сраку", "сраки",
+    // Vietnamese.
+    "địt", "đụ", "đéo", "đĩ", "cặc", "lồn", "đm", "đmm", "đcm", "vcl", "vkl", "dkm", "clgt",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",

@@ -6,6 +6,15 @@ that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windo
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.93.0 (2026-12-05)
+
+### Added
+
+- Safe mode masks Vietnamese swearing ("đéo", "địt", "lồn", and "vcl" or
+  "đm" in letters), written with its tone marks. Without them the same
+  letters are everyday words ("đi" is to go, "lon" a can), so those are
+  left alone.
+
 ## 2.92.0 (2026-12-05)
 
 ### Added

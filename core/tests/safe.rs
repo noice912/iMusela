@@ -310,3 +310,15 @@ fn ukrainian_swearing_is_masked_in_its_own_spellings() {
     // Chicks and love are not swearing.
     assert_eq!(masked("курчата, я кохаю тебе"), "курчата, я кохаю тебе");
 }
+
+#[test]
+fn vietnamese_swearing_is_masked_with_its_tones() {
+    assert_eq!(masked("đéo cần, vcl"), "đ** cần, v**");
+    assert!(is_swearing("địt"));
+    assert!(is_swearing("lồn"));
+    assert!(is_swearing("ĐM"));
+    // Without their tone marks they are other words: "đi" is to go, "lon"
+    // a can, "du" a journey, and "cac" every.
+    assert_eq!(masked("đi đâu, lon bia, du lịch, cac ban"), "đi đâu, lon bia, du lịch, cac ban");
+    assert_eq!(masked("anh yêu em"), "anh yêu em");
+}
