@@ -1127,8 +1127,9 @@ function showResults(failed = false) {
     for (const index of playedMatches) {
       const played = history[index];
       const row = playedRow(played);
-      row.title = `Play in ${played.app} · Shift+Delete forgets it`;
-      add(row, true, () => playerResume(index), () => playerForget(index, played.title));
+      // On a TV the list is the computer's to change: no forgetting there.
+      row.title = onTv ? `Play in ${played.app}` : `Play in ${played.app} · Shift+Delete forgets it`;
+      add(row, true, () => playerResume(index), onTv ? undefined : () => playerForget(index, played.title));
     }
     if (catalogue.length > 0) list.append(heading("Songs"));
     catalogue.forEach((item, index) => {

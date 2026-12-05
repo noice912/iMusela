@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.74.0 (2026-12-05)
+
+On a TV (the TV link), Shift+Delete in the big screen's search does nothing, and its rows no longer offer it, as with Delete in Recently played (2.73.0): the TV link cannot change the computer's list.
+
 ## 2.73.0 (2026-12-05)
 
 On a TV (the TV link), Delete on a song of Recently played does nothing, and the rows no longer offer it: the TV link cannot change the computer's list, so since 2.72.0 the key only gave a quiet error there.
