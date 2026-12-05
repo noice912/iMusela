@@ -3,6 +3,11 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.51.0 (2026-12-05)
+
+- 39 more feelings have an emoji, from excited 🤩 and nervous 😬 to hugs 🤗,
+  cheers 🥂 and heartbeat 💓.
+
 ## 0.50.0 (2026-12-05)
 
 - 38 more foods and drinks have an emoji, from burger 🍔 and tacos 🌮 to

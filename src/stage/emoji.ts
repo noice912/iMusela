@@ -76,6 +76,12 @@ const EMOJI: Record<string, string> = {
   popcorn: "🍿", donut: "🍩", doughnut: "🍩", pie: "🥧", cupcake: "🧁", lollipop: "🍭", banana: "🍌", grapes: "🍇",
   watermelon: "🍉", pineapple: "🍍", mango: "🥭", coconut: "🥥", avocado: "🥑", orange: "🍊", blueberry: "🫐", pancake: "🥞",
   waffle: "🧇", juice: "🧃", soda: "🥤", smoothie: "🥤",
+  // More feelings
+  excited: "🤩", nervous: "😬", shy: "😳", bored: "🥱", tired: "😴", jealous: "😒", peace: "☮️", peaceful: "😌", hope: "🤞",
+  wish: "🌠", proud: "😤", surprised: "😮", shocked: "😱", confused: "😕", embarrassed: "😳", thankful: "🙏", grateful: "🙏",
+  joy: "😁", lol: "😂", hug: "🤗", hugs: "🤗", wink: "😉", cheers: "🥂", sigh: "😮‍💨", yawn: "🥱", scream: "😱",
+  screaming: "😱", heartbeat: "💓", crush: "😍", beautiful: "😍", gorgeous: "😍", worried: "😟", anxious: "😰",
+  relaxed: "😌", hungry: "😋", yummy: "😋", silly: "🤪", awkward: "😅", brave: "🦁",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

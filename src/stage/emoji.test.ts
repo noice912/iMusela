@@ -61,4 +61,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows more feelings", () => {
+    for (const [word, emoji] of Object.entries({"excited": "🤩", "nervous": "😬", "shy": "😳", "bored": "🥱", "tired": "😴", "jealous": "😒", "peace": "☮️", "peaceful": "😌", "hope": "🤞", "wish": "🌠", "proud": "😤", "surprised": "😮", "shocked": "😱", "confused": "😕", "embarrassed": "😳", "thankful": "🙏", "grateful": "🙏", "joy": "😁", "lol": "😂", "hug": "🤗", "hugs": "🤗", "wink": "😉", "cheers": "🥂", "sigh": "😮‍💨", "yawn": "🥱", "scream": "😱", "screaming": "😱", "heartbeat": "💓", "crush": "😍", "beautiful": "😍", "gorgeous": "😍", "worried": "😟", "anxious": "😰", "relaxed": "😌", "hungry": "😋", "yummy": "😋", "silly": "🤪", "awkward": "😅", "brave": "🦁"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
