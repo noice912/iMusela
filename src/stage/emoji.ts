@@ -86,6 +86,11 @@ const EMOJI: Record<string, string> = {
   red: "🔴", blue: "🔵", green: "🟢", yellow: "🟡", purple: "🟣", pink: "🩷", grey: "🩶", gray: "🩶", violet: "🟣",
   crimson: "🔴", scarlet: "🔴", turquoise: "🩵", indigo: "🟣", lavender: "💜", neon: "🌈", silver: "🥈", golden: "🌟",
   colours: "🎨", colors: "🎨", paint: "🎨",
+  // Days and holidays
+  evening: "🌆", afternoon: "🌤️", weekend: "🎉", monday: "📅", tuesday: "📅", wednesday: "📅", thursday: "📅", friday: "🎉",
+  saturday: "🎉", sunday: "☀️", calendar: "📅", christmas: "🎄", xmas: "🎄", halloween: "🎃", valentine: "💝",
+  thanksgiving: "🦃", easter: "🐣", holiday: "🏖️", vacation: "🏝️", anniversary: "💐", wedding: "💒", graduation: "🎓",
+  hourglass: "⏳", tomorrow: "⏩", yesterday: "⏪", fireworks: "🎆",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

@@ -3,6 +3,11 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.53.0 (2026-12-05)
+
+- Days and holidays have an emoji: the days of the week, weekend 🎉,
+  Christmas 🎄, Halloween 🎃, wedding 💒, fireworks 🎆 and more.
+
 ## 0.52.0 (2026-12-05)
 
 - Colours in the lyrics have an emoji: red 🔴, blue 🔵, green 🟢, pink 🩷,

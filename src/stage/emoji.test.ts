@@ -73,4 +73,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows days and holidays", () => {
+    for (const [word, emoji] of Object.entries({"evening": "🌆", "afternoon": "🌤️", "weekend": "🎉", "monday": "📅", "tuesday": "📅", "wednesday": "📅", "thursday": "📅", "friday": "🎉", "saturday": "🎉", "sunday": "☀️", "calendar": "📅", "christmas": "🎄", "xmas": "🎄", "halloween": "🎃", "valentine": "💝", "thanksgiving": "🦃", "easter": "🐣", "holiday": "🏖️", "vacation": "🏝️", "anniversary": "💐", "wedding": "💒", "graduation": "🎓", "hourglass": "⏳", "tomorrow": "⏩", "yesterday": "⏪", "fireworks": "🎆"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
