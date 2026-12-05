@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.44.0 (2026-12-05)
+
+- The sleep timer's "At the end of this song" works with Repeat One: a song that plays to its end and starts again counts as ended, so the music is paused.
+
 ## 1.43.0 (2026-12-05)
 
 - Hovering over the big screen's seek line shows the time a click there goes to, as the player's does: "Go to 1:40".

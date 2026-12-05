@@ -43,7 +43,16 @@ pub struct SleepTimer {
     at_ms: u64,
     /// The song whose end is waited for; `None` until one is seen.
     song: Option<String>,
+    /// Where that song was when last heard: (position, at, playing), in
+    /// milliseconds.
+    heard: Option<(u64, u64, bool)>,
+    /// The song started again from its end (the player repeats it).
+    again: bool,
 }
+
+/// How near its end a song must have been, and how near its start it must be
+/// now, to count as having played to the end and started again.
+const REPEAT_EDGE_MS: u64 = 15_000;
 
 impl SleepTimer {
     /// Sets the timer at `now_ms`, with `song` the one playing (for the end of
@@ -55,6 +64,29 @@ impl SleepTimer {
             _ => 0,
         };
         self.song = song.map(str::to_string);
+        self.heard = None;
+        self.again = false;
+    }
+
+    /// The player says the song is at `position_ms` of `length_ms` at
+    /// `now_ms`. A song that goes from its last seconds back to its first has
+    /// played to the end (a player repeating one song), which "at the end of
+    /// this song" counts as its end.
+    pub fn heard(&mut self, now_ms: u64, position_ms: u64, length_ms: Option<u64>, playing: bool) {
+        if self.choice != SleepChoice::EndOfSong {
+            return;
+        }
+        if let (Some((was, at, was_playing)), Some(length)) = (self.heard, length_ms) {
+            // Where it would be now, had it played on.
+            let was_now = if was_playing { was + now_ms.saturating_sub(at) } else { was };
+            if length > 2 * REPEAT_EDGE_MS
+                && was_now + REPEAT_EDGE_MS >= length
+                && position_ms < REPEAT_EDGE_MS
+            {
+                self.again = true;
+            }
+        }
+        self.heard = Some((position_ms, now_ms, playing));
     }
 
     pub fn choice(&self) -> SleepChoice {
@@ -78,7 +110,7 @@ impl SleepTimer {
                     self.song = Some(song.to_string());
                     false
                 }
-                (Some(waited), Some(song)) => waited != song,
+                (Some(waited), Some(song)) => waited != song || self.again,
                 _ => false,
             },
         };

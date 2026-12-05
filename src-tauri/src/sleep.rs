@@ -57,12 +57,31 @@ fn song_now(app: &AppHandle) -> Option<String> {
     (!track.title.is_empty()).then(|| format!("{}|{}|{}", track.title, track.artist, track.album))
 }
 
+/// Where the song playing is now, its length, and whether it plays: for a
+/// song that the player repeats.
+fn heard_now(app: &AppHandle) -> Option<(u64, Option<u64>, bool)> {
+    let media = app.state::<MediaState>();
+    let state = media.0.lock().ok()?;
+    let session = state.current()?;
+    let length = session.track.as_ref()?.duration_ms;
+    // Players say where they are now and then: where it is now is that, plus the time since.
+    let since = match (session.playing, session.position_stamp_ms) {
+        (true, Some(stamp)) => wall_ms().saturating_sub(stamp),
+        _ => 0,
+    };
+    Some((session.position_ms + since, length, session.playing))
+}
+
 /// The user chose in the tray.
 pub fn set(app: &AppHandle, choice: SleepChoice) {
     let song = song_now(app);
+    let heard = heard_now(app);
     let sleep = app.state::<Sleep>();
     let left = sleep.timer.lock().ok().and_then(|mut timer| {
         timer.set(choice, now_ms(app), song.as_deref());
+        if let Some((position, length, playing)) = heard {
+            timer.heard(now_ms(app), position, length, playing);
+        }
         timer.left_ms(now_ms(app))
     });
     let chosen = sleep.chosen.fetch_add(1, Ordering::Relaxed) + 1;
@@ -91,8 +110,14 @@ pub fn stage_sleep_off(app: AppHandle) {
 /// media state, off the main thread.
 pub fn sync(app: &AppHandle) {
     let song = song_now(app);
+    let heard = heard_now(app);
     let sleep = app.state::<Sleep>();
-    let due = sleep.timer.lock().is_ok_and(|mut timer| timer.due(now_ms(app), song.as_deref()));
+    let due = sleep.timer.lock().is_ok_and(|mut timer| {
+        if let Some((position, length, playing)) = heard {
+            timer.heard(now_ms(app), position, length, playing);
+        }
+        timer.due(now_ms(app), song.as_deref())
+    });
     let playing = app.state::<MediaState>().0.lock().ok().and_then(|state| {
         state.current().filter(|session| session.playing).map(|session| session.id.clone())
     });

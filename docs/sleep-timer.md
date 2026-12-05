@@ -29,6 +29,7 @@ timer" until the music plays again. Clicking that note clears it.
   does. A player that ignores Windows' pause (a few games and web pages do)
   keeps playing.
 - "At the end of this song" knows a song has ended when the player starts
-  another one, so the first second of the next song may be heard.
+  another one, or starts the same one again from its end (Repeat One), so the
+  first second of what plays next may be heard.
 - The timer goes off by itself once it has paused the music. It is not kept
   when iMusela is closed: it starts Off each time.

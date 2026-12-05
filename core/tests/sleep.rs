@@ -35,6 +35,41 @@ fn the_end_of_the_song_is_when_another_song_starts() {
 }
 
 #[test]
+fn a_song_played_again_from_its_end_has_ended() {
+    // Repeat one: the same song, from its last seconds back to its start.
+    let mut timer = SleepTimer::default();
+    timer.set(SleepChoice::EndOfSong, 0, Some("one"));
+    let length = Some(3 * MINUTE);
+    timer.heard(0, 60_000, length, true);
+    assert!(!timer.due(0, Some("one")));
+    // Two minutes on it is in its last seconds, then the player says it is at the start.
+    timer.heard(2 * MINUTE - 2_000, 1_000, length, true);
+    assert!(timer.due(2 * MINUTE, Some("one")));
+    assert_eq!(timer.choice(), SleepChoice::Off);
+}
+
+#[test]
+fn going_back_to_the_start_partway_is_not_the_end() {
+    let mut timer = SleepTimer::default();
+    timer.set(SleepChoice::EndOfSong, 0, Some("one"));
+    let length = Some(4 * MINUTE);
+    timer.heard(0, 30_000, length, true);
+    // A minute in, the song is started again: it had not ended.
+    timer.heard(MINUTE, 0, length, true);
+    assert!(!timer.due(MINUTE, Some("one")));
+    // Paused for a long while does not count as playing on to the end.
+    timer.heard(2 * MINUTE, 2 * MINUTE, length, false);
+    timer.heard(60 * MINUTE, 1_000, length, true);
+    assert!(!timer.due(60 * MINUTE, Some("one")));
+    // Nor does any of it while the timer waits for minutes.
+    let mut minutes = SleepTimer::default();
+    minutes.set(SleepChoice::Minutes(30), 0, Some("one"));
+    minutes.heard(0, 3 * MINUTE + 50_000, length, true);
+    minutes.heard(20_000, 0, length, true);
+    assert!(!minutes.due(MINUTE, Some("one")));
+}
+
+#[test]
 fn the_end_of_no_song_is_the_end_of_the_next_one() {
     let mut timer = SleepTimer::default();
     timer.set(SleepChoice::EndOfSong, 0, None);
