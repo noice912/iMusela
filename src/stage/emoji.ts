@@ -140,6 +140,10 @@ const EMOJI: Record<string, string> = {
   sharks: "🦈", shell: "🐚", seashell: "🐚", seashells: "🐚", coral: "🪸", sailor: "⚓", sailors: "⚓", lighthouse: "🗼",
   mermaids: "🧜", doves: "🕊️", swan: "🦢", swans: "🦢", bees: "🐝", ants: "🐜", ladybug: "🐞", firefly: "✨",
   fireflies: "✨",
+  // Family
+  mom: "👩", mama: "👩", mommy: "👩", mother: "👩", dad: "👨", daddy: "👨", papa: "👨", father: "👨", brother: "👦",
+  brothers: "👦", sister: "👧", sisters: "👧", family: "👨‍👩‍👧", grandma: "👵", grandmother: "👵", grandpa: "👴",
+  grandfather: "👴", daughter: "👧", cousin: "🧑", twins: "👯", kids: "🧒", children: "🧒",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

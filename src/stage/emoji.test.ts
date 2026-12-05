@@ -161,4 +161,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows family", () => {
+    for (const [word, emoji] of Object.entries({"mom": "👩", "mama": "👩", "mommy": "👩", "mother": "👩", "dad": "👨", "daddy": "👨", "papa": "👨", "father": "👨", "brother": "👦", "brothers": "👦", "sister": "👧", "sisters": "👧", "family": "👨‍👩‍👧", "grandma": "👵", "grandmother": "👵", "grandpa": "👴", "grandfather": "👴", "daughter": "👧", "cousin": "🧑", "twins": "👯", "kids": "🧒", "children": "🧒"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
