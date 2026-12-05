@@ -130,6 +130,9 @@ const EMOJI: Record<string, string> = {
   doctor: "🧑‍⚕️", nurse: "🧑‍⚕️", cop: "👮", cops: "👮", firefighter: "🧑‍🚒", chef: "🧑‍🍳", farmer: "🧑‍🌾", pilot: "🧑‍✈️",
   soldier: "🪖", soldiers: "🪖", painter: "🧑‍🎨", office: "🏢", judge: "🧑‍⚖️", lawyer: "⚖️", scientist: "🧑‍🔬",
   mechanic: "🧑‍🔧",
+  // Games and toys
+  dice: "🎲", cards: "🃏", chess: "♟️", puzzle: "🧩", puzzles: "🧩", kite: "🪁", toy: "🧸", toys: "🧸", teddy: "🧸",
+  balloon: "🎈", balloons: "🎈", yoyo: "🪀", joker: "🃏", controller: "🎮", darts: "🎯", target: "🎯",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

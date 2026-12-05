@@ -143,4 +143,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows games and toys", () => {
+    for (const [word, emoji] of Object.entries({"dice": "🎲", "cards": "🃏", "chess": "♟️", "puzzle": "🧩", "puzzles": "🧩", "kite": "🪁", "toy": "🧸", "toys": "🧸", "teddy": "🧸", "balloon": "🎈", "balloons": "🎈", "yoyo": "🪀", "joker": "🃏", "controller": "🎮", "darts": "🎯", "target": "🎯"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
