@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.29.0 (2026-12-05)
+
+- A page on the big screen (docs/big-screen.md): turning it on, what is on it, the lyrics, and its buttons.
+
 ## 1.28.0 (2026-12-05)
 
 - A page on the lyrics on the desktop (docs/desktop-lyrics.md): switching them on, their size, side and lines, and what to do when they are not right.

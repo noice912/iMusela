@@ -1,0 +1,49 @@
+# The big screen
+
+The big screen fills a monitor with the music: the song's music video or
+cover, its lyrics set big and moving with the song, the clock, the artist's
+albums, and the controls.
+
+## Turning it on
+
+Tray menu:
+
+- With two monitors or more: **Big screen on the second monitor**.
+- With one: **Big screen on this monitor** (it covers the screen, so it is
+  only there when asked for).
+
+To have it on a TV instead, see [the TV link](tv-link.md), or **Cast big
+screen to a TV...** in the tray.
+
+## What is on it
+
+- **The music video,** when one is found for the song, kept in step with it.
+  Otherwise the cover, large and softly lit.
+- **The cover flow:** the artist's albums. ← → turn them.
+- **Recently played,** or what the player you listen on has lined up.
+- **The clock and the date,** on a 12- or 24-hour clock as Windows has it.
+  Under them: "Safe mode" while [safe mode](safe-mode.md) is on, and the
+  [sleep timer](sleep-timer.md)'s countdown.
+- **The bar:** previous, play or pause, next, the song and how far through it
+  is, and the song's length. Click the length (or press T) for the time left.
+
+## The lyrics
+
+The lyrics button (or L) swaps the cover flow for the lyrics, set big, word by
+word with the song, and an emoji beside the words that have one. ↑ ↓ look
+back or ahead; Escape comes back to the line being sung. The eye button hides
+or shows the clock beside them.
+
+Lyrics that run early or late can be nudged with [ and ], a quarter second a
+press; the nudge is remembered for the song, and `\` puts them back.
+
+## The other buttons
+
+- **Search** (/ or Ctrl+F): find a song and play it in the app you listen on.
+- **The light** around the screen, in the song's colours.
+- **Calm** (C): no video and nothing moving with the beat, for a quieter
+  screen or a slower computer.
+- **Cast** to a TV, and **Leave the big screen**.
+
+Press ? for the list of keys on the screen; all of them are in
+[keyboard shortcuts](keyboard.md).
