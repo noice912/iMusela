@@ -60,6 +60,13 @@ fn signs_and_digits_standing_in_for_letters_are_masked() {
 }
 
 #[test]
+fn a_sign_starting_a_word_stands_in_for_a_letter_too() {
+    assert_eq!(masked("$hit, @ss and $h!t"), "$***, @** and $***");
+    // A sign before anything but a letter, or before a harmless word, stays.
+    assert_eq!(masked("$5, $money, @home, @ the club, !!"), "$5, $money, @home, @ the club, !!");
+}
+
+#[test]
 fn spanish_swearing_is_masked_too() {
     assert_eq!(masked("Qué mierda, cabrón"), "Qué m*****, c*****");
     assert_eq!(masked("Pendejos, PUTA"), "P*******, P***");

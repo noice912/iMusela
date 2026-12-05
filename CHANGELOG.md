@@ -6,6 +6,15 @@ that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windo
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.82.4 (2026-12-05)
+
+### Fixed
+
+- Safe mode missed a sign standing in for a word's first letter ("$hit",
+  "@ss"), though it caught the same signs later in a word ("sh!t", "a$$").
+  A sign before a letter now starts the word; before anything else, as in
+  "$5" or "@ the club", it stays as it was.
+
 ## 2.82.3 (2026-12-05)
 
 ### Fixed

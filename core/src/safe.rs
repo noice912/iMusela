@@ -90,7 +90,8 @@ const WORDS: &[&str] = &[
 const STAND_INS: &[(char, char)] =
     &[('!', 'i'), ('@', 'a'), ('$', 's'), ('0', 'o'), ('1', 'i'), ('3', 'e'), ('4', 'a'), ('5', 's'), ('7', 't')];
 
-/// The signs that join a word when they follow a letter ("sh!t", "a$$").
+/// The signs that join a word when they follow a letter ("sh!t", "a$$") or
+/// come before one ("$hit", "@ss").
 fn joins_word(c: char) -> bool {
     matches!(c, '!' | '@' | '$')
 }
@@ -129,9 +130,11 @@ pub fn masked(text: &str) -> String {
     while let Some(c) = chars.next() {
         // An apostrophe is part of a word when a letter is on its either side
         // ("don't") or it ends one ("fuckin'").
+        // A sign joins one after a letter ("sh!t"), or starts one before a
+        // letter ("$hit", "@ss").
         let in_word = c.is_alphanumeric()
             || (matches!(c, '\'' | '\u{2019}') && !word.is_empty())
-            || (joins_word(c) && !word.is_empty());
+            || (joins_word(c) && (!word.is_empty() || chars.peek().is_some_and(|next| next.is_alphabetic())));
         if in_word {
             word.push(c);
             if chars.peek().is_some() {

@@ -12,7 +12,7 @@ While it is on:
   that only contain those letters ("class", "cocktail", "shoes") are left
   alone, and so are the spellings lyrics sites use to get past filters
   ("fuk", "biatch", or signs and digits for letters: "sh!t", "a$$",
-  "b1tch"), which are masked too. Slurs, and swearing said in
+  "$hit", "b1tch"), which are masked too. Slurs, and swearing said in
   letters ("wtf", "stfu"), are masked the same way, and so is swearing in
   Spanish, Portuguese, French, German, Italian, Korean, Dutch, Polish,
   Czech, Slovak, Romanian, Turkish, Russian, Swedish, Norwegian, Danish,
