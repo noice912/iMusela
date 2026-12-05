@@ -12,10 +12,11 @@ celebrations, the time of day, and many more.
 
 Most are English. Spanish, French, Portuguese, German, Italian, Dutch,
 Turkish, Polish, Czech, Slovak, Hungarian, Romanian, Russian, Swedish,
-Norwegian, Danish, Finnish, Greek, Tagalog, and Indonesian and Malay have
-their own for love, feelings, nature and everyday things: "corazón" ❤️,
-"étoiles" ⭐, "saudade" 🥀, "yıldız" ⭐, "miłość" ❤️, "hvězdy" ⭐, "szív" ❤️,
-"sydän" ❤️, "αγάπη" ❤️, "любовь" ❤️, "dragoste" ❤️, "bituin" ⭐, "cinta" ❤️.
+Norwegian, Danish, Finnish, Greek, Ukrainian, Tagalog, and Indonesian and
+Malay have their own for love, feelings, nature and everyday things:
+"corazón" ❤️, "étoiles" ⭐, "saudade" 🥀, "yıldız" ⭐, "miłość" ❤️, "hvězdy" ⭐,
+"szív" ❤️, "sydän" ❤️, "αγάπη" ❤️, "любовь" ❤️, "dragoste" ❤️, "bituin" ⭐,
+"cinta" ❤️.
 
 ## How a word is read
 

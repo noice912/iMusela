@@ -26,6 +26,7 @@ show in their own letters. Nothing is translated.
 | Hungarian | Yes | Yes |
 | Romanian | Yes | Yes |
 | Russian | Yes | Yes |
+| Ukrainian | Yes | Yes |
 | Swedish | Yes | Yes |
 | Norwegian and Danish | Yes | Yes |
 | Finnish | Yes | Yes |
@@ -33,7 +34,6 @@ show in their own letters. Nothing is translated.
 | Tagalog | Yes | Yes |
 | Indonesian and Malay | Yes | Yes |
 | Korean | No | Yes |
-| Ukrainian | No | Yes |
 | Hindi and Urdu, in Latin letters | No | Yes |
 
 In every language with emojis, safe mode leaves the grown-up words (drink,

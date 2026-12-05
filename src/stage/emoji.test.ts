@@ -851,4 +851,26 @@ describe("emojiFor", () => {
     expect(emojiFor("танцуй!")).toBe("💃");
     expect(emojiFor("поцелуй", true)).toBeNull();
   });
+
+  it("knows ukrainian", () => {
+    for (const [word, emoji] of Object.entries({"кохання": "❤️", "серце": "❤️", "поцілунок": "💋", "сльози": "😭", "усмішка": "😊", "щастя": "😊", "мрія": "💭", "дівчина": "👧", "хлопець": "👦", "диявол": "😈", "вогонь": "🔥", "сонце": "☀️", "зірка": "⭐", "зірки": "⭐", "дощ": "🌧️", "ніч": "🌙", "місяць": "🌙", "квіти": "🌸", "світ": "🌍", "гроші": "💰", "танцюи": "💃", "музика": "🎵", "пісня": "🎵", "янгол": "😇", "кава": "☕", "очі": "👀", "сніг": "❄️", "літо": "🌞", "свято": "🎉", "кіт": "🐱"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives ukrainian for grown-ups no emoji in safe mode", () => {
+    for (const word of ["поцілунок", "диявол"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
+
+  it("reads ukrainian, and what it shares with russian", () => {
+    expect(emojiFor("Кохання")).toBe("❤️");
+    expect(emojiFor("танцюй")).toBe("💃");
+    expect(emojiFor("зірки")).toBe("⭐");
+    // The same word in both languages.
+    expect(emojiFor("небо")).toBe("🌌");
+    expect(emojiFor("поцілунок", true)).toBeNull();
+  });
 });

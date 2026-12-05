@@ -6,6 +6,14 @@ that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windo
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.92.0 (2026-12-05)
+
+### Added
+
+- Ukrainian words have emojis beside the lyrics ("кохання" ❤️, "зірки" ⭐,
+  "сніг" ❄️), alongside the words it shares with Russian ("небо" 🌌).
+  Safe mode leaves kisses and the devil without one.
+
 ## 2.91.0 (2026-12-05)
 
 ### Added
