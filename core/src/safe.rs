@@ -20,6 +20,9 @@ const ROOTS: &[&str] = &[
     // "блядь").
     "хуй", "хуе", "хуё", "хуя", "пизд", "ебан", "ебат", "ебал", "ёба", "ёбн", "бляд", "блят", "мудак", "мудил",
     "залуп", "пидор", "пидар",
+    // Greek, without its accents ("γαμώτο", "γαμήσου", "γαμιέσαι",
+    // "γαμημένο"); not "γαμ" alone, which is a wedding ("γάμος").
+    "γαμω", "γαμησ", "γαμιε", "γαμημεν", "γαμηθ",
 ];
 
 /// Words that are swearing only as themselves (so "class", "Dickens",
@@ -92,6 +95,11 @@ const WORDS: &[&str] = &[
     "vittu", "vitun", "vittuun", "vitut", "vituttaa", "vitutus", "vittumainen", "perkele", "perkeleen", "saatana",
     "saatanan", "paska", "paskaa", "paskat", "paskan", "paskiainen", "kusipää", "kusipaa", "huora", "huorat",
     "huoran", "mulkku", "mulkut", "kyrpä", "kyrpa", "runkkari", "jumalauta",
+    // Greek.
+    "μαλακα", "μαλακας", "μαλακες", "μαλακια", "μαλακιες", "μαλακισμενε", "μαλακισμενος", "πουτανα", "πουτανες",
+    "πουτανας", "σκατα", "σκατο", "πουστη", "πουστης", "πουστηδες", "μουνι", "μουνια", "αρχιδι", "αρχιδια",
+    "καριολη", "καριολης", "καριολα", "κωλος", "κωλο", "malakas", "malakes", "gamoto", "gamw", "gamiese", "gamisou",
+    "poutana", "poutanes", "skata", "pousti", "poustis", "mouni", "arxidia", "kariolis", "kariola",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",
@@ -109,16 +117,39 @@ fn stands_for(c: char) -> Option<char> {
     STAND_INS.iter().find(|(sign, _)| *sign == c).map(|(_, letter)| *letter)
 }
 
+/// A Greek vowel without its accent: lyrics in capitals leave them off
+/// ("ΜΑΛΑΚΑ" for "μαλάκα").
+fn greek_unaccented(c: char) -> char {
+    match c {
+        'ά' => 'α',
+        'έ' => 'ε',
+        'ή' => 'η',
+        'ί' | 'ϊ' | 'ΐ' => 'ι',
+        'ό' => 'ο',
+        'ύ' | 'ϋ' | 'ΰ' => 'υ',
+        'ώ' => 'ω',
+        _ => c,
+    }
+}
+
 /// `word` in lower case and letters only; with `read_signs`, the signs and
 /// digits that stand in for letters read as those letters.
 fn plain(word: &str, read_signs: bool) -> String {
-    word.chars()
+    let mut plain: String = word
+        .chars()
         .filter_map(|c| match (read_signs, stands_for(c)) {
             (true, Some(letter)) => Some(letter),
             _ => c.is_alphanumeric().then_some(c),
         })
         .flat_map(char::to_lowercase)
-        .collect()
+        .map(greek_unaccented)
+        .collect();
+    // A capital "Σ" ending a word is a final "ς" in lower case.
+    if plain.ends_with('σ') {
+        plain.pop();
+        plain.push('ς');
+    }
+    plain
 }
 
 fn swearing_plain(plain: &str) -> bool {

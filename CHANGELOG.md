@@ -6,6 +6,15 @@ that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windo
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.88.0 (2026-12-05)
+
+### Added
+
+- Safe mode masks Greek swearing ("μαλάκα", "γαμώτο", "σκατά"), with or
+  without its accents (lyrics in capitals leave them off), and as lyrics
+  write it in Latin letters ("malakas", "gamoto"). A wedding ("γάμος") and
+  a groom ("γαμπρός") are left alone.
+
 ## 2.87.0 (2026-12-05)
 
 ### Added

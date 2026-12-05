@@ -15,7 +15,7 @@ While it is on:
   "b1tch"), which are masked too. Slurs, and swearing said in letters
   ("wtf", "stfu"), are masked the same way, and so is swearing in Spanish,
   Portuguese, French, German, Italian, Korean, Dutch, Polish, Czech, Slovak,
-  Hungarian, Romanian, Turkish, Russian, Swedish, Norwegian, Danish,
+  Hungarian, Romanian, Turkish, Greek, Russian, Swedish, Norwegian, Danish,
   Finnish, Tagalog, and Indonesian and Malay, and in Hindi and Urdu as
   lyrics write them in Latin letters.
 - **Song names:** swearing in a song's title, artist or album is masked the

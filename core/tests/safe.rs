@@ -283,3 +283,18 @@ fn finnish_swearing_is_masked_too() {
     assert_eq!(masked("le ho perse, vitamiini"), "le ho perse, vitamiini");
     assert_eq!(masked("rakastan sinua"), "rakastan sinua");
 }
+
+#[test]
+fn greek_swearing_is_masked_with_or_without_its_accents() {
+    assert_eq!(masked("ρε μαλάκα"), "ρε μ*****");
+    assert_eq!(masked("ΜΑΛΑΚΑΣ"), "Μ******");
+    assert!(is_swearing("γαμώτο"));
+    assert!(is_swearing("γαμήσου"));
+    assert!(is_swearing("σκατά"));
+    assert!(is_swearing("πουτάνα"));
+    // As lyrics write it in Latin letters.
+    assert!(is_swearing("gamoto"));
+    assert!(is_swearing("malakas"));
+    // A wedding and a groom are not swearing, and neither is love.
+    assert_eq!(masked("ο γάμος, ο γαμπρός, σ' αγαπώ"), "ο γάμος, ο γαμπρός, σ' αγαπώ");
+}
