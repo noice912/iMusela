@@ -235,6 +235,7 @@ fn a_song_is_read_with_its_names_page_and_cover() {
             page: PAGE.into(),
             cover_url: ART.into(),
             spotify_id: None,
+            explicit: false,
         }]
     );
 }
@@ -275,4 +276,12 @@ fn a_broken_answer_gives_no_songs() {
     assert!(songs_from_json("").is_empty());
     assert!(songs_from_json("{\"results\": 5}").is_empty());
     assert!(songs_from_json("<html>").is_empty());
+}
+
+#[test]
+fn a_song_marked_explicit_is_read_as_explicit() {
+    let marked = song_entry("Clean", PAGE, ART).replacen('{', r#"{"trackExplicitness":"explicit","#, 1);
+    let cleaned = song_entry("Clean", PAGE, ART).replacen('{', r#"{"trackExplicitness":"cleaned","#, 1);
+    assert!(songs_from_json(&answer(&[marked]))[0].explicit);
+    assert!(!songs_from_json(&answer(&[cleaned]))[0].explicit);
 }

@@ -50,9 +50,17 @@ const EMOJI: Record<string, string> = {
   pills: "💊", sex: "🔞", sexy: "🔥", boss: "😎", vibe: "✨", vibes: "✨", mood: "🎭",
   goodbye: "👋", hello: "👋", bye: "👋", };
 
+/** Words whose emoji is for grown-ups only: none of them in safe mode. */
+const GROWN_UP = new Set([
+  "sex", "sexy", "drugs", "pill", "pills", "gun", "knife", "bomb", "drunk", "drink", "drinking", "wine", "beer",
+  "champagne", "whiskey", "smoke", "smoking", "poison", "kiss", "kisses", "devil", "skull", "dead", "die", "dying",
+  "death", "hell", "jail", "prison", "war", "fight", "fighting",
+]);
+
 /** The emoji for `word`, or null when it has none. Case, the marks around a
- * word ("fire!", "(love)") and a plain plural or "-in'" ending do not matter. */
-export function emojiFor(word: string): string | null {
+ * word ("fire!", "(love)") and a plain plural or "-in'" ending do not matter.
+ * In `safe` mode, words for grown-ups have none. */
+export function emojiFor(word: string, safe = false): string | null {
   const plain = word
     .toLowerCase()
     .replace(/[’']/g, "'")
@@ -60,6 +68,7 @@ export function emojiFor(word: string): string | null {
     .replace(/'s$/, "")
     .replace(/in'$/, "ing");
   if (!plain) return null;
-  const own = (key: string) => (Object.prototype.hasOwnProperty.call(EMOJI, key) ? EMOJI[key] : null);
+  const own = (key: string) =>
+    Object.prototype.hasOwnProperty.call(EMOJI, key) && !(safe && GROWN_UP.has(key)) ? EMOJI[key] : null;
   return own(plain) ?? (plain.length > 3 && plain.endsWith("s") ? own(plain.slice(0, -1)) : null);
 }

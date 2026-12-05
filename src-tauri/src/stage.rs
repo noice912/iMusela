@@ -58,8 +58,12 @@ static VIDEOS: Mutex<Option<(String, Vec<Video>)>> = Mutex::new(None);
 /// The music videos for a song, best first, for the big screen's background:
 /// asked by its page once per song. Only the title and artist are sent, and
 /// then each video's id for its thumbnail.
+/// None at all in safe mode: a video can show what lyrics masking cannot hide.
 #[tauri::command(async)]
-pub fn stage_video(title: String, artist: String) -> Vec<Video> {
+pub fn stage_video(app: AppHandle, title: String, artist: String) -> Vec<Video> {
+    if crate::safe_mode(&app) {
+        return Vec::new();
+    }
     let key = format!("{}
 {}", title.to_lowercase(), artist.to_lowercase());
     if let Some((known, ids)) = VIDEOS.lock().ok().and_then(|held| held.clone()) {

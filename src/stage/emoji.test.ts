@@ -22,4 +22,13 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBeNull();
     }
   });
+
+  it("gives grown-up words none in safe mode, and keeps the rest", () => {
+    for (const word of ["sex", "Sexy", "drugs", "guns", "beer!", "kisses"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+    expect(emojiFor("fire", true)).toBe("🔥");
+    expect(emojiFor("roses", true)).toBe("🌹");
+  });
 });

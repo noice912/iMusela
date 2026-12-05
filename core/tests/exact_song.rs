@@ -21,6 +21,7 @@ fn the_search_servers_songs_are_read_with_their_spotify_ids() {
             page: String::new(),
             cover_url: COVER.into(),
             spotify_id: Some(ID.into()),
+            explicit: false,
         }])
     );
 }
@@ -238,4 +239,13 @@ fn the_focus_goes_back_to_the_game_only_if_spotify_took_it() {
     // The user went somewhere else themselves: left alone.
     assert_eq!(focus_back(false, true, false), FocusBack::Leave);
     assert_eq!(focus_back(false, false, false), FocusBack::Leave);
+}
+
+#[test]
+fn a_server_song_marked_explicit_is_read_as_explicit() {
+    let marked = server_song(ID, "Loud", COVER).replacen('{', r#"{"explicit":true,"#, 1);
+    let songs = songs_from_server(&format!(r#"{{"songs":[{marked}]}}"#)).unwrap();
+    assert!(songs[0].explicit);
+    let plain = songs_from_server(&format!(r#"{{"songs":[{}]}}"#, server_song(ID, "Soft", COVER))).unwrap();
+    assert!(!plain[0].explicit);
 }

@@ -43,8 +43,16 @@ picture or lyric. Everything it shows comes from what **you** play: the song
 your own player tells Windows about, its cover from that player or Apple's
 catalogue, its lyrics from LRCLIB, and its music video, which the app looks
 up on YouTube by that song's title and artist. Some of it may be explicit:
-swearing, sexual themes, nudity, violence or drug use. iMusela has no content
-filter or age check.
+swearing, sexual themes, nudity, violence or drug use. iMusela has no age
+check.
+
+**Safe mode for kids** (in the tray menu) masks swearing in the lyrics, shows
+no music videos, leaves out emojis for grown-up words, and leaves songs
+marked explicit out of search. It is a help, not a guarantee: it relies on
+word lists and on the music services marking songs explicit, it does not
+change what your music player itself plays or shows, covers are still
+shown, and anyone at the computer can switch it off. It is not a parental
+control.
 
 - **You are responsible for what is shown.** Anything explicit, nude or
   otherwise adult that appears in the app, on the big screen, on a TV through
@@ -59,8 +67,9 @@ filter or age check.
 - **Minors.** The app is not made for children under 13 and must not be used
   by them. Anyone under 18 (or the age of majority where they live) may use
   it only with a parent's or guardian's permission. Parents and guardians are
-  responsible for what their children play and see, and should use the age
-  and content controls of the music services themselves.
+  responsible for what their children play and see, should switch on Safe
+  mode for kids, and should use the age and content controls of the music
+  services themselves.
 - **Where you show it.** Do not show adult content through the app where
   minors or people who have not agreed to it can see it, such as on a shared
   TV or in public. Following the law where you are is your responsibility.

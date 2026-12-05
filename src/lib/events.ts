@@ -181,6 +181,8 @@ export interface PlayerSettings {
   /** Calm chosen always. */
   calm: boolean;
   glass: boolean;
+  /** Safe mode, for children: no music video and no grown-up emojis. */
+  safe: boolean;
 }
 
 export type PlayerSwitch = "light" | "lyrics" | "icon" | "fullscreen" | "calm";

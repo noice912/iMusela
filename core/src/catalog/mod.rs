@@ -39,6 +39,8 @@ pub struct FoundSong {
     pub cover_url: String,
     /// The song's own id in Spotify, when it was found there.
     pub spotify_id: Option<String>,
+    /// Marked explicit by the catalogue (left out of search in safe mode).
+    pub explicit: bool,
 }
 
 /// The most songs taken from one answer.
@@ -68,6 +70,7 @@ pub fn songs_from_json(body: &str) -> Vec<FoundSong> {
             page: page.to_string(),
             cover_url: if is_apple_picture(cover) { cover.to_string() } else { String::new() },
             spotify_id: None,
+            explicit: text("trackExplicitness") == "explicit",
         });
         if songs.len() == MOST_SONGS {
             break;

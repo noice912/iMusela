@@ -2,6 +2,7 @@
 //! track of where the song is, and tells the lyrics page. The event names and
 //! shapes must match `src/lib/events.ts`.
 
+use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
@@ -30,6 +31,17 @@ pub struct Lyrics {
     now: Mutex<Now>,
     /// Made the first time lyrics are asked for, so an idle app holds nothing.
     source: OnceLock<Source>,
+    /// Whether the lines last sent were masked for safe mode, so switching it
+    /// sends them again.
+    masked: AtomicBool,
+}
+
+/// The lines as they are shown: in safe mode, with swearing masked.
+fn shown(lines: &[Line], safe: bool) -> Vec<Line> {
+    if !safe {
+        return lines.to_vec();
+    }
+    lines.iter().map(|line| Line { at_ms: line.at_ms, text: app_core::safe::masked(&line.text) }).collect()
 }
 
 #[derive(Default)]
@@ -59,7 +71,7 @@ pub struct LyricsState {
 pub fn lyrics_state(app: AppHandle, lyrics: tauri::State<'_, Lyrics>) -> LyricsState {
     let now = lyrics.now.lock().unwrap_or_else(|e| e.into_inner());
     LyricsState {
-        lines: now.shelf.lines().to_vec(),
+        lines: shown(now.shelf.lines(), crate::safe_mode(&app)),
         position_ms: now.clock.position(now_ms(&app)),
         playing: now.clock.playing(),
     }
@@ -118,7 +130,14 @@ pub fn sync(app: &AppHandle) {
         (Want::Ask(_), None) | (Want::Cleared, _) => {
             let _ = app.emit(LINES_EVENT, Vec::<Line>::new());
         }
-        (Want::Same, _) => {}
+        (Want::Same, _) => {
+            // Safe mode switched: the same lines again, masked or not.
+            let safe = crate::safe_mode(app);
+            if lyrics.masked.swap(safe, Ordering::Relaxed) != safe {
+                let lines = lyrics.now.lock().map(|now| shown(now.shelf.lines(), safe)).unwrap_or_default();
+                let _ = app.emit(LINES_EVENT, lines);
+            }
+        }
     }
     if let Some(tick) = tick {
         let _ = app.emit(CLOCK_EVENT, tick);
@@ -182,7 +201,9 @@ fn ask(app: &AppHandle, song: Song, ticket: u64) {
         if !kept {
             return;
         }
-        let _ = app.emit(LINES_EVENT, lines);
+        let safe = crate::safe_mode(&app);
+        lyrics.masked.store(safe, Ordering::Relaxed);
+        let _ = app.emit(LINES_EVENT, shown(&lines, safe));
         // The lyrics window opens, or stops waiting, on the thread that keeps
         // the windows in line.
         if let Ok(waker) = app.state::<Waker>().0.lock() {

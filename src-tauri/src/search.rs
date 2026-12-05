@@ -213,10 +213,14 @@ pub fn player_search(app: AppHandle, search: tauri::State<'_, Search>, text: Str
         None => search.catalog.get_or_init(Itunes::new).songs(&text),
     };
     let failed = answer.is_err();
-    let songs = answer.unwrap_or_else(|error| {
+    let mut songs = answer.unwrap_or_else(|error| {
         eprintln!("could not search: {error}");
         Vec::new()
     });
+    // Safe mode, for children: songs marked explicit are left out.
+    if crate::safe_mode(&app) {
+        songs.retain(|song| !song.explicit);
+    }
     let rows = songs
         .iter()
         .map(|song| SongRow {

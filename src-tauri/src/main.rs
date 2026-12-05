@@ -44,6 +44,12 @@ pub fn power_facts(app: &AppHandle) -> PowerFacts {
     app.state::<PowerState>().0.lock().map(|facts| facts.clone()).unwrap_or_default()
 }
 
+/// Whether safe mode, for children, is on. When the settings cannot be
+/// read it is taken as on, the safer guess.
+pub fn safe_mode(app: &AppHandle) -> bool {
+    app.state::<SettingsState>().0.lock().map(|settings| settings.safe_mode).unwrap_or(true)
+}
+
 /// When the app started; the state's clock counts from here.
 struct Clock(Instant);
 

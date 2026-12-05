@@ -59,8 +59,15 @@ describe("a Spotify answer", () => {
         artist: "Calvin Harris, Example",
         album: "18 Months",
         cover: "https://i.scdn.co/image/ab67616d00004851aaaa",
+        explicit: false,
       },
     ]);
+  });
+
+  it("says which songs Spotify marks explicit", () => {
+    const loud = { ...track(ID, "Loud"), explicit: true };
+    const odd = { ...track(ID, "Odd"), explicit: "yes" };
+    expect(songsFrom(answer([loud, odd])).map((song) => song.explicit)).toEqual([true, false]);
   });
 
   it("leaves out anything that is not a plain track id, and covers from elsewhere", () => {

@@ -150,6 +150,8 @@ const video = (() => {
   let at = 0;
   let duration = 0;
   let settle = 0;
+  /** Safe mode, for children: no video at all. */
+  let safe = false;
 
   function send(func: string, args: unknown[] = []) {
     frame?.contentWindow?.postMessage(JSON.stringify({ event: "command", func, args, id: 1, channel: "widget" }), HOME);
@@ -233,7 +235,7 @@ const video = (() => {
 
   /** Whether a video belongs on screen: a song playing, and not in calm. */
   function wanted(): boolean {
-    return song !== null && songClock.playing && !calm;
+    return song !== null && songClock.playing && !calm && !safe;
   }
 
   addEventListener("message", (event) => {
@@ -296,8 +298,8 @@ ${song.artist}`.toLowerCase() : "";
       candidates = [];
       clear();
       clearTimeout(settle);
-      // The DJ talking between songs has no video.
-      if (!song || song.dj) return;
+      // The DJ talking between songs has no video, nor does safe mode.
+      if (!song || song.dj || safe) return;
       const asked = key;
       settle = window.setTimeout(() => {
         void stageVideo(song!.title, song!.artist).then((ids) => {
@@ -308,6 +310,16 @@ ${song.artist}`.toLowerCase() : "";
       }, 600);
     },
     size,
+    /** Safe mode switched on or off: the video goes, or is looked for again. */
+    safe(on: boolean) {
+      if (on === safe) return;
+      safe = on;
+      songKey = "";
+      candidates = [];
+      clearTimeout(settle);
+      clear();
+      this.song();
+    },
     /** The shown video's colours and where it is, for the clock's colour. */
     place() {
       const shown = layer.classList.contains("shown");
@@ -729,7 +741,7 @@ function showLyrics() {
       span.textContent = piece.text;
       // A word with an emoji has it beside it (an <i>, so the line's words
       // are still counted by their spans).
-      const emoji = emojiFor(piece.text);
+      const emoji = emojiFor(piece.text, look?.safe ?? false);
       if (emoji) {
         const mark = document.createElement("i");
         mark.className = "emoji";
@@ -1281,6 +1293,7 @@ void playerState().then((state) => {
   albums = state.albums;
   sources = state.sources;
   look = state.settings;
+  video.safe(look.safe ?? false);
   showDj(state.dj);
   showSources();
   showLook();
@@ -1319,8 +1332,15 @@ void onPlayerSources((next) => {
   showSources();
 });
 void onPlayerSettings((next) => {
+  const safeChanged = (next.safe ?? false) !== (look?.safe ?? false);
   look = next;
+  video.safe(look.safe ?? false);
   showLook();
+  // The emojis beside the words change with safe mode.
+  if (safeChanged) {
+    shownLine = -2;
+    showLyrics();
+  }
 });
 void onPlayerHistory((rows) => {
   history = rows;

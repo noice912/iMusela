@@ -35,6 +35,7 @@ const TV_LINK_LABEL: &str = "Big screen in a TV's browser (not encrypted)";
 /// The TV link is not encrypted yet: what that means, shown while it is on.
 const TV_LINK_WARNING: &str = "    Not encrypted: others on your Wi-Fi could see what plays";
 const DEEPER_ID: &str = "lyrics-deeper";
+const SAFE_ID: &str = "safe-mode";
 const CLEAR_CACHE_ID: &str = "clear-cache";
 
 /// Adds the tray icon with the source chooser, the light, lyrics and icon switches and Quit.
@@ -79,6 +80,8 @@ pub fn install(app: &App) -> tauri::Result<()> {
                 change_settings(app, |s| s.tv_link = !s.tv_link);
             } else if id == CLEAR_CACHE_ID {
                 crate::cache::clear();
+            } else if id == SAFE_ID {
+                change_settings(app, |s| s.safe_mode = !s.safe_mode);
             } else if id == DEEPER_ID {
                 change_settings(app, |s| s.lyrics_deeper = !s.lyrics_deeper);
             } else if id == STARTUP_ID {
@@ -264,6 +267,8 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         None::<&str>,
     )?;
 
+    // For children: swearing masked, no music videos, no explicit songs in search.
+    let safe = CheckMenuItem::with_id(app, SAFE_ID, "Safe mode for kids", true, settings.safe_mode, None::<&str>)?;
     let separator = PredefinedMenuItem::separator(app)?;
     let clear_cache =
         MenuItem::with_id(app, CLEAR_CACHE_ID, "Clear saved lyrics and covers", true, None::<&str>)?;
@@ -272,7 +277,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         vec![&following, &listen_to, &light, lyrics, &deeper, &big_screen, &cast, &tv_link];
     items.extend(tv_lines.iter().map(|line| line as &dyn IsMenuItem<Wry>));
     items.extend([
-        &player as &dyn IsMenuItem<Wry>, &wallpaper, &cover_icon, &companion, &step_aside, &separator, &startup,
+        &player as &dyn IsMenuItem<Wry>, &wallpaper, &cover_icon, &companion, &step_aside, &safe, &separator, &startup,
         &clear_cache, &quit,
     ]);
     Menu::with_items(app, &items)

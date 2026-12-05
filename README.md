@@ -17,6 +17,9 @@ iMusela gives it a stage:
 - **The TV link:** the big screen in a TV's own browser, on your home network.
   It is not encrypted yet, so others on your Wi-Fi could see what plays.
 - **A moving wallpaper** made from the cover, behind the desktop icons.
+- **Safe mode for kids:** swearing in the lyrics masked, no music videos, no
+  emojis for grown-up words, and no songs marked explicit in search. A help,
+  not a parental control: see the [Terms of Use](legal/TERMS_OF_USE.md).
 
 ## Install
 

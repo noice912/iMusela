@@ -4,7 +4,7 @@
 // the desktop app only ever sees songs.
 //
 // It answers one address, GET /spotify/search?q=<what was typed>, with
-// { songs: [{ id, title, artist, album, cover }] }. Nothing is written down
+// { songs: [{ id, title, artist, album, cover, explicit }] }. Nothing is written down
 // about who asked or what.
 
 export interface Env {
@@ -19,6 +19,8 @@ export interface Song {
   album: string;
   /** A small cover on Spotify's picture server; empty when there is none to trust. */
   cover: string;
+  /** Marked explicit by Spotify (the app leaves these out in safe mode). */
+  explicit: boolean;
 }
 
 /** Spotify gives at most ten results a search to apps like this one. */
@@ -64,6 +66,7 @@ export function songsFrom(answer: unknown): Song[] {
       artist: artists.join(", ").slice(0, MOST_NAME),
       album: name(track.album?.name),
       cover: smallest ? smallest.url : "",
+      explicit: track.explicit === true,
     });
     if (songs.length === MOST_SONGS) break;
   }

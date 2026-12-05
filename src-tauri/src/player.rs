@@ -119,6 +119,9 @@ pub struct LookState {
     /// Calm chosen always (the moon on the big screen).
     calm: bool,
     glass: bool,
+    /// Safe mode, for children: the big screen shows no video and no
+    /// grown-up emojis.
+    safe: bool,
 }
 
 #[derive(Clone, PartialEq, Serialize)]
@@ -220,6 +223,7 @@ fn settings_state(settings: &Settings, glass: bool) -> LookState {
         fullscreen: settings.hide_for_fullscreen,
         calm: settings.calm == CalmMode::Always,
         glass,
+        safe: settings.safe_mode,
     }
 }
 

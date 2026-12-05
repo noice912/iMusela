@@ -3,6 +3,17 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.28.0 (2026-12-04)
+
+- Safe mode for kids, a switch in the tray menu. While it is on:
+  swearing in the lyrics is masked ("f***"), on the desktop, the big screen
+  and the TV link; the big screen shows the cover rather than a music video;
+  words for grown-ups (drugs, guns, drink, sex and the like) get no emoji;
+  and songs marked explicit are left out of search (Apple's catalogue now,
+  Spotify's once the search server is updated, which this version's server
+  code does). It is not a parental control: anyone at the computer can switch
+  it off, and it does not change what the music player itself plays.
+
 ## 0.27.1 (2026-12-04)
 
 - The TV link says it is not encrypted: the tray calls it "Big screen in a

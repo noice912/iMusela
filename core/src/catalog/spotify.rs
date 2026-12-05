@@ -50,6 +50,7 @@ pub fn songs_from_server(body: &str) -> Option<Vec<FoundSong>> {
             page: String::new(),
             cover_url: if is_spotify_picture(&cover) { cover } else { String::new() },
             spotify_id: Some(id),
+            explicit: entry.get("explicit").and_then(Value::as_bool).unwrap_or(false),
         });
         if songs.len() == MOST_SONGS {
             break;
