@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.30.0 (2026-12-05)
+
+- A page on the player (docs/player.md): its bar, search and Continue Playing, and its settings.
+
 ## 1.29.0 (2026-12-05)
 
 - A page on the big screen (docs/big-screen.md): turning it on, what is on it, the lyrics, and its buttons.

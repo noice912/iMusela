@@ -1,0 +1,35 @@
+# The player
+
+The player is a small glass window on the desktop for the music playing:
+the song, its controls, search, and Continue Playing. Switch it on or off in
+the tray menu: **Player on the desktop**.
+
+When the mouse is away it rests as a slim handle; move the mouse over it and
+it opens into a bar. Four seconds after the mouse leaves, it rests again.
+
+## The bar
+
+- **Listen to:** which app iMusela follows, when more than one plays music.
+- **Albums:** the cover; click it for the artist's albums.
+- **Previous, play or pause, next.** With Spotify's DJ X on, the DJ's own
+  button is beside them.
+- **The seek line:** click anywhere on it to go there; hovering shows the time
+  you would go to. From the keyboard, Tab to it and use ← →.
+- **The length:** click it for the time left instead.
+- **Search** and **Settings.**
+
+## Search and Continue Playing
+
+Search opens with Continue Playing: the songs you heard, and how long ago.
+Type and press Enter to search (Spotify's catalogue while you listen on
+Spotify, Apple's otherwise); pick a song and it plays right away in the app
+you listen on, which stays minimised. In Continue Playing, Delete forgets the song ringed; the tray's
+**Clear Continue Playing** forgets them all.
+
+## Settings
+
+Switches for the edge light, the lyrics on the desktop, the cover as the
+app's icon, and stepping aside for full screen. The same switches are in the
+tray menu.
+
+All of the player's keys are in [keyboard shortcuts](keyboard.md#the-player).

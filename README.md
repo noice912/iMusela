@@ -37,6 +37,7 @@ and run it. iMusela runs in the tray; it needs Windows 10 or 11.
 - [Which players it works with](docs/players.md)
 - [The big screen](docs/big-screen.md)
 - [Lyrics on the desktop](docs/desktop-lyrics.md)
+- [The player](docs/player.md)
 - [Keyboard shortcuts](docs/keyboard.md)
 - [Safe mode for kids](docs/safe-mode.md)
 - [The sleep timer](docs/sleep-timer.md)
