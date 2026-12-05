@@ -39,7 +39,7 @@ import { nothingFound } from "../lib/found";
 import { matchPlayed } from "../stage/find";
 import { sleepText } from "../stage/sleep";
 import { layout, nearest } from "./flow";
-import { clock, fraction, fromFraction, lengthOrLeft, seekDigit, seekKey, seekTip, SHOW_LEFT_KEY, untilNextSecond } from "./time";
+import { clock, fraction, fromFraction, lengthOrLeft, seekDigit, seekKey, seekTip, seekWheel, SHOW_LEFT_KEY, untilNextSecond, WHEEL_NOTCH } from "./time";
 
 type Panel = "flow" | "settings" | "sources" | "search";
 
@@ -283,6 +283,28 @@ line.addEventListener("click", (event) => {
   const wanted = fromFraction((event.clientX - box.left) / box.width, song?.length_ms ?? null);
   if (wanted !== null) seekTo(wanted);
 });
+
+// The mouse wheel over the line: five seconds a notch, up on and down back.
+let wheelTurned = 0;
+line.addEventListener(
+  "wheel",
+  (event) => {
+    event.preventDefault();
+    const length = song?.length_ms ?? null;
+    // Turned while the length is unknown, it is not saved up for later.
+    if (!length) {
+      wheelTurned = 0;
+      return;
+    }
+    // A wheel that counts in lines turns about three to a notch.
+    wheelTurned += event.deltaMode === WheelEvent.DOM_DELTA_LINE ? (event.deltaY * WHEEL_NOTCH) / 3 : event.deltaY;
+    const wanted = seekWheel(wheelTurned, Math.min(positionNow(), length), length);
+    if (wanted === null) return;
+    wheelTurned %= WHEEL_NOTCH;
+    seekTo(wanted);
+  },
+  { passive: false },
+);
 
 line.addEventListener("keydown", (event) => {
   const length = song?.length_ms ?? null;

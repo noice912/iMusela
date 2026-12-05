@@ -70,6 +70,19 @@ export function seekKey(key: string, position: number, length: number | null): n
   return Math.min(length, Math.max(0, position + by[key]));
 }
 
+/** How far the mouse wheel turns in one notch, in its own units. */
+export const WHEEL_NOTCH = 100;
+
+/** Where turning the mouse wheel over the seek line goes: on five seconds for
+ *  each notch turned up, back five for each turned down. Null when the length
+ *  is unknown or not a whole notch has turned yet. */
+export function seekWheel(deltaY: number, position: number, length: number | null): number | null {
+  if (!known(length)) return null;
+  const notches = Math.trunc(-deltaY / WHEEL_NOTCH);
+  if (notches === 0) return null;
+  return Math.min(length, Math.max(0, position + notches * SEEK_STEP_MS));
+}
+
 /** Where a number key goes: 0 to the start, 1 to a tenth of the way through,
  *  5 halfway, 9 nine tenths. Null for any other key, or when the length is
  *  unknown. */

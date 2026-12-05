@@ -14,7 +14,8 @@ it opens into a bar. Four seconds after the mouse leaves, it rests again.
 - **Previous, play or pause, next.** With Spotify's DJ X on, the DJ's own
   button is beside them.
 - **The seek line:** click anywhere on it to go there; hovering shows the time
-  you would go to. From the keyboard, Tab to it and use ← →.
+  you would go to, and the mouse wheel over it moves five seconds a notch
+  (up on, down back). From the keyboard, Tab to it and use ← →.
 - **The length:** click it for the time left instead.
 - **Search** and **Settings.**
 

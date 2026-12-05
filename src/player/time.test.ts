@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clock, fraction, fromFraction, lengthOrLeft, seekDigit, seekKey, seekTip, untilNextSecond } from "./time";
+import { clock, fraction, fromFraction, lengthOrLeft, seekDigit, seekKey, seekTip, seekWheel, untilNextSecond } from "./time";
 
 describe("the clock text", () => {
   it("shows minutes and two digits of seconds", () => {
@@ -114,5 +114,22 @@ describe("number keys", () => {
     expect(seekDigit("a", 200_000)).toBeNull();
     expect(seekDigit("10", 200_000)).toBeNull();
     expect(seekDigit("5", null)).toBeNull();
+  });
+});
+
+describe("seekWheel", () => {
+  it("goes on five seconds a notch turned up, back five a notch down", () => {
+    expect(seekWheel(-100, 60_000, 200_000)).toBe(65_000);
+    expect(seekWheel(200, 60_000, 200_000)).toBe(50_000);
+  });
+  it("waits for a whole notch, as a touchpad turns a little at a time", () => {
+    expect(seekWheel(-40, 60_000, 200_000)).toBeNull();
+  });
+  it("stays within the song", () => {
+    expect(seekWheel(-300, 198_000, 200_000)).toBe(200_000);
+    expect(seekWheel(300, 2_000, 200_000)).toBe(0);
+  });
+  it("does nothing while the length is unknown", () => {
+    expect(seekWheel(-100, 0, null)).toBeNull();
   });
 });

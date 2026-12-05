@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.12.0 (2026-12-05)
+
+- The mouse wheel over the player's seek line moves five seconds a notch: up goes on, down goes back. A touchpad's small turns add up to a notch first.
+
 ## 2.11.0 (2026-12-05)
 
 - The German safe-mode test expected one star too many for "Arschloch"; the masking was right, and the test now says so. Every test passes again.
