@@ -82,6 +82,10 @@ const EMOJI: Record<string, string> = {
   joy: "😁", lol: "😂", hug: "🤗", hugs: "🤗", wink: "😉", cheers: "🥂", sigh: "😮‍💨", yawn: "🥱", scream: "😱",
   screaming: "😱", heartbeat: "💓", crush: "😍", beautiful: "😍", gorgeous: "😍", worried: "😟", anxious: "😰",
   relaxed: "😌", hungry: "😋", yummy: "😋", silly: "🤪", awkward: "😅", brave: "🦁",
+  // Colours
+  red: "🔴", blue: "🔵", green: "🟢", yellow: "🟡", purple: "🟣", pink: "🩷", grey: "🩶", gray: "🩶", violet: "🟣",
+  crimson: "🔴", scarlet: "🔴", turquoise: "🩵", indigo: "🟣", lavender: "💜", neon: "🌈", silver: "🥈", golden: "🌟",
+  colours: "🎨", colors: "🎨", paint: "🎨",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

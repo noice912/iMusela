@@ -67,4 +67,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows colours", () => {
+    for (const [word, emoji] of Object.entries({"red": "🔴", "blue": "🔵", "green": "🟢", "yellow": "🟡", "purple": "🟣", "pink": "🩷", "grey": "🩶", "gray": "🩶", "violet": "🟣", "crimson": "🔴", "scarlet": "🔴", "turquoise": "🩵", "indigo": "🟣", "lavender": "💜", "neon": "🌈", "silver": "🥈", "golden": "🌟", "colours": "🎨", "colors": "🎨", "paint": "🎨"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

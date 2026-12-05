@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.52.0 (2026-12-05)
+
+- Colours in the lyrics have an emoji: red 🔴, blue 🔵, green 🟢, pink 🩷,
+  golden 🌟 and 15 more. (Black, white and brown are left without, as
+  lyrics often use them of people.)
+
 ## 0.51.0 (2026-12-05)
 
 - 39 more feelings have an emoji, from excited 🤩 and nervous 😬 to hugs 🤗,
