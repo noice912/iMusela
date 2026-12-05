@@ -155,4 +155,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows sea and wings", () => {
+    for (const [word, emoji] of Object.entries({"sharks": "🦈", "shell": "🐚", "seashell": "🐚", "seashells": "🐚", "coral": "🪸", "sailor": "⚓", "sailors": "⚓", "lighthouse": "🗼", "mermaids": "🧜", "doves": "🕊️", "swan": "🦢", "swans": "🦢", "bees": "🐝", "ants": "🐜", "ladybug": "🐞", "firefly": "✨", "fireflies": "✨"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
