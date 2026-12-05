@@ -35,8 +35,9 @@ Music and Bandcamp open their search for you to pick (see
 ## Bandcamp
 
 - It follows the player on an album's or a song's page, on the artist's
-  Bandcamp address (`artist.bandcamp.com`). An artist's page on a domain of
-  their own is not followed.
+  Bandcamp address (`artist.bandcamp.com`), and the player at the bottom of
+  bandcamp.com's own pages, such as Discover. An artist's page on a domain
+  of their own is not followed.
 - Bandcamp does not tell the browser which song plays, so Windows' media
   controls show the album's page title. The companion names the song, its
   artist and its cover to the browser, so Windows shows them too.

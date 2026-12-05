@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.56.0 (2026-12-05)
+
+The browser companion follows the player at the bottom of bandcamp.com's own pages, such as Discover, as well as the artists' album and song pages (extension 0.3.1). Those pages name the song to the browser themselves, but their player is not part of the page, so where the song is, its length and whether it plays are read from the bar; the bar's clock ticking along wakes nothing, and play, pause, a new song or a jump do.
+
 ## 2.55.0 (2026-12-05)
 
 Safe mode no longer masks "kamina", "kamine" and "kaminey" (a rascal: teasing more than swearing, and a film's name), which 2.54.0 listed by mistake. The safe-mode guide's list of languages is wrapped to fit again.
