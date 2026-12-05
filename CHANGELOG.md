@@ -1,9 +1,19 @@
 # Changelog
 
 One minor version per change: a feature, a fix or a page of help. 1.0.0
-marks the first hundred, and 2.0.0 the second. The installer is still not signed (Windows may warn
+marks the first hundred, 2.0.0 the second, and 2.82.0 the eighty-two after
+that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
+
+## 2.82.0 (2026-12-05)
+
+### Documentation
+
+- The read-me says what is new since 2.0, in short: Bandcamp, lyrics in
+  more languages, more keys, screen readers, smaller things and fixes.
+- The changelog's opening says what 2.82.0 marks, and that 2.82.1 to
+  2.82.4 are fixes to it.
 
 ## 2.81.0 (2026-12-05)
 

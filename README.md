@@ -27,6 +27,29 @@ iMusela gives it a stage:
   emojis for grown-up words, and no songs marked explicit in search. A help,
   not a parental control: see the [Terms of Use](legal/TERMS_OF_USE.md).
 
+## New in 2.82
+
+The versions since 2.0, in short (every one is in the
+[changelog](CHANGELOG.md)):
+
+- **Bandcamp** joins the browser companion: an album's or a song's page, and
+  bandcamp.com's own player, with its colour on the big screen's badge.
+- **Lyrics in more languages** get emojis beside them: Spanish, French,
+  Portuguese, German, Italian, Dutch, Turkish, Polish, Romanian, Swedish,
+  Norwegian, Danish, Tagalog, Indonesian and Malay. Safe mode masks swearing
+  in those, and in Korean, Russian, Czech, Slovak, Hindi and Urdu too. See
+  [the languages](docs/languages.md).
+- **More keys:** the mouse wheel seeks, Ctrl+C copies the song's name, A
+  opens the player's albums, Home, End, Page Up and Page Down move through
+  covers and search, and Shift nudges the lyrics a whole second.
+- **For screen readers,** the song is said when it changes, and the
+  buttons, badge, search and Recently played say what they are.
+- **Smaller things:** a 90-minute sleep timer, extra-large lyrics on the
+  desktop, "Paused" in the tray icon's tooltip, Help in the tray, and
+  forgetting a song from Recently played or the search.
+- **Fixes,** among them lyrics timed as `[mm:ss:xx]` and offset tags in
+  capitals.
+
 ## New in 2.0
 
 The hundred versions since 1.0, in short (every one is in the
