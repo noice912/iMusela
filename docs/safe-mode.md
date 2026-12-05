@@ -11,7 +11,8 @@ While it is on:
   ("f***", "b*****"), on the desktop, on the big screen and on a TV. Words
   that only contain those letters ("class", "cocktail", "shoes") are left
   alone, and so are the spellings lyrics sites use to get past filters
-  ("fuk", "biatch"), which are masked too. Slurs, and swearing said in
+  ("fuk", "biatch", or signs and digits for letters: "sh!t", "a$$",
+  "b1tch"), which are masked too. Slurs, and swearing said in
   letters ("wtf", "stfu"), are masked the same way.
 - **Song names:** swearing in a song's title, artist or album is masked the
   same way wherever iMusela shows it: the player, the big screen, Continue

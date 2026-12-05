@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.59.0 (2026-12-05)
+
+- Safe mode masks swearing spelled with signs or digits for letters ("sh!t", "a$$", "b1tch"), and leaves prices, addresses and numbers alone.
+
 ## 1.58.0 (2026-12-05)
 
 - H on the big screen hides or shows the clock beside the lyrics, as the eye button does.

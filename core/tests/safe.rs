@@ -49,3 +49,12 @@ fn slurs_and_swearing_in_letters_are_masked() {
     assert_eq!(masked("raccoon cocoon spicy chinking retardant"), "raccoon cocoon spicy chinking retardant");
 }
 
+#[test]
+fn signs_and_digits_standing_in_for_letters_are_masked() {
+    assert_eq!(masked("sh!t, a$$ and b1tch"), "s***, a** and b****");
+    assert_eq!(masked("Sh1t!"), "S****");
+    // Signs after a word that is swearing as it is stay as they were.
+    assert_eq!(masked("Shit! Ass!"), "S***! A**!");
+    // Signs and digits elsewhere are left alone.
+    assert_eq!(masked("$100, me@home, wow! 1999, 4 u, ra1n"), "$100, me@home, wow! 1999, 4 u, ra1n");
+}

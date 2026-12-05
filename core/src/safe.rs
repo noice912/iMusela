@@ -21,10 +21,39 @@ const WORDS: &[&str] = &[
     "wtf", "stfu", "mf", "mfs", "mfer", "mfers", "lmfao",
 ];
 
+/// Signs and digits that stand in for letters to get past filters ("sh!t",
+/// "a$$", "b1tch"), and the letters they stand for.
+const STAND_INS: &[(char, char)] =
+    &[('!', 'i'), ('@', 'a'), ('$', 's'), ('0', 'o'), ('1', 'i'), ('3', 'e'), ('4', 'a'), ('5', 's'), ('7', 't')];
+
+/// The signs that join a word when they follow a letter ("sh!t", "a$$").
+fn joins_word(c: char) -> bool {
+    matches!(c, '!' | '@' | '$')
+}
+
+fn stands_for(c: char) -> Option<char> {
+    STAND_INS.iter().find(|(sign, _)| *sign == c).map(|(_, letter)| *letter)
+}
+
+/// `word` in lower case and letters only; with `read_signs`, the signs and
+/// digits that stand in for letters read as those letters.
+fn plain(word: &str, read_signs: bool) -> String {
+    word.chars()
+        .filter_map(|c| match (read_signs, stands_for(c)) {
+            (true, Some(letter)) => Some(letter),
+            _ => c.is_alphanumeric().then_some(c),
+        })
+        .flat_map(char::to_lowercase)
+        .collect()
+}
+
+fn swearing_plain(plain: &str) -> bool {
+    !plain.is_empty() && (ROOTS.iter().any(|root| plain.contains(root)) || WORDS.contains(&plain))
+}
+
 /// Whether `word` (letters, perhaps with apostrophes) is swearing.
 pub fn is_swearing(word: &str) -> bool {
-    let plain: String = word.chars().filter(|c| c.is_alphanumeric()).flat_map(char::to_lowercase).collect();
-    !plain.is_empty() && (ROOTS.iter().any(|root| plain.contains(root)) || WORDS.contains(&plain.as_str()))
+    swearing_plain(&plain(word, false)) || swearing_plain(&plain(word, true))
 }
 
 /// `text` with every swear word masked: its first letter kept and its other
@@ -37,7 +66,8 @@ pub fn masked(text: &str) -> String {
         // An apostrophe is part of a word when a letter is on its either side
         // ("don't") or it ends one ("fuckin'").
         let in_word = c.is_alphanumeric()
-            || (matches!(c, '\'' | '\u{2019}') && !word.is_empty());
+            || (matches!(c, '\'' | '\u{2019}') && !word.is_empty())
+            || (joins_word(c) && !word.is_empty());
         if in_word {
             word.push(c);
             if chars.peek().is_some() {
@@ -57,10 +87,14 @@ fn flush(out: &mut String, word: &mut String) {
     if word.is_empty() {
         return;
     }
+    // Swearing as its letters ("shit!"): the letters are masked and the signs
+    // kept. Swearing only with its signs read as letters ("sh!t", "a$$"): the
+    // signs are masked too.
+    let signs_too = !swearing_plain(&plain(word, false));
     if is_swearing(word) {
         let mut letters = 0;
         for c in word.chars() {
-            if c.is_alphanumeric() {
+            if c.is_alphanumeric() || (signs_too && joins_word(c)) {
                 letters += 1;
                 out.push(if letters == 1 { c } else { '*' });
             } else {
