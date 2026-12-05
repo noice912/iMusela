@@ -358,4 +358,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows drinks", () => {
+    for (const [word, emoji] of Object.entries({"cocoa": "☕", "milkshake": "🥤", "boba": "🧋", "cola": "🥤"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.54.0 (2026-12-05)
+
+- More drinks in the lyrics get emojis on the big screen: cocoa ☕, milkshake and cola 🥤, boba 🧋.
+
 ## 1.53.0 (2026-12-05)
 
 - Dances in the lyrics get emojis on the big screen: ballet 🩰, tango, salsa and waltz 💃, breakdance 🕺, dancefloor 🪩.
