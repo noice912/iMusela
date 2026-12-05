@@ -297,6 +297,12 @@ const EMOJI: Record<string, string> = {
   kralice: "👑", kral: "👑", kiz: "👧", oglan: "👦", olum: "💀", seytan: "😈", ates: "🔥", gunes: "☀️", yildiz: "⭐",
   yildizlar: "⭐", deniz: "🌊", yagmur: "🌧️", gece: "🌙", cicek: "🌸", cicekler: "🌸", bulut: "☁️", dunya: "🌍", dag: "⛰️",
   muzik: "🎵", sarki: "🎵", araba: "🚗", kopek: "🐶", kedi: "🐱", bira: "🍺", sarap: "🍷", kelebek: "🦋", ruzgar: "🌬️",
+  // Polish
+  milosc: "❤️", serce: "❤️", pocalunek: "💋", lzy: "😭", plakac: "😢", usmiech: "😊", szczesliwy: "😊", smutny: "😔",
+  marzenie: "💭", krolowa: "👑", krol: "👑", dziewczyna: "👧", chlopak: "👦", smierc: "💀", diabel: "😈", ogien: "🔥",
+  ksiezyc: "🌙", slonce: "☀️", gwiazda: "⭐", gwiazdy: "⭐", niebo: "☁️", morze: "🌊", deszcz: "🌧️", noc: "🌙",
+  kwiat: "🌸", kwiaty: "🌸", chmura: "☁️", ziemia: "🌍", gora: "⛰️", pieniadze: "💰", taniec: "💃", tanczyc: "💃",
+  muzyka: "🎵", piosenka: "🎵", samochod: "🚗", kot: "🐱", kon: "🐎", ptak: "🐦", piwo: "🍺", wino: "🍷", motyl: "🦋",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
@@ -322,6 +328,8 @@ const GROWN_UP = new Set([
   "kus", "dood", "duivel", "wijn",
   // Turkish
   "opucuk", "olum", "seytan", "bira", "sarap",
+  // Polish
+  "pocalunek", "smierc", "diabel", "piwo", "wino",
 ]);
 
 /** The emoji for `word`, or null when it has none. Case, the marks around a

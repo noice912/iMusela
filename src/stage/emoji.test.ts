@@ -624,4 +624,24 @@ describe("emojiFor", () => {
     // "Aşk" (love) would read as the English "ask": it has none.
     expect(emojiFor("ask")).toBeNull();
   });
+
+  it("knows polish", () => {
+    for (const [word, emoji] of Object.entries({"milosc": "❤️", "serce": "❤️", "pocalunek": "💋", "lzy": "😭", "plakac": "😢", "usmiech": "😊", "szczesliwy": "😊", "smutny": "😔", "marzenie": "💭", "krolowa": "👑", "krol": "👑", "dziewczyna": "👧", "chlopak": "👦", "smierc": "💀", "diabel": "😈", "ogien": "🔥", "ksiezyc": "🌙", "slonce": "☀️", "gwiazda": "⭐", "gwiazdy": "⭐", "niebo": "☁️", "morze": "🌊", "deszcz": "🌧️", "noc": "🌙", "kwiat": "🌸", "kwiaty": "🌸", "chmura": "☁️", "ziemia": "🌍", "gora": "⛰️", "pieniadze": "💰", "taniec": "💃", "tanczyc": "💃", "muzyka": "🎵", "piosenka": "🎵", "samochod": "🚗", "kot": "🐱", "kon": "🐎", "ptak": "🐦", "piwo": "🍺", "wino": "🍷", "motyl": "🦋"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives polish for grown-ups no emoji in safe mode", () => {
+    for (const word of ["pocalunek", "smierc", "diabel", "piwo", "wino"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
+
+  it("reads Polish as it is written, with its ł and its marks", () => {
+    expect(emojiFor("Miłość")).toBe("❤️");
+    expect(emojiFor("łzy")).toBe(emojiFor("tears"));
+    expect(emojiFor("księżyc")).toBe(emojiFor("moon"));
+    expect(emojiFor("słońce")).toBe(emojiFor("sun"));
+  });
 });
