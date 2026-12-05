@@ -703,4 +703,17 @@ describe("emojiFor", () => {
       expect(emojiFor(word, true)).toBeNull();
     }
   });
+
+  it("knows indonesian and malay", () => {
+    for (const [word, emoji] of Object.entries({"cinta": "❤️", "hati": "❤️", "cium": "💋", "ciuman": "💋", "menangis": "😢", "tangis": "😢", "senyum": "😊", "bahagia": "😊", "sedih": "😔", "mimpi": "💭", "ratu": "👑", "raja": "👑", "gadis": "👧", "kematian": "💀", "setan": "😈", "api": "🔥", "bulan": "🌙", "matahari": "☀️", "bintang": "⭐", "laut": "🌊", "hujan": "🌧️", "malam": "🌙", "bunga": "🌸", "awan": "☁️", "dunia": "🌍", "gunung": "⛰️", "uang": "💰", "menari": "💃", "tarian": "💃", "lagu": "🎵", "mobil": "🚗", "rumah": "🏠", "anjing": "🐶", "kucing": "🐱", "kuda": "🐎", "burung": "🐦", "bir": "🍺", "kupu": "🦋", "pelangi": "🌈", "salju": "❄️"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives indonesian and malay for grown-ups no emoji in safe mode", () => {
+    for (const word of ["cium", "ciuman", "kematian", "setan", "bir"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
 });

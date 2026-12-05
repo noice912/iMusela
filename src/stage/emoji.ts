@@ -319,6 +319,12 @@ const EMOJI: Record<string, string> = {
   apoy: "🔥", buwan: "🌙", araw: "☀️", bituin: "⭐", langit: "☁️", dagat: "🌊", ulan: "🌧️", gabi: "🌙", bulaklak: "🌸",
   ulap: "☁️", bundok: "⛰️", sayaw: "💃", musika: "🎵", kanta: "🎵", kotse: "🚗", bahay: "🏠", aso: "🐶", pusa: "🐱",
   kabayo: "🐎", ibon: "🐦", serbesa: "🍺", alak: "🍷", paruparo: "🦋",
+  // Indonesian and Malay
+  cinta: "❤️", hati: "❤️", cium: "💋", ciuman: "💋", menangis: "😢", tangis: "😢", senyum: "😊", bahagia: "😊", sedih: "😔",
+  mimpi: "💭", ratu: "👑", raja: "👑", gadis: "👧", kematian: "💀", setan: "😈", api: "🔥", bulan: "🌙", matahari: "☀️",
+  bintang: "⭐", laut: "🌊", hujan: "🌧️", malam: "🌙", bunga: "🌸", awan: "☁️", dunia: "🌍", gunung: "⛰️", uang: "💰",
+  menari: "💃", tarian: "💃", lagu: "🎵", mobil: "🚗", rumah: "🏠", anjing: "🐶", kucing: "🐱", kuda: "🐎", burung: "🐦",
+  bir: "🍺", kupu: "🦋", pelangi: "🌈", salju: "❄️",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
@@ -352,6 +358,8 @@ const GROWN_UP = new Set([
   "kys", "dod", "djevel", "djaevel",
   // Tagalog
   "halik", "kamatayan", "demonyo", "serbesa", "alak",
+  // Indonesian and Malay
+  "cium", "ciuman", "kematian", "setan", "bir",
 ]);
 
 /** The emoji for `word`, or null when it has none. Case, the marks around a

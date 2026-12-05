@@ -11,9 +11,10 @@ weather, food and drink, animals, places, jobs, sports, music,
 celebrations, the time of day, and many more.
 
 Most are English. Spanish, French, Portuguese, German, Italian, Dutch,
-Turkish, Polish, Swedish, Norwegian, Danish and Tagalog have their own for
-love, feelings, nature and everyday things: "corazón" ❤️, "étoiles" ⭐,
-"saudade" 🥀, "yıldız" ⭐, "miłość" ❤️, "bituin" ⭐.
+Turkish, Polish, Swedish, Norwegian, Danish, Tagalog, and Indonesian and
+Malay have their own for love, feelings, nature and everyday things:
+"corazón" ❤️, "étoiles" ⭐, "saudade" 🥀, "yıldız" ⭐, "miłość" ❤️,
+"bituin" ⭐, "cinta" ❤️.
 
 ## How a word is read
 

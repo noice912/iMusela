@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.76.0 (2026-12-05)
+
+Indonesian and Malay words get their emojis beside the lyrics too: love ("cinta") and the heart, tears and smiles, dreams, kings and queens, fire, the moon, the sun and the stars, the sea, flowers, dancing, songs, animals and more ("hati" ❤️, "bintang" ⭐, "pelangi" 🌈). In safe mode the grown-up words ("cium", "ciuman", "kematian", "setan", "bir") get none.
+
 ## 2.75.0 (2026-12-05)
 
 Tagalog words get their emojis beside the lyrics too: love ("mahal") and the heart, tears and smiles, dreams, kings and queens, fire, the moon, the sun and the stars, the sea, flowers, dancing, music, animals and more ("puso" ❤️, "bituin" ⭐, "bulaklak" 🌸). "Pera" (money) is left without one, as it is the Spanish for a pear. In safe mode the grown-up words ("halik", "kamatayan", "demonyo", "serbesa", "alak") get none.
