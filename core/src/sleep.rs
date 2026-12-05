@@ -37,6 +37,15 @@ impl SleepChoice {
             SleepChoice::EndOfSong => "At the end of this song".into(),
         }
     }
+
+    /// The line the icon's tooltip adds while the timer is set.
+    pub fn tooltip_line(self) -> Option<&'static str> {
+        match self {
+            SleepChoice::Off => None,
+            SleepChoice::Minutes(_) => Some("Sleep timer on"),
+            SleepChoice::EndOfSong => Some("Pausing after this song"),
+        }
+    }
 }
 
 #[derive(Debug, Default)]

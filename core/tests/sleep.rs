@@ -124,3 +124,10 @@ fn more_minutes_push_the_pause_back() {
     timer.set(SleepChoice::EndOfSong, 0, Some("one"));
     assert!(!timer.extend(MORE_MS, 0));
 }
+
+#[test]
+fn the_tooltip_says_only_a_timer_that_is_set() {
+    assert_eq!(SleepChoice::Off.tooltip_line(), None);
+    assert_eq!(SleepChoice::Minutes(30).tooltip_line(), Some("Sleep timer on"));
+    assert_eq!(SleepChoice::EndOfSong.tooltip_line(), Some("Pausing after this song"));
+}

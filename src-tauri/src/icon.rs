@@ -75,7 +75,7 @@ pub fn sync(app: &AppHandle) {
             shown.drawings = 0;
             let _ = tray.set_icon(app.default_window_icon().cloned());
         }
-        set_tooltip(&tray, &mut shown, app.config().product_name.clone());
+        set_tooltip(&tray, &mut shown, app, app.config().product_name.clone());
         return;
     }
 
@@ -96,12 +96,12 @@ pub fn sync(app: &AppHandle) {
         shown.drawings = 0;
     } else if !new_art {
         // Nothing about the picture changed; the beat moves the ring by itself.
-        set_tooltip(&tray, &mut shown, tooltip_for(track, crate::safe_mode(app)));
+        set_tooltip(&tray, &mut shown, app, tooltip_for(track, crate::safe_mode(app)));
         return;
     }
     // A new song or a new mode starts from the resting ring.
     draw(&tray, &mut shown, 0);
-    set_tooltip(&tray, &mut shown, tooltip_for(track, crate::safe_mode(app)).or(app.config().product_name.clone()));
+    set_tooltip(&tray, &mut shown, app, tooltip_for(track, crate::safe_mode(app)).or(app.config().product_name.clone()));
 }
 
 /// The beat moved the ring. Called from the beat thread, at most 15 times a second.
@@ -125,7 +125,13 @@ fn draw(tray: &TrayIcon, shown: &mut Shown, step: u8) {
     }
 }
 
-fn set_tooltip(tray: &TrayIcon, shown: &mut Shown, text: Option<String>) {
+fn set_tooltip(tray: &TrayIcon, shown: &mut Shown, app: &AppHandle, text: Option<String>) {
+    // While the sleep timer is set, a second line says so.
+    let text = match (text, crate::sleep::choice(app).tooltip_line()) {
+        (Some(text), Some(line)) => Some(format!("{text}
+{line}")),
+        (text, _) => text,
+    };
     if text.is_some() && shown.tooltip != text {
         let _ = tray.set_tooltip(text.as_deref());
         shown.tooltip = text;
