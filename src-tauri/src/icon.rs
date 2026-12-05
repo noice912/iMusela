@@ -124,12 +124,9 @@ fn draw(tray: &TrayIcon, shown: &mut Shown, step: u8) {
 }
 
 fn set_tooltip(tray: &TrayIcon, shown: &mut Shown, app: &AppHandle, text: Option<String>) {
-    // While the sleep timer is set, a second line says so.
-    let text = match (text, crate::sleep::choice(app).tooltip_line()) {
-        (Some(text), Some(line)) => Some(format!("{text}
-{line}")),
-        (text, _) => text,
-    };
+    // While the sleep timer is set, a line under the rest says so. Windows
+    // keeps only so much: the song's name gives way to the lines under it.
+    let text = text.map(|text| app_core::icon::fit_tooltip(&text, crate::sleep::choice(app).tooltip_line()));
     if text.is_some() && shown.tooltip != text {
         let _ = tray.set_tooltip(text.as_deref());
         shown.tooltip = text;

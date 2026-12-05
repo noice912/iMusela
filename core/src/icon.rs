@@ -26,8 +26,8 @@ const FRAMES_PER_DRAWING: u32 = 4;
 /// The ring falls back to rest over this many frames (200 ms).
 const FALL_FRAMES: f32 = 12.0;
 
-/// The longest song name the icon's tooltip shows (Windows keeps 127
-/// characters in all, the lines under it included).
+/// The longest song name the icon's tooltip shows, in letters; fewer when
+/// the lines under it need the room (see `fit_tooltip`).
 pub const TOOLTIP_CHARS: usize = 100;
 
 /// What the icon's tooltip says of the song: "Title - Artist" (or the title
@@ -41,6 +41,34 @@ pub fn tooltip(title: &str, artist: &str, playing: bool, shown: impl Fn(&str) ->
     let name = if artist.is_empty() { title.to_string() } else { format!("{title} - {artist}") };
     let name: String = shown(&name).chars().take(TOOLTIP_CHARS).collect();
     Some(if playing { name } else { format!("{name}\nPaused") })
+}
+
+/// How much of a tooltip Windows keeps, in its own units (UTF-16: most
+/// letters take one, an emoji two), its end mark aside. Past it, the end of
+/// the text was lost, and the end mark with it.
+pub const TOOLTIP_UNITS: usize = 127;
+
+/// `text` with `under` on a line below it, made to fit what Windows keeps:
+/// the first line (the song's name) gives way so the lines under it stay
+/// whole, and anything still too long is cut at the end.
+pub fn fit_tooltip(text: &str, under: Option<&str>) -> String {
+    let (first, rest) = text.split_once('\n').map_or((text, None), |(first, rest)| (first, Some(rest)));
+    let below: String = rest.into_iter().chain(under).map(|line| format!("\n{line}")).collect();
+    let room = TOOLTIP_UNITS.saturating_sub(below.encode_utf16().count());
+    let mut fitted = within(first, room);
+    fitted.push_str(&below);
+    within(&fitted, TOOLTIP_UNITS)
+}
+
+/// As much of `text` as takes no more than `units`, never half a letter.
+fn within(text: &str, units: usize) -> String {
+    let mut used = 0;
+    text.chars()
+        .take_while(|c| {
+            used += c.len_utf16();
+            used <= units
+        })
+        .collect()
 }
 
 /// One song's icon, ready to be drawn at any ring step.

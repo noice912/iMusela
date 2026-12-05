@@ -6,6 +6,16 @@ that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windo
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.82.2 (2026-12-05)
+
+### Fixed
+
+- The tray icon's tooltip could run past what Windows keeps (127 of its
+  units, where an emoji takes two): a long song name, paused, with the
+  sleep timer set, lost the end of the sleep timer's line, and a name of
+  emojis lost "Paused" too. The name now gives way, so the lines under it
+  are always whole.
+
 ## 2.82.1 (2026-12-05)
 
 ### Fixed

@@ -4,7 +4,7 @@
 use std::io::Cursor;
 
 use app_core::audio::BeatFrame;
-use app_core::icon::{tooltip, IconArt, IconBeat, ICON_SIZE, RING_STEPS, TOOLTIP_CHARS};
+use app_core::icon::{fit_tooltip, tooltip, IconArt, IconBeat, ICON_SIZE, RING_STEPS, TOOLTIP_CHARS, TOOLTIP_UNITS};
 use app_core::palette::{Palette, Rgb};
 use image::{ImageFormat, Rgb as Pixel, RgbImage};
 
@@ -228,6 +228,43 @@ fn the_tooltip_cuts_a_long_name_but_keeps_paused_whole() {
     let (name, rest) = said.split_once('\n').unwrap();
     assert_eq!(name.chars().count(), TOOLTIP_CHARS);
     assert_eq!(rest, "Paused");
+}
+
+fn units(text: &str) -> usize {
+    text.encode_utf16().count()
+}
+
+#[test]
+fn a_short_tooltip_is_left_as_it_is() {
+    assert_eq!(fit_tooltip("Levitating - Dua Lipa\nPaused", None), "Levitating - Dua Lipa\nPaused");
+    assert_eq!(fit_tooltip("iMusela", Some("Sleep timer on")), "iMusela\nSleep timer on");
+}
+
+#[test]
+fn the_lines_under_a_long_name_are_kept_whole_within_what_windows_shows() {
+    // 100 letters, "Paused" and the sleep timer's line come to more than
+    // Windows keeps: the name gives way.
+    let said = tooltip(&"a".repeat(300), "", false, plain).unwrap();
+    let fitted = fit_tooltip(&said, Some("Pausing after this song"));
+    assert!(units(&fitted) <= TOOLTIP_UNITS, "{} units", units(&fitted));
+    assert!(fitted.ends_with("a\nPaused\nPausing after this song"), "{fitted}");
+}
+
+#[test]
+fn a_name_of_emojis_is_measured_as_windows_measures_it() {
+    // Each of these takes two of Windows' units.
+    let said = tooltip(&"🎵".repeat(300), "", false, plain).unwrap();
+    let fitted = fit_tooltip(&said, Some("Sleep timer on"));
+    assert!(units(&fitted) <= TOOLTIP_UNITS, "{} units", units(&fitted));
+    let (name, rest) = fitted.split_once('\n').unwrap();
+    assert!(name.chars().all(|c| c == '🎵') && !name.is_empty());
+    assert_eq!(rest, "Paused\nSleep timer on");
+}
+
+#[test]
+fn a_tooltip_never_passes_what_windows_shows() {
+    let fitted = fit_tooltip("a", Some(&"b".repeat(300)));
+    assert_eq!(units(&fitted), TOOLTIP_UNITS);
 }
 
 #[test]
