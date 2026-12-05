@@ -376,4 +376,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows getting ready", () => {
+    for (const [word, emoji] of Object.entries({"haircut": "💇", "shampoo": "🧴", "lotion": "🧴", "glitter": "✨"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

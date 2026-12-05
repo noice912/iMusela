@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.74.0 (2026-12-05)
+
+- Getting ready in the lyrics gets emojis on the big screen: haircut 💇, shampoo and lotion 🧴, glitter ✨.
+
 ## 1.73.0 (2026-12-05)
 
 - Tender words in the lyrics get emojis on the big screen: cuddle 🤗, romance, sweetheart and darling 💕, sleepy 😴, dizzy 😵‍💫.
