@@ -232,4 +232,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows coins", () => {
+    for (const [word, emoji] of Object.entries({"coin": "🪙", "cents": "🪙", "penny": "🪙", "nickel": "🪙", "piggy": "🐷", "jackpot": "💰"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

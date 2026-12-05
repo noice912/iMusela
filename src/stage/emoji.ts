@@ -167,6 +167,8 @@ const EMOJI: Record<string, string> = {
   envelope: "✉️", mailbox: "📫", package: "📦", parcel: "📦", postman: "📮",
   // Small creatures
   sheep: "🐑", lamb: "🐑", rooster: "🐓", worm: "🪱", bug: "🐛", caterpillar: "🐛", robin: "🐦", hamster: "🐹",
+  // Coins
+  coin: "🪙", cents: "🪙", penny: "🪙", nickel: "🪙", piggy: "🐷", jackpot: "💰",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

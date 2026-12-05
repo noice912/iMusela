@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.16.0 (2026-12-05)
+
+- Coins in the lyrics get emojis on the big screen: coin, penny and cents 🪙, piggy 🐷, jackpot 💰.
+
 ## 1.15.0 (2026-12-05)
 
 - More animals in the lyrics get emojis on the big screen: sheep and lamb 🐑, rooster 🐓, worm 🪱, bug and caterpillar 🐛, robin 🐦, hamster 🐹.
