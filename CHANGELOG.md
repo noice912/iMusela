@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.8.0 (2026-12-05)
+
+- Words about messages in the lyrics get emojis on the big screen: text 💬, DM 📩, inbox 📥, offline 📴.
+
 ## 1.7.0 (2026-12-05)
 
 - Famous places in the lyrics get emojis on the big screen: Broadway 🎭, Egypt 🐫, the pyramids 🔺, a temple 🛕.

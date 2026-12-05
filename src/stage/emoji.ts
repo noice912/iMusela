@@ -155,6 +155,8 @@ const EMOJI: Record<string, string> = {
   hills: "⛰️", meadow: "🌼",
   // Landmarks
   broadway: "🎭", egypt: "🐫", pyramid: "🔺", pyramids: "🔺", temple: "🛕",
+  // Messages
+  text: "💬", texts: "💬", dm: "📩", inbox: "📥", offline: "📴",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

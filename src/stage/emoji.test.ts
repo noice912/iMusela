@@ -191,4 +191,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows messages", () => {
+    for (const [word, emoji] of Object.entries({"text": "💬", "texts": "💬", "dm": "📩", "inbox": "📥", "offline": "📴"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
