@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.37.0 (2026-12-05)
+
+- A new guide, docs/continue-playing.md, says what goes into Continue Playing (songs heard for 15 seconds, the newest 30), how to use it, and what is kept.
+
 ## 2.36.0 (2026-12-05)
 
 - A new guide, docs/spotify-dj.md, says how to start Spotify's DJ from the player, what its button does, and what the player and the big screen show while it talks.

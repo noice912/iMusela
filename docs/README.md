@@ -13,6 +13,7 @@
 - [Lyrics on the desktop](desktop-lyrics.md)
 - [The emojis beside the lyrics](emojis.md)
 - [The player](player.md)
+- [Continue Playing](continue-playing.md)
 - [The light and calm mode](light-and-calm.md)
 - [The moving wallpaper](wallpaper.md)
 - [The big screen on a TV](tv-link.md): not encrypted yet; read its warning first
