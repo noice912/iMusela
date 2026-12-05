@@ -179,10 +179,12 @@ addEventListener("keydown", (event) => {
     if (shape === "card") document.querySelector<HTMLButtonElement>("[data-setting]")?.focus();
     return;
   }
-  // With the albums open, ← → turn them, as the wheel does.
-  if (shape === "card" && panel === "flow" && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+  // With the albums open, ← → turn them, as the wheel does; Home and End go
+  // to the first and the last.
+  if (shape === "card" && panel === "flow" && ["ArrowLeft", "ArrowRight", "Home", "End"].includes(event.key)) {
     event.preventDefault();
-    bringToMiddle(middle + (event.key === "ArrowRight" ? 1 : -1));
+    const to = { ArrowLeft: middle - 1, ArrowRight: middle + 1, Home: 0, End: covers.length - 1 }[event.key]!;
+    bringToMiddle(to);
     return;
   }
   // 0 to 9 go to that tenth of the song: 5 is halfway.
