@@ -15,10 +15,10 @@ While it is on:
   contain those letters ("class", "cocktail", "shoes") are left alone.
   Swearing is masked in Spanish, Portuguese, French, German, Italian,
   Korean, Dutch, Polish, Czech, Slovak, Croatian, Serbian, Bosnian,
-  Hungarian, Romanian, Turkish, Greek, Russian, Ukrainian, Swedish,
-  Norwegian, Danish, Finnish, Tagalog, Vietnamese, and Indonesian and Malay
-  too, and in Hindi and Urdu as lyrics write them in Latin letters ([by
-  language](languages.md)).
+  Hungarian, Romanian, Turkish, Greek, Russian, Ukrainian, Bulgarian,
+  Swedish, Norwegian, Danish, Finnish, Tagalog, Vietnamese, and Indonesian
+  and Malay too, and in Hindi and Urdu as lyrics write them in Latin letters
+  ([by language](languages.md)).
 - **Song names:** swearing in a song's title, artist or album is masked the
   same way wherever iMusela shows it: the player, the big screen, Continue
   Playing, search and the tray icon's tooltip. (The real names are still

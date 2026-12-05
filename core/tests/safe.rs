@@ -348,3 +348,15 @@ fn accents_written_as_separate_marks_stay_in_their_word() {
     // Words that are not swearing keep their marks as they were.
     assert_eq!(masked("Que\u{301} corazo\u{301}n"), "Que\u{301} corazo\u{301}n");
 }
+
+#[test]
+fn bulgarian_swearing_is_masked_too() {
+    assert_eq!(masked("майната ти, копеле"), "м****** ти, к*****");
+    assert!(is_swearing("шибан"));
+    assert!(is_swearing("лайно"));
+    assert!(is_swearing("путка"));
+    // What it shares with Russian and Serbian was masked already.
+    assert!(is_swearing("курва"));
+    // A mother and love are not swearing.
+    assert_eq!(masked("майка, обичам те"), "майка, обичам те");
+}

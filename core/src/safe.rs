@@ -115,6 +115,9 @@ const WORDS: &[&str] = &[
     "kurcu", "kurčina", "kurcina", "govno", "govna", "sranje", "sranja", "peder", "pederu", "pederi", "šupak",
     "supak", "drkadžija", "drkadzija", "kurvin", "пичка", "пичку", "курац", "курца", "говно", "срање", "педер",
     "шупак",
+    // Bulgarian.
+    "путка", "путки", "путката", "майната", "шибан", "шибана", "шибано", "шибаняк", "шибай", "копеле", "копелета",
+    "лайно", "лайна", "гъз", "гъза", "педераст", "еба", "ебе", "ебеш",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",

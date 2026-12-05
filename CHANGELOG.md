@@ -6,6 +6,14 @@ that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windo
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.98.0 (2026-12-05)
+
+### Added
+
+- Safe mode masks Bulgarian swearing ("майната", "копеле", "шибан",
+  "лайно"); what it shares with Russian and Serbian was masked already. A
+  mother ("майка") is left alone.
+
 ## 2.97.0 (2026-12-05)
 
 ### Changed
