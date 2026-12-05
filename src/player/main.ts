@@ -526,6 +526,10 @@ searchList.addEventListener("keydown", (event) => {
     const next = at + (event.key === "ArrowDown" ? 1 : -1);
     if (next < 0) searchField.focus();
     else buttons[Math.min(next, buttons.length - 1)].focus();
+  } else if (event.key === "Home" || event.key === "End") {
+    // The first or the last song of the list.
+    event.preventDefault();
+    buttons[event.key === "Home" ? 0 : buttons.length - 1].focus();
   } else if (event.key === "Escape") {
     // Back to the field; a second Escape there closes the search.
     event.preventDefault();

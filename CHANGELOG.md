@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.60.0 (2026-12-05)
+
+- Home and End in the player's search and Continue Playing go to the first or the last song of the list.
+
 ## 1.59.0 (2026-12-05)
 
 - Safe mode masks swearing spelled with signs or digits for letters ("sh!t", "a$$", "b1tch"), and leaves prices, addresses and numbers alone.

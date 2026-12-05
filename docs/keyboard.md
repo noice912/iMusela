@@ -42,7 +42,7 @@ the page answers none of them.
 | 0 to 9 | Go to that tenth of the song: 0 the start, 5 halfway |
 
 In its search: type and press Enter to search; ↓ goes into the list, ↑ ↓
-choose a song, Enter plays it, and Escape goes back to the field (and, from
+choose a song (Home and End the first and the last), Enter plays it, and Escape goes back to the field (and, from
 the field, closes the search). In Continue Playing, Delete forgets the song ringed.
 
 The player answers keys only while it has the focus (after a click on it),
