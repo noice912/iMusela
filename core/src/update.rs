@@ -24,7 +24,7 @@ impl fmt::Display for Version {
 }
 
 /// The version of this program's installer named `file`, as the build names
-/// it ("App Name_0.13.0_x64-setup.exe"); None for any other file.
+/// it ("iMusela_0.13.0_x64-setup.exe"); None for any other file.
 pub fn installer_version(file: &str, product: &str) -> Option<Version> {
     let lower = file.to_lowercase();
     let rest = lower.strip_prefix(&format!("{}_", product.to_lowercase()))?;

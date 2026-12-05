@@ -246,10 +246,10 @@ fn a_search_request_names_the_site_and_carries_the_page_to_open() {
 #[test]
 fn the_hosts_description_names_it_and_lets_only_our_extension_start_it() {
     let manifest: serde_json::Value =
-        serde_json::from_str(&host_manifest(r"C:\Program Files\App Name\companion.exe")).unwrap();
+        serde_json::from_str(&host_manifest(r"C:\Program Files\iMusela\companion.exe")).unwrap();
     assert_eq!(manifest["name"], HOST_NAME);
     assert_eq!(manifest["type"], "stdio");
-    assert_eq!(manifest["path"], r"C:\Program Files\App Name\companion.exe");
+    assert_eq!(manifest["path"], r"C:\Program Files\iMusela\companion.exe");
     assert_eq!(
         manifest["allowed_origins"],
         serde_json::json!([format!("chrome-extension://{EXTENSION_ID}/")])

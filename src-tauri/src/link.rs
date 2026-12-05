@@ -442,9 +442,9 @@ fn send(out: &mut impl Write, status: u16, kind: &str, headers: &[(&str, &str)],
 }
 
 fn refused(out: &mut impl Write) -> std::io::Result<()> {
-    let page = "<!doctype html><meta charset=utf-8><title>App Name</title>\
+    let page = "<!doctype html><meta charset=utf-8><title>iMusela</title>\
         <body style=\"background:#0d0e11;color:#eee;font:28px system-ui;display:grid;place-items:center;height:96vh;margin:0\">\
-        <p>Open the address shown in App Name's menu, by the clock on the computer.</p>";
+        <p>Open the address shown in iMusela's menu, by the clock on the computer.</p>";
     send(out, 403, "text/html; charset=utf-8", &[("Connection", "close")], page.as_bytes())
 }
 

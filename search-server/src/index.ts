@@ -1,4 +1,4 @@
-// App Name's search server: Spotify's song search for the desktop app, so a
+// iMusela's search server: Spotify's song search for the desktop app, so a
 // picked song can be played in Spotify itself. It runs Spotify's search with
 // the app's own key (no one signs in), and keeps that key and its token here:
 // the desktop app only ever sees songs.

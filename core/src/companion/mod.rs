@@ -257,7 +257,7 @@ pub fn search_message(site: Site, words: &str) -> String {
 pub fn host_manifest(host_path: &str) -> String {
     json!({
         "name": HOST_NAME,
-        "description": "Tells the App Name desktop app what a music tab is playing.",
+        "description": "Tells the iMusela desktop app what a music tab is playing.",
         "path": host_path,
         "type": "stdio",
         "allowed_origins": [format!("chrome-extension://{EXTENSION_ID}/")],

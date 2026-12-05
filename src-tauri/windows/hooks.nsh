@@ -55,7 +55,7 @@
 !macro NSIS_HOOK_POSTUNINSTALL
   Delete "$INSTDIR\${MAINBINARYNAME}.old.exe"
   ${If} $UpdateMode <> 1
-    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "App Name"
+    DeleteRegValue HKCU "Software\Microsoft\Windows\CurrentVersion\Run" "iMusela"
     DeleteRegKey HKCU "Software\Google\Chrome\NativeMessagingHosts\dev.appname.companion"
     DeleteRegKey HKCU "Software\Microsoft\Edge\NativeMessagingHosts\dev.appname.companion"
   ${EndIf}

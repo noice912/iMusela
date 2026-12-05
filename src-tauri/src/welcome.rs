@@ -25,7 +25,7 @@ pub fn open_if_first_run(app: &AppHandle) {
     }
     tray::change_settings(app, |s| s.welcomed = true);
     let built = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("welcome/index.html".into()))
-        .title("Welcome to App Name")
+        .title("Welcome to iMusela")
         .inner_size(520.0, 600.0)
         .resizable(false)
         .center()

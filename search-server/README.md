@@ -1,4 +1,4 @@
-# App Name's search server
+# iMusela's search server
 
 A tiny Cloudflare Worker that runs Spotify's song search for the desktop app,
 so a song picked in the app's search plays in Spotify itself. Nobody signs in:

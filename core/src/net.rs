@@ -6,7 +6,7 @@ use std::sync::Arc;
 use std::time::Duration;
 
 /// Public services ask every program to say what it is. Nothing about the user.
-const SENDER: &str = concat!("AppName/", env!("CARGO_PKG_VERSION"));
+const SENDER: &str = concat!("iMusela/", env!("CARGO_PKG_VERSION"));
 const PATIENCE: Duration = Duration::from_secs(8);
 
 pub struct Web {

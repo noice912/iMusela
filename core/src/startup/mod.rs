@@ -9,7 +9,7 @@ pub mod windows;
 pub use windows::{enabled, set};
 
 /// The entry's name in the user's list of programs that start with Windows.
-pub const RUN_NAME: &str = "App Name";
+pub const RUN_NAME: &str = "iMusela";
 
 /// What the entry runs: the program, in quotes, since its path has spaces.
 pub fn run_command(exe: &Path) -> String {
