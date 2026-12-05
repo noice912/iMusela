@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.40.0 (2026-12-05)
+
+A music tab whose site does not name the song to the browser shows in Windows by its page's title ("▶︎ Shy Occult | Burial"). The browser companion's report now still finds that tab, by the song's title inside the page's, and gives it the song's own title and artist. A tab of exactly the song's title still comes first, and titles under three letters are not looked for inside another.
+
 ## 2.39.0 (2026-12-05)
 
 - On the big screen, with the album covers shown, Home and End go to the first and the last album; the list "?" shows has them.

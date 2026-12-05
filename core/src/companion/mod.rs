@@ -27,6 +27,10 @@ pub const MOST_FRAME_BYTES: usize = 64 * 1024;
 /// The longest name kept from a page.
 const MOST_NAME_CHARS: usize = 300;
 
+/// The fewest letters a song's title needs to be found inside a page's
+/// title: a shorter one ("A") would be found in almost any.
+const FEWEST_LETTERS_INSIDE: usize = 3;
+
 /// The longest song believed: a day.
 const MOST_SONG_MS: u64 = 24 * 60 * 60 * 1000;
 
@@ -196,18 +200,40 @@ pub fn write_frame(to: &mut impl Write, bytes: &[u8]) -> io::Result<()> {
 /// Folds what the tab says into the browser's own session: the one whose
 /// song has the same title. The session keeps its id, its buttons and its
 /// cover; it gains the site's name, the album, the length and the position.
+///
+/// A site that does not name the song to the browser leaves the browser
+/// showing the page's title ("▶︎ Shy Occult | Burial"). With no session of
+/// the same title, one whose title holds the song's is taken, and is given
+/// the song's own title and artist.
 pub fn merge(mut sessions: Vec<Session>, report: Option<&Report>) -> Vec<Session> {
     let Some(report) = report else {
         return sessions;
     };
     let wanted = loose(&report.title);
-    let tab = sessions.iter_mut().find(|session| {
+    let title_of = |session: &Session| {
         matches!(session.app, SourceApp::Browser(_))
-            && session.track.as_ref().is_some_and(|track| loose(&track.title) == wanted)
-    });
-    if let Some(tab) = tab {
+            .then(|| session.track.as_ref().map(|track| loose(&track.title)))
+            .flatten()
+    };
+    let same = sessions.iter().position(|session| title_of(session).is_some_and(|title| title == wanted));
+    let holding = || {
+        (wanted.chars().count() >= FEWEST_LETTERS_INSIDE)
+            .then(|| sessions.iter().position(|session| title_of(session).is_some_and(|title| title.contains(&wanted))))
+            .flatten()
+    };
+    let (index, renamed) = match same {
+        Some(index) => (Some(index), false),
+        None => (holding(), true),
+    };
+    if let Some(tab) = index.map(|index| &mut sessions[index]) {
         tab.app = SourceApp::Browser(report.site.name().to_string());
         if let Some(track) = tab.track.as_mut() {
+            if renamed {
+                track.title = report.title.clone();
+                if !report.artist.is_empty() {
+                    track.artist = report.artist.clone();
+                }
+            }
             if !report.album.is_empty() {
                 track.album = report.album.clone();
             }

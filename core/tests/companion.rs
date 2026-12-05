@@ -200,6 +200,35 @@ fn a_report_never_lands_on_an_app_that_is_not_a_browser() {
 }
 
 #[test]
+fn a_tab_the_browser_knows_only_by_its_page_title_still_gets_the_song() {
+    let mut tab = chrome("▶︎ Shy Occult | Burial", true);
+    tab.track.as_mut().unwrap().artist = "burial.bandcamp.com".into();
+    let said = Report { artist: "Burial".into(), album: "Shy Occult".into(), ..report("Shy Occult") };
+    let merged = merge(vec![tab], Some(&said));
+    assert_eq!(merged[0].app, SourceApp::Browser("YouTube Music".into()));
+    let track = merged[0].track.as_ref().unwrap();
+    assert_eq!(track.title, "Shy Occult");
+    assert_eq!(track.artist, "Burial");
+    assert_eq!(track.album, "Shy Occult");
+}
+
+#[test]
+fn a_tab_of_the_same_title_comes_before_one_that_only_holds_it() {
+    let page = chrome("One More Time | Daft Punk", true);
+    let edge = session("msedge.exe", SourceApp::Browser("Edge".into()), "One More Time", true);
+    let merged = merge(vec![page, edge], Some(&report("One More Time")));
+    assert_eq!(merged[0].app, SourceApp::Browser("Chrome".into()));
+    assert_eq!(merged[0].track.as_ref().unwrap().title, "One More Time | Daft Punk");
+    assert_eq!(merged[1].app, SourceApp::Browser("YouTube Music".into()));
+}
+
+#[test]
+fn a_very_short_title_is_not_looked_for_inside_another() {
+    let sessions = vec![chrome("Abba | Gold", true)];
+    assert_eq!(merge(sessions.clone(), Some(&report("Ab"))), sessions);
+}
+
+#[test]
 fn a_site_that_cannot_say_where_the_song_is_leaves_the_browsers_own_position() {
     let mut tab = chrome("One More Time", true);
     tab.position_ms = 7_000;
