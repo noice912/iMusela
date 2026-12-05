@@ -3,6 +3,10 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.78.0 (2026-12-05)
+
+- Words for jobs in the lyrics get emojis on the big screen: doctor 🧑‍⚕️, cop 👮, firefighter 🧑‍🚒, chef 🧑‍🍳, farmer 🧑‍🌾, pilot 🧑‍✈️, soldier 🪖, judge 🧑‍⚖️, scientist 🧑‍🔬 and more.
+
 ## 0.77.0 (2026-12-05)
 
 - More words from fairy tales and fantasy in the lyrics get emojis on the big screen: wizard 🧙, fairy 🧚, sword 🗡️, mermaid 🧜, vampire 🧛, zombie 🧟, monster 👹 and more.

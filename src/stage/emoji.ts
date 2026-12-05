@@ -126,6 +126,10 @@ const EMOJI: Record<string, string> = {
   // Fantasy
   dragons: "🐉", wizard: "🧙", fairy: "🧚", fairytale: "🧚", sword: "🗡️", mermaid: "🧜", vampire: "🧛", zombie: "🧟",
   zombies: "🧟", witch: "🧙", wand: "🪄", potion: "🧪", genie: "🧞", monster: "👹", monsters: "👹", spell: "🪄",
+  // Jobs
+  doctor: "🧑‍⚕️", nurse: "🧑‍⚕️", cop: "👮", cops: "👮", firefighter: "🧑‍🚒", chef: "🧑‍🍳", farmer: "🧑‍🌾", pilot: "🧑‍✈️",
+  soldier: "🪖", soldiers: "🪖", painter: "🧑‍🎨", office: "🏢", judge: "🧑‍⚖️", lawyer: "⚖️", scientist: "🧑‍🔬",
+  mechanic: "🧑‍🔧",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

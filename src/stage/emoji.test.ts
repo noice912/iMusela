@@ -137,4 +137,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows jobs", () => {
+    for (const [word, emoji] of Object.entries({"doctor": "🧑‍⚕️", "nurse": "🧑‍⚕️", "cop": "👮", "cops": "👮", "firefighter": "🧑‍🚒", "chef": "🧑‍🍳", "farmer": "🧑‍🌾", "pilot": "🧑‍✈️", "soldier": "🪖", "soldiers": "🪖", "painter": "🧑‍🎨", "office": "🏢", "judge": "🧑‍⚖️", "lawyer": "⚖️", "scientist": "🧑‍🔬", "mechanic": "🧑‍🔧"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
