@@ -33,7 +33,7 @@ From YouTube, found by the song's title and artist, and played muted behind
 the lyrics. They are not shown in safe mode.
 
 **Is it safe for children?**
-Switch on Safe mode for kids in the tray: see [safe-mode.md](safe-mode.md).
+Switch on Safe mode for kids in the settings: see [safe-mode.md](safe-mode.md).
 It helps, but it is not a parental control.
 
 **Which languages does safe mode understand?**

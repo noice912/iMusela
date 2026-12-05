@@ -10,6 +10,7 @@ export const SHORTCUTS: Record<string, string> = {
   c: "calm-button",
   t: "bar-time",
   g: "light-button",
+  s: "settings-button",
 };
 
 /** Every key, as "?" lists it: what to press, and what it does. */
@@ -21,6 +22,7 @@ export const KEY_HELP: [string, string][] = [
   ["C", "Calm on or off"],
   ["T", "The song's length, or the time left"],
   ["G", "The light around the screen on or off"],
+  ["S", "The settings; again to close them"],
   ["← →", "Turn the album covers"],
   ["Home End", "The first or the last album"],
   ["↑ ↓", "Look back or ahead in the lyrics"],

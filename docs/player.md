@@ -2,7 +2,7 @@
 
 The player is a small glass window on the desktop for the music playing:
 the song, its controls, search, and Continue Playing. Switch it on or off in
-the tray menu: **Player on the desktop**.
+the [settings](settings.md): **Player on the desktop**.
 
 When the mouse is away it rests as a slim handle; move the mouse over it and
 it opens into a bar. Four seconds after the mouse leaves, it rests again.
@@ -25,14 +25,14 @@ it opens into a bar. Four seconds after the mouse leaves, it rests again.
 Search opens with Continue Playing: the songs you heard, and how long ago.
 As you type, it narrows to the songs heard that match. Press Enter to search (Spotify's catalogue while you listen on
 Spotify, Apple's otherwise); pick a song and it plays right away in the app
-you listen on, which stays minimised. In Continue Playing, Delete forgets the song ringed; the tray's
+you listen on, which stays minimised. In Continue Playing, Delete forgets the song ringed; the settings'
 **Clear Continue Playing** forgets them all ([more](continue-playing.md)).
 
 ## Settings
 
 Switches for the edge light, the lyrics on the desktop, the cover as the
 app's icon, and stepping aside for full screen. The same switches are in the
-tray menu.
+big screen's [settings](settings.md).
 
 While the [sleep timer](sleep-timer.md) runs, its countdown is under them;
 **Turn off** stops it.

@@ -5,7 +5,7 @@ with a soft wash of the song's cover colours that drifts slowly. When the
 music pauses it fades away, and your own wallpaper is there as it was:
 iMusela never changes it.
 
-It is off until you switch it on: tray menu, **Moving wallpaper**.
+It is off until you switch it on: in the settings, **Moving wallpaper**.
 
 ## Good to know
 

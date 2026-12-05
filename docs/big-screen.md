@@ -6,14 +6,14 @@ albums, and the controls.
 
 ## Turning it on
 
-Tray menu:
+In the [settings](settings.md):
 
 - With two monitors or more: **Big screen on the second monitor**.
 - With one: **Big screen on this monitor** (it covers the screen, so it is
   only there when asked for).
 
 To have it on a TV instead, see [the TV link](tv-link.md), or **Cast big
-screen to a TV...** in the tray.
+screen to a TV...** in the settings.
 
 ## What is on it
 

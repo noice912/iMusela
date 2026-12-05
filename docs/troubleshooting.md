@@ -9,11 +9,11 @@ title, artist, album and length.
   not. Anyone can add lyrics to LRCLIB at <https://lrclib.net>; iMusela
   finds them after a few days (a "none found" answer is kept for a few days
   so the same song is not asked about again and again).
-- **Deeper lyrics search** (tray menu) tries harder: it tidies YouTube-style
+- **Deeper lyrics search** (settings) tries harder: it tidies YouTube-style
   names ("Official Video", "ft."), allows a few seconds' difference in
   length, and settles for lyrics without times when there are none with
   them. It is on unless you switched it off.
-- **Clear saved lyrics and covers** (tray menu) forgets every answer kept,
+- **Clear saved lyrics and covers** (settings) forgets every answer kept,
   so the next song is asked about afresh.
 
 ## The lyrics run early or late
@@ -23,17 +23,17 @@ video's version) can be a little ahead or behind. On the big screen, with the
 lyrics shown, press **]** to move them later or **[** to move them earlier, a
 quarter of a second each press (with Shift, a whole second). A note at the top right says how far they are
 moved. The nudge is remembered for that song, on the big screen and the
-desktop alike, until "Clear saved lyrics and covers" in the tray; `\`
+desktop alike, until "Clear saved lyrics and covers" in the settings; `\`
 puts that song's lyrics back on their own timing.
 
 ## The lyrics on the desktop do not show
 
-- **Lyrics** in the tray menu is off: switch it on.
+- **Lyrics** in the settings is off: switch it on.
 - **They are on another screen:** with more than one screen, the same menu
   picks the screen they are on.
 - **Something is in full screen** (a game, a film) while **Step aside for
   full screen** is on: they come back when it closes.
-- **The music is paused** with **Hide while paused** on (tray menu,
+- **The music is paused** with **Hide while paused** on (settings,
   **Lyrics size, side and lines**).
 - **The song has no lyrics** that could be found: see
   ["No lyrics for this song"](#no-lyrics-for-this-song). Spotify's DJ
@@ -46,9 +46,9 @@ the song on Windows' volume flyout).
 
 - **Spotify and Apple Music** (the apps) tell Windows by themselves.
 - **YouTube Music, SoundCloud, Amazon Music and Bandcamp** in a browser need the
-  browser companion: switch on **Music sites in the browser** in the tray
+  browser companion: switch on **Music sites in the browser** in the settings
   and add the extension (see [browser-companion.md](browser-companion.md)).
-- With several players open, **Listen to** (tray menu) picks which one to
+- With several players open, **Listen to** (settings) picks which one to
   follow; **Automatic** follows the one playing.
 
 ## Picking a song in search does not play it
@@ -76,7 +76,7 @@ server; if that is down, it falls back to Apple's catalogue.
 
 ## Too many things changed to undo one by one
 
-**Reset all settings** in the tray menu (then the one item in it) puts every
+**Reset all settings** in the settings (then the one line under it) puts every
 setting back as it was at install: the light, the windows, the player
 followed, the lyrics' size, side and lines, the TV link (TVs let in must be let in
 again). Two things stay as they are: Safe mode, and the welcome, which is not
@@ -84,5 +84,5 @@ shown again. Continue Playing and the saved lyrics have their own Clear items.
 
 ## Something else
 
-Report it from the tray: **About iMusela → Report a problem**. Please leave
+Report it from the settings: **About iMusela → Report a problem**. Please leave
 out anything personal.

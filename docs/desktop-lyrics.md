@@ -5,12 +5,12 @@ song: the line being sung in big white capitals with a bar of the album's
 colour beside it, and the lines before it smaller and fading. Clicks go
 straight through them to whatever is underneath.
 
-Switch them on or off in the tray menu: **Lyrics**. With more than one
+Switch them on or off in the settings: **Lyrics**. With more than one
 screen, the same menu also picks the screen they are on.
 
 ## How they look
 
-Tray menu, **Lyrics size, side and lines**:
+In the settings, **Lyrics size, side and lines**:
 
 - **Small, Medium, Large or Extra large** (for reading across a room).
 - **On the left, In the middle or On the right** of the screen.
@@ -22,7 +22,7 @@ Tray menu, **Lyrics size, side and lines**:
 
 - **No lyrics for a song:** see
   [troubleshooting](troubleshooting.md#no-lyrics-for-this-song). **Deeper
-  lyrics search** in the tray looks more ways, from the next song.
+  lyrics search** in the settings looks more ways, from the next song.
 - **Running early or late:** nudge them with [ and ] on the big screen
   ([keyboard shortcuts](keyboard.md)); the lyrics on the desktop move with
   them, and the nudge is remembered for the song. `\` puts them back.

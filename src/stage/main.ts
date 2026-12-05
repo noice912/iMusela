@@ -32,13 +32,19 @@ import {
   playerState,
   playerTyping,
   onStageCast,
+  onSettingsMenu,
+  onSettingsOpen,
   onTv,
+  settingsChoose,
+  settingsMenu,
+  settingsWanted,
   stageCast,
   stageCastState,
   stageClose,
   stageVideo,
   stageVideoTimeline,
   type StageCast,
+  type SettingsEntry,
   type FoundSong,
   type LyricLine,
   type OpenAnswer,
@@ -74,6 +80,7 @@ import { sourceColour } from "./source";
 import { KEY_HELP, SHORTCUTS } from "./keys";
 import { NUDGE_RESET_KEY, nudgeFor, nudgeText } from "./nudge";
 import { sleepText } from "./sleep";
+import { settingsRows } from "./settings";
 import { CLOCK_HIDDEN_KEY, keep, LYRICS_VIEW_KEY, recall } from "./remember";
 import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
@@ -1491,6 +1498,78 @@ castButton.addEventListener("click", () => void stageCast());
 void stageCastState().then(showCast);
 void onStageCast(showCast);
 
+// The settings: everything the app can be asked to do, in a panel at the top
+// right (the tray icon by the clock opens it too). Not on a TV: the settings
+// are the computer's to change.
+const settingsPanel = byId("settings");
+const settingsButton = byId("settings-button");
+function drawSettings(menu: SettingsEntry[]): void {
+  // Redrawn whole on every change; the focus stays on the line it was on.
+  const focused = (document.activeElement as HTMLElement | null)?.dataset.id ?? null;
+  const scrolled = settingsPanel.scrollTop;
+  const title = document.createElement("h2");
+  title.textContent = "Settings";
+  const rows = settingsRows(menu).map((row) => {
+    if (row.kind === "check" || row.kind === "action") {
+      const line = document.createElement("button");
+      line.type = "button";
+      line.className = `setting ${row.kind}`;
+      line.dataset.id = row.id;
+      line.disabled = !row.enabled;
+      line.style.setProperty("--depth", String(row.depth));
+      if (row.kind === "check") {
+        line.setAttribute("role", "menuitemcheckbox");
+        line.setAttribute("aria-checked", String(row.checked));
+        const tick = document.createElement("span");
+        tick.className = "tick";
+        tick.setAttribute("aria-hidden", "true");
+        line.append(tick);
+      }
+      line.append(row.label);
+      line.addEventListener("click", () => void settingsChoose(row.id));
+      return line;
+    }
+    const line = document.createElement(row.kind === "heading" ? "h3" : "div");
+    line.className = row.kind === "heading" ? "setting-heading" : row.kind === "gap" ? "setting-gap" : "setting-text";
+    line.classList.toggle("off", !row.enabled);
+    line.style.setProperty("--depth", String(row.depth));
+    line.textContent = row.label;
+    return line;
+  });
+  settingsPanel.replaceChildren(title, ...rows);
+  settingsPanel.scrollTop = scrolled;
+  if (focused) settingsPanel.querySelector<HTMLElement>(`[data-id="${CSS.escape(focused)}"]`)?.focus();
+}
+/** Opens or closes the settings. */
+function showSettings(on: boolean): void {
+  if (on === !settingsPanel.hidden) return;
+  settingsPanel.hidden = !on;
+  settingsButton.classList.toggle("on", on);
+  settingsButton.setAttribute("aria-expanded", String(on));
+  if (on) {
+    void settingsMenu().then((menu) => {
+      drawSettings(menu);
+      settingsPanel.querySelector<HTMLElement>("button:not([disabled])")?.focus();
+    });
+  } else if (settingsPanel.contains(document.activeElement)) {
+    settingsButton.focus();
+  }
+}
+if (!onTv) {
+  settingsButton.addEventListener("click", () => showSettings(settingsPanel.hidden));
+  // A click anywhere else closes them.
+  addEventListener("pointerdown", (event) => {
+    const target = event.target as Node;
+    if (!settingsPanel.hidden && !settingsPanel.contains(target) && !settingsButton.contains(target)) showSettings(false);
+  });
+  void onSettingsMenu((menu) => {
+    if (!settingsPanel.hidden) drawSettings(menu);
+  });
+  void onSettingsOpen(() => showSettings(true));
+  // Asked for from the tray icon while this page was still opening.
+  void settingsWanted().then((wanted) => wanted && showSettings(true));
+}
+
 /** Windows' "Animation effects" switched off: nothing moves that need not. */
 const stillPlease = matchMedia("(prefers-reduced-motion: reduce)");
 stillPlease.addEventListener("change", showClock);
@@ -1652,6 +1731,18 @@ addEventListener("keydown", (event) => {
   }
   if (event.key === "Escape" && !byId("keys").hidden) {
     showKeys(false);
+    return;
+  }
+  if (event.key === "Escape" && !settingsPanel.hidden) {
+    showSettings(false);
+    return;
+  }
+  // In the settings, ↑ and ↓ move between their lines.
+  if (!settingsPanel.hidden && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+    event.preventDefault();
+    const lines = Array.from(settingsPanel.querySelectorAll<HTMLElement>("button:not([disabled])"));
+    const at = lines.indexOf(document.activeElement as HTMLElement);
+    lines[Math.max(0, Math.min(lines.length - 1, at + (event.key === "ArrowDown" ? 1 : -1)))]?.focus();
     return;
   }
   // Ctrl+F with Caps Lock on says "F".

@@ -5,10 +5,11 @@ use app_core::{
     state::State,
 };
 use app_core::sleep::{SleepChoice, CHOICES};
+use serde::Serialize;
+use std::sync::atomic::{AtomicBool, Ordering};
 use tauri::{
-    menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu},
-    tray::TrayIconBuilder,
-    App, AppHandle, Manager, Wry,
+    tray::{MouseButtonState, TrayIconBuilder, TrayIconEvent},
+    App, AppHandle, Emitter, Manager,
 };
 
 use crate::{now_ms, overlays, stage, welcome, MediaState, SettingsState, Wake, Waker};
@@ -34,7 +35,7 @@ const CAST_ID: &str = "cast";
 const TV_LINK_ID: &str = "tv-link";
 const TV_LINK_LABEL: &str = "Big screen in a TV's browser (not encrypted)";
 /// The TV link is not encrypted yet: what that means, shown while it is on.
-const TV_LINK_WARNING: &str = "    Not encrypted: others on your Wi-Fi could see what plays";
+const TV_LINK_WARNING: &str = "Not encrypted: others on your Wi-Fi could see what plays";
 const DEEPER_ID: &str = "lyrics-deeper";
 const SAFE_ID: &str = "safe-mode";
 /// The About menu's pages, each opened in the browser: (id, label, page).
@@ -76,93 +77,58 @@ const LYRICS_LINES: [(&str, &str, LyricsLines); 3] = [
     ("lyrics-lines-3", "Three lines", LyricsLines::Three),
 ];
 
-/// Adds the tray icon with the source chooser, the light, lyrics and icon switches and Quit.
-/// The tooltip is the product name from config. Needs `MediaState` and
-/// `SettingsState` to be managed already.
-pub fn install(app: &App) -> tauri::Result<()> {
-    let menu = build_menu(app.handle())?;
+/// What the big screen's settings panel tells the page when anything in it
+/// changed: the whole list again.
+const SETTINGS_EVENT: &str = "settings-menu";
+/// The tray icon was clicked: the big screen opens its settings.
+const SETTINGS_OPEN_EVENT: &str = "settings-open";
+/// Set when the tray icon asks for the settings and cleared when the big
+/// screen shows them, so a big screen that is still opening shows them too.
+static SETTINGS_WANTED: AtomicBool = AtomicBool::new(false);
 
-    let mut tray = TrayIconBuilder::with_id(TRAY_ID)
-        .menu(&menu)
-        .on_menu_event(|app, event| {
-            let id = event.id().as_ref();
-            if id == QUIT_ID {
-                app.exit(0);
-            } else if id == AUTOMATIC_ID {
-                choose_source(app, None);
-            } else if let Some(source) = id.strip_prefix(SOURCE_PREFIX) {
-                choose_source(app, Some(source.to_string()));
-            } else if id == LIGHT_ID {
-                change_settings(app, |s| s.light_on = !s.light_on);
-            } else if id == CALM_AUTO_ID {
-                change_settings(app, |s| s.calm = CalmMode::Auto);
-            } else if id == CALM_ALWAYS_ID {
-                change_settings(app, |s| s.calm = CalmMode::Always);
-            } else if id == CALM_NEVER_ID {
-                change_settings(app, |s| s.calm = CalmMode::Never);
-            } else if id == STEP_ASIDE_ID {
-                change_settings(app, |s| s.hide_for_fullscreen = !s.hide_for_fullscreen);
-            } else if id == COVER_ICON_ID {
-                change_settings(app, |s| s.icon_on = !s.icon_on);
-            } else if id == PLAYER_ID {
-                change_settings(app, |s| s.player_on = !s.player_on);
-            } else if id == WALLPAPER_ID {
-                change_settings(app, |s| s.wallpaper_on = !s.wallpaper_on);
-            } else if id == COMPANION_ID {
-                change_settings(app, |s| s.companion_on = !s.companion_on);
-            } else if id == STAGE_ID {
-                stage::flip(app);
-            } else if id == CAST_ID {
-                crate::cast::start(app);
-            } else if id == TV_LINK_ID {
-                change_settings(app, |s| s.tv_link = !s.tv_link);
-            } else if id == CLEAR_CACHE_ID {
-                crate::cache::clear();
-            } else if let Some((_, _, page)) = ABOUT_PAGES.iter().find(|(about, _, _)| *about == id) {
-                if let Err(error) = app_core::open::open(page) {
-                    eprintln!("could not open {page}: {error}");
-                }
-            } else if let Some((_, _, size)) = LYRICS_SIZES.iter().find(|(choice, _, _)| *choice == id) {
-                change_settings(app, |s| s.lyrics_size = *size);
-                crate::lyrics::tell_look(app);
-            } else if let Some((_, _, side)) = LYRICS_SIDES.iter().find(|(choice, _, _)| *choice == id) {
-                change_settings(app, |s| s.lyrics_side = *side);
-                crate::lyrics::tell_look(app);
-            } else if let Some((_, _, lines)) = LYRICS_LINES.iter().find(|(choice, _, _)| *choice == id) {
-                change_settings(app, |s| s.lyrics_lines = *lines);
-                crate::lyrics::tell_look(app);
-            } else if id == CLEAR_HISTORY_ID {
-                let app = app.clone();
-                std::thread::spawn(move || crate::search::clear_history(&app));
-            } else if id == LYRICS_HIDE_PAUSED_ID {
-                change_settings(app, |s| s.lyrics_hide_paused = !s.lyrics_hide_paused);
-                crate::lyrics::tell_look(app);
-            } else if id == SLEEP_MORE_ID {
-                let app = app.clone();
-                std::thread::spawn(move || crate::sleep::more(&app));
-            } else if let Some(choice) =
-                id.strip_prefix(SLEEP_PREFIX).and_then(|at| at.parse::<usize>().ok()).and_then(|at| CHOICES.get(at))
-            {
-                let (app, choice) = (app.clone(), *choice);
-                std::thread::spawn(move || crate::sleep::set(&app, choice));
-            } else if id == RESET_ID {
-                reset_settings(app);
-            } else if id == SAFE_ID {
-                change_settings(app, |s| s.safe_mode = !s.safe_mode);
-                // Continue Playing's names, masked or not.
-                let app = app.clone();
-                std::thread::spawn(move || crate::search::tell_history(&app));
-            } else if id == DEEPER_ID {
-                change_settings(app, |s| s.lyrics_deeper = !s.lyrics_deeper);
-            } else if id == STARTUP_ID {
-                welcome::set_start_with_windows(!welcome::starts_with_windows());
-                refresh(app);
-            } else if id == LYRICS_ID {
-                change_settings(app, |s| s.lyrics_on = !s.lyrics_on);
-            } else if let Some(display) = id.strip_prefix(LYRICS_DISPLAY_PREFIX) {
-                change_settings(app, |s| s.lyrics_display = Some(display.to_string()));
-            }
-        });
+/// One line of the settings, as the big screen's panel shows it.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+#[serde(tag = "kind", rename_all = "lowercase")]
+pub enum Entry {
+    /// Words only: what is followed, the TV link's address.
+    Text { label: String },
+    /// Something to do: Cast, Clear, Quit, a page to open.
+    Action { id: String, label: String, enabled: bool },
+    /// A switch, or one choice of several.
+    Check { id: String, label: String, enabled: bool, checked: bool },
+    /// A heading over the lines that belong to it.
+    Group { label: String, enabled: bool, items: Vec<Entry> },
+    /// A gap between lines that go together.
+    Gap,
+}
+
+fn text(label: impl Into<String>) -> Entry {
+    Entry::Text { label: label.into() }
+}
+
+fn action(id: impl Into<String>, label: impl Into<String>, enabled: bool) -> Entry {
+    Entry::Action { id: id.into(), label: label.into(), enabled }
+}
+
+fn check(id: impl Into<String>, label: impl Into<String>, enabled: bool, checked: bool) -> Entry {
+    Entry::Check { id: id.into(), label: label.into(), enabled, checked }
+}
+
+fn group(label: impl Into<String>, enabled: bool, items: Vec<Entry>) -> Entry {
+    Entry::Group { label: label.into(), enabled, items }
+}
+
+/// Adds the tray icon: a button by the clock that opens the settings on the
+/// big screen. The tooltip is the product name from config. Needs
+/// `MediaState` and `SettingsState` to be managed already.
+pub fn install(app: &App) -> tauri::Result<()> {
+    let mut tray = TrayIconBuilder::with_id(TRAY_ID).on_tray_icon_event(|tray, event| {
+        // Either button: it is the one way in, and a right-click is what
+        // people try first by the clock.
+        if let TrayIconEvent::Click { button_state: MouseButtonState::Up, .. } = event {
+            open_settings(tray.app_handle());
+        }
+    });
     if let Some(icon) = app.default_window_icon() {
         tray = tray.icon(icon.clone());
     }
@@ -173,20 +139,136 @@ pub fn install(app: &App) -> tauri::Result<()> {
     Ok(())
 }
 
-/// Rebuilds the tray menu from the current state. Safe to call from any thread.
+/// Opens the big screen (over this monitor when there is only one) with its
+/// settings showing.
+pub fn open_settings(app: &AppHandle) {
+    SETTINGS_WANTED.store(true, Ordering::SeqCst);
+    let displays = overlays::connected_displays(app).len();
+    let shown = app
+        .state::<SettingsState>()
+        .0
+        .lock()
+        .map(|settings| stage::tray_item(&settings, displays).1)
+        .unwrap_or(false);
+    if !shown {
+        stage::flip(app);
+    }
+    let _ = app.emit(SETTINGS_OPEN_EVENT, ());
+}
+
+/// The settings, for the big screen's panel. Asking for them counts as
+/// showing them.
+#[tauri::command(async)]
+pub fn settings_menu(app: AppHandle) -> Vec<Entry> {
+    SETTINGS_WANTED.store(false, Ordering::SeqCst);
+    menu(&app)
+}
+
+/// Whether the tray icon asked for the settings before the big screen was
+/// there to hear it.
+#[tauri::command]
+pub fn settings_wanted() -> bool {
+    SETTINGS_WANTED.load(Ordering::SeqCst)
+}
+
+/// A line of the settings was clicked on the big screen.
+#[tauri::command(async)]
+pub fn settings_choose(app: AppHandle, id: String) {
+    // As the tray menu's clicks were: on the main thread.
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || choose(&handle, &id));
+}
+
+/// Does what the line `id` of the settings says.
+fn choose(app: &AppHandle, id: &str) {
+    if id == QUIT_ID {
+        app.exit(0);
+    } else if id == AUTOMATIC_ID {
+        choose_source(app, None);
+    } else if let Some(source) = id.strip_prefix(SOURCE_PREFIX) {
+        choose_source(app, Some(source.to_string()));
+    } else if id == LIGHT_ID {
+        change_settings(app, |s| s.light_on = !s.light_on);
+    } else if id == CALM_AUTO_ID {
+        change_settings(app, |s| s.calm = CalmMode::Auto);
+    } else if id == CALM_ALWAYS_ID {
+        change_settings(app, |s| s.calm = CalmMode::Always);
+    } else if id == CALM_NEVER_ID {
+        change_settings(app, |s| s.calm = CalmMode::Never);
+    } else if id == STEP_ASIDE_ID {
+        change_settings(app, |s| s.hide_for_fullscreen = !s.hide_for_fullscreen);
+    } else if id == COVER_ICON_ID {
+        change_settings(app, |s| s.icon_on = !s.icon_on);
+    } else if id == PLAYER_ID {
+        change_settings(app, |s| s.player_on = !s.player_on);
+    } else if id == WALLPAPER_ID {
+        change_settings(app, |s| s.wallpaper_on = !s.wallpaper_on);
+    } else if id == COMPANION_ID {
+        change_settings(app, |s| s.companion_on = !s.companion_on);
+    } else if id == STAGE_ID {
+        stage::flip(app);
+    } else if id == CAST_ID {
+        crate::cast::start(app);
+    } else if id == TV_LINK_ID {
+        change_settings(app, |s| s.tv_link = !s.tv_link);
+    } else if id == CLEAR_CACHE_ID {
+        crate::cache::clear();
+    } else if let Some((_, _, page)) = ABOUT_PAGES.iter().find(|(about, _, _)| *about == id) {
+        if let Err(error) = app_core::open::open(page) {
+            eprintln!("could not open {page}: {error}");
+        }
+    } else if let Some((_, _, size)) = LYRICS_SIZES.iter().find(|(choice, _, _)| *choice == id) {
+        change_settings(app, |s| s.lyrics_size = *size);
+        crate::lyrics::tell_look(app);
+    } else if let Some((_, _, side)) = LYRICS_SIDES.iter().find(|(choice, _, _)| *choice == id) {
+        change_settings(app, |s| s.lyrics_side = *side);
+        crate::lyrics::tell_look(app);
+    } else if let Some((_, _, lines)) = LYRICS_LINES.iter().find(|(choice, _, _)| *choice == id) {
+        change_settings(app, |s| s.lyrics_lines = *lines);
+        crate::lyrics::tell_look(app);
+    } else if id == CLEAR_HISTORY_ID {
+        let app = app.clone();
+        std::thread::spawn(move || crate::search::clear_history(&app));
+    } else if id == LYRICS_HIDE_PAUSED_ID {
+        change_settings(app, |s| s.lyrics_hide_paused = !s.lyrics_hide_paused);
+        crate::lyrics::tell_look(app);
+    } else if id == SLEEP_MORE_ID {
+        let app = app.clone();
+        std::thread::spawn(move || crate::sleep::more(&app));
+    } else if let Some(choice) =
+        id.strip_prefix(SLEEP_PREFIX).and_then(|at| at.parse::<usize>().ok()).and_then(|at| CHOICES.get(at))
+    {
+        let (app, choice) = (app.clone(), *choice);
+        std::thread::spawn(move || crate::sleep::set(&app, choice));
+    } else if id == RESET_ID {
+        reset_settings(app);
+    } else if id == SAFE_ID {
+        change_settings(app, |s| s.safe_mode = !s.safe_mode);
+        // Continue Playing's names, masked or not.
+        let app = app.clone();
+        std::thread::spawn(move || crate::search::tell_history(&app));
+    } else if id == DEEPER_ID {
+        change_settings(app, |s| s.lyrics_deeper = !s.lyrics_deeper);
+    } else if id == STARTUP_ID {
+        welcome::set_start_with_windows(!welcome::starts_with_windows());
+        refresh(app);
+    } else if id == LYRICS_ID {
+        change_settings(app, |s| s.lyrics_on = !s.lyrics_on);
+    } else if let Some(display) = id.strip_prefix(LYRICS_DISPLAY_PREFIX) {
+        change_settings(app, |s| s.lyrics_display = Some(display.to_string()));
+    }
+}
+
+/// Tells the big screen's settings what they say now. Safe to call from any thread.
 pub fn refresh(app: &AppHandle) {
     let handle = app.clone();
-    let _ = app.run_on_main_thread(move || {
-        let Some(tray) = handle.tray_by_id(TRAY_ID) else {
-            return;
-        };
-        if let Ok(menu) = build_menu(&handle) {
-            let _ = tray.set_menu(Some(menu));
-        }
+    // Built off the caller's thread: it locks the state the caller may hold.
+    std::thread::spawn(move || {
+        let _ = handle.emit(SETTINGS_EVENT, menu(&handle));
     });
 }
 
-/// What the menu shows for each session; a change here means the menu must be rebuilt.
+/// What the settings show for each session; a change here means they must be told again.
 pub fn session_labels(state: &State) -> Vec<(String, String)> {
     state
         .sessions()
@@ -214,7 +296,7 @@ pub(crate) fn choose_source(app: &AppHandle, choice: Option<String>) {
 }
 
 /// Applies a change to the settings, saves them, and brings the lights, the
-/// menu and the listening in line. That happens even if saving fails.
+/// settings panel and the listening in line. That happens even if saving fails.
 pub(crate) fn change_settings(app: &AppHandle, change: impl FnOnce(&mut Settings)) {
     let snapshot = app.state::<SettingsState>().0.lock().ok().map(|mut current| {
         change(&mut current);
@@ -235,291 +317,167 @@ pub(crate) fn change_settings(app: &AppHandle, change: impl FnOnce(&mut Settings
     }
 }
 
-fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
+/// Every setting, in the order the panel shows them.
+fn menu(app: &AppHandle) -> Vec<Entry> {
     let (following, listen_to) = {
         let media = app.state::<MediaState>();
         let state = media.0.lock().unwrap_or_else(|e| e.into_inner());
-        let following = MenuItem::new(app, following_text(&state), false, None::<&str>)?;
-        (following, listen_menu(app, &state)?)
+        (text(following_text(&state)), listen_menu(&state))
     };
-    let settings = app
-        .state::<SettingsState>()
-        .0
-        .lock()
-        .map(|s| s.clone())
-        .unwrap_or_default();
+    let settings = app.state::<SettingsState>().0.lock().map(|s| s.clone()).unwrap_or_default();
     let displays = overlays::connected_displays(app);
-    let light = light_menu(app, &settings)?;
-    let lyrics = lyrics_menu(app, &settings, &displays)?;
-    let lyrics: &dyn IsMenuItem<Wry> = match &lyrics {
-        LyricsMenu::Switch(item) => item,
-        LyricsMenu::WithScreens(menu) => menu,
-    };
-
-    let cover_icon = CheckMenuItem::with_id(
-        app,
-        COVER_ICON_ID,
-        "Cover as icon",
-        true,
-        settings.icon_on,
-        None::<&str>,
-    )?;
 
     let (stage_label, stage_ticked) = stage::tray_item(&settings, displays.len());
-    let big_screen = CheckMenuItem::with_id(app, STAGE_ID, stage_label, true, stage_ticked, None::<&str>)?;
-    // Opens Windows' list of TVs nearby; the big screen goes to the one picked.
-    let cast = MenuItem::with_id(app, CAST_ID, "Cast big screen to a TV...", true, None::<&str>)?;
     // Or the TV's own browser shows it, at the TV's own resolution. Plain
     // HTTP on the home network for now, so it says so before it is switched on.
-    let tv_link = CheckMenuItem::with_id(app, TV_LINK_ID, TV_LINK_LABEL, true, settings.tv_link, None::<&str>)?;
     let tv_lines = match crate::link::status() {
         crate::link::Status::On { by_name: Some(name), by_number } => vec![
-            format!("    On the TV, open {name}"),
-            format!("    Or, without the music video: {by_number}"),
+            format!("On the TV, open {name}"),
+            format!("Or, without the music video: {by_number}"),
             TV_LINK_WARNING.to_string(),
         ],
         crate::link::Status::On { by_name: None, by_number } => {
-            vec![format!("    On the TV, open {by_number}"), TV_LINK_WARNING.to_string()]
+            vec![format!("On the TV, open {by_number}"), TV_LINK_WARNING.to_string()]
         }
-        crate::link::Status::Failed(why) => vec![format!("    Could not start: {why}")],
+        crate::link::Status::Failed(why) => vec![format!("Could not start: {why}")],
         crate::link::Status::Off => Vec::new(),
     };
-    let tv_lines = tv_lines
-        .into_iter()
-        .map(|text| MenuItem::new(app, text, false, None::<&str>))
-        .collect::<tauri::Result<Vec<_>>>()?;
+    let mut screens = vec![
+        check(STAGE_ID, stage_label, true, stage_ticked),
+        // Opens Windows' list of TVs nearby; the big screen goes to the one picked.
+        action(CAST_ID, "Cast big screen to a TV...", true),
+        check(TV_LINK_ID, TV_LINK_LABEL, true, settings.tv_link),
+    ];
+    screens.extend(tv_lines.into_iter().map(text));
 
+    let mut items = vec![following, listen_to, light_menu(&settings), lyrics_menu(app, &settings, &displays)];
+    items.push(lyrics_size_menu(&settings));
     // Takes effect from the next song.
-    let deeper = CheckMenuItem::with_id(
-        app,
-        DEEPER_ID,
-        "Deeper lyrics search",
-        settings.lyrics_on || settings.stage_on,
-        settings.lyrics_deeper,
-        None::<&str>,
-    )?;
-
-    let player = CheckMenuItem::with_id(
-        app,
-        PLAYER_ID,
-        "Player on the desktop",
-        true,
-        settings.player_on,
-        None::<&str>,
-    )?;
-
-    let wallpaper = CheckMenuItem::with_id(
-        app,
-        WALLPAPER_ID,
-        "Moving wallpaper",
-        true,
-        settings.wallpaper_on,
-        None::<&str>,
-    )?;
-
-    // Needs the browser extension; off until asked for.
-    let companion = CheckMenuItem::with_id(
-        app,
-        COMPANION_ID,
-        "Music sites in the browser",
-        true,
-        settings.companion_on,
-        None::<&str>,
-    )?;
-
-    // The light, the lyrics and the player all step aside.
-    let step_aside = CheckMenuItem::with_id(
-        app,
-        STEP_ASIDE_ID,
-        "Step aside for full screen",
-        settings.light_on || settings.lyrics_on || settings.player_on || settings.wallpaper_on,
-        settings.hide_for_fullscreen,
-        None::<&str>,
-    )?;
-
-    // Read from the registry each time, so a change made elsewhere shows.
-    let startup = CheckMenuItem::with_id(
-        app,
-        STARTUP_ID,
-        "Start with Windows",
-        true,
-        welcome::starts_with_windows(),
-        None::<&str>,
-    )?;
-
-    // For children: swearing masked, no music videos, no explicit songs in search.
-    let safe = CheckMenuItem::with_id(app, SAFE_ID, "Safe mode for kids", true, settings.safe_mode, None::<&str>)?;
-    let lyrics_size = lyrics_size_menu(app, &settings)?;
-    let about = about_menu(app)?;
-    let sleep = sleep_menu(app)?;
-    let separator = PredefinedMenuItem::separator(app)?;
-    let clear_cache =
-        MenuItem::with_id(app, CLEAR_CACHE_ID, "Clear saved lyrics and covers", true, None::<&str>)?;
-    let clear_history = MenuItem::with_id(app, CLEAR_HISTORY_ID, "Clear Continue Playing", true, None::<&str>)?;
-    // In a submenu of its own, so one stray click does not undo every choice.
-    let reset_item =
-        MenuItem::with_id(app, RESET_ID, "Reset every setting to how it was at install", true, None::<&str>)?;
-    let reset = Submenu::with_items(app, "Reset all settings", true, &[&reset_item])?;
-    let quit = MenuItem::with_id(app, QUIT_ID, "Quit", true, None::<&str>)?;
-    let mut items: Vec<&dyn IsMenuItem<Wry>> =
-        vec![&following, &listen_to, &light, lyrics, &lyrics_size, &deeper, &big_screen, &cast, &tv_link];
-    items.extend(tv_lines.iter().map(|line| line as &dyn IsMenuItem<Wry>));
+    items.push(check(DEEPER_ID, "Deeper lyrics search", settings.lyrics_on || settings.stage_on, settings.lyrics_deeper));
+    items.push(group("Big screen", true, screens));
     items.extend([
-        &player as &dyn IsMenuItem<Wry>, &wallpaper, &cover_icon, &companion, &step_aside, &safe, &sleep, &about, &separator, &startup,
-        &clear_cache, &clear_history, &reset, &quit,
+        check(PLAYER_ID, "Player on the desktop", true, settings.player_on),
+        check(WALLPAPER_ID, "Moving wallpaper", true, settings.wallpaper_on),
+        check(COVER_ICON_ID, "Cover as icon", true, settings.icon_on),
+        // Needs the browser extension; off until asked for.
+        check(COMPANION_ID, "Music sites in the browser", true, settings.companion_on),
+        // The light, the lyrics and the player all step aside.
+        check(
+            STEP_ASIDE_ID,
+            "Step aside for full screen",
+            settings.light_on || settings.lyrics_on || settings.player_on || settings.wallpaper_on,
+            settings.hide_for_fullscreen,
+        ),
+        // For children: swearing masked, no music videos, no explicit songs in search.
+        check(SAFE_ID, "Safe mode for kids", true, settings.safe_mode),
+        sleep_menu(app),
+        about_menu(app),
+        Entry::Gap,
+        // Read from the registry each time, so a change made elsewhere shows.
+        check(STARTUP_ID, "Start with Windows", true, welcome::starts_with_windows()),
+        action(CLEAR_CACHE_ID, "Clear saved lyrics and covers", true),
+        action(CLEAR_HISTORY_ID, "Clear Continue Playing", true),
+        // In a group of its own, so one stray click does not undo every choice.
+        group("Reset all settings", true, vec![action(RESET_ID, "Reset every setting to how it was at install", true)]),
+        action(QUIT_ID, "Quit", true),
     ]);
-    Menu::with_items(app, &items)
+    items
 }
 
 /// How big the lyrics on the desktop are, which side they sit on, and how many lines they show.
-fn lyrics_size_menu(app: &AppHandle, settings: &Settings) -> tauri::Result<Submenu<Wry>> {
-    let sizes = LYRICS_SIZES
-        .iter()
-        .map(|(id, label, size)| CheckMenuItem::with_id(app, *id, *label, true, settings.lyrics_size == *size, None::<&str>))
-        .collect::<tauri::Result<Vec<_>>>()?;
-    let sides = LYRICS_SIDES
-        .iter()
-        .map(|(id, label, side)| CheckMenuItem::with_id(app, *id, *label, true, settings.lyrics_side == *side, None::<&str>))
-        .collect::<tauri::Result<Vec<_>>>()?;
-    let counts = LYRICS_LINES
-        .iter()
-        .map(|(id, label, lines)| CheckMenuItem::with_id(app, *id, *label, true, settings.lyrics_lines == *lines, None::<&str>))
-        .collect::<tauri::Result<Vec<_>>>()?;
-    let separator = PredefinedMenuItem::separator(app)?;
-    let separator_too = PredefinedMenuItem::separator(app)?;
-    let mut items: Vec<&dyn IsMenuItem<Wry>> = sizes.iter().map(|choice| choice as _).collect();
-    items.push(&separator);
-    items.extend(sides.iter().map(|choice| choice as &dyn IsMenuItem<Wry>));
-    items.push(&separator_too);
-    items.extend(counts.iter().map(|choice| choice as &dyn IsMenuItem<Wry>));
-    let separator_last = PredefinedMenuItem::separator(app)?;
-    let hide_paused = CheckMenuItem::with_id(
-        app,
-        LYRICS_HIDE_PAUSED_ID,
-        "Hide while paused",
-        true,
-        settings.lyrics_hide_paused,
-        None::<&str>,
-    )?;
-    items.push(&separator_last);
-    items.push(&hide_paused);
-    Submenu::with_items(app, "Lyrics size, side and lines", settings.lyrics_on, &items)
+fn lyrics_size_menu(settings: &Settings) -> Entry {
+    let mut items: Vec<Entry> =
+        LYRICS_SIZES.iter().map(|(id, label, size)| check(*id, *label, true, settings.lyrics_size == *size)).collect();
+    items.push(Entry::Gap);
+    items.extend(LYRICS_SIDES.iter().map(|(id, label, side)| check(*id, *label, true, settings.lyrics_side == *side)));
+    items.push(Entry::Gap);
+    items.extend(LYRICS_LINES.iter().map(|(id, label, lines)| check(*id, *label, true, settings.lyrics_lines == *lines)));
+    items.push(Entry::Gap);
+    items.push(check(LYRICS_HIDE_PAUSED_ID, "Hide while paused", true, settings.lyrics_hide_paused));
+    group("Lyrics size, side and lines", settings.lyrics_on, items)
 }
 
-/// The app's version, and its pages on GitHub.
 /// The sleep timer: off, a number of minutes, or the end of the song. Its
 /// name says what it is set to.
-fn sleep_menu(app: &AppHandle) -> tauri::Result<Submenu<Wry>> {
+fn sleep_menu(app: &AppHandle) -> Entry {
     let chosen = crate::sleep::choice(app);
-    let choices = CHOICES
+    let mut items: Vec<Entry> = CHOICES
         .iter()
         .enumerate()
-        .map(|(at, choice)| {
-            CheckMenuItem::with_id(app, format!("{SLEEP_PREFIX}{at}"), choice.label(), true, *choice == chosen, None::<&str>)
-        })
-        .collect::<tauri::Result<Vec<_>>>()?;
-    let mut items: Vec<&dyn IsMenuItem<Wry>> = choices.iter().map(|item| item as &dyn IsMenuItem<Wry>).collect();
+        .map(|(at, choice)| check(format!("{SLEEP_PREFIX}{at}"), choice.label(), true, *choice == chosen))
+        .collect();
     // While minutes run, they can be pushed back.
-    let separator = PredefinedMenuItem::separator(app)?;
-    let more = MenuItem::with_id(app, SLEEP_MORE_ID, "15 more minutes", true, None::<&str>)?;
     if matches!(chosen, SleepChoice::Minutes(_)) {
-        items.push(&separator);
-        items.push(&more);
+        items.push(Entry::Gap);
+        items.push(action(SLEEP_MORE_ID, "15 more minutes", true));
     }
     let title = match chosen {
         SleepChoice::Off => "Sleep timer".to_string(),
         SleepChoice::EndOfSong => "Sleep timer: end of this song".to_string(),
         choice => format!("Sleep timer: {}", choice.label()),
     };
-    Submenu::with_items(app, title, true, &items)
+    group(title, true, items)
 }
 
-fn about_menu(app: &AppHandle) -> tauri::Result<Submenu<Wry>> {
-    let version = MenuItem::new(app, format!("iMusela {}", app.package_info().version), false, None::<&str>)?;
-    let pages = ABOUT_PAGES
-        .iter()
-        .map(|(id, label, _)| MenuItem::with_id(app, *id, *label, true, None::<&str>))
-        .collect::<tauri::Result<Vec<_>>>()?;
-    let mut items: Vec<&dyn IsMenuItem<Wry>> = vec![&version];
-    items.extend(pages.iter().map(|page| page as &dyn IsMenuItem<Wry>));
-    Submenu::with_items(app, "About iMusela", true, &items)
+/// The app's version, and its pages on GitHub.
+fn about_menu(app: &AppHandle) -> Entry {
+    let mut items = vec![text(format!("iMusela {}", app.package_info().version))];
+    items.extend(ABOUT_PAGES.iter().map(|(id, label, _)| action(*id, *label, true)));
+    group("About iMusela", true, items)
 }
 
 /// With one screen the lyrics need only a switch; with several, also a choice of screen.
-enum LyricsMenu {
-    Switch(CheckMenuItem<Wry>),
-    WithScreens(Submenu<Wry>),
-}
-
-fn lyrics_menu(
-    app: &AppHandle,
-    settings: &Settings,
-    displays: &[Display],
-) -> tauri::Result<LyricsMenu> {
-    let switch = |label: &str| {
-        CheckMenuItem::with_id(app, LYRICS_ID, label, true, settings.lyrics_on, None::<&str>)
-    };
+fn lyrics_menu(app: &AppHandle, settings: &Settings, displays: &[Display]) -> Entry {
     if displays.len() < 2 {
-        return Ok(LyricsMenu::Switch(switch("Lyrics")?));
+        return check(LYRICS_ID, "Lyrics", true, settings.lyrics_on);
     }
-
-    let on = switch("On")?;
-    let separator = PredefinedMenuItem::separator(app)?;
     // The tick is on the screen the lyrics would be on right now.
     let main = app.primary_monitor().ok().flatten().and_then(|monitor| monitor.name().cloned());
     let always = Settings { lyrics_on: true, ..settings.clone() };
     let current = lyrics_display(displays, &always, main.as_deref(), true, true).map(|d| d.id);
-    let mut screens = Vec::new();
-    for (index, display) in displays.iter().enumerate() {
-        screens.push(CheckMenuItem::with_id(
-            app,
+    let mut items = vec![check(LYRICS_ID, "On", true, settings.lyrics_on), Entry::Gap];
+    items.extend(displays.iter().enumerate().map(|(index, display)| {
+        check(
             format!("{LYRICS_DISPLAY_PREFIX}{}", display.id),
             format!("Screen {} ({} x {})", index + 1, display.width, display.height),
             settings.lyrics_on,
             current.as_deref() == Some(display.id.as_str()),
-            None::<&str>,
-        )?);
-    }
-    let mut items: Vec<&dyn IsMenuItem<Wry>> = vec![&on, &separator];
-    items.extend(screens.iter().map(|s| s as &dyn IsMenuItem<Wry>));
-    Ok(LyricsMenu::WithScreens(Submenu::with_items(app, "Lyrics", true, &items)?))
+        )
+    }));
+    group("Lyrics", true, items)
 }
 
-fn listen_menu(app: &AppHandle, state: &State) -> tauri::Result<Submenu<Wry>> {
-    let check = |id: String, label: String, enabled: bool, checked: bool| {
-        CheckMenuItem::with_id(app, id, label, enabled, checked, None::<&str>)
-    };
+fn listen_menu(state: &State) -> Entry {
     let choice = state.user_choice();
-    let mut entries = vec![check(AUTOMATIC_ID.into(), "Automatic".into(), true, choice.is_none())?];
+    let mut items = vec![check(AUTOMATIC_ID, "Automatic", true, choice.is_none())];
     for session in state.sessions() {
         let chosen = choice == Some(session.id.as_str());
-        entries.push(check(source_id(&session.id), session_label(session), true, chosen)?);
+        items.push(check(source_id(&session.id), session_label(session), true, chosen));
     }
-    // A chosen source that is not running stays visible, so the menu never
+    // A chosen source that is not running stays visible, so the list never
     // looks like nothing is selected.
     if let Some(id) = choice.filter(|id| !state.sessions().iter().any(|s| s.id == *id)) {
         let label = format!("{} (not running)", app_name(&source_app_from_id(id)));
-        entries.push(check(source_id(id), label, false, true)?);
+        items.push(check(source_id(id), label, false, true));
     }
-    let items: Vec<&dyn IsMenuItem<Wry>> = entries.iter().map(|e| e as _).collect();
-    Submenu::with_items(app, "Listen to", true, &items)
+    group("Listen to", true, items)
 }
 
 /// The light is drawn around the big screen only, so it has no screens to choose.
-fn light_menu(app: &AppHandle, settings: &Settings) -> tauri::Result<Submenu<Wry>> {
-    let on = CheckMenuItem::with_id(app, LIGHT_ID, "On", true, settings.light_on, None::<&str>)?;
-    let separator = PredefinedMenuItem::separator(app)?;
-    let calm = |id: &str, label: &str, mode: CalmMode| {
-        CheckMenuItem::with_id(app, id, label, true, settings.calm == mode, None::<&str>)
-    };
-    let calm_modes = [
-        calm(CALM_AUTO_ID, "On battery or in Energy Saver", CalmMode::Auto)?,
-        calm(CALM_ALWAYS_ID, "Always", CalmMode::Always)?,
-        calm(CALM_NEVER_ID, "Never", CalmMode::Never)?,
-    ];
-    let calm_items: Vec<&dyn IsMenuItem<Wry>> = calm_modes.iter().map(|m| m as _).collect();
-    let calm_menu = Submenu::with_items(app, "Calm mode", settings.light_on, &calm_items)?;
-    Submenu::with_items(app, "Light", true, &[&on as &dyn IsMenuItem<Wry>, &separator, &calm_menu])
+fn light_menu(settings: &Settings) -> Entry {
+    let calm = |id: &str, label: &str, mode: CalmMode| check(id, label, settings.light_on, settings.calm == mode);
+    group(
+        "Light",
+        true,
+        vec![
+            check(LIGHT_ID, "On", true, settings.light_on),
+            Entry::Gap,
+            text("Calm mode"),
+            calm(CALM_AUTO_ID, "On battery or in Energy Saver", CalmMode::Auto),
+            calm(CALM_ALWAYS_ID, "Always", CalmMode::Always),
+            calm(CALM_NEVER_ID, "Never", CalmMode::Never),
+        ],
+    )
 }
 
 fn source_id(session_id: &str) -> String {

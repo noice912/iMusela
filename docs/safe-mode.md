@@ -1,7 +1,7 @@
 # Safe mode for kids
 
 Safe mode makes iMusela fit for children watching or listening along. Switch
-it on or off in the tray menu: **Safe mode for kids**.
+it on or off in the [settings](settings.md): **Safe mode for kids**.
 
 ## What it does
 
@@ -39,7 +39,7 @@ Switching it on or off takes effect at once, even in the middle of a song.
 
 Safe mode is a help, not a parental control:
 
-- Anyone at the computer can switch it off from the tray. (Reset all
+- Anyone at the computer can switch it off from the settings. (Reset all
   settings leaves it as it is.)
 - It does not change what Spotify, Apple Music or a browser play or show.
   Use their own settings for that: Spotify and Apple Music can both block

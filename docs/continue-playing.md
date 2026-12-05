@@ -22,7 +22,7 @@ and on the big screen as **Recently played**.
 - **Delete** forgets the song ringed (reach it with ↓ in the player, or Tab
   in the big screen's Recently played); in the big screen's search,
   **Shift+Delete** forgets the song chosen.
-- **Clear Continue Playing** in the tray menu forgets them all.
+- **Clear Continue Playing** in the settings forgets them all.
 
 ## What is kept
 

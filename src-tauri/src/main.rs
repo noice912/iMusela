@@ -114,7 +114,10 @@ fn main() {
             stage::stage_video,
             stage::stage_video_timeline,
             cast::stage_cast,
-            cast::stage_cast_state
+            cast::stage_cast_state,
+            tray::settings_menu,
+            tray::settings_wanted,
+            tray::settings_choose
         ])
         .setup(|app| {
             let path = app.path().app_config_dir()?.join("settings.json");

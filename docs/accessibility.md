@@ -16,8 +16,9 @@ The player and the big screen can be used without a mouse:
 - **The seek line** takes ← → (five seconds), Page Up and Page Down (thirty),
   and Home (the start); 0 to 9 go to that tenth of the song.
 
-The tray menu is Windows' own, so it works with the keyboard as any tray
-menu does (Windows key + B reaches the tray).
+The settings are on the big screen, where Tab, ↑ and ↓ move between their
+lines and Enter or Space picks one; **S** opens and closes them. Windows
+key + B reaches the icon by the clock, which opens them.
 
 ## Screen readers
 
@@ -48,7 +49,7 @@ With **Animation effects** off in Windows (Settings, Accessibility, Visual
 effects), iMusela keeps still: no sliding or fading, no embers along the
 edges of the big screen, lines that change without moving, and a moving
 wallpaper that stands still. **Calm**,
-on the big screen or in the tray's Light menu, also stops the video and
+on the big screen or under Light in the settings, also stops the video and
 anything moving with the beat.
 
 ## Not yet

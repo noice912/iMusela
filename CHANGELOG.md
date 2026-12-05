@@ -7,6 +7,20 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.1.0 (2026-12-05)
+
+### Changed
+
+- The settings moved from the tray icon's menu to the big screen. Clicking
+  iMusela's icon by the clock (either button) opens the big screen, over
+  this monitor when there is only one, with the settings showing. On the
+  big screen, a Settings button at the top right, or S, opens and closes
+  them. They hold every line the menu had, in the same order: switches show
+  a filled ring when on, ↑ and ↓ move between the lines, and Esc or a click
+  elsewhere closes them. They are not on a TV.
+- The guide to every setting is now docs/settings.md, and the help pages
+  point to the settings instead of the tray menu.
+
 ## 3.0.0 (2026-12-05)
 
 ### Changed

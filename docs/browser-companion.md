@@ -10,7 +10,7 @@ It works with **YouTube Music**, **SoundCloud**, **Amazon Music** and
 
 ## Adding it
 
-1. In the tray menu, switch on **Music sites in the browser**.
+1. In the settings, switch on **Music sites in the browser**.
 2. In Chrome or Edge, open the Extensions page, turn on **Developer mode**,
    choose **Load unpacked** and pick the extension's folder. The welcome
    window has a button that shows that folder.

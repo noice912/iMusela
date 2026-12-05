@@ -17,5 +17,5 @@ otherwise.
 button shows in the player and on the big screen while it plays (more in
 [Spotify's DJ](spotify-dj.md)).
 
-When several players are open, the tray's **Listen to** menu chooses which
+When several players are open, **Listen to** in the settings chooses which
 one to follow; **Automatic** follows the one that is playing.

@@ -21,7 +21,7 @@ iMusela gives it a stage:
 - **The TV link:** the big screen in a TV's own browser, on your home network.
   It is not encrypted yet, so others on your Wi-Fi could see what plays.
 - **A moving wallpaper** made from the cover, behind the desktop icons.
-- **A sleep timer** in the tray: the music pauses after a while, or at the
+- **A sleep timer** in the settings: the music pauses after a while, or at the
   end of the song.
 - **Safe mode for kids:** swearing in the lyrics masked, no music videos, no
   emojis for grown-up words, and no songs marked explicit in search. A help,
@@ -91,7 +91,7 @@ The hundred versions since 1.0, in short (every one is in the
 ## Install
 
 Download the installer from [Releases](https://github.com/noice912/iMusela/releases)
-and run it. iMusela runs in the tray; it needs Windows 10 or 11.
+and run it. iMusela lives by the clock (click its icon for the settings); it needs Windows 10 or 11.
 
 ## Help
 
@@ -104,7 +104,7 @@ and run it. iMusela runs in the tray; it needs Windows 10 or 11.
 - [The moving wallpaper](docs/wallpaper.md)
 - [Keyboard shortcuts](docs/keyboard.md)
 - [Accessibility](docs/accessibility.md)
-- [Every item in the tray menu](docs/tray-menu.md)
+- [Every setting](docs/settings.md)
 - [Safe mode for kids](docs/safe-mode.md)
 - [The sleep timer](docs/sleep-timer.md)
 - [The big screen on a TV](docs/tv-link.md)

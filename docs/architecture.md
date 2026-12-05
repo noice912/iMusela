@@ -1,12 +1,12 @@
 # How iMusela is built
 
-iMusela is a [Tauri 2](https://tauri.app) app: a Rust program that runs in
-the tray and opens a few web pages as windows. It has three parts.
+iMusela is a [Tauri 2](https://tauri.app) app: a Rust program with an icon by
+the clock that opens a few web pages as windows. It has three parts.
 
 ```
 core/          the Rust library: everything that can be decided and tested
                without a window (pure logic, plus the Windows calls behind it)
-src-tauri/     the app: the tray, the windows, and the commands and events
+src-tauri/     the app: the icon, the windows, and the commands and events
                that join the core to the pages
 src/           the pages, in TypeScript: the big screen, the player, the
                lyrics, the wallpaper and the welcome window
@@ -22,7 +22,7 @@ search-server/ the search server, a Cloudflare Worker that holds Spotify's key
    `core::state` decides which session to follow.
 2. **The app wakes.** `src-tauri/main.rs` keeps one thread that brings
    everything in line with the state: the light, the lyrics, the player,
-   Continue Playing, the tray.
+   Continue Playing, the settings.
 3. **It asks only what it needs, once per song.** `core::once` makes sure
    each question (lyrics, the artist's albums, the music video) is asked
    once, and that a late answer for an old song is dropped. Answers are kept
@@ -52,7 +52,7 @@ search-server/ the search server, a Cloudflare Worker that holds Spotify's key
 | The TV link | `core::link`, `src-tauri/link.rs` |
 | Casting | `core::cast`, `src-tauri/cast.rs` |
 | The wallpaper | `core::wallpaper`, `src-tauri/wallpaper.rs`, `src/wallpaper` |
-| The tray | `src-tauri/tray.rs` |
+| The icon by the clock, and the settings it opens on the big screen | `src-tauri/tray.rs`, `src/stage/settings.ts` |
 | Windows | `core::displays`, `src-tauri/overlays` |
 | Updating from the updates folder | `core::update`, `src-tauri/update.rs` |
 | Settings, and putting them back as at install | `core::settings` (kept as JSON in the app's folder) |

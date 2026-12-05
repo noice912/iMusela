@@ -11,6 +11,7 @@
 | C | Calm on or off |
 | T | The song's length, or the time left (as clicking it does) |
 | G | The light around the screen on or off |
+| S | The [settings](settings.md); again to close them (↑ ↓ move between their lines) |
 | ← → | Turn the album covers (when the lyrics are hidden) |
 | Home End | The first or the last album (when the lyrics are hidden) |
 | ↑ ↓ | Look back or ahead in the lyrics (when they are shown) |

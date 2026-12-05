@@ -19,6 +19,9 @@ const ANSWERED_HERE: Record<string, unknown> = {
   stage_cast: null,
   stage_cast_state: { state: "off" },
   stage_close: null,
+  settings_menu: [],
+  settings_wanted: false,
+  settings_choose: null,
 };
 
 function invoke<T>(command: string, args?: Record<string, unknown>): Promise<T> {
@@ -477,4 +480,39 @@ export function stageCastState(): Promise<StageCast> {
 
 export function onStageCast(handler: (cast: StageCast) => void): Promise<UnlistenFn> {
   return listen<StageCast>("stage:cast", (event) => handler(event.payload));
+}
+
+// ---- The settings, on the big screen -------------------------------------------
+
+/** One line of the settings (`Entry` in src-tauri/src/tray.rs). */
+export type SettingsEntry =
+  | { kind: "text"; label: string }
+  | { kind: "action"; id: string; label: string; enabled: boolean }
+  | { kind: "check"; id: string; label: string; enabled: boolean; checked: boolean }
+  | { kind: "group"; label: string; enabled: boolean; items: SettingsEntry[] }
+  | { kind: "gap" };
+
+/** Every setting, in order. Asking counts as showing them. */
+export function settingsMenu(): Promise<SettingsEntry[]> {
+  return invoke("settings_menu");
+}
+
+/** Whether the tray icon asked for the settings before this page was there to hear it. */
+export function settingsWanted(): Promise<boolean> {
+  return invoke("settings_wanted");
+}
+
+/** Does what the line with `id` says. */
+export function settingsChoose(id: string): Promise<void> {
+  return invoke("settings_choose", { id });
+}
+
+/** The settings changed: all of them again. */
+export function onSettingsMenu(handler: (menu: SettingsEntry[]) => void): Promise<UnlistenFn> {
+  return listen<SettingsEntry[]>("settings-menu", (event) => handler(event.payload));
+}
+
+/** The tray icon was clicked: show the settings. */
+export function onSettingsOpen(handler: () => void): Promise<UnlistenFn> {
+  return listen<null>("settings-open", () => handler());
 }

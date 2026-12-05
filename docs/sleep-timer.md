@@ -1,7 +1,7 @@
 # The sleep timer
 
 The sleep timer pauses the music for you: after a while, or when the song
-playing ends. Set it in the tray menu: **Sleep timer**.
+playing ends. Set it in the [settings](settings.md): **Sleep timer**.
 
 ## The choices
 

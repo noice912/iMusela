@@ -11,7 +11,7 @@ web browser.
 
 ## Switching it on
 
-1. In the tray menu, switch on **Big screen in a TV's browser (not
+1. In the settings, switch on **Big screen in a TV's browser (not
    encrypted)**.
 2. Under it, the menu shows the address to open, such as
    `http://10-0-0-20.nip.io:47920/123456`, and, without the music video,
@@ -54,5 +54,5 @@ web browser.
   a cable into the same router). Guest networks usually keep devices apart.
 - Windows may ask, the first time, whether iMusela may be reached on private
   networks: allow it.
-- If the tray says "Could not start", another program may be using port
+- If the settings say "Could not start", another program may be using port
   47920.

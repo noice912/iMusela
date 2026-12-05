@@ -20,7 +20,7 @@
 
 ## Using it
 
-- [Every item in the tray menu](tray-menu.md)
+- [Every setting](settings.md)
 - [Keyboard shortcuts](keyboard.md)
 - [The sleep timer](sleep-timer.md)
 - [Safe mode for kids](safe-mode.md)
