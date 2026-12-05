@@ -91,3 +91,11 @@ fn german_swearing_is_masked_too() {
     // Its words that only look alike are left alone.
     assert_eq!(masked("Die Hütte, der Fisch"), "Die Hütte, der Fisch");
 }
+
+#[test]
+fn italian_swearing_is_masked_too() {
+    assert_eq!(masked("Che cazzo, vaffanculo"), "Che c****, v*********");
+    assert_eq!(masked("Stronzo"), "S******");
+    // Its words that only look alike are left alone.
+    assert_eq!(masked("Il cuore, la strada"), "Il cuore, la strada");
+}

@@ -32,6 +32,9 @@ const WORDS: &[&str] = &[
     // German.
     "scheiße", "scheisse", "scheiß", "scheiss", "arschloch", "arschlöcher", "fotze", "wichser", "ficken",
     "fick", "fickt", "hure", "huren", "hurensohn", "schlampe",
+    // Italian.
+    "cazzo", "cazzi", "stronzo", "stronza", "stronzi", "vaffanculo", "fanculo", "puttana", "puttane",
+    "minchia", "coglione", "coglioni", "bastardo", "bastardi",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",
