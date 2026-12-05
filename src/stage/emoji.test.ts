@@ -412,4 +412,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows creepy crawlies", () => {
+    for (const [word, emoji] of Object.entries({"beetle": "🪲", "mosquito": "🦟", "scorpion": "🦂"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
