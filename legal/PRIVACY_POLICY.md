@@ -78,6 +78,11 @@ All of it stays on your computer and is never uploaded.
   asked about again, and of how far you nudged a song's lyrics with [ and ].
 - **The TV link's code and sessions,** so a TV you let in stays let in.
 
+You can remove each of these from the tray menu without uninstalling:
+**Clear Continue Playing** (or one song: select it in the player's Continue
+Playing and press Delete), **Clear saved lyrics and covers** for the cache,
+and **Reset all settings** for the settings and the TV link's sessions.
+
 Uninstalling iMusela removes the app. Its settings, Continue Playing and
 cache are kept in `%APPDATA%\dev.appname.desktop` and
 `%LOCALAPPDATA%\dev.appname.desktop` and can be deleted there, or by choosing

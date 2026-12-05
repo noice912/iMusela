@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.98.0 (2026-12-05)
+
+- Privacy policy: how to remove what iMusela keeps from the tray, without
+  uninstalling: Continue Playing (all, or one song), the cache, and the
+  settings with the TV link's sessions.
+
 ## 0.97.0 (2026-12-05)
 
 - In the player's Continue Playing, **Delete** forgets the song ringed (its
