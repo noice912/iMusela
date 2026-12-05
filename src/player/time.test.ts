@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clock, fraction, fromFraction, untilNextSecond } from "./time";
+import { clock, fraction, fromFraction, lengthOrLeft, untilNextSecond } from "./time";
 
 describe("the clock text", () => {
   it("shows minutes and two digits of seconds", () => {
@@ -57,3 +57,13 @@ describe("waiting for the clock text to change", () => {
     expect(untilNextSecond(2_000)).toBe(1_000);
   });
 });
+
+describe("the length, or the time left", () => {
+  it("shows the length, or what is still to go", () => {
+    expect(lengthOrLeft(60_000, 200_000, false)).toBe("3:20");
+    expect(lengthOrLeft(60_000, 200_000, true)).toBe("-2:20");
+    expect(lengthOrLeft(200_000, 200_000, true)).toBe("-0:00");
+    expect(lengthOrLeft(250_000, 200_000, true)).toBe("-0:00");
+  });
+});
+

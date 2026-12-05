@@ -51,7 +51,7 @@ import {
   type VideoTimeline,
 } from "../lib/events";
 import { lineAt, positionAt, type SongClock } from "../lyrics/lines";
-import { clock as timeText, fraction, fromFraction } from "../player/time";
+import { clock as timeText, fraction, fromFraction, lengthOrLeft, SHOW_LEFT_KEY } from "../player/time";
 import { clockText, untilNextMinute } from "./clock";
 import { clockSvg } from "./digits";
 import { matchPlayed, stepLine, wheelSteps } from "./find";
@@ -408,6 +408,12 @@ function showClock() {
   video.follow();
 }
 
+// A click on the time shows the time left in place of the length, or back.
+byId("bar-time").addEventListener("click", () => {
+  localStorage.setItem(SHOW_LEFT_KEY, localStorage.getItem(SHOW_LEFT_KEY) === "1" ? "0" : "1");
+  showSeek();
+});
+
 let seekTimer = 0;
 function showSeek() {
   clearTimeout(seekTimer);
@@ -417,7 +423,7 @@ function showSeek() {
   byId("seek-done").style.width = `${(part ?? 0) * 100}%`;
   byId("bar-time").textContent = song
     ? length
-      ? `${timeText(position)} / ${timeText(length)}`
+      ? `${timeText(position)} / ${lengthOrLeft(position, length, localStorage.getItem(SHOW_LEFT_KEY) === "1")}`
       : timeText(position)
     : "";
   if (songClock.playing && song) seekTimer = window.setTimeout(showSeek, 500);

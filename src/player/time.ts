@@ -33,3 +33,11 @@ export function fromFraction(part: number, length: number | null): number | null
 export function untilNextSecond(position: number): number {
   return 1000 - (Math.max(0, position) % 1000);
 }
+
+/** The song's length as text, or, with `left`, the time still to go: "-1:23". */
+export function lengthOrLeft(position: number, length: number, left: boolean): string {
+  return left ? `-${clock(Math.max(0, length - position))}` : clock(length);
+}
+
+/** Where the choice of length or time left is kept; the player and the big screen share it. */
+export const SHOW_LEFT_KEY = "time.left";

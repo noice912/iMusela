@@ -5,6 +5,12 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.1.0 (2026-12-05)
+
+- Click the song's length, in the player or on the big screen's bar, to see
+  the time left instead ("-1:23"); click again for the length. The player
+  and the big screen share the choice, and it is remembered.
+
 ## 1.0.0 (2026-12-05)
 
 The first hundred versions. Since 0.28.0, the last release:

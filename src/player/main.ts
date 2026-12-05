@@ -36,7 +36,7 @@ import {
 import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
 import { layout, nearest } from "./flow";
-import { clock, fraction, fromFraction, untilNextSecond } from "./time";
+import { clock, fraction, fromFraction, lengthOrLeft, SHOW_LEFT_KEY, untilNextSecond } from "./time";
 
 type Panel = "flow" | "settings" | "sources" | "search";
 
@@ -187,9 +187,17 @@ function drawSeek(): void {
   // A song of unknown length has no seek line.
   seek.hidden = fraction(positionNow(), length) === null;
   if (length === null || seek.hidden || shape === "handle") return;
-  lengthText.textContent = clock(length);
   tellTime();
 }
+
+/** Whether the time left is shown in place of the length (shared with the big screen). */
+function showLeft(): boolean {
+  return localStorage.getItem(SHOW_LEFT_KEY) === "1";
+}
+lengthText.addEventListener("click", () => {
+  localStorage.setItem(SHOW_LEFT_KEY, showLeft() ? "0" : "1");
+  tellTime();
+});
 
 /**
  * Writes the time and moves the line, then comes back when the time changes:
@@ -202,6 +210,7 @@ function tellTime(): void {
   if (length === null) return;
   const position = Math.min(positionNow(), length);
   elapsed.textContent = clock(position);
+  lengthText.textContent = lengthOrLeft(position, length, showLeft());
   done.style.transform = `scaleX(${fraction(position, length) ?? 0})`;
   if (songClock.playing && shape !== "handle" && position < length) {
     secondTimer = window.setTimeout(tellTime, untilNextSecond(position) + 4);
