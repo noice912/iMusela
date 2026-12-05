@@ -24,14 +24,14 @@ show in their own letters. Nothing is translated.
 | Polish | Yes | Yes |
 | Czech and Slovak | Yes | Yes |
 | Hungarian | Yes | Yes |
-| Croatian, Serbian and Bosnian, in Latin letters | Yes | Yes |
+| Croatian, Serbian and Bosnian | Yes, in Latin letters | Yes, and Serbian in its own letters |
 | Romanian | Yes | Yes |
 | Russian | Yes | Yes |
 | Ukrainian | Yes | Yes |
 | Swedish | Yes | Yes |
 | Norwegian and Danish | Yes | Yes |
 | Finnish | Yes | Yes |
-| Greek, in its own letters (safe mode: in Latin ones too) | Yes | Yes |
+| Greek | Yes, in its own letters | Yes, in its own letters and in Latin ones |
 | Tagalog | Yes | Yes |
 | Indonesian and Malay | Yes | Yes |
 | Korean | No | Yes |
@@ -41,6 +41,18 @@ show in their own letters. Nothing is translated.
 
 In every language with emojis, safe mode leaves the grown-up words (drink,
 death, the devil, kisses) without one.
+
+## Why some have no emojis
+
+- **Korean** joins a word to what follows it ("사랑" is love, "사랑을" and
+  "사랑해" are love too), so a word is rarely written on its own for a
+  list to find.
+- **Vietnamese** lyrics are often written without their tone marks, and
+  without them many words are the same letters: "nắng" (sunshine) and
+  "nàng" (a girl) are both "nang".
+- **Hindi and Urdu** in Latin letters are spelled many ways ("pyaar",
+  "pyar", "pyār"), and many of their words are other languages' words.
+- **Bulgarian** and **Serbian in its own letters** have none yet.
 
 A word that is spelled the same as an English word with another meaning is
 left out on purpose: the Turkish "aşk" (love) would put a heart beside

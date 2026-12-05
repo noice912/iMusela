@@ -6,6 +6,15 @@ that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windo
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.99.0 (2026-12-05)
+
+### Changed
+
+- The languages help page says why Korean, Vietnamese, and Hindi and Urdu
+  have safe mode but no emojis, and which have none yet (Bulgarian, and
+  Serbian in its own letters). Its table says where a language counts in
+  its own letters, in Latin ones, or both.
+
 ## 2.98.0 (2026-12-05)
 
 ### Added
