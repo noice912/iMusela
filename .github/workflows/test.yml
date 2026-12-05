@@ -1,0 +1,32 @@
+# Runs every test on each push and pull request, on Windows, where the app runs.
+name: Tests
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    runs-on: windows-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+      - run: npm ci
+      # The app's pages, built first: the Rust side bundles them.
+      - run: npm run build
+      - run: npm test
+      - uses: dtolnay/rust-toolchain@stable
+      - uses: Swatinem/rust-cache@v2
+      - run: cargo test --workspace
+      - name: Search server tests
+        working-directory: search-server
+        run: |
+          npm ci
+          npm test

@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.29.0 (2026-12-04)
+
+- Every test (the app's pages, the Rust core and app, and the search server)
+  runs on GitHub on each push, on Windows, and the README shows whether they
+  pass.
+
 ## 0.28.0 (2026-12-04)
 
 - Safe mode for kids, a switch in the tray menu. While it is on:
