@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.86.0 (2026-12-05)
+
+- Lyrics about wrestling, cartwheels, somersaults, gymnastics, trampolines, handball and juggling get emojis on the big screen.
+
 ## 1.85.0 (2026-12-05)
 
 - While the sleep timer is set, the tray icon's tooltip says so on a second line: "Sleep timer on" or "Pausing after this song".

@@ -224,6 +224,9 @@ const EMOJI: Record<string, string> = {
   seal: "🦭", starfish: "⭐", squid: "🦑", shrimp: "🦐",
   // Screens
   charger: "🔌", screen: "🖥️", emoji: "😀", video: "📹", app: "📱",
+  // Tumbling and wrestling
+  wrestling: "🤼", wrestler: "🤼", wrestle: "🤼", cartwheel: "🤸", somersault: "🤸", gymnast: "🤸", gymnastics: "🤸",
+  acrobatics: "🤸", trampoline: "🤸", handball: "🤾", juggling: "🤹",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

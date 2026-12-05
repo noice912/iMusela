@@ -400,4 +400,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows tumbling and wrestling", () => {
+    for (const [word, emoji] of Object.entries({"wrestling": "🤼", "wrestler": "🤼", "wrestle": "🤼", "cartwheel": "🤸", "somersault": "🤸", "gymnast": "🤸", "gymnastics": "🤸", "acrobatics": "🤸", "trampoline": "🤸", "handball": "🤾", "juggling": "🤹"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
