@@ -11,6 +11,7 @@ playing ends. Set it in the tray menu: **Sleep timer**.
   ends and another begins. Chosen with nothing playing, it waits for the end
   of the next song that plays.
 - **Off:** stops the timer.
+- **15 more minutes:** while minutes run, pushes the pause back.
 
 The menu's name says what it is set to ("Sleep timer: 30 minutes").
 

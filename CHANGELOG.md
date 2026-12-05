@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.78.0 (2026-12-05)
+
+- While the sleep timer counts minutes down, its tray menu offers "15 more minutes", to push the pause back without starting again.
+
 ## 1.77.0 (2026-12-05)
 
 - Screens and gadgets in the lyrics get emojis on the big screen: charger 🔌, screen 🖥️, emoji 😀, video 📹, app 📱.

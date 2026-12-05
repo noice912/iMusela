@@ -51,6 +51,8 @@ const CLEAR_HISTORY_ID: &str = "clear-history";
 const RESET_ID: &str = "reset-settings";
 /// The sleep timer's choices are this and their place in `app_core::sleep::CHOICES`.
 const SLEEP_PREFIX: &str = "sleep-";
+/// "15 more minutes", while minutes run.
+const SLEEP_MORE_ID: &str = "sleep-more";
 /// The lyrics size choices: (id, label, size).
 const LYRICS_SIZES: [(&str, &str, LyricsSize); 3] = [
     ("lyrics-small", "Small", LyricsSize::Small),
@@ -128,6 +130,9 @@ pub fn install(app: &App) -> tauri::Result<()> {
             } else if id == CLEAR_HISTORY_ID {
                 let app = app.clone();
                 std::thread::spawn(move || crate::search::clear_history(&app));
+            } else if id == SLEEP_MORE_ID {
+                let app = app.clone();
+                std::thread::spawn(move || crate::sleep::more(&app));
             } else if let Some(choice) =
                 id.strip_prefix(SLEEP_PREFIX).and_then(|at| at.parse::<usize>().ok()).and_then(|at| CHOICES.get(at))
             {
@@ -395,7 +400,14 @@ fn sleep_menu(app: &AppHandle) -> tauri::Result<Submenu<Wry>> {
             CheckMenuItem::with_id(app, format!("{SLEEP_PREFIX}{at}"), choice.label(), true, *choice == chosen, None::<&str>)
         })
         .collect::<tauri::Result<Vec<_>>>()?;
-    let items: Vec<&dyn IsMenuItem<Wry>> = choices.iter().map(|item| item as &dyn IsMenuItem<Wry>).collect();
+    let mut items: Vec<&dyn IsMenuItem<Wry>> = choices.iter().map(|item| item as &dyn IsMenuItem<Wry>).collect();
+    // While minutes run, they can be pushed back.
+    let separator = PredefinedMenuItem::separator(app)?;
+    let more = MenuItem::with_id(app, SLEEP_MORE_ID, "15 more minutes", true, None::<&str>)?;
+    if matches!(chosen, SleepChoice::Minutes(_)) {
+        items.push(&separator);
+        items.push(&more);
+    }
     let title = match chosen {
         SleepChoice::Off => "Sleep timer".to_string(),
         SleepChoice::EndOfSong => "Sleep timer: end of this song".to_string(),

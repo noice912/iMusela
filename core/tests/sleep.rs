@@ -1,6 +1,6 @@
 //! The sleep timer: pausing the music after a while, or at the end of the song.
 
-use app_core::sleep::{SleepChoice, SleepTimer, CHOICES};
+use app_core::sleep::{SleepChoice, SleepTimer, CHOICES, MORE_MS};
 
 const MINUTE: u64 = 60_000;
 
@@ -109,4 +109,18 @@ fn the_choices_offered() {
     assert_eq!(SleepChoice::Minutes(15).label(), "15 minutes");
     assert_eq!(SleepChoice::EndOfSong.label(), "At the end of this song");
     assert_eq!(SleepChoice::Off.label(), "Off");
+}
+
+#[test]
+fn more_minutes_push_the_pause_back() {
+    let mut timer = SleepTimer::default();
+    timer.set(SleepChoice::Minutes(15), 0, None);
+    assert!(timer.extend(MORE_MS, 10 * MINUTE));
+    assert_eq!(timer.left_ms(10 * MINUTE), Some(20 * MINUTE));
+    assert!(!timer.due(29 * MINUTE, None));
+    assert!(timer.due(30 * MINUTE, None));
+    // Only minutes running can have more.
+    assert!(!timer.extend(MORE_MS, 0));
+    timer.set(SleepChoice::EndOfSong, 0, Some("one"));
+    assert!(!timer.extend(MORE_MS, 0));
 }

@@ -23,6 +23,9 @@ pub const CHOICES: [SleepChoice; 7] = [
     SleepChoice::EndOfSong,
 ];
 
+/// How much "15 more minutes" adds to minutes running.
+pub const MORE_MS: u64 = 15 * 60_000;
+
 impl SleepChoice {
     /// How the tray names it.
     pub fn label(self) -> String {
@@ -87,6 +90,16 @@ impl SleepTimer {
             }
         }
         self.heard = Some((position_ms, now_ms, playing));
+    }
+
+    /// Adds `by_ms` to minutes running (from now, if they were already due).
+    /// False, and nothing changed, unless minutes were chosen.
+    pub fn extend(&mut self, by_ms: u64, now_ms: u64) -> bool {
+        if !matches!(self.choice, SleepChoice::Minutes(_)) {
+            return false;
+        }
+        self.at_ms = self.at_ms.max(now_ms) + by_ms;
+        true
     }
 
     pub fn choice(&self) -> SleepChoice {

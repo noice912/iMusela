@@ -6,7 +6,7 @@ use std::sync::Mutex;
 use std::time::Duration;
 
 use app_core::media::{Command, MediaControl, SystemMediaControl};
-use app_core::sleep::{SleepChoice, SleepTimer};
+use app_core::sleep::{SleepChoice, SleepTimer, MORE_MS};
 use tauri::{AppHandle, Manager};
 
 use crate::{lyrics::wall_ms, now_ms, tray, MediaState, Wake, Waker};
@@ -84,10 +84,27 @@ pub fn set(app: &AppHandle, choice: SleepChoice) {
         }
         timer.left_ms(now_ms(app))
     });
-    let chosen = sleep.chosen.fetch_add(1, Ordering::Relaxed) + 1;
     sleep.slept.store(false, Ordering::Relaxed);
+    wait(app, left);
+}
+
+/// "15 more minutes" in the tray: minutes running are pushed back.
+pub fn more(app: &AppHandle) {
+    let sleep = app.state::<Sleep>();
+    let left = sleep.timer.lock().ok().and_then(|mut timer| {
+        timer.extend(MORE_MS, now_ms(app)).then(|| timer.left_ms(now_ms(app))).flatten()
+    });
+    if left.is_some() {
+        wait(app, left);
+    }
+}
+
+/// Counts down `left` (minutes chosen or pushed back), for the big screen and
+/// on a thread of its own; a later choice makes an earlier wait do nothing.
+fn wait(app: &AppHandle, left: Option<u64>) {
+    let sleep = app.state::<Sleep>();
+    let chosen = sleep.chosen.fetch_add(1, Ordering::Relaxed) + 1;
     sleep.until_wall_ms.store(left.map_or(0, |left| wall_ms() + left), Ordering::Relaxed);
-    // Minutes are waited for on a thread of their own; a later choice makes it do nothing.
     if let Some(left) = left {
         let app = app.clone();
         std::thread::spawn(move || {
