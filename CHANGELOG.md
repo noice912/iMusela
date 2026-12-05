@@ -6,6 +6,14 @@ that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windo
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.84.0 (2026-12-05)
+
+### Added
+
+- Safe mode masks Hungarian swearing ("bazmeg", "kibaszott", "seggfej"),
+  in its endings and with or without its accents. A bass ("basszus"), a
+  deer ("szarvas") and love ("szerelem") are left alone.
+
 ## 2.83.0 (2026-12-05)
 
 ### Added

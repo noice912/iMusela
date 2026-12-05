@@ -7,15 +7,15 @@ it on or off in the tray menu: **Safe mode for kids**.
 
 While it is on:
 
-- **Lyrics:** swear words are masked, keeping their first letter
-  ("f***", "b*****"), on the desktop, on the big screen and on a TV. Words
-  that only contain those letters ("class", "cocktail", "shoes") are left
-  alone, and so are the spellings lyrics sites use to get past filters
-  ("fuk", "biatch", or signs and digits for letters: "sh!t", "a$$",
-  "$hit", "b1tch"), which are masked too. Slurs, and swearing said in
-  letters ("wtf", "stfu"), are masked the same way, and so is swearing in
-  Spanish, Portuguese, French, German, Italian, Korean, Dutch, Polish,
-  Czech, Slovak, Romanian, Turkish, Russian, Swedish, Norwegian, Danish,
+- **Lyrics:** swear words are masked, keeping their first letter ("f***",
+  "b*****"), on the desktop, on the big screen and on a TV. Words that only
+  contain those letters ("class", "cocktail", "shoes") are left alone, and
+  so are the spellings lyrics sites use to get past filters ("fuk",
+  "biatch", or signs and digits for letters: "sh!t", "a$$", "$hit",
+  "b1tch"), which are masked too. Slurs, and swearing said in letters
+  ("wtf", "stfu"), are masked the same way, and so is swearing in Spanish,
+  Portuguese, French, German, Italian, Korean, Dutch, Polish, Czech, Slovak,
+  Hungarian, Romanian, Turkish, Russian, Swedish, Norwegian, Danish,
   Tagalog, and Indonesian and Malay, and in Hindi and Urdu as lyrics write
   them in Latin letters.
 - **Song names:** swearing in a song's title, artist or album is masked the

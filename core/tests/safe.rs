@@ -261,3 +261,14 @@ fn romanian_swearing_is_masked_too() {
     // Nor is a curve in English.
     assert_eq!(masked("round the curve"), "round the curve");
 }
+
+#[test]
+fn hungarian_swearing_is_masked_too() {
+    assert_eq!(masked("a kurva életbe, bazmeg"), "a k**** életbe, b*****");
+    assert!(is_swearing("kibaszott"));
+    assert!(is_swearing("seggfej"));
+    assert!(is_swearing("köcsög"));
+    assert!(is_swearing("picsába"));
+    // A bass is not swearing, nor a deer, nor love.
+    assert_eq!(masked("basszus, szarvas, szerelem"), "basszus, szarvas, szerelem");
+}

@@ -83,6 +83,11 @@ const WORDS: &[&str] = &[
     // Romanian.
     "căcat", "cacat", "muie", "muist", "futu", "futui", "futut", "fututi", "pulă", "pulii", "pizdă", "curvă",
     "curvelor", "târfă", "tarfa", "târfe", "tarfe", "bulangiu", "poponar", "labagiu",
+    // Hungarian.
+    "geci", "gecis", "fasz", "faszom", "faszfej", "faszt", "faszság", "faszsag", "bazmeg", "baszd", "baszdmeg",
+    "baszott", "baszni", "baszok", "kibaszott", "kibaszni", "picsa", "picsába", "picsaba", "szar", "szaros",
+    "szarság", "szarsag", "segg", "seggfej", "buzi", "buzik", "köcsög", "kocsog", "ribanc", "ribancok", "kurvaanyád",
+    "kurvaanyad", "kurvára", "kurvara",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",
