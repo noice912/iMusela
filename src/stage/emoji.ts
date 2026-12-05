@@ -150,6 +150,9 @@ const EMOJI: Record<string, string> = {
   // Gems
   ruby: "💎", emerald: "💎", sapphire: "💎", pearl: "🦪", pearls: "🦪", crystal: "🔮", crystals: "🔮", jewel: "💎",
   jewels: "💎", gem: "💎", gems: "💎", treasure: "💰",
+  // Outdoors
+  rivers: "🏞️", woods: "🌲", canyon: "🏜️", valley: "🏞️", waterfall: "💦", cave: "🕳️", lake: "🏞️", hill: "⛰️",
+  hills: "⛰️", meadow: "🌼",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

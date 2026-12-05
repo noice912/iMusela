@@ -179,4 +179,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows outdoors", () => {
+    for (const [word, emoji] of Object.entries({"rivers": "🏞️", "woods": "🌲", "canyon": "🏜️", "valley": "🏞️", "waterfall": "💦", "cave": "🕳️", "lake": "🏞️", "hill": "⛰️", "hills": "⛰️", "meadow": "🌼"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
