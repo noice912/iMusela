@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.63.0 (2026-12-05)
+
+The player's button that shows the app followed now says what it opens: a screen reader reads it as "Listen to (now Spotify)", not just "Spotify", and its tooltip says the same. Noted in docs/accessibility.md.
+
 ## 2.62.0 (2026-12-05)
 
 Norwegian and Danish words get their emojis beside the lyrics too: love and the heart, tears and smiles, dreams, kings and queens, fire, the stars, flowers, the mountains, animals and more ("kjærlighet" ❤️, "stjerner" ⭐, "sommerfugl" 🦋). Their "æ" is read as "ae", so "kjærlighet" and "kærlighed" are found as written. In safe mode the grown-up words ("kys", "død", "djevel", "djævel") get none.

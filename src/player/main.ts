@@ -469,6 +469,10 @@ setInterval(() => {
 
 function setSources(next: PlayerSources): void {
   sourceButton.textContent = next.following || "Listen to";
+  // Read aloud, the button says what it opens as well as the app it shows.
+  const said = next.following ? `Listen to (now ${next.following})` : "Listen to";
+  sourceButton.setAttribute("aria-label", said);
+  sourceButton.title = said;
   const entry = (name: string, chosen: boolean, id: string | null) => {
     const button = document.createElement("button");
     button.type = "button";

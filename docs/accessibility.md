@@ -22,7 +22,9 @@ menu does (Windows key + B reaches the tray).
 
 - The buttons say what they do ("Play or pause", "Next", "Search"), and the
   switches in the player's settings say whether they are on.
-- In the player, the buttons that open a panel say whether it is open.
+- In the player, the buttons that open a panel say whether it is open, and
+  the one showing the app followed says it is "Listen to" ("Listen to (now
+  Spotify)").
 - The seek lines are sliders, read as "1:40 of 3:20".
 - The player and the big screen say the song when it changes ("Now
   playing: Levitating - Dua Lipa"); the player also says what its search
