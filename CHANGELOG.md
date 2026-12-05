@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.32.0 (2026-12-04)
+
+- The player tells screen readers what its buttons do: play/pause is named
+  "Play" or "Pause" as it is, and the albums, search and settings buttons
+  say whether their panel is open.
+
 ## 0.31.0 (2026-12-04)
 
 - The big screen tells screen readers what its buttons do: play/pause is

@@ -86,6 +86,10 @@ function setShape(next: PlayerShape, nextPanel: Panel = panel): void {
   const searched = searching();
   panel = nextPanel;
   root.dataset.panel = panel;
+  // Each panel button says whether its panel is the one open.
+  for (const button of all("#bar [data-panel]")) {
+    button.setAttribute("aria-expanded", String(next === "card" && button.dataset.panel === panel));
+  }
   if (next !== shape) {
     shape = next;
     root.dataset.shape = shape;
@@ -207,6 +211,10 @@ function setSong(next: PlayerSong | null): void {
 function setClock(next: PlayerClock): void {
   songClock = { position: next.position_ms, at: performance.now(), playing: next.playing };
   root.classList.toggle("playing", next.playing);
+  // Said by a screen reader as what pressing it does now.
+  const toggle = find("toggle");
+  toggle.title = next.playing ? "Pause" : "Play";
+  toggle.setAttribute("aria-label", toggle.title);
   drawSeek();
 }
 
