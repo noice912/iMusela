@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.95.0 (2026-12-05)
+
+- Tray: **About iMusela → Help and questions** opens the questions people
+  ask (docs/faq.md, which links to the rest of the help). Like the other
+  About pages, it is a fixed address checked before it opens.
+
 ## 0.94.0 (2026-12-05)
 
 - The big screen says when the sleep timer pauses, under the clock beside
