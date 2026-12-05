@@ -142,11 +142,21 @@ for (const button of all("[data-command]")) {
 
 // Keys, while the player has the focus and nothing is being typed, as on the
 // big screen: Space plays or pauses, N and P go to the next or previous song,
-// and "/" or Ctrl+F opens the search. (See docs/keyboard.md.)
+// "/" or Ctrl+F opens the search, and Escape closes the panel open. (See
+// docs/keyboard.md.)
 const COMMAND_KEYS: Record<string, string> = { " ": "toggle", n: "next", p: "previous" };
 addEventListener("keydown", (event) => {
   const ctrlF = event.key.toLowerCase() === "f" && event.ctrlKey && !event.altKey && !event.metaKey;
+  if (event.defaultPrevented) return;
   if (!ctrlF && (event.target instanceof HTMLInputElement || event.ctrlKey || event.altKey || event.metaKey)) return;
+  if (event.key === "Escape" && shape === "card") {
+    // Closes the panel open, and rings its button again for the keyboard.
+    event.preventDefault();
+    const opener = document.querySelector<HTMLButtonElement>(`#bar [data-panel="${panel}"]`);
+    setShape("bar");
+    opener?.focus();
+    return;
+  }
   if (event.key === "/" || ctrlF) {
     event.preventDefault();
     if (!searching()) openPanel("search");
@@ -510,6 +520,8 @@ searchList.addEventListener("keydown", (event) => {
     if (next < 0) searchField.focus();
     else buttons[Math.min(next, buttons.length - 1)].focus();
   } else if (event.key === "Escape") {
+    // Back to the field; a second Escape there closes the search.
+    event.preventDefault();
     searchField.focus();
   } else if (event.key === "Delete" && buttons[at].dataset.played !== undefined) {
     // Forgets a song of Continue Playing; the list comes again without it.

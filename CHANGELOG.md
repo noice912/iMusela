@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.24.0 (2026-12-05)
+
+- Escape closes the player's settings, as it already closed its search, and rings the settings button again for the keyboard.
+
 ## 1.23.0 (2026-12-05)
 
 - Ctrl+F opens the player's search, as it does on the big screen.
