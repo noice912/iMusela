@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.38.0 (2026-12-05)
+
+- Times of day in the lyrics get emojis on the big screen: dawn 🌅, dusk and twilight 🌆, noon and daylight ☀️.
+
 ## 1.37.0 (2026-12-05)
 
 - The Wild West in the lyrics gets emojis on the big screen: cowboy and cowgirl 🤠, rodeo and saddle 🐎, ranch 🐄, sheriff 🤠.

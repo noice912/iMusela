@@ -298,4 +298,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows times of day", () => {
+    for (const [word, emoji] of Object.entries({"dawn": "🌅", "dusk": "🌆", "twilight": "🌆", "noon": "☀️", "daylight": "☀️"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
