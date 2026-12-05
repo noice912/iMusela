@@ -737,4 +737,10 @@ describe("emojiFor", () => {
     expect(emojiFor("cățel")).toBe("🐶");
     expect(emojiFor("căţel")).toBe("🐶");
   });
+  it("reads german written with ß as with ss", () => {
+    // Older lyrics keep the spelling from before 1996: "Kuß" is "Kuss".
+    expect(emojiFor("Kuß")).toBe("💋");
+    expect(emojiFor("KUẞ")).toBe("💋");
+    expect(emojiFor("Kuss")).toBe("💋");
+  });
 });

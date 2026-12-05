@@ -6,6 +6,13 @@ that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windo
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.82.3 (2026-12-05)
+
+### Fixed
+
+- German words written with "ß" got no emoji: older lyrics spell "Kuss" as
+  "Kuß", as German did before 1996. "ß" is now read as "ss", capital or not.
+
 ## 2.82.2 (2026-12-05)
 
 ### Fixed

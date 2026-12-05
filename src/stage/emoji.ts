@@ -382,8 +382,10 @@ export function emojiFor(word: string, safe = false): string | null {
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     // Letters read as plain ones that carry no separate mark: Turkish "ı",
-    // Polish "ł", Danish and Norwegian "ø" and "æ".
+    // Polish "ł", Danish and Norwegian "ø" and "æ", and German "ß" (older
+    // lyrics write "Kuß" for "Kuss"; a capital "ẞ" is "ß" by now).
     .replace(/ı/g, "i")
+    .replace(/ß/g, "ss")
     .replace(/ł/g, "l")
     .replace(/ø/g, "o")
     .replace(/æ/g, "ae")
