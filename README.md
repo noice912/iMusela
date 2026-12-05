@@ -40,7 +40,8 @@ are safe to use and how to report a security problem.
 
 - [License](LICENSE): all rights reserved. The code is here to be read; it
   may not be copied or reused without permission.
-- [Terms of Use](legal/TERMS_OF_USE.md): using the app.
+- [Terms of Use](legal/TERMS_OF_USE.md): using the app, including adult
+  content and use by minors.
 - [Terms of Service](legal/TERMS_OF_SERVICE.md): iMusela's search server.
 - [Privacy Policy](legal/PRIVACY_POLICY.md)
 
