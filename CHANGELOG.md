@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.54.0 (2026-12-05)
+
+Safe mode masks Hindi and Urdu swearing as lyrics write it in Latin letters ("chutiya", "bhenchod", "bhosdike", "gaand" and more), in the lyrics and in song names. Names that only look alike, such as Randi, Lund and Lauda, are left alone. Also: a word listed twice in the Norwegian and Danish words is listed once.
+
 ## 2.53.0 (2026-12-05)
 
 Safe mode masks Norwegian and Danish swearing too ("faen", "jævla", "fitte", "pikk" and more), in the lyrics and in song names.

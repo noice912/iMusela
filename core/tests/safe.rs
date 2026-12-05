@@ -188,3 +188,16 @@ fn norwegian_and_danish_swearing_is_masked_too() {
     assert!(is_swearing("kuk"));
     assert_eq!(masked("jeg elsker deg"), "jeg elsker deg");
 }
+
+
+#[test]
+fn hindi_swearing_in_latin_letters_is_masked_too() {
+    assert_eq!(masked("tu chutiya hai"), "tu c****** hai");
+    assert!(is_swearing("chutiyapa"));
+    assert!(is_swearing("Bhenchod"));
+    assert!(is_swearing("bhosdike"));
+    assert!(is_swearing("gaand"));
+    // Lund is a town, Randi a name and Lauda a driver: none is masked.
+    assert_eq!(masked("Randi went to Lund with Lauda"), "Randi went to Lund with Lauda");
+    assert_eq!(masked("tujhse pyaar hai"), "tujhse pyaar hai");
+}

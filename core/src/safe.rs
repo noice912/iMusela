@@ -13,6 +13,9 @@ const ROOTS: &[&str] = &[
     "kurw", "chuj", "pierdol", "pierdal", "jeba", "jebi",
     // Turkish roots ("siktirgit", "orospuçocuğu").
     "siktir", "orospu",
+    // Hindi and Urdu, as lyrics write them in Latin letters ("chutiyapa",
+    // "madarchod", "bhosdike").
+    "chutiy", "chootiy", "madarchod", "maderchod", "behenchod", "bhenchod", "bhosd",
     // Russian roots, with their many endings ("нахуй", "пиздец", "ёбаный",
     // "блядь").
     "хуй", "хуе", "хуё", "хуя", "пизд", "ебан", "ебат", "ебал", "ёба", "ёбн", "бляд", "блят", "мудак", "мудил",
@@ -63,8 +66,11 @@ const WORDS: &[&str] = &[
     "jävla", "jävlar", "jävligt", "jävel", "fitta", "fittan", "fittor", "kuk", "kuken", "kukar", "knulla",
     "knullar", "knullade", "horunge", "rövhål", "subba",
     // Norwegian and Danish.
-    "faen", "faens", "jævla", "jævlig", "jævel", "jævler", "fitte", "pikk", "pik", "pikken", "kuk",
+    "faen", "faens", "jævla", "jævlig", "jævel", "jævler", "fitte", "pikk", "pik", "pikken",
     "knulle", "kneppe", "røvhul", "rasshøl", "luder", "ludder",
+    // Hindi and Urdu, in Latin letters.
+    "gaand", "gandu", "harami", "haramkhor", "haraamkhor", "lavde", "lawde", "jhaat", "jhaatu", "kamine",
+    "kamina", "kaminey",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",
