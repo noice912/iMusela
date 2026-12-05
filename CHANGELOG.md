@@ -6,6 +6,14 @@ that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windo
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.94.0 (2026-12-05)
+
+### Added
+
+- Safe mode masks Croatian, Serbian and Bosnian swearing ("jebote",
+  "sranje", "kurac"), in Latin letters and in Serbian's own ("јебем",
+  "срање"). Speech ("govor") and love are left alone.
+
 ## 2.93.0 (2026-12-05)
 
 ### Added

@@ -322,3 +322,17 @@ fn vietnamese_swearing_is_masked_with_its_tones() {
     assert_eq!(masked("đi đâu, lon bia, du lịch, cac ban"), "đi đâu, lon bia, du lịch, cac ban");
     assert_eq!(masked("anh yêu em"), "anh yêu em");
 }
+
+#[test]
+fn croatian_serbian_and_bosnian_swearing_is_masked_too() {
+    assert_eq!(masked("jebote, kakvo sranje"), "j*****, kakvo s*****");
+    assert!(is_swearing("kurac"));
+    assert!(is_swearing("pička"));
+    assert!(is_swearing("šupak"));
+    // Serbian in its own letters.
+    assert!(is_swearing("јебем"));
+    assert!(is_swearing("срање"));
+    // Speech and love are not swearing.
+    assert_eq!(masked("govor, volim te"), "govor, volim te");
+    assert_eq!(masked("волим те"), "волим те");
+}

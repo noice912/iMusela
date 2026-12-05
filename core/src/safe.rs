@@ -23,6 +23,9 @@ const ROOTS: &[&str] = &[
     // Ukrainian, where it is spelled its own way ("їбати", "йобаний",
     // "піздець", "курва").
     "єба", "їба", "йоба", "йобн", "пізд", "підор", "підар", "курв",
+    // Serbian in its own letters, with the "ј" Russian does not have
+    // ("јебем", "јеботе").
+    "јеб",
     // Greek, without its accents ("γαμώτο", "γαμήσου", "γαμιέσαι",
     // "γαμημένο"); not "γαμ" alone, which is a wedding ("γάμος").
     "γαμω", "γαμησ", "γαμιε", "γαμημεν", "γαμηθ",
@@ -107,6 +110,11 @@ const WORDS: &[&str] = &[
     "гівно", "гівна", "гівні", "дупа", "дупу", "дупи", "срака", "сраку", "сраки",
     // Vietnamese.
     "địt", "đụ", "đéo", "đĩ", "cặc", "lồn", "đm", "đmm", "đcm", "vcl", "vkl", "dkm", "clgt",
+    // Croatian, Serbian and Bosnian.
+    "jebo", "jebote", "jebeno", "jebena", "pička", "picka", "pičke", "picke", "pičku", "picku", "kurac", "kurca",
+    "kurcu", "kurčina", "kurcina", "govno", "govna", "sranje", "sranja", "peder", "pederu", "pederi", "šupak",
+    "supak", "drkadžija", "drkadzija", "kurvin", "пичка", "пичку", "курац", "курца", "говно", "срање", "педер",
+    "шупак",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",
