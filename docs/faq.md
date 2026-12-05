@@ -39,7 +39,7 @@ Yes, two ways: cast it (tray: Cast big screen to a TV...), or open it in the
 TV's own browser with the TV link (see [tv-link.md](tv-link.md)).
 
 **Can it stop the music when I fall asleep?**
-Yes: tray, **Sleep timer**. Pick 15, 30 or 45 minutes, an hour, or the end
+Yes: tray, **Sleep timer**. Pick 15, 30 or 45 minutes, one or two hours, or the end
 of the song playing, and the music is paused then. The menu says what it is
 set to, and the big screen counts down under the clock; pick Off, or click
 the countdown, to stop it.
