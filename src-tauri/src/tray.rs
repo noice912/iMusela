@@ -36,6 +36,14 @@ const TV_LINK_LABEL: &str = "Big screen in a TV's browser (not encrypted)";
 const TV_LINK_WARNING: &str = "    Not encrypted: others on your Wi-Fi could see what plays";
 const DEEPER_ID: &str = "lyrics-deeper";
 const SAFE_ID: &str = "safe-mode";
+/// The About menu's pages, each opened in the browser: (id, label, page).
+const ABOUT_PAGES: [(&str, &str, &str); 5] = [
+    ("about-project", "iMusela on GitHub", app_core::open::PROJECT_PAGE),
+    ("about-changes", "What's new", app_core::open::CHANGES_PAGE),
+    ("about-privacy", "Privacy Policy", app_core::open::PRIVACY_PAGE),
+    ("about-terms", "Terms of Use", app_core::open::TERMS_PAGE),
+    ("about-problem", "Report a problem", app_core::open::PROBLEM_PAGE),
+];
 const CLEAR_CACHE_ID: &str = "clear-cache";
 
 /// Adds the tray icon with the source chooser, the light, lyrics and icon switches and Quit.
@@ -80,6 +88,10 @@ pub fn install(app: &App) -> tauri::Result<()> {
                 change_settings(app, |s| s.tv_link = !s.tv_link);
             } else if id == CLEAR_CACHE_ID {
                 crate::cache::clear();
+            } else if let Some((_, _, page)) = ABOUT_PAGES.iter().find(|(about, _, _)| *about == id) {
+                if let Err(error) = app_core::open::open(page) {
+                    eprintln!("could not open {page}: {error}");
+                }
             } else if id == SAFE_ID {
                 change_settings(app, |s| s.safe_mode = !s.safe_mode);
             } else if id == DEEPER_ID {
@@ -269,6 +281,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
 
     // For children: swearing masked, no music videos, no explicit songs in search.
     let safe = CheckMenuItem::with_id(app, SAFE_ID, "Safe mode for kids", true, settings.safe_mode, None::<&str>)?;
+    let about = about_menu(app)?;
     let separator = PredefinedMenuItem::separator(app)?;
     let clear_cache =
         MenuItem::with_id(app, CLEAR_CACHE_ID, "Clear saved lyrics and covers", true, None::<&str>)?;
@@ -277,10 +290,22 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         vec![&following, &listen_to, &light, lyrics, &deeper, &big_screen, &cast, &tv_link];
     items.extend(tv_lines.iter().map(|line| line as &dyn IsMenuItem<Wry>));
     items.extend([
-        &player as &dyn IsMenuItem<Wry>, &wallpaper, &cover_icon, &companion, &step_aside, &safe, &separator, &startup,
+        &player as &dyn IsMenuItem<Wry>, &wallpaper, &cover_icon, &companion, &step_aside, &safe, &about, &separator, &startup,
         &clear_cache, &quit,
     ]);
     Menu::with_items(app, &items)
+}
+
+/// The app's version, and its pages on GitHub.
+fn about_menu(app: &AppHandle) -> tauri::Result<Submenu<Wry>> {
+    let version = MenuItem::new(app, format!("iMusela {}", app.package_info().version), false, None::<&str>)?;
+    let pages = ABOUT_PAGES
+        .iter()
+        .map(|(id, label, _)| MenuItem::with_id(app, *id, *label, true, None::<&str>))
+        .collect::<tauri::Result<Vec<_>>>()?;
+    let mut items: Vec<&dyn IsMenuItem<Wry>> = vec![&version];
+    items.extend(pages.iter().map(|page| page as &dyn IsMenuItem<Wry>));
+    Submenu::with_items(app, "About iMusela", true, &items)
 }
 
 /// With one screen the lyrics need only a switch; with several, also a choice of screen.

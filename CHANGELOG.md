@@ -3,6 +3,13 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.37.0 (2026-12-04)
+
+- The tray has an About iMusela menu: the version you have, and iMusela on
+  GitHub, What's new, the Privacy Policy, the Terms of Use and Report a
+  problem, each opened in your browser. The app opens only these exact
+  pages, and the Privacy Policy lists them.
+
 ## 0.36.0 (2026-12-04)
 
 - Keyboard shortcuts on the big screen: Space plays or pauses, N and P go to

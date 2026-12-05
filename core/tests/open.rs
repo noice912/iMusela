@@ -97,3 +97,22 @@ fn a_very_long_name_is_cut_so_the_link_can_still_be_opened() {
     // Cut between letters, never in the middle of one.
     assert!(link.ends_with("%C3%A9"));
 }
+
+#[test]
+fn imusela_s_own_pages_open_and_no_other_web_page_does() {
+    use app_core::open::{CHANGES_PAGE, PRIVACY_PAGE, PROBLEM_PAGE, PROJECT_PAGE, TERMS_PAGE};
+    for page in [PROJECT_PAGE, CHANGES_PAGE, PRIVACY_PAGE, TERMS_PAGE, PROBLEM_PAGE] {
+        assert!(page.starts_with("https://github.com/noice912/iMusela"));
+        assert!(may_open(page), "{page}");
+    }
+    for page in [
+        "https://github.com/noice912/iMusela/",
+        "https://github.com/noice912/iMusela?x=1",
+        "https://github.com/noice912/iMusela.evil.example",
+        "https://github.com/someone/else",
+        "http://github.com/noice912/iMusela",
+        "https://example.com",
+    ] {
+        assert!(!may_open(page), "{page}");
+    }
+}

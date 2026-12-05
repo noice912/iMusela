@@ -40,6 +40,7 @@ Each of these happens only when it is needed, and only with what is listed.
 | iMusela's search server (see below) | You search for a song while listening on Spotify, or pick a Spotify song from Continue Playing | The words you typed, or the song's artist and title |
 | YouTube | The big screen shows a song's music video | The song's title and artist, to find its video; then the video's id, to play it |
 | Picture servers (Apple, Spotify, YouTube) | Covers and album art are shown | The address of the picture |
+| GitHub (in your browser) | You pick a page from the tray's About menu | Your browser opens that page of iMusela's repository, as any visit to GitHub does. iMusela itself sends nothing. |
 | nip.io | Only when a TV opens the TV link | The TV's browser asks nip.io to turn a name such as `10-0-0-20.nip.io` into the address written in it. Your computer sends nothing to nip.io. |
 
 Every request iMusela makes to these services is encrypted (HTTPS). Each

@@ -28,6 +28,16 @@ const APPLE_MUSIC: &str = "music://music.apple.com/";
 /// between them), which Spotify keeps as a playlist of its own.
 const SPOTIFY_DJ: &str = "spotify:playlist:37i9dQZF1EYkqdzj48dyYq";
 /// The longest link that is opened.
+/// iMusela's own pages on GitHub, opened in the browser from the tray's
+/// About menu: the project, what changed, the privacy policy, the terms of
+/// use, and a new issue to report a problem.
+pub const PROJECT_PAGE: &str = "https://github.com/noice912/iMusela";
+pub const CHANGES_PAGE: &str = "https://github.com/noice912/iMusela/blob/main/CHANGELOG.md";
+pub const PRIVACY_PAGE: &str = "https://github.com/noice912/iMusela/blob/main/legal/PRIVACY_POLICY.md";
+pub const TERMS_PAGE: &str = "https://github.com/noice912/iMusela/blob/main/legal/TERMS_OF_USE.md";
+pub const PROBLEM_PAGE: &str = "https://github.com/noice912/iMusela/issues/new/choose";
+const PROJECT_PAGES: [&str; 5] = [PROJECT_PAGE, CHANGES_PAGE, PRIVACY_PAGE, TERMS_PAGE, PROBLEM_PAGE];
+
 const MOST_LINK_CHARS: usize = 600;
 /// The longest the words searched for may be once written into a link.
 const MOST_WORDS_CHARS: usize = 400;
@@ -61,7 +71,7 @@ pub fn may_open(link: &str) -> bool {
     if link.len() > MOST_LINK_CHARS {
         return false;
     }
-    if link == SPOTIFY_DJ {
+    if link == SPOTIFY_DJ || PROJECT_PAGES.contains(&link) {
         return true;
     }
     if let Some(rest) = link.strip_prefix(SPOTIFY_TRACK) {
