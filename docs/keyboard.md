@@ -26,8 +26,9 @@
 | Tab | Move between the buttons and the seek line; Enter or Space presses the button ringed |
 | ← → (on the seek line) | Back or on five seconds; Page Up and Page Down thirty, Home to the start |
 
-In the search: ↑ ↓ choose a song, Enter plays it, Escape clears what was
-typed, and a second Escape closes it.
+In the search: ↑ ↓ choose a song (Page Up and Page Down the first and the
+last), Enter plays it, Escape clears what was typed, and a second Escape
+closes it.
 
 On a TV (the TV link), the keys belong to the TV's browser and its remote, so
 the page answers none of them.

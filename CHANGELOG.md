@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.49.0 (2026-12-05)
+
+In the big screen's search, Page Up and Page Down choose the first and the last song of the list, as Home and End do in the player's (on the big screen Home and End stay the search field's own). Listed in docs/keyboard.md.
+
 ## 2.48.0 (2026-12-05)
 
 In the player, A opens the artist's albums and closes them again, as "," does the settings; the albums button names its key. Listed in docs/keyboard.md.

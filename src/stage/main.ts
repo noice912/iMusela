@@ -1167,6 +1167,10 @@ field.addEventListener("keydown", (event) => {
   } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     event.preventDefault();
     pick(picked + (event.key === "ArrowDown" ? 1 : -1));
+  } else if (event.key === "PageUp" || event.key === "PageDown") {
+    // The first or the last song (Home and End stay the field's own).
+    event.preventDefault();
+    pick(event.key === "PageUp" ? 0 : results.length - 1);
   } else if (event.key === "Enter") {
     const text = typed();
     if (picked >= 0 && (results[picked].played || foundFor === text)) {
