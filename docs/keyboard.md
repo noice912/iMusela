@@ -10,6 +10,7 @@
 | L | Show or hide the lyrics |
 | C | Calm on or off |
 | T | The song's length, or the time left (as clicking it does) |
+| G | The light around the screen on or off |
 | ← → | Turn the album covers (when the lyrics are hidden) |
 | ↑ ↓ | Look back or ahead in the lyrics (when they are shown) |
 | 0 to 9 | Go to that tenth of the song: 0 the start, 5 halfway |

@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.57.0 (2026-12-05)
+
+- G on the big screen switches the light around the screen on or off, as its button does.
+
 ## 1.56.0 (2026-12-05)
 
 - Number keys on the big screen go to that tenth of the song, as in the player: 0 the start, 5 halfway. "?" lists them.
