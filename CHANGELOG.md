@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.42.0 (2026-12-05)
+
+The big screen's badge, which says where the song plays, is Bandcamp's own blue while you listen on Bandcamp, as it is Spotify's green or SoundCloud's orange for those. The colours now live in their own small module, with a test for each.
+
 ## 2.41.0 (2026-12-05)
 
 The browser companion follows **Bandcamp** (extension 0.3.0): the player on an album's or a song's page on an artist's `bandcamp.com` address.

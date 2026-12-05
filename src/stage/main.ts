@@ -69,6 +69,7 @@ import { matchPlayed, stepLine, wheelSteps } from "./find";
 import { pager, placeAt, STEP } from "./flow";
 import { fitScale, lookClasses, lookFor, room, scribble as scribblePath, songSeed, stageClasses } from "./look";
 import { edgeLight } from "./edge";
+import { sourceColour } from "./source";
 import { KEY_HELP, SHORTCUTS } from "./keys";
 import { NUDGE_RESET_KEY, nudgeFor, nudgeText } from "./nudge";
 import { sleepText } from "./sleep";
@@ -457,17 +458,9 @@ function showSeek() {
 
 // ---- The source, and the switches ------------------------------------------
 
-const SOURCE_COLOURS: [string, string][] = [
-  ["spotify", "#1db954"],
-  ["apple", "#fa2d48"],
-  ["youtube", "#ff0033"],
-  ["soundcloud", "#ff5500"],
-  ["amazon", "#25d1da"],
-];
 function showSources() {
   const name = sources?.following ?? "";
-  const colour = SOURCE_COLOURS.find(([key]) => name.toLowerCase().includes(key))?.[1] ?? "#7c818a";
-  byId("badge").style.background = colour;
+  byId("badge").style.background = sourceColour(name);
   byId("badge").title = name;
   byId("queue-sub").textContent = name ? `Playing on ${name}` : "Recently played";
 }
