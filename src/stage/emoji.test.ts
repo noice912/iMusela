@@ -167,4 +167,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows weddings", () => {
+    for (const [word, emoji] of Object.entries({"bride": "👰", "groom": "🤵", "marry": "💍", "married": "💍", "marriage": "💍", "vow": "💍", "vows": "💍", "honeymoon": "🏝️", "fiance": "💍", "engaged": "💍", "proposal": "💍"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
