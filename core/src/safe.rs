@@ -23,6 +23,9 @@ const WORDS: &[&str] = &[
     "mierda", "puta", "putas", "puto", "putos", "pendejo", "pendejos", "pendeja", "pendejas", "cabrón",
     "cabron", "cabrones", "coño", "joder", "jodido", "jodida", "chingar", "chingada", "chingado", "verga",
     "culero", "pinche", "perra", "perras", "zorra", "zorras", "maricón", "maricon",
+    // Portuguese.
+    "porra", "caralho", "foda", "foder", "fodido", "fodida", "merda", "buceta", "viado", "viados",
+    "arrombado", "arrombada",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",

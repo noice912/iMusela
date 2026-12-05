@@ -67,3 +67,11 @@ fn spanish_swearing_is_masked_too() {
     assert_eq!(masked("Mi corazón, la perrera"), "Mi corazón, la perrera");
     assert!(is_swearing("Coño"));
 }
+
+#[test]
+fn portuguese_swearing_is_masked_too() {
+    assert_eq!(masked("Que porra, caralho"), "Que p****, c******");
+    assert_eq!(masked("Foda-se"), "F***-se");
+    // Its words that only look alike are left alone.
+    assert_eq!(masked("A porta, o carro"), "A porta, o carro");
+}
