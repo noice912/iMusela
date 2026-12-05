@@ -192,6 +192,9 @@ const EMOJI: Record<string, string> = {
   cowboy: "🤠", cowgirl: "🤠", rodeo: "🐎", ranch: "🐄", saddle: "🐎", lasso: "🤠", sheriff: "🤠",
   // Times of day
   dawn: "🌅", dusk: "🌆", twilight: "🌆", noon: "☀️", daylight: "☀️",
+  // Breakfast and bakery
+  bakery: "🥐", croissant: "🥐", bagel: "🥯", pretzel: "🥨", dumpling: "🥟", cereal: "🥣", steak: "🥩", bacon: "🥓",
+  butter: "🧈", cafe: "☕", jalapeno: "🌶️",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

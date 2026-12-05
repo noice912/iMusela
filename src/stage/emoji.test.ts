@@ -310,4 +310,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows breakfast and bakery", () => {
+    for (const [word, emoji] of Object.entries({"bakery": "🥐", "croissant": "🥐", "bagel": "🥯", "pretzel": "🥨", "dumpling": "🥟", "cereal": "🥣", "steak": "🥩", "bacon": "🥓", "butter": "🧈", "cafe": "☕", "jalapeno": "🌶️"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
