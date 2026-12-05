@@ -45,7 +45,7 @@ iMusela follows what music players tell Windows (the same thing that shows
 the song on Windows' volume flyout).
 
 - **Spotify and Apple Music** (the apps) tell Windows by themselves.
-- **YouTube Music, SoundCloud and Amazon Music** in a browser need the
+- **YouTube Music, SoundCloud, Amazon Music and Bandcamp** in a browser need the
   browser companion: switch on **Music sites in the browser** in the tray
   and add the extension (see [browser-companion.md](browser-companion.md)).
 - With several players open, **Listen to** (tray menu) picks which one to

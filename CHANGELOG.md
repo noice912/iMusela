@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.43.0 (2026-12-05)
+
+Bandcamp is named wherever the music sites are listed: the players table (with what a song picked in search does there), troubleshooting, the README and the welcome window. The measurements page says how far Bandcamp was tried: in public album pages with the sound muted, not yet from the installed extension.
+
 ## 2.42.0 (2026-12-05)
 
 The big screen's badge, which says where the song plays, is Bandcamp's own blue while you listen on Bandcamp, as it is Spotify's green or SoundCloud's orange for those. The colours now live in their own small module, with a test for each.

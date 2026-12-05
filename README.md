@@ -3,7 +3,8 @@
 [![Tests](https://github.com/noice912/iMusela/actions/workflows/test.yml/badge.svg)](https://github.com/noice912/iMusela/actions/workflows/test.yml)
 
 A music companion for Windows. Whatever is playing on your computer
-(Spotify, Apple Music, YouTube Music, SoundCloud, Amazon Music and others),
+(Spotify, Apple Music, YouTube Music, SoundCloud, Amazon Music, Bandcamp
+and others),
 iMusela gives it a stage:
 
 - **The big screen:** the song's music video or cover, its lyrics set big

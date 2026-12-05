@@ -7,6 +7,7 @@
 | **YouTube Music** (Chrome or Edge) | With the [browser companion](browser-companion.md) | Yes | Opens the song's own video on YouTube Music |
 | **SoundCloud** (Chrome or Edge) | With the browser companion | Yes | Opens SoundCloud's search for it and plays the first track |
 | **Amazon Music** (Chrome or Edge) | With the browser companion | Yes | Opens Amazon Music's search for it, where you pick |
+| **Bandcamp** (Chrome or Edge, on an artist's `bandcamp.com` page) | With the browser companion | Yes | Opens Bandcamp's search for it, where you pick |
 | **Any other player** that shows its song on Windows' volume flyout | By itself | Yes, as far as it names the song | Not available |
 
 Search uses Spotify's catalogue while you listen on Spotify, and Apple's
