@@ -96,12 +96,12 @@ pub fn sync(app: &AppHandle) {
         shown.drawings = 0;
     } else if !new_art {
         // Nothing about the picture changed; the beat moves the ring by itself.
-        set_tooltip(&tray, &mut shown, tooltip_for(track));
+        set_tooltip(&tray, &mut shown, tooltip_for(track, crate::safe_mode(app)));
         return;
     }
     // A new song or a new mode starts from the resting ring.
     draw(&tray, &mut shown, 0);
-    set_tooltip(&tray, &mut shown, tooltip_for(track).or(app.config().product_name.clone()));
+    set_tooltip(&tray, &mut shown, tooltip_for(track, crate::safe_mode(app)).or(app.config().product_name.clone()));
 }
 
 /// The beat moved the ring. Called from the beat thread, at most 15 times a second.
@@ -133,13 +133,15 @@ fn set_tooltip(tray: &TrayIcon, shown: &mut Shown, text: Option<String>) {
 }
 
 /// "Title - Artist", or nothing when the player gave no title.
-fn tooltip_for(track: Option<&app_core::media::Track>) -> Option<String> {
+fn tooltip_for(track: Option<&app_core::media::Track>, safe: bool) -> Option<String> {
     let track = track.filter(|track| !track.title.is_empty())?;
     let text = if track.artist.is_empty() {
         track.title.clone()
     } else {
         format!("{} - {}", track.title, track.artist)
     };
+    // In safe mode, with swearing masked.
+    let text = crate::player::shown_name(&text, safe);
     Some(text.chars().take(TOOLTIP_CHARS).collect())
 }
 

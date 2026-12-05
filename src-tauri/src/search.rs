@@ -3,6 +3,7 @@
 //! in the app the user listens on. The names and shapes must match
 //! `src/lib/events.ts`.
 
+use crate::player::shown_name;
 use std::path::{Path, PathBuf};
 use std::sync::{Mutex, OnceLock};
 
@@ -122,13 +123,14 @@ pub struct OpenAnswer {
     pub(crate) said: String,
 }
 
-fn played_rows(history: &History, covers: Option<&Path>) -> Vec<PlayedRow> {
+/// The rows of Continue Playing; in safe mode, with swearing in the names masked.
+fn played_rows(history: &History, covers: Option<&Path>, safe: bool) -> Vec<PlayedRow> {
     history
         .list()
         .iter()
         .map(|song| PlayedRow {
-            title: song.title.clone(),
-            artist: song.artist.clone(),
+            title: shown_name(&song.title, safe),
+            artist: shown_name(&song.artist, safe),
             app: tray::app_name(&source_app_from_id(&song.app)),
             cover: covers
                 .and_then(|dir| std::fs::read(dir.join(cover_name(song))).ok())
@@ -196,8 +198,19 @@ pub fn sync(app: &AppHandle) {
         if let (Some(covers), Some((song, _, artwork))) = (&search.covers, &seen) {
             keep_cover(covers, song, artwork.as_deref(), &history);
         }
-        played_rows(&history, search.covers.as_deref())
+        played_rows(&history, search.covers.as_deref(), crate::safe_mode(app))
     };
+    let _ = app.emit(HISTORY_EVENT, rows);
+}
+
+/// Tells the pages Continue Playing again, after safe mode was switched.
+pub fn tell_history(app: &AppHandle) {
+    let search = app.state::<Search>();
+    let rows = search
+        .history
+        .lock()
+        .map(|history| played_rows(&history, search.covers.as_deref(), crate::safe_mode(app)))
+        .unwrap_or_default();
     let _ = app.emit(HISTORY_EVENT, rows);
 }
 
@@ -255,12 +268,13 @@ pub fn player_search(app: AppHandle, search: tauri::State<'_, Search>, text: Str
         songs.retain(|song| !song.explicit);
     }
     let hidden = before - songs.len();
+    let safe = crate::safe_mode(&app);
     let rows = songs
         .iter()
         .map(|song| SongRow {
-            title: song.title.clone(),
-            artist: song.artist.clone(),
-            album: song.album.clone(),
+            title: shown_name(&song.title, safe),
+            artist: shown_name(&song.artist, safe),
+            album: shown_name(&song.album, safe),
             cover: song.cover_url.clone(),
             explicit: song.explicit,
         })
@@ -587,8 +601,9 @@ fn play_in_browser(app: &AppHandle, site: Site, title: &str, artist: &str) -> Op
 
 /// What was listened to, newest first; asked when the search opens.
 #[tauri::command(async)]
-pub fn player_history(search: tauri::State<'_, Search>) -> Vec<PlayedRow> {
-    search.history.lock().map(|history| played_rows(&history, search.covers.as_deref())).unwrap_or_default()
+pub fn player_history(app: AppHandle, search: tauri::State<'_, Search>) -> Vec<PlayedRow> {
+    let safe = crate::safe_mode(&app);
+    search.history.lock().map(|history| played_rows(&history, search.covers.as_deref(), safe)).unwrap_or_default()
 }
 
 /// The user picked the song at `index` of Continue Playing: it is opened in

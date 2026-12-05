@@ -119,6 +119,9 @@ pub fn install(app: &App) -> tauri::Result<()> {
                 reset_settings(app);
             } else if id == SAFE_ID {
                 change_settings(app, |s| s.safe_mode = !s.safe_mode);
+                // Continue Playing's names, masked or not.
+                let app = app.clone();
+                std::thread::spawn(move || crate::search::tell_history(&app));
             } else if id == DEEPER_ID {
                 change_settings(app, |s| s.lyrics_deeper = !s.lyrics_deeper);
             } else if id == STARTUP_ID {

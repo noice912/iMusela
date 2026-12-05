@@ -13,6 +13,10 @@ While it is on:
   alone, and so are the spellings lyrics sites use to get past filters
   ("fuk", "biatch"), which are masked too. Slurs, and swearing said in
   letters ("wtf", "stfu"), are masked the same way.
+- **Song names:** swearing in a song's title, artist or album is masked the
+  same way wherever iMusela shows it: the player, the big screen, Continue
+  Playing, search and the tray icon's tooltip. (The real names are still
+  what lyrics and songs are looked up by.)
 - **Music videos:** none. The big screen shows the song's cover instead,
   because masking words cannot hide what a video shows.
 - **Emojis:** words for grown-ups (drugs, guns, drink, sex and the like) get

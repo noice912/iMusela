@@ -3,6 +3,13 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.89.0 (2026-12-05)
+
+- Safe mode masks swearing in song names too (title, artist, album): in the
+  player, on the big screen and a TV, in Continue Playing, in search and in
+  the tray icon's tooltip. Switching Safe mode updates them at once.
+- docs/safe-mode.md says so.
+
 ## 0.88.0 (2026-12-05)
 
 - Safe mode also masks slurs, and swearing said in letters ("wtf", "stfu",

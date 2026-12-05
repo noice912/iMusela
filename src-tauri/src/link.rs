@@ -513,7 +513,7 @@ fn call(app: &AppHandle, name: &str, args: &Value) -> Option<Value> {
         }
         "player_search" => to_json(crate::search::player_search(app.clone(), app.state(), text("text")?)),
         "player_open" => to_json(crate::search::player_open(app.clone(), app.state(), index("index")?)),
-        "player_history" => to_json(crate::search::player_history(app.state())),
+        "player_history" => to_json(crate::search::player_history(app.clone(), app.state())),
         "player_resume" => to_json(crate::search::player_resume(app.clone(), app.state(), index("index")?)),
         "stage_video" => to_json(crate::stage::stage_video(app.clone(), text("title")?, text("artist")?)),
         "stage_video_timeline" => to_json(crate::stage::stage_video_timeline(text("id")?)),

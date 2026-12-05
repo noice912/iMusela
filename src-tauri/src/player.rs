@@ -77,6 +77,8 @@ struct SongKey {
     album: String,
     length_ms: Option<u64>,
     cover_bytes: usize,
+    /// Whether safe mode masks its names, so switching it tells the page again.
+    safe: bool,
 }
 
 #[derive(Clone, Serialize)]
@@ -193,7 +195,7 @@ pub fn wants_glass(app: &AppHandle, settings: &Settings) -> bool {
     !is_calm(&power_facts(app), settings)
 }
 
-fn song_key(session: &Session) -> Option<SongKey> {
+fn song_key(session: &Session, safe: bool) -> Option<SongKey> {
     let track = session.track.as_ref()?;
     Some(SongKey {
         title: track.title.clone(),
@@ -201,16 +203,26 @@ fn song_key(session: &Session) -> Option<SongKey> {
         album: track.album.clone(),
         length_ms: track.duration_ms.filter(|length| *length > 0),
         cover_bytes: track.artwork.as_ref().map_or(0, Vec::len),
+        safe,
     })
 }
 
-fn song_state(session: &Session) -> Option<SongState> {
-    let key = song_key(session)?;
+/// A name as it is shown: in safe mode, with swearing masked.
+pub(crate) fn shown_name(name: &str, safe: bool) -> String {
+    if safe {
+        app_core::safe::masked(name)
+    } else {
+        name.to_string()
+    }
+}
+
+fn song_state(session: &Session, safe: bool) -> Option<SongState> {
+    let key = song_key(session, safe)?;
     let cover = session.track.as_ref().and_then(|track| track.artwork.as_deref());
     Some(SongState {
-        title: key.title,
-        artist: key.artist,
-        album: key.album,
+        title: shown_name(&key.title, safe),
+        artist: shown_name(&key.artist, safe),
+        album: shown_name(&key.album, safe),
         length_ms: key.length_ms,
         cover: cover.filter(|bytes| !bytes.is_empty()).map(data_url),
         dj: session.dj_talking(),
@@ -285,7 +297,7 @@ pub fn player_state(app: AppHandle, player: tauri::State<'_, Player>) -> PlayerS
     let now = player.now.lock().unwrap_or_else(|e| e.into_inner());
     let album = session.as_ref().and_then(|s| s.track.as_ref()).map_or("", |t| t.album.as_str());
     PlayerState {
-        song: session.as_ref().and_then(song_state),
+        song: session.as_ref().and_then(|session| song_state(session, settings.safe_mode)),
         clock: ClockState {
             position_ms: now.clock.position(now_ms(&app)),
             playing: now.clock.playing(),
@@ -366,7 +378,7 @@ pub fn sync(app: &AppHandle) {
     let time = now_ms(app);
     let settings = app.state::<SettingsState>().0.lock().map(|s| s.clone()).unwrap_or_default();
     let (session, active, sources) = shown_session(app, &settings);
-    let key = session.as_ref().and_then(song_key);
+    let key = session.as_ref().and_then(|session| song_key(session, settings.safe_mode));
     // The DJ talking has no albums: the last artist's stay.
     let dj = session.as_ref().is_some_and(|session| session.dj_talking());
     let artist = key.as_ref().map(|key| lead_artist(&key.artist)).filter(|artist| !artist.is_empty());
@@ -386,7 +398,7 @@ pub fn sync(app: &AppHandle) {
         let mut now = player.now.lock().unwrap_or_else(|e| e.into_inner());
         if now.song != key {
             now.song = key;
-            tell_song = Some(session.as_ref().and_then(song_state));
+            tell_song = Some(session.as_ref().and_then(|session| song_state(session, settings.safe_mode)));
         }
         if now.clock.observe(session.as_ref(), time, wall_ms()) {
             tell_clock = Some(ClockState {
