@@ -27,11 +27,12 @@ use windows::Win32::UI::Accessibility::{
 };
 use windows::Win32::System::Variant::{VariantClear, VARENUM, VARIANT, VARIANT_0, VARIANT_0_0, VARIANT_0_0_0, VT_BSTR, VT_I4};
 use windows::Win32::UI::WindowsAndMessaging::{
-    EnumWindows, GetWindowTextLengthW, GetWindowThreadProcessId, IsIconic, IsWindow, IsWindowVisible, ShowWindow,
-    SW_HIDE, SW_MINIMIZE,
+    EnumWindows, GetForegroundWindow, GetWindowTextLengthW, GetWindowThreadProcessId, IsIconic, IsWindow,
+    IsWindowVisible, LockSetForegroundWindow, SetForegroundWindow, ShowWindow, LSFW_LOCK, LSFW_UNLOCK, SW_HIDE,
+    SW_MINIMIZE, SW_RESTORE,
 };
 
-use super::{put_back, Shown};
+use super::{focus_back, put_back, FocusBack, Shown};
 use windows::core::PWSTR;
 
 /// How often the windows are looked at again while the button is not there
@@ -142,6 +143,61 @@ pub fn put_windows_back(noted: &NotedWindows) {
         };
         unsafe {
             let _ = ShowWindow(window, how);
+        }
+    }
+}
+
+/// The window that had the focus (the keyboard and mouse) before a link was
+/// opened in another program, to give it back after: see [`give_focus_back`].
+#[derive(Debug)]
+pub struct NotedFocus {
+    window: isize,
+    minimised: bool,
+}
+
+/// Notes the window that has the focus right now; `None` when none has.
+pub fn note_focus() -> Option<NotedFocus> {
+    let window = unsafe { GetForegroundWindow() };
+    if window.is_invalid() {
+        return None;
+    }
+    Some(NotedFocus { window: window.0 as isize, minimised: unsafe { IsIconic(window) }.as_bool() })
+}
+
+/// While `on`, other programs may not take the focus (Windows allows this to
+/// the program in front, which the app is when its player was just used).
+/// Windows ends it by itself too, when the user presses Alt or clicks
+/// elsewhere.
+pub fn hold_focus(on: bool) {
+    unsafe {
+        let _ = LockSetForegroundWindow(if on { LSFW_LOCK } else { LSFW_UNLOCK });
+    }
+}
+
+/// Gives the focus back to the noted window if the program whose file is
+/// `program` took it, restoring the window first if it was minimised when the
+/// focus went (a full-screen game is). If the user has moved on to anything
+/// else, nothing is done.
+pub fn give_focus_back(noted: &NotedFocus, program: &str) {
+    let window = HWND(noted.window as *mut _);
+    unsafe {
+        if !IsWindow(Some(window)).as_bool() {
+            return;
+        }
+        let front = GetForegroundWindow();
+        if front == window {
+            return;
+        }
+        let taken = !front.is_invalid() && is_of(front, program);
+        match focus_back(noted.minimised, IsIconic(window).as_bool(), taken) {
+            FocusBack::Leave => {}
+            FocusBack::Focus => {
+                let _ = SetForegroundWindow(window);
+            }
+            FocusBack::RestoreAndFocus => {
+                let _ = ShowWindow(window, SW_RESTORE);
+                let _ = SetForegroundWindow(window);
+            }
         }
     }
 }

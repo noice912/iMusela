@@ -226,3 +226,16 @@ fn a_minimised_window_that_came_up_is_minimised_again() {
     let _ = stand_in.kill();
     assert!(minimised, "the stand-in is minimised again");
 }
+
+#[test]
+fn the_focus_goes_back_to_the_game_only_if_spotify_took_it() {
+    use app_core::open::{focus_back, FocusBack};
+    // Spotify took it: the game comes back, restored if taking the focus minimised it.
+    assert_eq!(focus_back(false, false, true), FocusBack::Focus);
+    assert_eq!(focus_back(false, true, true), FocusBack::RestoreAndFocus);
+    // Minimised before anything happened: brought to the front, not restored.
+    assert_eq!(focus_back(true, true, true), FocusBack::Focus);
+    // The user went somewhere else themselves: left alone.
+    assert_eq!(focus_back(false, true, false), FocusBack::Leave);
+    assert_eq!(focus_back(false, false, false), FocusBack::Leave);
+}

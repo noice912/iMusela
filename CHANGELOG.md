@@ -3,6 +3,14 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.24.3 (2026-12-04)
+
+- Picking a song no longer takes you out of a game. While the song is opened
+  in Spotify, other programs are kept from taking the focus; and if Spotify
+  takes it anyway, the window you were in (a full-screen game, say) gets it
+  back once the song plays, restored if it had been minimised. If you click
+  somewhere else yourself meanwhile, that is left alone.
+
 ## 0.24.2 (2026-12-04)
 
 - Spotify stays as you left it: if its window was minimised (or closed to the

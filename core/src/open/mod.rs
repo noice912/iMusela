@@ -16,7 +16,9 @@ pub use windows::{open, show_folder};
 #[cfg(windows)]
 mod press;
 #[cfg(windows)]
-pub use press::{note_windows, press_button, put_windows_back, NotedWindows};
+pub use press::{
+    give_focus_back, hold_focus, note_focus, note_windows, press_button, put_windows_back, NotedFocus, NotedWindows,
+};
 
 const SPOTIFY_SEARCH: &str = "spotify:search:";
 const SPOTIFY_TRACK: &str = "spotify:track:";
@@ -99,6 +101,33 @@ pub fn put_back(was: Shown, now: Shown) -> Option<Shown> {
         (Shown::Hidden, Shown::Open) => Some(Shown::Hidden),
         _ => None,
     }
+}
+
+/// What to do so the window that had the focus (a game, say) has it again
+/// after a link was opened in another program. `was_minimised` and
+/// `is_minimised` say whether that window was and is minimised;
+/// `taken_by_program` whether the window in front now is the program's the
+/// link was opened in (only then was the focus taken by it, and not given
+/// elsewhere by the user).
+pub fn focus_back(was_minimised: bool, is_minimised: bool, taken_by_program: bool) -> FocusBack {
+    if !taken_by_program {
+        FocusBack::Leave
+    } else if is_minimised && !was_minimised {
+        FocusBack::RestoreAndFocus
+    } else {
+        FocusBack::Focus
+    }
+}
+
+/// See [`focus_back`].
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum FocusBack {
+    /// Nothing to do.
+    Leave,
+    /// Bring it to the front again.
+    Focus,
+    /// It was minimised when the focus went (as a full-screen game is): restore it, then bring it to the front.
+    RestoreAndFocus,
 }
 
 /// Whether the song a player says is playing, `playing`, is the one picked,
