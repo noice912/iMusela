@@ -6,6 +6,15 @@ that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windo
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.96.0 (2026-12-05)
+
+### Fixed
+
+- Safe mode missed a swear word whose accent was written apart from its
+  letter (an "o" followed by an accent mark, as some lyrics keep "ó"): the
+  mark split the word in two. It now stays in its word, the word is masked,
+  and no mark is left over a star.
+
 ## 2.95.0 (2026-12-05)
 
 ### Added

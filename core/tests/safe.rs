@@ -336,3 +336,15 @@ fn croatian_serbian_and_bosnian_swearing_is_masked_too() {
     assert_eq!(masked("govor, volim te"), "govor, volim te");
     assert_eq!(masked("волим те"), "волим те");
 }
+
+#[test]
+fn accents_written_as_separate_marks_stay_in_their_word() {
+    // Some lyrics keep an accent apart from its letter ("o" and "◌́" for
+    // "ó"). The word is still masked, with no mark left over a star.
+    assert_eq!(masked("Qué cabro\u{301}n"), "Qué c*****");
+    assert_eq!(masked("putai\u{302}n?"), "p*****?");
+    // A mark on the first letter stays with it.
+    assert_eq!(masked("E\u{301}ncule\u{301}"), "E\u{301}*****");
+    // Words that are not swearing keep their marks as they were.
+    assert_eq!(masked("Que\u{301} corazo\u{301}n"), "Que\u{301} corazo\u{301}n");
+}

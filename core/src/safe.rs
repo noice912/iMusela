@@ -128,6 +128,12 @@ fn joins_word(c: char) -> bool {
     matches!(c, '!' | '@' | '$')
 }
 
+/// An accent or other mark written apart from its letter ("o" and "◌́" for
+/// "ó"), as some lyrics keep them: part of the word it is in.
+fn is_mark(c: char) -> bool {
+    matches!(c, '\u{0300}'..='\u{036F}' | '\u{1AB0}'..='\u{1AFF}' | '\u{1DC0}'..='\u{1DFF}' | '\u{20D0}'..='\u{20FF}' | '\u{FE20}'..='\u{FE2F}')
+}
+
 fn stands_for(c: char) -> Option<char> {
     STAND_INS.iter().find(|(sign, _)| *sign == c).map(|(_, letter)| *letter)
 }
@@ -188,7 +194,7 @@ pub fn masked(text: &str) -> String {
         // A sign joins one after a letter ("sh!t"), or starts one before a
         // letter ("$hit", "@ss").
         let in_word = c.is_alphanumeric()
-            || (matches!(c, '\'' | '\u{2019}') && !word.is_empty())
+            || ((matches!(c, '\'' | '\u{2019}') || is_mark(c)) && !word.is_empty())
             || (joins_word(c) && (!word.is_empty() || chars.peek().is_some_and(|next| next.is_alphabetic())));
         if in_word {
             word.push(c);
@@ -219,6 +225,11 @@ fn flush(out: &mut String, word: &mut String) {
             if c.is_alphanumeric() || (signs_too && joins_word(c)) {
                 letters += 1;
                 out.push(if letters == 1 { c } else { '*' });
+            } else if is_mark(c) {
+                // A mark stays on the first letter, and goes with the others.
+                if letters == 1 {
+                    out.push(c);
+                }
             } else {
                 out.push(c);
             }
