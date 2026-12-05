@@ -69,8 +69,7 @@ const WORDS: &[&str] = &[
     "faen", "faens", "jævla", "jævlig", "jævel", "jævler", "fitte", "pikk", "pik", "pikken",
     "knulle", "kneppe", "røvhul", "rasshøl", "luder", "ludder",
     // Hindi and Urdu, in Latin letters.
-    "gaand", "gandu", "harami", "haramkhor", "haraamkhor", "lavde", "lawde", "jhaat", "jhaatu", "kamine",
-    "kamina", "kaminey",
+    "gaand", "gandu", "harami", "haramkhor", "haraamkhor", "lavde", "lawde", "jhaat", "jhaatu",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",

@@ -200,4 +200,6 @@ fn hindi_swearing_in_latin_letters_is_masked_too() {
     // Lund is a town, Randi a name and Lauda a driver: none is masked.
     assert_eq!(masked("Randi went to Lund with Lauda"), "Randi went to Lund with Lauda");
     assert_eq!(masked("tujhse pyaar hai"), "tujhse pyaar hai");
+    // "Kamina" (a rascal) is teasing, and a film's name: not masked.
+    assert_eq!(masked("Kaminey kamina"), "Kaminey kamina");
 }
