@@ -313,6 +313,8 @@ export interface PlayedSong {
   app: string;
   /** The cover the player showed while it played, as a picture address; null when there was none. */
   cover: string | null;
+  /** When it was last heard, in milliseconds since 1970; 0 when not known. */
+  at_ms: number;
 }
 
 export interface OpenAnswer {

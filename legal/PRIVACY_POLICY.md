@@ -72,7 +72,8 @@ All of it stays on your computer and is never uploaded.
 
 - **Settings** (which lights and windows are on, which player to follow).
 - **Continue Playing:** the last 30 songs you listened to for a while
-  (title, artist, album, which player) and small copies of their covers.
+  (title, artist, album, which player, when it was last heard) and small
+  copies of their covers.
 - **A cache** of lyrics and video ids already found, so the same song is not
   asked about again.
 - **The TV link's code and sessions,** so a TV you let in stays let in.

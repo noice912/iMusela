@@ -32,6 +32,7 @@ import {
   type PlayerSources,
   type PlayerSwitch,
 } from "../lib/events";
+import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
 import { layout, nearest } from "./flow";
 import { clock, fraction, fromFraction, untilNextSecond } from "./time";
@@ -382,7 +383,12 @@ function showHistory(): void {
   searchList.replaceChildren(
     djRow(),
     ...history.map((song, index) =>
-      row(song.cover ?? "", song.title, [song.artist, song.app].filter(Boolean).join(" \u00b7 "), () => playerResume(index)),
+      row(
+        song.cover ?? "",
+        song.title,
+        [song.artist, song.app, agoText(song.at_ms, Date.now())].filter(Boolean).join(" \u00b7 "),
+        () => playerResume(index),
+      ),
     ),
   );
 }

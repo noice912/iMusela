@@ -111,6 +111,8 @@ pub struct PlayedRow {
     /// The cover the player showed while it played, as a picture for the page;
     /// `None` when there was none.
     cover: Option<String>,
+    /// When it was last heard, in milliseconds since 1970; 0 when not known.
+    at_ms: u64,
 }
 
 #[derive(Clone, Serialize)]
@@ -132,6 +134,7 @@ fn played_rows(history: &History, covers: Option<&Path>) -> Vec<PlayedRow> {
                 .and_then(|dir| std::fs::read(dir.join(cover_name(song))).ok())
                 .filter(|bytes| !bytes.is_empty())
                 .map(|bytes| data_url(&bytes)),
+            at_ms: song.at_ms,
         })
         .collect()
 }
@@ -175,6 +178,7 @@ pub fn sync(app: &AppHandle) {
             artist: track.artist.clone(),
             album: track.album.clone(),
             app: session.id.clone(),
+            at_ms: crate::lyrics::wall_ms(),
         };
         Some((played, session.playing, track.artwork.clone()))
     });

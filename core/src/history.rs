@@ -13,13 +13,24 @@ pub const LISTENED_MS: u64 = 15_000;
 /// The longest a name read from the file may be.
 const MOST_NAME_CHARS: usize = 300;
 
-#[derive(Serialize, Deserialize, Clone, Debug, PartialEq)]
+#[derive(Serialize, Deserialize, Clone, Debug)]
 pub struct Played {
     pub title: String,
     pub artist: String,
     pub album: String,
     /// The system's id of the app it played in.
     pub app: String,
+    /// When it was last heard, in milliseconds since 1970; 0 when not known
+    /// (a list kept by an older version).
+    #[serde(default)]
+    pub at_ms: u64,
+}
+
+/// The same song in the same app, whenever it was heard.
+impl PartialEq for Played {
+    fn eq(&self, other: &Self) -> bool {
+        self.title == other.title && self.artist == other.artist && self.album == other.album && self.app == other.app
+    }
 }
 
 #[derive(Debug, Default)]
@@ -64,11 +75,13 @@ impl History {
         }
         watched.since = now_ms;
         watched.playing = song.is_some_and(|(_, playing)| playing);
+        let heard_at = song.map_or(0, |(song, _)| song.at_ms);
         if watched.kept || watched.played_ms < LISTENED_MS {
             return false;
         }
         watched.kept = true;
-        let song = watched.song.clone();
+        let mut song = watched.song.clone();
+        song.at_ms = song.at_ms.max(heard_at);
         self.list.retain(|known| *known != song);
         self.list.insert(0, song);
         self.list.truncate(MOST_KEPT);
@@ -128,6 +141,7 @@ pub fn load(path: &Path) -> History {
             artist: short(song.artist),
             album: short(song.album),
             app: short(song.app),
+            at_ms: song.at_ms,
         })
         .collect();
     History { list, watched: None }

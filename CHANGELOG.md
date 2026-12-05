@@ -3,6 +3,15 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.80.0 (2026-12-05)
+
+- Continue Playing says how long ago each song was heard ("5 min ago",
+  "yesterday", "3 weeks ago"), in the player and on the big screen, where it
+  stays current with the clock.
+- Songs kept by an older version show no time until they are heard again.
+- Privacy policy: Continue Playing keeps when each song was last heard, on
+  this computer only.
+
 ## 0.79.0 (2026-12-05)
 
 - Words for games and toys in the lyrics get emojis on the big screen: dice 🎲, cards 🃏, chess ♟️, puzzle 🧩, kite 🪁, teddy 🧸, balloons 🎈, darts 🎯 and more.

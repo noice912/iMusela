@@ -1,7 +1,7 @@
 use app_core::history::{cover_name, load, save, stray_covers, History, Played, MOST_KEPT};
 
 fn song(title: &str) -> Played {
-    Played { title: title.into(), artist: "Artist".into(), album: "Album".into(), app: "Spotify.exe".into() }
+    Played { title: title.into(), artist: "Artist".into(), album: "Album".into(), app: "Spotify.exe".into(), at_ms: 0 }
 }
 
 /// Plays `title` from `from` to `to` (milliseconds), then stops looking at it.
@@ -176,4 +176,49 @@ fn clearing_empties_the_list_and_the_song_playing_is_not_put_back() {
     // The next song joins as usual.
     assert!(listen(&mut history, "Three", 70_000, 90_000));
     assert_eq!(history.list(), &[song("Three")]);
+}
+
+#[test]
+fn a_song_kept_says_when_it_was_heard() {
+    let mut history = History::default();
+    let mut one = song("One");
+    one.at_ms = 1_700_000_000_000;
+    history.see(0, Some((&one, true)));
+    one.at_ms = 1_700_000_020_000;
+    assert!(history.see(20_000, Some((&one, true))));
+    assert_eq!(history.list()[0].at_ms, 1_700_000_020_000);
+}
+
+#[test]
+fn when_it_was_heard_does_not_make_it_another_song() {
+    let early = Played { at_ms: 1, ..song("One") };
+    let late = Played { at_ms: 2, ..song("One") };
+    assert_eq!(early, late);
+    // Heard again later, it moves to the front with the new time, once.
+    let mut history = History::default();
+    history.see(0, Some((&early, true)));
+    history.see(20_000, Some((&early, true)));
+    listen(&mut history, "Two", 30_000, 50_000);
+    history.see(60_000, Some((&late, true)));
+    history.see(80_000, Some((&late, true)));
+    assert_eq!(history.list().len(), 2);
+    assert_eq!(history.list()[0].title, "One");
+    assert_eq!(history.list()[0].at_ms, 2);
+}
+
+#[test]
+fn when_it_was_heard_is_saved_and_an_older_file_without_it_still_loads() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("history.json");
+    let mut history = History::default();
+    let one = Played { at_ms: 1_700_000_000_000, ..song("One") };
+    history.see(0, Some((&one, true)));
+    history.see(20_000, Some((&one, true)));
+    save(&path, &history).unwrap();
+    assert_eq!(load(&path).list()[0].at_ms, 1_700_000_000_000);
+
+    std::fs::write(&path, r#"[{"title":"Old","artist":"A","album":"B","app":"Spotify.exe"}]"#).unwrap();
+    let old = load(&path);
+    assert_eq!(old.list()[0].title, "Old");
+    assert_eq!(old.list()[0].at_ms, 0);
 }

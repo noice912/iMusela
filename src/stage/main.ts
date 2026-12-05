@@ -58,6 +58,7 @@ import { pager, placeAt, STEP } from "./flow";
 import { fitScale, lookClasses, lookFor, room, scribble as scribblePath, songSeed, stageClasses } from "./look";
 import { edgeLight } from "./edge";
 import { nudgeFor, nudgeText } from "./nudge";
+import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
 import { emojiFor } from "./emoji";
 import { dragScroll, restart } from "./motion";
@@ -109,6 +110,7 @@ function fit() {
 let shownTime = "";
 function tickClock() {
   showTime();
+  showAgo();
   setTimeout(tickClock, untilNextMinute(new Date()) + 20);
 }
 
@@ -512,8 +514,26 @@ function playedRow(played: PlayedSong): HTMLElement {
     thumb.textContent = (played.title.trim()[0] ?? "♪").toUpperCase();
     thumb.style.background = tint(played.title);
   }
-  row.append(thumb, rowText(played.title, played.artist));
+  const text = rowText(played.title, played.artist);
+  // How long ago it was heard, kept current by the clock.
+  if (played.at_ms > 0) {
+    const ago = document.createElement("span");
+    ago.className = "ago";
+    ago.dataset.at = String(played.at_ms);
+    text.lastElementChild?.append(ago);
+  }
+  row.append(thumb, text);
+  showAgo(row);
   return row;
+}
+
+/** Says again how long ago the songs listed (in `within`) were heard. */
+function showAgo(within: ParentNode = document) {
+  const now = Date.now();
+  within.querySelectorAll<HTMLElement>(".ago[data-at]").forEach((ago) => {
+    const text = agoText(Number(ago.dataset.at), now);
+    ago.textContent = text ? ` · ${text}` : "";
+  });
 }
 
 function rowText(top: string, under: string): HTMLElement {
