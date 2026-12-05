@@ -11,7 +11,7 @@ weather, food and drink, animals, places, jobs, sports, music,
 celebrations, the time of day, and many more.
 
 Most are English. Spanish, French, Portuguese, German, Italian, Dutch,
-Turkish and Polish have their own for love, feelings, nature and everyday
+Turkish, Polish and Swedish have their own for love, feelings, nature and everyday
 things: "corazón" ❤️, "étoiles" ⭐, "saudade" 🥀, "yıldız" ⭐, "miłość" ❤️.
 
 ## How a word is read

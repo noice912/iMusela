@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.61.0 (2026-12-05)
+
+Swedish words get their emojis beside the lyrics too: love and the heart, tears and smiles, dreams, the queen, fire, the stars, the sea, flowers, dancing, animals and more ("kärlek" ❤️, "stjärnor" ⭐, "fjäril" 🦋). Words that read as English ones ("hast", "öl", "kung", "måne", "sång") are left without one. In safe mode the grown-up words ("kyss", "döden", "djävul") get none.
+
 ## 2.60.0 (2026-12-05)
 
 Polish words get their emojis beside the lyrics too: love and the heart, tears and smiles, dreams, kings and queens, fire, the moon, the sun and the stars, the sea, flowers, dancing, music, animals and more ("miłość" ❤️, "gwiazdy" ⭐, "słońce" ☀️), read with their "ł" and marks. In safe mode the grown-up words ("pocałunek", "śmierć", "diabeł", "piwo", "wino") get none.

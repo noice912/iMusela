@@ -303,6 +303,11 @@ const EMOJI: Record<string, string> = {
   ksiezyc: "🌙", slonce: "☀️", gwiazda: "⭐", gwiazdy: "⭐", niebo: "☁️", morze: "🌊", deszcz: "🌧️", noc: "🌙",
   kwiat: "🌸", kwiaty: "🌸", chmura: "☁️", ziemia: "🌍", gora: "⛰️", pieniadze: "💰", taniec: "💃", tanczyc: "💃",
   muzyka: "🎵", piosenka: "🎵", samochod: "🚗", kot: "🐱", kon: "🐎", ptak: "🐦", piwo: "🍺", wino: "🍷", motyl: "🦋",
+  // Swedish
+  karlek: "❤️", hjarta: "❤️", kyss: "💋", tarar: "😭", grata: "😢", leende: "😊", ledsen: "😔", drom: "💭", drottning: "👑",
+  flicka: "👧", pojke: "👦", doden: "💀", djavul: "😈", eld: "🔥", stjarna: "⭐", stjarnor: "⭐", hav: "🌊", regn: "🌧️",
+  natt: "🌙", blomma: "🌸", blommor: "🌸", moln: "☁️", jorden: "🌍", pengar: "💰", dansa: "💃", bil: "🚗", hus: "🏠",
+  katt: "🐱", fagel: "🐦", fjaril: "🦋", sno: "❄️",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
@@ -330,6 +335,8 @@ const GROWN_UP = new Set([
   "opucuk", "olum", "seytan", "bira", "sarap",
   // Polish
   "pocalunek", "smierc", "diabel", "piwo", "wino",
+  // Swedish
+  "kyss", "doden", "djavul",
 ]);
 
 /** The emoji for `word`, or null when it has none. Case, the marks around a

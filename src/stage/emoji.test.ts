@@ -644,4 +644,28 @@ describe("emojiFor", () => {
     expect(emojiFor("księżyc")).toBe(emojiFor("moon"));
     expect(emojiFor("słońce")).toBe(emojiFor("sun"));
   });
+
+  it("knows swedish", () => {
+    for (const [word, emoji] of Object.entries({"karlek": "❤️", "hjarta": "❤️", "kyss": "💋", "tarar": "😭", "grata": "😢", "leende": "😊", "ledsen": "😔", "drom": "💭", "drottning": "👑", "flicka": "👧", "pojke": "👦", "doden": "💀", "djavul": "😈", "eld": "🔥", "stjarna": "⭐", "stjarnor": "⭐", "hav": "🌊", "regn": "🌧️", "natt": "🌙", "blomma": "🌸", "blommor": "🌸", "moln": "☁️", "jorden": "🌍", "pengar": "💰", "dansa": "💃", "bil": "🚗", "hus": "🏠", "katt": "🐱", "fagel": "🐦", "fjaril": "🦋", "sno": "❄️"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives swedish for grown-ups no emoji in safe mode", () => {
+    for (const word of ["kyss", "doden", "djavul"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
+
+  it("reads Swedish with its å, ä and ö, and leaves its English look-alikes alone", () => {
+    expect(emojiFor("Kärlek")).toBe("❤️");
+    expect(emojiFor("stjärnor")).toBe(emojiFor("stars"));
+    expect(emojiFor("fjäril")).toBe(emojiFor("butterfly"));
+    // "hast" (horse), "öl" (beer) and "kung" (king) would read as "thou hast",
+    // "good ol' boys" and kung fu: they have none.
+    expect(emojiFor("hast")).toBeNull();
+    expect(emojiFor("ol")).toBeNull();
+    expect(emojiFor("kung")).toBeNull();
+  });
 });
