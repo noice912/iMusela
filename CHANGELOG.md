@@ -1,13 +1,17 @@
 # Changelog
 
 One minor version per change: a feature, a fix or a page of help. 1.0.0
-marks the first hundred. The installer is still not signed (Windows may warn
+marks the first hundred, and 2.0.0 the second. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.0.0 (2026-12-05)
+
+- 2.0.0 marks the second hundred versions. The README says what is new since 1.0: a fuller sleep timer, more ways to show the desktop lyrics, the same keys on the big screen and the player, 354 more emoji words, a guide for every part, and fixes.
+
 ## 1.99.0 (2026-12-05)
 
-- On the big screen, Ctrl+F opens the search with Caps Lock on too, and the list "?" shows names Ctrl+F beside /.
+- On the big screen, Ctrl+F opens the search with Caps Lock on too, and the list that "?" shows has Ctrl+F beside /.
 
 ## 1.98.0 (2026-12-05)
 

@@ -26,6 +26,26 @@ iMusela gives it a stage:
   emojis for grown-up words, and no songs marked explicit in search. A help,
   not a parental control: see the [Terms of Use](legal/TERMS_OF_USE.md).
 
+## New in 2.0
+
+The hundred versions since 1.0, in short (every one is in the
+[changelog](CHANGELOG.md)):
+
+- **The sleep timer** grew: 2 hours, "15 more minutes", a countdown on the
+  big screen and in the player that stops the timer when clicked, a line in
+  the tray icon's tooltip, and "At the end of this song" that works with
+  Repeat One.
+- **Lyrics on the desktop:** one, two or three lines, hidden while paused if
+  you like, and still when Windows asks for less motion.
+- **More keys,** the same on the big screen and the player: 0 to 9 to go to
+  a tenth of the song, T for the time left, L and G for the lyrics and the
+  light, "," for the player's settings, and the seek line on the keyboard.
+- **Hundreds more emojis** beside the lyrics.
+- **Help for every part,** gathered in [docs](docs/README.md).
+- **Fixes,** among them the moon keeping your calm choice, safe mode seeing
+  through spellings like "sh1t", and the moving wallpaper keeping still when
+  asked.
+
 ## Install
 
 Download the installer from [Releases](https://github.com/noice912/iMusela/releases)
