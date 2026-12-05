@@ -589,4 +589,17 @@ describe("emojiFor", () => {
       expect(emojiFor(word, true)).toBeNull();
     }
   });
+
+  it("knows dutch", () => {
+    for (const [word, emoji] of Object.entries({"liefde": "❤️", "hart": "❤️", "kus": "💋", "huilen": "😢", "lachen": "😂", "glimlach": "😊", "gelukkig": "😊", "verdrietig": "😔", "droom": "💭", "dromen": "💭", "koningin": "👑", "koning": "👑", "meisje": "👧", "jongen": "👦", "dood": "💀", "duivel": "😈", "vuur": "🔥", "maan": "🌙", "zon": "☀️", "ster": "⭐", "sterren": "⭐", "hemel": "☁️", "zee": "🌊", "bloem": "🌸", "bloemen": "🌸", "wolk": "☁️", "wolken": "☁️", "aarde": "🌍", "dansen": "💃", "muziek": "🎵", "huis": "🏠", "hond": "🐶", "kat": "🐱", "paard": "🐎", "wijn": "🍷", "regenboog": "🌈", "sneeuw": "❄️"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives dutch for grown-ups no emoji in safe mode", () => {
+    for (const word of ["kus", "dood", "duivel", "wijn"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
 });

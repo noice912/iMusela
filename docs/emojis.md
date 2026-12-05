@@ -10,7 +10,7 @@ Over 1,300 words, in groups: feelings, the body, money, nature and the
 weather, food and drink, animals, places, jobs, sports, music,
 celebrations, the time of day, and many more.
 
-Most are English. Spanish, French, Portuguese, German and Italian have their own for love,
+Most are English. Spanish, French, Portuguese, German, Italian and Dutch have their own for love,
 feelings, nature and everyday things: "corazón" ❤️, "étoiles" ⭐, "saudade"
 🥀.
 

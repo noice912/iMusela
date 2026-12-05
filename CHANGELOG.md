@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.51.0 (2026-12-05)
+
+Dutch words get their emojis beside the lyrics too: love and the heart, tears and smiles, dreams, kings and queens, fire, the moon, the sun and the stars, the sea, flowers, dancing, music, animals and more ("liefde" ❤️, "sterren" ⭐, "bloemen" 🌸). In safe mode the grown-up ones ("kus", "dood", "duivel", "wijn") get none. docs/emojis.md lists Dutch.
+
 ## 2.50.0 (2026-12-05)
 
 In the big screen's search, Shift+Delete forgets the song of Continue Playing chosen (as Delete does in the player's; on the big screen Delete stays the search field's own). The list comes again without it, with the next song chosen. Its rows say so when pointed at, and docs/keyboard.md and docs/continue-playing.md list it.
