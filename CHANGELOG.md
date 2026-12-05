@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.39.0 (2026-12-05)
+
+- Emojis beside the lyrics look past accents: "piñata" and "fiancé" get theirs as "pinata" and "fiance" do.
+
 ## 1.38.0 (2026-12-05)
 
 - Times of day in the lyrics get emojis on the big screen: dawn 🌅, dusk and twilight 🌆, noon and daylight ☀️.

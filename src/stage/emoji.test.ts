@@ -17,6 +17,12 @@ describe("emojiFor", () => {
     expect(emojiFor("runnin’")).toBe("🏃");
   });
 
+  it("looks past accents", () => {
+    expect(emojiFor("piñata")).toBe(emojiFor("pinata"));
+    expect(emojiFor("Fiancé")).toBe(emojiFor("fiance"));
+    expect(emojiFor("pinata")).not.toBeNull();
+  });
+
   it("knows plurals in -ies and -es", () => {
     expect(emojiFor("cherries")).toBe(emojiFor("cherry"));
     expect(emojiFor("skies")).toBe(emojiFor("sky"));

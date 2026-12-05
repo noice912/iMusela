@@ -202,12 +202,15 @@ const GROWN_UP = new Set([
 ]);
 
 /** The emoji for `word`, or null when it has none. Case, the marks around a
- * word ("fire!", "(love)") and a plural ("roses", "cherries", "peaches") or
- * "-in'" ending do not matter.
+ * word ("fire!", "(love)"), accents ("piñata"), and a plural ("roses",
+ * "cherries", "peaches") or "-in'" ending do not matter.
  * In `safe` mode, words for grown-ups have none. */
 export function emojiFor(word: string, safe = false): string | null {
   const plain = word
     .toLowerCase()
+    // "piñata" and "fiancé" are looked up as "pinata" and "fiance".
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
     .replace(/[’']/g, "'")
     .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}']+$/gu, "")
     .replace(/'s$/, "")
