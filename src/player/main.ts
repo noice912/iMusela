@@ -8,6 +8,7 @@ import {
   onPlayerSong,
   onPlayerSources,
   playerCommand,
+  playerDj,
   playerHistory,
   playerOpen,
   playerResume,
@@ -182,8 +183,8 @@ line.addEventListener("click", (event) => {
 function setSong(next: PlayerSong | null): void {
   song = next;
   // Titles come from other programs: they are only ever set as plain text.
-  title.textContent = next?.title || (next ? "Unknown song" : "Nothing playing");
-  artist.textContent = next?.artist ?? "";
+  title.textContent = next?.dj ? "DJ X" : next?.title || (next ? "Unknown song" : "Nothing playing");
+  artist.textContent = next?.dj ? "Talking" : (next?.artist ?? "");
   if (next?.cover) cover.src = next.cover;
   else cover.removeAttribute("src");
   buildFlow();
@@ -301,7 +302,7 @@ function setSearching(on: boolean): void {
 }
 
 /** One row of the list: a picture (or a blank tile), a name, and a line under it. */
-function row(cover: string, name: string, under: string, pick: () => Promise<OpenAnswer>): HTMLElement {
+function row(cover: string, name: string, under: string, pick: () => Promise<OpenAnswer>, tile = ""): HTMLElement {
   const button = document.createElement("button");
   button.type = "button";
   const picture = document.createElement(cover ? "img" : "div");
@@ -311,6 +312,7 @@ function row(cover: string, name: string, under: string, pick: () => Promise<Ope
     picture.draggable = false;
   } else {
     picture.className = "no-cover";
+    picture.textContent = tile;
   }
   const names = document.createElement("div");
   names.className = "names";
@@ -329,9 +331,17 @@ function row(cover: string, name: string, under: string, pick: () => Promise<Ope
   return button;
 }
 
+/** Spotify's DJ, first in the list before anything is searched for. */
+function djRow(): HTMLElement {
+  const button = row("", "DJ X", "Start the DJ in Spotify", playerDj, "DJ");
+  button.classList.add("dj");
+  return button;
+}
+
 function showHistory(): void {
   searchHeading.textContent = history.length > 0 ? "Continue Playing" : "Nothing listened to yet";
   searchList.replaceChildren(
+    djRow(),
     ...history.map((song, index) =>
       row(song.cover ?? "", song.title, [song.artist, song.app].filter(Boolean).join(" \u00b7 "), () => playerResume(index)),
     ),

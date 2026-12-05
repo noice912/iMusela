@@ -150,6 +150,8 @@ export interface PlayerSong {
   length_ms: number | null;
   /** The cover as a picture address the page can show as it is; null when there is none. */
   cover: string | null;
+  /** Spotify's DJ talking between songs, not a song. */
+  dj: boolean;
 }
 
 /** Where the song is at the moment this arrives, and whether it is moving. */
@@ -295,6 +297,11 @@ export function playerSearch(text: string): Promise<SearchAnswer> {
 /** Opens the search result at `index` in the app being listened on. */
 export function playerOpen(index: number): Promise<OpenAnswer> {
   return invoke<OpenAnswer>("player_open", { index });
+}
+
+/** Starts Spotify's DJ in Spotify. */
+export function playerDj(): Promise<OpenAnswer> {
+  return invoke<OpenAnswer>("player_dj");
 }
 
 /** What was listened to, newest first. */

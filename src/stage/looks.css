@@ -196,6 +196,12 @@
   font-size: 22px;
   color: var(--quiet);
 }
+/* Spotify's DJ talking between songs: said as big as a line. */
+.no-lyrics.dj {
+  font-size: 64px;
+  font-weight: 800;
+  color: var(--lyric, var(--text));
+}
 
 /* Each way of setting a line brings its words in its own way. */
 .words.style-thin span:not(.script) {

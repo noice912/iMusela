@@ -3,6 +3,21 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.25.0 (2026-12-04)
+
+- Spotify's DJ X can be started from the player: open the search, and DJ X is
+  the first row. Spotify gives other apps no way to start the DJ, so the app
+  presses Spotify's own button for it, the way a screen reader does: the DJ's
+  row in Spotify's library, or, when that is not there, the DJ's page is
+  opened (spotify:playlist:37i9dQZF1EYkqdzj48dyYq, the one playlist the app
+  opens) and its button pressed there. As with a picked song, Spotify's
+  window goes back to how it was and the focus returns to a game.
+- While X talks between songs, the big screen and the player say "DJ X"
+  instead of looking up lyrics, a video or albums for it, and it is not added
+  to Continue Playing. What Spotify calls the talking is not documented, so
+  this is told by the names it most likely uses ("DJ", "DJ X", or Spotify as
+  the artist); it is checked against the real thing next.
+
 ## 0.24.7 (2026-12-04)
 
 - The TV link answers to the nip.io name of the address it was reached at

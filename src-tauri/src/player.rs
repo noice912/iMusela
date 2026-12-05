@@ -86,6 +86,8 @@ pub struct SongState {
     album: String,
     length_ms: Option<u64>,
     cover: Option<String>,
+    /// Spotify's DJ talking between songs, not a song.
+    dj: bool,
 }
 
 #[derive(Clone, Default, Serialize)]
@@ -204,6 +206,7 @@ fn song_state(session: &Session) -> Option<SongState> {
         album: key.album,
         length_ms: key.length_ms,
         cover: cover.filter(|bytes| !bytes.is_empty()).map(data_url),
+        dj: session.dj_talking(),
     })
 }
 
@@ -354,6 +357,8 @@ pub fn sync(app: &AppHandle) {
     let settings = app.state::<SettingsState>().0.lock().map(|s| s.clone()).unwrap_or_default();
     let (session, active, sources) = shown_session(app, &settings);
     let key = session.as_ref().and_then(song_key);
+    // The DJ talking has no albums: the last artist's stay.
+    let dj = session.as_ref().is_some_and(|session| session.dj_talking());
     let artist = key.as_ref().map(|key| lead_artist(&key.artist)).filter(|artist| !artist.is_empty());
     let album = key.as_ref().map(|key| key.album.clone()).unwrap_or_default();
     let player = app.state::<Player>();
@@ -390,7 +395,11 @@ pub fn sync(app: &AppHandle) {
 
         // An artist is not asked about while nothing plays. Albums already
         // held stay through a pause, so resuming does not ask again.
-        let wanted = artist.clone().filter(|artist| active || now.albums.key() == Some(artist));
+        let wanted = if dj {
+            now.albums.key().cloned()
+        } else {
+            artist.clone().filter(|artist| active || now.albums.key() == Some(artist))
+        };
         match now.albums.want(wanted) {
             Want::Same => {}
             want => {
@@ -407,7 +416,7 @@ pub fn sync(app: &AppHandle) {
         }
         // Once the albums are known, the covers around the song's album are
         // fetched: once per album.
-        if !now.albums.waiting() && !now.albums.value().is_empty() {
+        if !dj && !now.albums.waiting() && !now.albums.value().is_empty() {
             let wanted = (now.ticket, album.clone());
             if now.fetched_for.as_ref() != Some(&wanted) {
                 let (shown, _) = arrange(now.albums.value().clone(), &album, MOST_COVERS);

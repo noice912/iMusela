@@ -17,12 +17,16 @@ pub use windows::{open, show_folder};
 mod press;
 #[cfg(windows)]
 pub use press::{
-    give_focus_back, hold_focus, note_focus, note_windows, press_button, put_windows_back, NotedFocus, NotedWindows,
+    give_focus_back, hold_focus, note_focus, note_windows, press_button, press_button_where, put_windows_back, NotedFocus,
+    NotedWindows,
 };
 
 const SPOTIFY_SEARCH: &str = "spotify:search:";
 const SPOTIFY_TRACK: &str = "spotify:track:";
 const APPLE_MUSIC: &str = "music://music.apple.com/";
+/// Spotify's DJ (the voice that plays songs picked for the listener and talks
+/// between them), which Spotify keeps as a playlist of its own.
+const SPOTIFY_DJ: &str = "spotify:playlist:37i9dQZF1EYkqdzj48dyYq";
 /// The longest link that is opened.
 const MOST_LINK_CHARS: usize = 600;
 /// The longest the words searched for may be once written into a link.
@@ -51,11 +55,14 @@ pub fn link_for(app: &SourceApp, title: &str, artist: &str, page: Option<&str>) 
     may_open(&link).then_some(link)
 }
 
-/// Whether `link` is one of the two shapes this app builds. Checked again
-/// right before a link is handed to the system.
+/// Whether `link` is one of the shapes this app builds. Checked again right
+/// before a link is handed to the system.
 pub fn may_open(link: &str) -> bool {
     if link.len() > MOST_LINK_CHARS {
         return false;
+    }
+    if link == SPOTIFY_DJ {
+        return true;
     }
     if let Some(rest) = link.strip_prefix(SPOTIFY_TRACK) {
         return is_spotify_id(rest);
@@ -73,6 +80,19 @@ pub fn may_open(link: &str) -> bool {
 /// selected on its album's page; it does not start it.)
 pub fn spotify_track(id: &str) -> Option<String> {
     is_spotify_id(id).then(|| format!("{SPOTIFY_TRACK}{id}"))
+}
+
+/// The link that opens Spotify's DJ.
+pub fn spotify_dj() -> String {
+    SPOTIFY_DJ.to_string()
+}
+
+/// Whether Spotify's button called `name` starts the DJ: the DJ's row in the
+/// library ("DJ Pinned Click to start listening", or without "Pinned"), or
+/// the play button on the DJ's own page.
+pub fn is_dj_button(name: &str) -> bool {
+    let name = name.trim().to_lowercase();
+    name == "play dj" || (name.starts_with("dj ") && name.ends_with("click to start listening"))
 }
 
 /// The name Spotify gives the play button on a song's row: "Play <song> by

@@ -465,6 +465,15 @@ svg {
   background: rgb(255 255 255 / 0.1);
   object-fit: cover;
 }
+#search-list .dj .no-cover {
+  display: grid;
+  place-items: center;
+  font-size: 12px;
+  font-weight: 800;
+  letter-spacing: 0.02em;
+  color: rgb(0 0 0 / 0.78);
+  background: linear-gradient(135deg, var(--accent), var(--accent-2));
+}
 #search-list .names {
   min-width: 0;
 }

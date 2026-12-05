@@ -14,7 +14,7 @@ use app_core::{
     history::{self, cover_name, stray_covers, History, Played},
     media::{source_app_from_id, SourceApp},
     net::Web,
-    open::{is_the_song, link_for, play_button_name, spotify_track},
+    open::{is_dj_button, is_the_song, link_for, play_button_name, spotify_dj, spotify_track},
     picture::{data_url, thumbnail},
     video::song_video,
 };
@@ -156,7 +156,8 @@ pub fn sync(app: &AppHandle) {
     let on = app.state::<SettingsState>().0.lock().map(|s| s.player_on).unwrap_or(false)
         || crate::link::big_screen_anywhere();
     let seen = app.state::<MediaState>().0.lock().ok().and_then(|state| {
-        let session = state.current().filter(|_| on)?;
+        // The DJ talking between songs is not something to play again.
+        let session = state.current().filter(|session| on && !session.dj_talking())?;
         let track = session.track.as_ref()?;
         let played = Played {
             title: track.title.clone(),
@@ -285,6 +286,71 @@ fn play_on_spotify(app: &AppHandle, id: &str, title: &str, artist: &str) -> Open
     }
 }
 
+/// How long Spotify has to come up and show the DJ once its link is opened (it
+/// may not have been running).
+const DJ_PRESS_WITHIN: Duration = Duration::from_secs(10);
+
+/// The user asked for Spotify's DJ. Spotify gives other apps no way to start
+/// it, so its own button is pressed, the way a screen reader presses it: first
+/// the DJ's row in Spotify's library, where it already shows, so nothing comes
+/// up at all; else the DJ's page is opened and the button pressed there. As
+/// with a song, Spotify's windows and the focus are put back once it plays.
+#[tauri::command(async)]
+pub fn player_dj(app: AppHandle) -> OpenAnswer {
+    let was = playing_now(&app);
+    let before = Before::note();
+    let mut pressed = press(Press::Dj, Duration::ZERO);
+    if !matches!(pressed, Ok(true)) {
+        if let Err(error) = hand_over(&spotify_dj()) {
+            eprintln!("could not open the DJ: {error}");
+            return OpenAnswer { opened: false, said: "Spotify could not be opened.".into() };
+        }
+        pressed = press(Press::Dj, DJ_PRESS_WITHIN);
+    }
+    match pressed {
+        Ok(true) => {}
+        Ok(false) => eprintln!("Spotify did not show the DJ's button"),
+        Err(error) => eprintln!("could not press the DJ's button: {error}"),
+    }
+    if dj_starts(&app, was.as_deref(), START_WITHIN) {
+        before.put_back();
+        OpenAnswer { opened: true, said: "DJ X is on in Spotify.".into() }
+    } else {
+        OpenAnswer { opened: true, said: "Opened the DJ in Spotify. Press play there.".into() }
+    }
+}
+
+/// The title of what Spotify plays now, if it is playing.
+fn playing_now(app: &AppHandle) -> Option<String> {
+    let state = app.state::<MediaState>();
+    let state = state.0.lock().ok()?;
+    let session = state.current().filter(|session| session.playing && session.app == SourceApp::Spotify)?;
+    session.track.as_ref().map(|track| track.title.clone())
+}
+
+/// Whether, within `within`, Spotify plays something other than `was` (what
+/// it played before the DJ was asked for), or the DJ is talking.
+fn dj_starts(app: &AppHandle, was: Option<&str>, within: Duration) -> bool {
+    let until = Instant::now() + within;
+    loop {
+        let started = app.state::<MediaState>().0.lock().ok().is_some_and(|state| {
+            state.current().is_some_and(|session| {
+                session.app == SourceApp::Spotify
+                    && session.playing
+                    && (session.dj_talking()
+                        || session.track.as_ref().is_some_and(|track| was != Some(track.title.as_str())))
+            })
+        });
+        if started {
+            return true;
+        }
+        if Instant::now() >= until {
+            return false;
+        }
+        std::thread::sleep(Duration::from_millis(200));
+    }
+}
+
 /// Spotify as it was before a song is opened there: how its windows were
 /// shown and which window had the focus (a full-screen game, say). While this
 /// is held, other programs may not take the focus; dropping it lets them again.
@@ -346,9 +412,23 @@ impl Drop for Before {
     }
 }
 
-/// Presses Spotify's button called `name`. A test copy that writes its links
-/// down (`APP_OPEN_LOG`) writes this down too, and presses nothing.
+/// A button in Spotify to press.
+enum Press<'a> {
+    /// The one called exactly this.
+    Named(&'a str),
+    /// The one that starts the DJ.
+    Dj,
+}
+
+/// Presses Spotify's button called `name`.
 fn press_play(name: &str) -> Result<bool, String> {
+    press(Press::Named(name), PRESS_WITHIN)
+}
+
+/// Presses a button in Spotify, looking for it until `within` has passed. A
+/// test copy that writes its links down (`APP_OPEN_LOG`) writes this down too,
+/// and presses nothing.
+fn press(button: Press, within: Duration) -> Result<bool, String> {
     #[cfg(debug_assertions)]
     if let Some(log) = std::env::var_os("APP_OPEN_LOG") {
         use std::io::Write;
@@ -357,11 +437,18 @@ fn press_play(name: &str) -> Result<bool, String> {
             .append(true)
             .open(log)
             .map_err(|error| error.to_string())?;
+        let name = match button {
+            Press::Named(name) => name,
+            Press::Dj => "the DJ",
+        };
         writeln!(file, "press: {name}").map_err(|error| error.to_string())?;
         return Ok(true);
     }
     #[cfg(windows)]
-    return app_core::open::press_button(SPOTIFY_PROGRAM, name, PRESS_WITHIN);
+    return match button {
+        Press::Named(name) => app_core::open::press_button(SPOTIFY_PROGRAM, name, within),
+        Press::Dj => app_core::open::press_button_where(SPOTIFY_PROGRAM, is_dj_button, within),
+    };
     #[cfg(not(windows))]
     Ok(false)
 }

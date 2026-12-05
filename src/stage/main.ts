@@ -293,7 +293,8 @@ ${song.artist}`.toLowerCase() : "";
       candidates = [];
       clear();
       clearTimeout(settle);
-      if (!song) return;
+      // The DJ talking between songs has no video.
+      if (!song || song.dj) return;
       const asked = key;
       settle = window.setTimeout(() => {
         void stageVideo(song!.title, song!.artist).then((ids) => {
@@ -351,8 +352,8 @@ function showSong() {
     restart(byId("bar-art"), "fresh");
     restart(byId("now-row"), "fresh");
   }
-  byId("bar-title").textContent = song?.title ?? "Not playing";
-  byId("bar-sub").textContent = song ? [song.artist, song.album].filter(Boolean).join(" — ") : "";
+  byId("bar-title").textContent = song?.dj ? "DJ X" : (song?.title ?? "Not playing");
+  byId("bar-sub").textContent = song?.dj ? "Talking" : song ? [song.artist, song.album].filter(Boolean).join(" — ") : "";
   picture(byId("bar-art"), song?.cover);
   byId("nothing").hidden = playing;
   showBackground(song?.cover ?? null);
@@ -700,7 +701,10 @@ function showLyrics() {
   byId("lyrics").hidden = !lyricsView || !song;
   byId("flow").hidden = false;
   if (!lyricsView || !song) return;
-  byId("no-lyrics").hidden = lines.length > 0;
+  const noLyrics = byId("no-lyrics");
+  noLyrics.hidden = lines.length > 0;
+  noLyrics.textContent = song.dj ? "DJ X is talking" : "No lyrics for this song";
+  noLyrics.classList.toggle("dj", song.dj);
   const position = positionAt(lyricsClock, performance.now());
   const sung = lineAt(lines, position);
   // Scrolled to another line, it shows that one whole until it goes back.

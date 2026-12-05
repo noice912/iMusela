@@ -91,6 +91,7 @@ fn main() {
             search::player_open,
             search::player_history,
             search::player_resume,
+            search::player_dj,
             search::player_typing,
             wallpaper::wallpaper_state,
             welcome::welcome_state,

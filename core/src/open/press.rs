@@ -49,14 +49,29 @@ pub fn press_button(program: &str, name: &str, within: Duration) -> Result<bool,
     if name.is_empty() || name.chars().count() > MOST_NAME_CHARS {
         return Ok(false);
     }
+    on_own_thread(program, Wanted::Named(name.to_string()), within)
+}
+
+/// Presses the first button whose name `matches` in a visible window of the
+/// program whose file is `program`, as [`press_button`] does.
+pub fn press_button_where(program: &str, matches: fn(&str) -> bool, within: Duration) -> Result<bool, String> {
+    on_own_thread(program, Wanted::Matching(matches), within)
+}
+
+/// The button looked for.
+enum Wanted {
+    Named(String),
+    Matching(fn(&str) -> bool),
+}
+
+fn on_own_thread(program: &str, wanted: Wanted, within: Duration) -> Result<bool, String> {
     let program = program.to_string();
-    let name = name.to_string();
     // A thread of its own, so the accessibility interface is set up the same
     // way whatever thread asks.
     std::thread::spawn(move || {
         unsafe {
             let started = CoInitializeEx(None, COINIT_MULTITHREADED);
-            let pressed = press(&program, &name, within);
+            let pressed = press(&program, &wanted, within);
             if started.is_ok() {
                 CoUninitialize();
             }
@@ -67,23 +82,40 @@ pub fn press_button(program: &str, name: &str, within: Duration) -> Result<bool,
     .map_err(|_| "the button could not be looked for".to_string())?
 }
 
-unsafe fn press(program: &str, name: &str, within: Duration) -> Result<bool, String> {
+unsafe fn press(program: &str, wanted: &Wanted, within: Duration) -> Result<bool, String> {
     let automation: IUIAutomation =
         CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER).map_err(|error| error.to_string())?;
     let is_button = automation
         .CreatePropertyCondition(UIA_ControlTypePropertyId, &value(VT_I4, VARIANT_0_0_0 { lVal: UIA_ButtonControlTypeId.0 }))
         .map_err(|error| error.to_string())?;
-    let mut text = value(VT_BSTR, VARIANT_0_0_0 { bstrVal: ManuallyDrop::new(BSTR::from(name)) });
-    let is_named = automation.CreatePropertyCondition(UIA_NamePropertyId, &text);
-    // The condition keeps its own copy of the name.
-    let _ = VariantClear(&mut text);
-    let is_named = is_named.map_err(|error| error.to_string())?;
-    let wanted = automation.CreateAndCondition(&is_button, &is_named).map_err(|error| error.to_string())?;
+    let condition = match wanted {
+        Wanted::Named(name) => {
+            let mut text = value(VT_BSTR, VARIANT_0_0_0 { bstrVal: ManuallyDrop::new(BSTR::from(name.as_str())) });
+            let is_named = automation.CreatePropertyCondition(UIA_NamePropertyId, &text);
+            // The condition keeps its own copy of the name.
+            let _ = VariantClear(&mut text);
+            let is_named = is_named.map_err(|error| error.to_string())?;
+            automation.CreateAndCondition(&is_button, &is_named).map_err(|error| error.to_string())?
+        }
+        Wanted::Matching(_) => is_button,
+    };
     let until = Instant::now() + within;
     loop {
         for window in windows_of(program, true) {
             let Ok(root) = automation.ElementFromHandle(window) else { continue };
-            let Ok(button) = root.FindFirst(TreeScope_Descendants, &wanted) else { continue };
+            let button = match wanted {
+                Wanted::Named(_) => root.FindFirst(TreeScope_Descendants, &condition).ok(),
+                Wanted::Matching(matches) => root.FindAll(TreeScope_Descendants, &condition).ok().and_then(|buttons| {
+                    let count = buttons.Length().unwrap_or(0);
+                    (0..count).filter_map(|at| buttons.GetElement(at).ok()).find(|button| {
+                        button.CurrentName().is_ok_and(|name| {
+                            let name = name.to_string();
+                            name.chars().count() <= MOST_NAME_CHARS && matches(&name)
+                        })
+                    })
+                }),
+            };
+            let Some(button) = button else { continue };
             let Ok(invoke) = button.GetCurrentPatternAs::<IUIAutomationInvokePattern>(UIA_InvokePatternId) else {
                 continue;
             };

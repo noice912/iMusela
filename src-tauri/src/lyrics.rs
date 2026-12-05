@@ -88,7 +88,12 @@ pub fn sync(app: &AppHandle) {
         || crate::link::big_screen_anywhere();
     // Switched off, the lyrics follow nothing: no asking, no clock.
     let followed = followed.filter(|_| on);
-    let song = followed.as_ref().and_then(|s| s.track.as_ref()).and_then(Song::from_track);
+    // The DJ talking between songs has no words to look up.
+    let song = followed
+        .as_ref()
+        .filter(|session| !session.dj_talking())
+        .and_then(|s| s.track.as_ref())
+        .and_then(Song::from_track);
 
     let lyrics = app.state::<Lyrics>();
     let (want, tick) = {

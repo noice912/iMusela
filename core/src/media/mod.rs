@@ -42,6 +42,26 @@ pub struct Session {
     pub position_stamp_ms: Option<u64>,
 }
 
+/// Names Spotify may give what plays while its DJ talks between songs, as
+/// its title or its artist. Whole names only, so "DJ Khaled" is a song's artist.
+const DJ_TITLES: [&str; 4] = ["dj", "dj x", "spotify dj", "ai dj"];
+const DJ_ARTISTS: [&str; 4] = ["dj", "dj x", "spotify", "spotify dj"];
+
+/// Whether what `app` plays, `track`, is Spotify's DJ talking rather than a
+/// song: it has no lyrics, video or albums to look for.
+pub fn is_dj_talking(app: &SourceApp, track: &Track) -> bool {
+    let plain = |name: &str| name.trim().to_lowercase();
+    *app == SourceApp::Spotify
+        && (DJ_TITLES.contains(&plain(&track.title).as_str()) || DJ_ARTISTS.contains(&plain(&track.artist).as_str()))
+}
+
+impl Session {
+    /// Whether the session's player is Spotify's DJ talking (see [`is_dj_talking`]).
+    pub fn dj_talking(&self) -> bool {
+        self.track.as_ref().is_some_and(|track| is_dj_talking(&self.app, track))
+    }
+}
+
 /// A full snapshot of every session, sent whenever anything about any session changes.
 #[derive(Clone, Debug, PartialEq)]
 pub enum MediaEvent {
