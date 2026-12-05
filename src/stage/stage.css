@@ -1305,7 +1305,8 @@ body.still .card.middle .art {
 
 /* A button reached with the keyboard (Tab) shows a ring, so it can be seen
    which one Enter or Space will press. A click shows none. */
-button:focus-visible {
+button:focus-visible,
+.seek:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.85);
   outline-offset: 3px;
 }

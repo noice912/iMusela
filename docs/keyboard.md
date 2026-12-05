@@ -17,7 +17,8 @@
 | / or Ctrl+F | Search |
 | ? | Show or hide the list of these keys on the screen |
 | Escape | Close the search, or go back to the line being sung |
-| Tab | Move between the buttons; Enter or Space presses the one ringed |
+| Tab | Move between the buttons and the seek line; Enter or Space presses the button ringed |
+| ← → (on the seek line) | Back or on five seconds; Page Up and Page Down thirty, Home to the start |
 
 In the search: ↑ ↓ choose a song, Enter plays it, Escape closes it.
 

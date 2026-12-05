@@ -51,7 +51,7 @@ import {
   type VideoTimeline,
 } from "../lib/events";
 import { lineAt, positionAt, type SongClock } from "../lyrics/lines";
-import { clock as timeText, fraction, fromFraction, lengthOrLeft, SHOW_LEFT_KEY } from "../player/time";
+import { clock as timeText, fraction, fromFraction, lengthOrLeft, seekKey, SHOW_LEFT_KEY } from "../player/time";
 import { clockText, untilNextMinute } from "./clock";
 import { clockSvg } from "./digits";
 import { matchPlayed, stepLine, wheelSteps } from "./find";
@@ -424,6 +424,11 @@ function showSeek() {
   const position = positionAt(songClock, performance.now());
   const part = fraction(position, length);
   byId("seek-done").style.width = `${(part ?? 0) * 100}%`;
+  // For a screen reader, the line is a slider in seconds.
+  const seek = byId("seek");
+  seek.setAttribute("aria-valuemax", String(Math.round((length ?? 0) / 1000)));
+  seek.setAttribute("aria-valuenow", String(Math.round(position / 1000)));
+  seek.setAttribute("aria-valuetext", length ? `${timeText(position)} of ${timeText(length)}` : timeText(position));
   byId("bar-time").textContent = song
     ? length
       ? `${timeText(position)} / ${lengthOrLeft(position, length, localStorage.getItem(SHOW_LEFT_KEY) === "1")}`
@@ -1287,6 +1292,16 @@ byId("seek").addEventListener("click", (event) => {
   const line = byId("seek").getBoundingClientRect();
   const at = fromFraction((event.clientX - line.left) / line.width, song?.length_ms ?? null);
   if (at !== null) void playerCommand("seek", at);
+});
+// From the keyboard: ← → five seconds, Page Up and Down thirty, Home to the
+// start. The page's own arrow keys (the covers) wait while it has the focus.
+byId("seek").addEventListener("keydown", (event) => {
+  const length = song?.length_ms ?? null;
+  const at = seekKey(event.key, Math.min(positionAt(songClock, performance.now()), length ?? 0), length);
+  if (at === null) return;
+  event.preventDefault();
+  event.stopPropagation();
+  void playerCommand("seek", at);
 });
 byId("lyrics-button").addEventListener("click", () => {
   lyricsView = !lyricsView;
