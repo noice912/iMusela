@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.43.0 (2026-12-05)
+
+- docs/browser-companion.md explains the browser companion: which sites it
+  works with, how to add it to Chrome or Edge, and that it reads only the
+  song and passes it only to iMusela on the computer.
+
 ## 0.42.0 (2026-12-05)
 
 - docs/tv-link.md explains the TV link: switching it on, which address to
