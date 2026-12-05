@@ -37,4 +37,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows weather and seasons", () => {
+    for (const [word, emoji] of Object.entries({"summer": "🌞", "winter": "❄️", "spring": "🌱", "autumn": "🍂", "tornado": "🌪️", "hurricane": "🌀", "fog": "🌫️", "foggy": "🌫️", "rainy": "🌧️", "umbrella": "☂️", "snowflake": "❄️", "snowman": "⛄", "sunrise": "🌅", "thunderstorm": "⛈️", "hail": "🌨️", "breeze": "🌬️", "cloudy": "☁️", "sunlight": "☀️", "moonlight": "🌙", "volcano": "🌋", "flood": "🌊", "desert": "🏜️", "weather": "🌦️", "rainfall": "🌧️", "snowing": "🌨️", "windy": "🌬️"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

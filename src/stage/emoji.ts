@@ -54,6 +54,11 @@ const EMOJI: Record<string, string> = {
   boxer: "🥊", skateboard: "🛹", skate: "🛹", skating: "⛸️", ski: "⛷️", skiing: "⛷️", surf: "🏄", surfing: "🏄",
   swim: "🏊", swimming: "🏊", medal: "🏅", trophy: "🏆", goal: "🥅", touchdown: "🏈", bowling: "🎳", volleyball: "🏐",
   olympics: "🏅", marathon: "🏃", gym: "🏋️", workout: "🏋️", yoga: "🧘", karate: "🥋",
+  // Weather and seasons
+  summer: "🌞", winter: "❄️", spring: "🌱", autumn: "🍂", tornado: "🌪️", hurricane: "🌀", fog: "🌫️", foggy: "🌫️",
+  rainy: "🌧️", umbrella: "☂️", snowflake: "❄️", snowman: "⛄", sunrise: "🌅", thunderstorm: "⛈️", hail: "🌨️",
+  breeze: "🌬️", cloudy: "☁️", sunlight: "☀️", moonlight: "🌙", volcano: "🌋", flood: "🌊", desert: "🏜️", weather: "🌦️",
+  rainfall: "🌧️", snowing: "🌨️", windy: "🌬️",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
