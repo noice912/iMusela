@@ -1,11 +1,13 @@
 import { describe, expect, it } from "vitest";
-import { NUDGE_RESET_KEY, NUDGE_STEP_MS, nudgeFor, nudgeText } from "./nudge";
+import { NUDGE_BIG_STEP_MS, NUDGE_RESET_KEY, NUDGE_STEP_MS, nudgeFor, nudgeText } from "./nudge";
 
 describe("nudging lyrics", () => {
   it("moves them earlier with [ and later with ]", () => {
     expect(nudgeFor("[")).toBe(-NUDGE_STEP_MS);
     expect(nudgeFor("]")).toBe(NUDGE_STEP_MS);
-    expect(nudgeFor("{")).toBeNull();
+    // With Shift they are { and }, a whole second.
+    expect(nudgeFor("{")).toBe(-NUDGE_BIG_STEP_MS);
+    expect(nudgeFor("}")).toBe(NUDGE_BIG_STEP_MS);
     expect(nudgeFor("l")).toBeNull();
   });
 

@@ -26,6 +26,7 @@ export const KEY_HELP: [string, string][] = [
   ["H", "Hide or show the clock beside the lyrics"],
   ["0–9", "Go to that tenth of the song: 5 is halfway"],
   ["[ ]", "Lyrics running late or early: move them earlier or later"],
+  ["Shift [ ]", "The same, a whole second at a time"],
   ["\\", "Lyrics back on their own timing"],
   ["/ or Ctrl+F", "Search"],
   ["Ctrl+C", "Copy the song's name"],

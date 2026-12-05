@@ -16,6 +16,7 @@
 | H | Hide or show the clock beside the lyrics (when they are shown) |
 | 0 to 9 | Go to that tenth of the song: 0 the start, 5 halfway |
 | [ ] | Lyrics running late or early: [ moves them earlier, ] later, a quarter second a press (remembered for the song) |
+| Shift with [ ] | The same, a whole second a press |
 | `\` | Lyrics back on their own timing |
 | / or Ctrl+F | Search |
 | Ctrl+C | Copy the song's name, "Title - Artist" (when nothing is selected) |

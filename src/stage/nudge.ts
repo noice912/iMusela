@@ -6,10 +6,16 @@ export const NUDGE_STEP_MS = 250;
 /** The key that puts the lyrics back on their own timing. */
 export const NUDGE_RESET_KEY = "\\";
 
-/** The nudge for a key, or null when the key is not one of the two. */
+/** How far a press with Shift moves them: a whole second. */
+export const NUDGE_BIG_STEP_MS = 1_000;
+
+/** The nudge for a key, or null when the key is not one of them. With Shift,
+ *  [ and ] are { and }, and move the lyrics a whole second. */
 export function nudgeFor(key: string): number | null {
   if (key === "[") return -NUDGE_STEP_MS;
   if (key === "]") return NUDGE_STEP_MS;
+  if (key === "{") return -NUDGE_BIG_STEP_MS;
+  if (key === "}") return NUDGE_BIG_STEP_MS;
   return null;
 }
 

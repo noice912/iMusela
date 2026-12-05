@@ -21,7 +21,7 @@ title, artist, album and length.
 Lyrics are timed for one recording of the song; another (a radio edit, a
 video's version) can be a little ahead or behind. On the big screen, with the
 lyrics shown, press **]** to move them later or **[** to move them earlier, a
-quarter of a second each press. A note at the top right says how far they are
+quarter of a second each press (with Shift, a whole second). A note at the top right says how far they are
 moved. The nudge is remembered for that song, on the big screen and the
 desktop alike, until "Clear saved lyrics and covers" in the tray; `\`
 puts that song's lyrics back on their own timing.

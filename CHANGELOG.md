@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.26.0 (2026-12-05)
+
+- On the big screen, Shift with [ or ] moves lyrics that run early or late a whole second a press, for songs that are far off; [ and ] alone still move a quarter second.
+
 ## 2.25.0 (2026-12-05)
 
 - A new guide, docs/emojis.md, says which words get an emoji beside the lyrics, in which languages, how a word is read, and what safe mode leaves out.
