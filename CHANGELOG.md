@@ -3,6 +3,11 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.73.0 (2026-12-05)
+
+- Dependabot checks the GitHub Actions the tests run on once a month and
+  opens a pull request when one has a newer version.
+
 ## 0.72.0 (2026-12-05)
 
 - Fixed: in Safe mode, a search whose songs were all explicit said

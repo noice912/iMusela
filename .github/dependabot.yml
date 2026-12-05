@@ -1,0 +1,9 @@
+# Keeps the actions the tests run on (.github/workflows) up to date: once a
+# month, Dependabot opens a pull request for any that has a newer version.
+# Nothing is merged without a person.
+version: 2
+updates:
+  - package-ecosystem: "github-actions"
+    directory: "/"
+    schedule:
+      interval: "monthly"
