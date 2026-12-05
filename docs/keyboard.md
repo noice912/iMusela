@@ -40,6 +40,7 @@ the page answers none of them.
 | P | Previous song |
 | / or Ctrl+F | Search |
 | , | The settings; again to close them |
+| ← → (with the albums open) | Turn the albums |
 | Escape | Close the search or the settings |
 | Tab | Move between the buttons and the seek line; Enter or Space presses the button ringed |
 | ← → (on the seek line) | Back or on five seconds; Page Up and Page Down thirty, Home to the start |

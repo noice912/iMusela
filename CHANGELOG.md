@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.27.0 (2026-12-05)
+
+- With the player's albums open, ← and → turn them, as the mouse wheel does, and a screen reader says the album that comes to the middle.
+
 ## 2.26.0 (2026-12-05)
 
 - On the big screen, Shift with [ or ] moves lyrics that run early or late a whole second a press, for songs that are far off; [ and ] alone still move a quarter second.

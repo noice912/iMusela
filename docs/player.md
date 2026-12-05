@@ -10,7 +10,8 @@ it opens into a bar. Four seconds after the mouse leaves, it rests again.
 ## The bar
 
 - **Listen to:** which app iMusela follows, when more than one plays music.
-- **Albums:** the cover; click it for the artist's albums.
+- **Albums:** the cover; click it for the artist's albums, and turn them
+  with the mouse wheel or ← →.
 - **Previous, play or pause, next.** With Spotify's DJ X on, the DJ's own
   button is beside them.
 - **The seek line:** click anywhere on it to go there; hovering shows the time

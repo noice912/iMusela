@@ -179,6 +179,12 @@ addEventListener("keydown", (event) => {
     if (shape === "card") document.querySelector<HTMLButtonElement>("[data-setting]")?.focus();
     return;
   }
+  // With the albums open, ← → turn them, as the wheel does.
+  if (shape === "card" && panel === "flow" && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
+    event.preventDefault();
+    bringToMiddle(middle + (event.key === "ArrowRight" ? 1 : -1));
+    return;
+  }
   // 0 to 9 go to that tenth of the song: 5 is halfway.
   const tenth = seekDigit(event.key, song?.length_ms ?? null);
   if (tenth !== null) {
