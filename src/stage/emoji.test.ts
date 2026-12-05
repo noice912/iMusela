@@ -131,4 +131,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows fantasy", () => {
+    for (const [word, emoji] of Object.entries({"dragons": "🐉", "wizard": "🧙", "fairy": "🧚", "fairytale": "🧚", "sword": "🗡️", "mermaid": "🧜", "vampire": "🧛", "zombie": "🧟", "zombies": "🧟", "witch": "🧙", "wand": "🪄", "potion": "🧪", "genie": "🧞", "monster": "👹", "monsters": "👹", "spell": "🪄"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
