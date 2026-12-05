@@ -418,4 +418,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows more sports", () => {
+    for (const [word, emoji] of Object.entries({"judo": "🥋", "rugby": "🏉", "badminton": "🏸", "archery": "🏹", "rowing": "🚣", "snowboard": "🏂", "sledding": "🛷"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

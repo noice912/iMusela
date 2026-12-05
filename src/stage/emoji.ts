@@ -233,6 +233,8 @@ const EMOJI: Record<string, string> = {
   walrus: "🦭", moose: "🫎", donkey: "🫏", boar: "🐗",
   // Creepy crawlies
   beetle: "🪲", mosquito: "🦟", scorpion: "🦂",
+  // More sports
+  judo: "🥋", rugby: "🏉", badminton: "🏸", archery: "🏹", rowing: "🚣", snowboard: "🏂", sledding: "🛷",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
