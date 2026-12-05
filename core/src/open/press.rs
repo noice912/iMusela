@@ -23,7 +23,7 @@ use windows::Win32::System::Threading::{
 };
 use windows::Win32::UI::Accessibility::{
     CUIAutomation, IUIAutomation, IUIAutomationInvokePattern, TreeScope_Children, TreeScope_Descendants,
-    UIA_ButtonControlTypeId, UIA_ControlTypePropertyId, UIA_InvokePatternId, UIA_NamePropertyId,
+    UIA_ButtonControlTypeId, UIA_ListItemControlTypeId, UIA_CONTROLTYPE_ID, UIA_ControlTypePropertyId, UIA_InvokePatternId, UIA_NamePropertyId,
 };
 use windows::Win32::System::Variant::{VariantClear, VARENUM, VARIANT, VARIANT_0, VARIANT_0_0, VARIANT_0_0_0, VT_BSTR, VT_I4};
 use windows::Win32::UI::WindowsAndMessaging::{
@@ -55,7 +55,18 @@ pub fn press_button(program: &str, name: &str, within: Duration) -> Result<bool,
 /// Presses the first button whose name `matches` in a visible window of the
 /// program whose file is `program`, as [`press_button`] does.
 pub fn press_button_where(program: &str, matches: fn(&str) -> bool, within: Duration) -> Result<bool, String> {
-    on_own_thread(program, Wanted::Matching(matches), within)
+    on_own_thread(program, Wanted::Matching(Box::new(matches), UIA_ButtonControlTypeId), within)
+}
+
+/// Presses the first row of a list (such as a song's row on an album's page)
+/// whose name `matches`, in a visible window of the program whose file is
+/// `program`, as [`press_button`] does.
+pub fn press_row_where(
+    program: &str,
+    matches: impl Fn(&str) -> bool + Send + 'static,
+    within: Duration,
+) -> Result<bool, String> {
+    on_own_thread(program, Wanted::Matching(Box::new(matches), UIA_ListItemControlTypeId), within)
 }
 
 /// Whether Spotify's DJ button (see [`super::dj_button_at`]) is in a visible
@@ -110,8 +121,10 @@ unsafe fn find_dj_button(program: &str, press: bool) -> Result<bool, String> {
 
 /// The button looked for.
 enum Wanted {
+    /// The button called exactly this.
     Named(String),
-    Matching(fn(&str) -> bool),
+    /// The first part of this kind whose name matches.
+    Matching(Box<dyn Fn(&str) -> bool + Send>, UIA_CONTROLTYPE_ID),
 }
 
 fn on_own_thread(program: &str, wanted: Wanted, within: Duration) -> Result<bool, String> {
@@ -135,8 +148,12 @@ fn on_own_thread(program: &str, wanted: Wanted, within: Duration) -> Result<bool
 unsafe fn press(program: &str, wanted: &Wanted, within: Duration) -> Result<bool, String> {
     let automation: IUIAutomation =
         CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER).map_err(|error| error.to_string())?;
+    let kind = match wanted {
+        Wanted::Named(_) => UIA_ButtonControlTypeId,
+        Wanted::Matching(_, kind) => *kind,
+    };
     let is_button = automation
-        .CreatePropertyCondition(UIA_ControlTypePropertyId, &value(VT_I4, VARIANT_0_0_0 { lVal: UIA_ButtonControlTypeId.0 }))
+        .CreatePropertyCondition(UIA_ControlTypePropertyId, &value(VT_I4, VARIANT_0_0_0 { lVal: kind.0 }))
         .map_err(|error| error.to_string())?;
     let condition = match wanted {
         Wanted::Named(name) => {
@@ -147,7 +164,7 @@ unsafe fn press(program: &str, wanted: &Wanted, within: Duration) -> Result<bool
             let is_named = is_named.map_err(|error| error.to_string())?;
             automation.CreateAndCondition(&is_button, &is_named).map_err(|error| error.to_string())?
         }
-        Wanted::Matching(_) => is_button,
+        Wanted::Matching(..) => is_button,
     };
     let until = Instant::now() + within;
     loop {
@@ -155,7 +172,7 @@ unsafe fn press(program: &str, wanted: &Wanted, within: Duration) -> Result<bool
             let Ok(root) = automation.ElementFromHandle(window) else { continue };
             let button = match wanted {
                 Wanted::Named(_) => root.FindFirst(TreeScope_Descendants, &condition).ok(),
-                Wanted::Matching(matches) => root.FindAll(TreeScope_Descendants, &condition).ok().and_then(|buttons| {
+                Wanted::Matching(matches, _) => root.FindAll(TreeScope_Descendants, &condition).ok().and_then(|buttons| {
                     let count = buttons.Length().unwrap_or(0);
                     (0..count).filter_map(|at| buttons.GetElement(at).ok()).find(|button| {
                         button.CurrentName().is_ok_and(|name| {

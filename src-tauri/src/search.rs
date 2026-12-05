@@ -14,7 +14,7 @@ use app_core::{
     history::{self, cover_name, stray_covers, History, Played},
     media::{source_app_from_id, SourceApp},
     net::Web,
-    open::{is_dj_button, is_the_song, link_for, play_button_name, spotify_dj, spotify_track},
+    open::{is_apple_music_row, is_dj_button, is_the_song, link_for, play_button_name, spotify_dj, spotify_track},
     picture::{data_url, thumbnail},
     video::song_video,
 };
@@ -51,6 +51,8 @@ const START_WITHIN: Duration = Duration::from_millis(3500);
 const PRESS_WITHIN: Duration = Duration::from_secs(5);
 /// Spotify's program, whose window holds the play buttons.
 const SPOTIFY_PROGRAM: &str = "Spotify.exe";
+/// Apple Music's program, whose window holds the songs' rows.
+const APPLE_MUSIC_PROGRAM: &str = "AppleMusic.exe";
 
 /// The search server's address, built into the app (`APP_SEARCH_SERVER` when
 /// it is built). A debug build may take it from its surroundings instead, for
@@ -248,6 +250,9 @@ pub fn player_open(app: AppHandle, search: tauri::State<'_, Search>, index: usiz
             return play_in_browser(&app, site, &song.title, &song.artist);
         }
     }
+    if listening_on == SourceApp::AppleMusic {
+        return play_on_apple_music(&app, &song.title, &song.artist, &song.page);
+    }
     open_in(&app, &listening_on, &song.title, &song.artist, Some(&song.page))
 }
 
@@ -264,7 +269,7 @@ fn play_on_spotify(app: &AppHandle, id: &str, title: &str, artist: &str) -> Open
     let Some(link) = spotify_track(id) else {
         return OpenAnswer { opened: false, said: "That song cannot be opened.".into() };
     };
-    let before = Before::note();
+    let before = Before::note(SPOTIFY_PROGRAM);
     if let Err(error) = hand_over(&link) {
         eprintln!("could not open the song: {error}");
         return OpenAnswer { opened: false, said: "Spotify could not be opened.".into() };
@@ -298,7 +303,7 @@ const DJ_PRESS_WITHIN: Duration = Duration::from_secs(10);
 #[tauri::command(async)]
 pub fn player_dj(app: AppHandle) -> OpenAnswer {
     let was = playing_now(&app);
-    let before = Before::note();
+    let before = Before::note(SPOTIFY_PROGRAM);
     let mut pressed = press(Press::Dj, Duration::ZERO);
     if !matches!(pressed, Ok(true)) {
         if let Err(error) = hand_over(&spotify_dj()) {
@@ -351,12 +356,44 @@ fn dj_starts(app: &AppHandle, was: Option<&str>, within: Duration) -> bool {
     }
 }
 
-/// Spotify as it was before a song is opened there: how its windows were
+/// Plays the song called `title` in Apple Music, from its page there (`page`,
+/// its address in Apple's catalogue). Opening the page only shows the album
+/// the song is on, so the song's row there is then pressed, the way a screen
+/// reader presses it; Apple Music's window and the focus are put back as for
+/// Spotify (see [`play_on_spotify`]).
+fn play_on_apple_music(app: &AppHandle, title: &str, artist: &str, page: &str) -> OpenAnswer {
+    let Some(link) = link_for(&SourceApp::AppleMusic, title, artist, Some(page)) else {
+        return OpenAnswer { opened: false, said: "That song cannot be opened.".into() };
+    };
+    let before = Before::note(APPLE_MUSIC_PROGRAM);
+    if let Err(error) = hand_over(&link) {
+        eprintln!("could not open the song: {error}");
+        return OpenAnswer { opened: false, said: "Apple Music could not be opened.".into() };
+    }
+    if starts_playing(app, title, Duration::ZERO) {
+        before.put_back();
+        return OpenAnswer { opened: true, said: "Playing in Apple Music.".into() };
+    }
+    match press(Press::AppleMusicRow(title), PRESS_WITHIN) {
+        Ok(true) => before.put_back(),
+        Ok(false) => eprintln!("Apple Music did not show the song's row"),
+        Err(error) => eprintln!("could not press the song's row in Apple Music: {error}"),
+    }
+    if starts_playing(app, title, START_WITHIN) {
+        OpenAnswer { opened: true, said: "Playing in Apple Music.".into() }
+    } else {
+        OpenAnswer { opened: true, said: "Opened in Apple Music. Press play there.".into() }
+    }
+}
+
+/// A player as it was before a song is opened there: how its windows were
 /// shown and which window had the focus (a full-screen game, say). While this
 /// is held, other programs may not take the focus; dropping it lets them again.
 /// A test copy that writes its links down (`APP_OPEN_LOG`) notes and holds
-/// nothing, so no test ever touches the real Spotify or the focus.
+/// nothing, so no test ever touches the real player or the focus.
 struct Before {
+    /// The player's program.
+    program: &'static str,
     #[cfg(windows)]
     windows: Option<app_core::open::NotedWindows>,
     #[cfg(windows)]
@@ -364,10 +401,11 @@ struct Before {
 }
 
 impl Before {
-    fn note() -> Before {
+    fn note(program: &'static str) -> Before {
         #[cfg(debug_assertions)]
         if std::env::var_os("APP_OPEN_LOG").is_some() {
             return Before {
+                program,
                 #[cfg(windows)]
                 windows: None,
                 #[cfg(windows)]
@@ -377,18 +415,19 @@ impl Before {
         #[cfg(windows)]
         {
             let before = Before {
-                windows: Some(app_core::open::note_windows(SPOTIFY_PROGRAM)),
+                program,
+                windows: Some(app_core::open::note_windows(program)),
                 focus: app_core::open::note_focus(),
             };
             app_core::open::hold_focus(true);
             before
         }
         #[cfg(not(windows))]
-        Before {}
+        Before { program }
     }
 
-    /// Spotify's windows minimised (or hidden) again if they were, and the
-    /// focus given back to the window that had it if Spotify took it.
+    /// The player's windows minimised (or hidden) again if they were, and the
+    /// focus given back to the window that had it if the player took it.
     fn put_back(&self) {
         #[cfg(windows)]
         {
@@ -397,7 +436,7 @@ impl Before {
                 app_core::open::put_windows_back(windows);
             }
             if let Some(focus) = &self.focus {
-                app_core::open::give_focus_back(focus, SPOTIFY_PROGRAM);
+                app_core::open::give_focus_back(focus, self.program);
             }
         }
     }
@@ -412,12 +451,14 @@ impl Drop for Before {
     }
 }
 
-/// A button in Spotify to press.
+/// A button in a player to press.
 enum Press<'a> {
-    /// The one called exactly this.
+    /// Spotify's button called exactly this.
     Named(&'a str),
-    /// The one that starts the DJ.
+    /// Spotify's button that starts the DJ.
     Dj,
+    /// The row of the song called this on an Apple Music page.
+    AppleMusicRow(&'a str),
 }
 
 /// Presses Spotify's button called `name`.
@@ -425,7 +466,7 @@ fn press_play(name: &str) -> Result<bool, String> {
     press(Press::Named(name), PRESS_WITHIN)
 }
 
-/// Presses a button in Spotify, looking for it until `within` has passed. A
+/// Presses a button in a player, looking for it until `within` has passed. A
 /// test copy that writes its links down (`APP_OPEN_LOG`) writes this down too,
 /// and presses nothing.
 fn press(button: Press, within: Duration) -> Result<bool, String> {
@@ -440,6 +481,7 @@ fn press(button: Press, within: Duration) -> Result<bool, String> {
         let name = match button {
             Press::Named(name) => name,
             Press::Dj => "the DJ",
+            Press::AppleMusicRow(title) => title,
         };
         writeln!(file, "press: {name}").map_err(|error| error.to_string())?;
         return Ok(true);
@@ -448,6 +490,10 @@ fn press(button: Press, within: Duration) -> Result<bool, String> {
     return match button {
         Press::Named(name) => app_core::open::press_button(SPOTIFY_PROGRAM, name, within),
         Press::Dj => app_core::open::press_button_where(SPOTIFY_PROGRAM, is_dj_button, within),
+        Press::AppleMusicRow(title) => {
+            let title = title.to_string();
+            app_core::open::press_row_where(APPLE_MUSIC_PROGRAM, move |row| is_apple_music_row(row, &title), within)
+        }
     };
     #[cfg(not(windows))]
     Ok(false)

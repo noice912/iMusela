@@ -3,6 +3,20 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.26.0 (2026-12-04)
+
+- Lyrics are found for songs played in Apple Music. Apple Music for Windows
+  gives no album and writes "artist — album" as the artist ("Avicii — True
+  (Bonus Edition)"), so the lyrics, the video and the artist's albums were
+  looked up under an artist that does not exist. The two are now told
+  apart; LRCLIB had found nothing for the joined name and finds the lyrics
+  for the parted one.
+- A song picked in search plays in Apple Music, as it does in Spotify.
+  Opening a song's page there only shows its album, so the song's row on
+  that page ("Track 4 CAUTION Explicit 2 minutes, 5 seconds") is then
+  pressed, the way a screen reader presses it. Apple Music's window goes
+  back to how it was and the focus returns to a game once it plays.
+
 ## 0.25.2 (2026-12-04)
 
 - The DJ's own button is on the big screen's bar too, beside Next, while the

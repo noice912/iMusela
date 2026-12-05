@@ -17,7 +17,7 @@ pub use windows::{open, show_folder};
 mod press;
 #[cfg(windows)]
 pub use press::{
-    dj_button, give_focus_back, hold_focus, note_focus, note_windows, press_button, press_button_where, put_windows_back, NotedFocus,
+    dj_button, give_focus_back, hold_focus, note_focus, note_windows, press_button, press_button_where, press_row_where, put_windows_back, NotedFocus,
     NotedWindows,
 };
 
@@ -111,6 +111,33 @@ pub fn dj_button_at(parts: &[(bool, String)]) -> Option<usize> {
         let [(button, name), (next_button, next)] = pair else { return false };
         *button && name.trim().is_empty() && *next_button && next == DJ_BUTTON_NEXT
     })
+}
+
+/// Whether the row called `row` on an Apple Music page is the song called
+/// `title`. Apple Music names a song's row "Track <number> <title>", then
+/// "Explicit" when it is, then how long it is ("2 minutes, 5 seconds").
+pub fn is_apple_music_row(row: &str, title: &str) -> bool {
+    let title = title.trim().to_lowercase();
+    let Some(rest) = row.strip_prefix("Track ") else { return false };
+    let Some((number, rest)) = rest.split_once(' ') else { return false };
+    if title.is_empty() || number.is_empty() || !number.chars().all(|c| c.is_ascii_digit()) {
+        return false;
+    }
+    let rest = rest.to_lowercase();
+    let Some(after) = rest.strip_prefix(&title) else { return false };
+    let after = after.strip_prefix(" explicit").unwrap_or(after);
+    after.is_empty() || is_length(after.trim_start())
+}
+
+/// Whether `text` starts with how long a song is, as Apple Music says it:
+/// "2 minutes, 5 seconds", "1 minute", "45 seconds", "1 hour, 2 minutes".
+fn is_length(text: &str) -> bool {
+    let mut words = text.split([' ', ',']).filter(|word| !word.is_empty());
+    let number = words.next().is_some_and(|word| word.chars().all(|c| c.is_ascii_digit()));
+    let unit = words.next().is_some_and(|word| {
+        ["hour", "hours", "minute", "minutes", "second", "seconds"].contains(&word)
+    });
+    number && unit
 }
 
 /// The name Spotify gives the play button on a song's row: "Play <song> by
