@@ -17,6 +17,17 @@ describe("emojiFor", () => {
     expect(emojiFor("runnin’")).toBe("🏃");
   });
 
+  it("knows plurals in -ies and -es", () => {
+    expect(emojiFor("cherries")).toBe(emojiFor("cherry"));
+    expect(emojiFor("skies")).toBe(emojiFor("sky"));
+    expect(emojiFor("Peaches!")).toBe(emojiFor("peach"));
+    expect(emojiFor("buses")).toBe(emojiFor("bus"));
+    expect(emojiFor("cherry")).not.toBeNull();
+    expect(emojiFor("sky")).not.toBeNull();
+    expect(emojiFor("ies")).toBeNull();
+    expect(emojiFor("goes")).toBeNull();
+  });
+
   it("leaves everything else alone", () => {
     for (const word of ["the", "and", "constructor", "toString", "__proto__", "", "!!", "no", "up", "time", "is"]) {
       expect(emojiFor(word)).toBeNull();

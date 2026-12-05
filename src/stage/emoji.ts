@@ -167,7 +167,8 @@ const GROWN_UP = new Set([
 ]);
 
 /** The emoji for `word`, or null when it has none. Case, the marks around a
- * word ("fire!", "(love)") and a plain plural or "-in'" ending do not matter.
+ * word ("fire!", "(love)") and a plural ("roses", "cherries", "peaches") or
+ * "-in'" ending do not matter.
  * In `safe` mode, words for grown-ups have none. */
 export function emojiFor(word: string, safe = false): string | null {
   const plain = word
@@ -179,5 +180,12 @@ export function emojiFor(word: string, safe = false): string | null {
   if (!plain) return null;
   const own = (key: string) =>
     Object.prototype.hasOwnProperty.call(EMOJI, key) && !(safe && GROWN_UP.has(key)) ? EMOJI[key] : null;
-  return own(plain) ?? (plain.length > 3 && plain.endsWith("s") ? own(plain.slice(0, -1)) : null);
+  const exact = own(plain);
+  if (exact || plain.length <= 3 || !plain.endsWith("s")) return exact;
+  // "roses", then "cherries" and "skies", then "peaches" and "buses".
+  return (
+    own(plain.slice(0, -1)) ??
+    (plain.endsWith("ies") ? own(`${plain.slice(0, -3)}y`) : null) ??
+    (plain.endsWith("es") ? own(plain.slice(0, -2)) : null)
+  );
 }

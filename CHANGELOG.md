@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.11.0 (2026-12-05)
+
+- Emojis beside the lyrics know plurals in -ies and -es: "cherries", "skies", "peaches" and "buses" get the emoji of the word they come from.
+
 ## 1.10.0 (2026-12-05)
 
 - The countdown under the clock says hours past the hour: "Pausing in 1 h 45 min" in place of "105 min".
