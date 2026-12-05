@@ -30,6 +30,8 @@ export const KEY_HELP: [string, string][] = [
   ["Shift [ ]", "The same, a whole second at a time"],
   ["\\", "Lyrics back on their own timing"],
   ["/ or Ctrl+F", "Search"],
+  ["PgUp PgDn in the search", "The first or the last song found"],
+  ["Shift+Del in the search", "Forget a song played before"],
   ["Ctrl+C", "Copy the song's name"],
   ["Esc", "Close, or go back to the line being sung"],
   ["Tab", "Move between the buttons and the seek line"],

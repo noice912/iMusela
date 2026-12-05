@@ -17,4 +17,10 @@ describe("the big screen's keys", () => {
     const listed = KEY_HELP.map(([key]) => key);
     for (const key of ["/ or Ctrl+F", "Ctrl+C", "Esc", "?", "[ ]", "\\", "0–9"]) expect(listed).toContain(key);
   });
+
+  it("lists the search's own keys", () => {
+    const listed = KEY_HELP.map(([key]) => key);
+    expect(listed).toContain("PgUp PgDn in the search");
+    expect(listed).toContain("Shift+Del in the search");
+  });
 });

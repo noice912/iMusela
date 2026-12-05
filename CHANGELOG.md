@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.57.0 (2026-12-05)
+
+The big screen's list of keys ("?") names the search's own keys too: Page Up and Page Down for the first and the last song found, and Shift+Delete to forget a song played before.
+
 ## 2.56.0 (2026-12-05)
 
 The browser companion follows the player at the bottom of bandcamp.com's own pages, such as Discover, as well as the artists' album and song pages (extension 0.3.1). Those pages name the song to the browser themselves, but their player is not part of the page, so where the song is, its length and whether it plays are read from the bar; the bar's clock ticking along wakes nothing, and play, pause, a new song or a jump do.
