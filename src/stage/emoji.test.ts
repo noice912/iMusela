@@ -406,4 +406,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows wild animals", () => {
+    for (const [word, emoji] of Object.entries({"kangaroo": "🦘", "sloth": "🦥", "otter": "🦦", "hedgehog": "🦔", "beaver": "🦫", "bison": "🦬", "llama": "🦙", "hippo": "🦛", "rhino": "🦏", "gorilla": "🦍", "orangutan": "🦧", "skunk": "🦨", "raccoon": "🦝", "chipmunk": "🐿️", "camel": "🐫", "dodo": "🦤", "mammoth": "🦣", "walrus": "🦭", "moose": "🫎", "donkey": "🫏", "boar": "🐗"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

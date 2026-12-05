@@ -227,6 +227,10 @@ const EMOJI: Record<string, string> = {
   // Tumbling and wrestling
   wrestling: "🤼", wrestler: "🤼", wrestle: "🤼", cartwheel: "🤸", somersault: "🤸", gymnast: "🤸", gymnastics: "🤸",
   acrobatics: "🤸", trampoline: "🤸", handball: "🤾", juggling: "🤹",
+  // Wild animals
+  kangaroo: "🦘", sloth: "🦥", otter: "🦦", hedgehog: "🦔", beaver: "🦫", bison: "🦬", llama: "🦙", hippo: "🦛", rhino: "🦏",
+  gorilla: "🦍", orangutan: "🦧", skunk: "🦨", raccoon: "🦝", chipmunk: "🐿️", camel: "🐫", dodo: "🦤", mammoth: "🦣",
+  walrus: "🦭", moose: "🫎", donkey: "🫏", boar: "🐗",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
