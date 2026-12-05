@@ -364,4 +364,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows hobbies", () => {
+    for (const [word, emoji] of Object.entries({"painting": "🎨", "drawing": "✏️", "knitting": "🧶", "gardening": "🌱", "fishing": "🎣", "cooking": "🍳", "baking": "🧁", "reading": "📖", "photography": "📷", "sewing": "🧵"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

@@ -211,6 +211,9 @@ const EMOJI: Record<string, string> = {
   ballet: "🩰", ballerina: "🩰", tango: "💃", salsa: "💃", waltz: "💃", breakdance: "🕺", dancefloor: "🪩",
   // Drinks
   cocoa: "☕", milkshake: "🥤", boba: "🧋", cola: "🥤",
+  // Hobbies
+  painting: "🎨", drawing: "✏️", knitting: "🧶", gardening: "🌱", fishing: "🎣", cooking: "🍳", baking: "🧁", reading: "📖",
+  photography: "📷", sewing: "🧵",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

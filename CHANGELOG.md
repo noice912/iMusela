@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.72.0 (2026-12-05)
+
+- Hobbies in the lyrics get emojis on the big screen: painting 🎨, drawing ✏️, knitting 🧶, gardening 🌱, fishing 🎣, cooking 🍳, baking 🧁, reading 📖, photography 📷, sewing 🧵.
+
 ## 1.71.0 (2026-12-05)
 
 - As you type in the player's search, Continue Playing narrows to the songs heard that match (title or artist, accents or not); Enter searches the catalogue as before.
