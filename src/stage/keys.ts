@@ -22,6 +22,7 @@ export const KEY_HELP: [string, string][] = [
   ["T", "The song's length, or the time left"],
   ["G", "The light around the screen on or off"],
   ["← →", "Turn the album covers"],
+  ["Home End", "The first or the last album"],
   ["↑ ↓", "Look back or ahead in the lyrics"],
   ["H", "Hide or show the clock beside the lyrics"],
   ["0–9", "Go to that tenth of the song: 5 is halfway"],

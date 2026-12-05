@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.39.0 (2026-12-05)
+
+- On the big screen, with the album covers shown, Home and End go to the first and the last album; the list "?" shows has them.
+
 ## 2.38.0 (2026-12-05)
 
 - With the player's albums open, Home and End go to the first and the last album.

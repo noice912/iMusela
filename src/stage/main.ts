@@ -1622,6 +1622,10 @@ addEventListener("keydown", (event) => {
   } else if (!lyricsView && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
     const { current } = cards();
     browse((browsing ?? current) + (event.key === "ArrowRight" ? 1 : -1));
+  } else if (!lyricsView && (event.key === "Home" || event.key === "End")) {
+    // The first album, or the last.
+    event.preventDefault();
+    browse(event.key === "Home" ? 0 : cards().list.length - 1);
   } else if (!event.ctrlKey && !event.altKey && !event.metaKey && seekDigit(event.key, song?.length_ms ?? null) !== null) {
     // 0 to 9 go to that tenth of the song: 5 is halfway.
     event.preventDefault();
