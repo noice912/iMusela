@@ -31,4 +31,10 @@ describe("emojiFor", () => {
     expect(emojiFor("fire", true)).toBe("🔥");
     expect(emojiFor("roses", true)).toBe("🌹");
   });
+
+  it("knows sports", () => {
+    for (const [word, emoji] of Object.entries({"football": "⚽", "soccer": "⚽", "basketball": "🏀", "baseball": "⚾", "tennis": "🎾", "golf": "⛳", "hockey": "🏒", "boxing": "🥊", "boxer": "🥊", "skateboard": "🛹", "skate": "🛹", "skating": "⛸️", "ski": "⛷️", "skiing": "⛷️", "surf": "🏄", "surfing": "🏄", "swim": "🏊", "swimming": "🏊", "medal": "🏅", "trophy": "🏆", "goal": "🥅", "touchdown": "🏈", "bowling": "🎳", "volleyball": "🏐", "olympics": "🏅", "marathon": "🏃", "gym": "🏋️", "workout": "🏋️", "yoga": "🧘", "karate": "🥋"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

@@ -3,6 +3,11 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.46.0 (2026-12-05)
+
+- 30 more words of the lyrics have an emoji beside them: sports, from
+  football ⚽ and basketball 🏀 to surfing 🏄, skating ⛸️ and yoga 🧘.
+
 ## 0.45.0 (2026-12-05)
 
 - The README has a Help section linking the guides: keyboard shortcuts, safe

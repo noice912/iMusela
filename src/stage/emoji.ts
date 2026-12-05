@@ -48,7 +48,13 @@ const EMOJI: Record<string, string> = {
   champion: "🏆", hundred: "💯",   light: "💡", lights: "💡", dark: "🌑", darkness: "🌑", magic: "✨", shine: "✨", shining: "✨",
   sparkle: "✨",   forever: "♾️", infinity: "♾️", lucky: "🍀", luck: "🍀", poison: "☠️", drugs: "💊", pill: "💊",
   pills: "💊", sex: "🔞", sexy: "🔥", boss: "😎", vibe: "✨", vibes: "✨", mood: "🎭",
-  goodbye: "👋", hello: "👋", bye: "👋", };
+  goodbye: "👋", hello: "👋", bye: "👋",
+  // Sports
+  football: "⚽", soccer: "⚽", basketball: "🏀", baseball: "⚾", tennis: "🎾", golf: "⛳", hockey: "🏒", boxing: "🥊",
+  boxer: "🥊", skateboard: "🛹", skate: "🛹", skating: "⛸️", ski: "⛷️", skiing: "⛷️", surf: "🏄", surfing: "🏄",
+  swim: "🏊", swimming: "🏊", medal: "🏅", trophy: "🏆", goal: "🥅", touchdown: "🏈", bowling: "🎳", volleyball: "🏐",
+  olympics: "🏅", marathon: "🏃", gym: "🏋️", workout: "🏋️", yoga: "🧘", karate: "🥋",
+};
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
 const GROWN_UP = new Set([
