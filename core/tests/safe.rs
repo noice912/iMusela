@@ -164,3 +164,15 @@ fn russian_swearing_is_masked_in_all_its_endings() {
     assert_eq!(masked("кусок хлеба и небо"), "кусок хлеба и небо");
     assert_eq!(masked("я тебя люблю"), "я тебя люблю");
 }
+
+
+#[test]
+fn swedish_swearing_is_masked_too() {
+    assert_eq!(masked("jävla skit"), "j**** skit");
+    assert!(is_swearing("knulla"));
+    assert!(is_swearing("fittan"));
+    assert!(is_swearing("kuken"));
+    // "Skit" is also an English sketch and "fan" an English fan: both are left alone.
+    assert_eq!(masked("a big fan of the skit"), "a big fan of the skit");
+    assert_eq!(masked("jag älskar dig"), "jag älskar dig");
+}

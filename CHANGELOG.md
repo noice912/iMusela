@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.52.0 (2026-12-05)
+
+Safe mode masks Swedish swearing too ("jävla", "knulla", "fitta", "kuk" and more), in the lyrics and in song names. Words that are also English ones, such as "fan" and "skit", are left alone.
+
 ## 2.51.0 (2026-12-05)
 
 Dutch words get their emojis beside the lyrics too: love and the heart, tears and smiles, dreams, kings and queens, fire, the moon, the sun and the stars, the sea, flowers, dancing, music, animals and more ("liefde" ❤️, "sterren" ⭐, "bloemen" 🌸). In safe mode the grown-up ones ("kus", "dood", "duivel", "wijn") get none. docs/emojis.md lists Dutch.

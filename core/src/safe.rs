@@ -59,6 +59,9 @@ const WORDS: &[&str] = &[
     // Russian.
     "бля", "сука", "суки", "суку", "сучка", "сучара", "шлюха", "шлюхи", "гандон", "гондон", "долбоёб",
     "долбоеб",
+    // Swedish.
+    "jävla", "jävlar", "jävligt", "jävel", "fitta", "fittan", "fittor", "kuk", "kuken", "kukar", "knulla",
+    "knullar", "knullade", "horunge", "rövhål", "subba",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",
