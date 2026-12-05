@@ -97,4 +97,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows phones and computers", () => {
+    for (const [word, emoji] of Object.entries({"laptop": "💻", "computer": "💻", "internet": "🌐", "online": "🌐", "wifi": "📶", "texting": "💬", "message": "💬", "messages": "💬", "email": "📧", "selfie": "🤳", "battery": "🔋", "robot": "🤖", "keyboard": "⌨️", "printer": "🖨️", "speaker": "🔊", "volume": "🔊", "notification": "🔔", "download": "📥", "upload": "📤", "password": "🔑"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

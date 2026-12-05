@@ -104,6 +104,10 @@ const EMOJI: Record<string, string> = {
   gloves: "🧤", socks: "🧦", boots: "👢", heels: "👠", lipstick: "💄", makeup: "💄", perfume: "🌸", necklace: "📿",
   earrings: "💎", bracelet: "📿", watches: "⌚", sunglasses: "🕶️", bikini: "👙", suit: "🤵", tie: "👔", uniform: "👮",
   backpack: "🎒", purse: "👛", wallet: "👛", jewelry: "💎", jewellery: "💎",
+  // Phones and computers
+  laptop: "💻", computer: "💻", internet: "🌐", online: "🌐", wifi: "📶", texting: "💬", message: "💬", messages: "💬",
+  email: "📧", selfie: "🤳", battery: "🔋", robot: "🤖", keyboard: "⌨️", printer: "🖨️", speaker: "🔊", volume: "🔊",
+  notification: "🔔", download: "📥", upload: "📤", password: "🔑",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
