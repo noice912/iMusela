@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.18.0 (2026-12-05)
+
+- The big screen tells a screen reader the song when it changes ("Now playing: Title - Artist"), as the player does.
+
 ## 2.17.0 (2026-12-05)
 
 - The player tells a screen reader the song when it changes ("Now playing: Title - Artist"), and reads out what its search says, such as "Nothing found".

@@ -385,6 +385,11 @@ function picture(element: HTMLElement, cover: string | null | undefined) {
 
 let shownSong = "";
 function showSong() {
+  // A screen reader says the song when it changes, not at every report of it.
+  const name = songName(song);
+  const said = name ? `Now playing: ${name}` : "";
+  const nowSaid = byId("now-said");
+  if (nowSaid.textContent !== said) nowSaid.textContent = said;
   const playing = song !== null;
   // A new song slides into the bar and Continue Playing.
   const key = song ? `${song.title}|${song.artist}` : "";
