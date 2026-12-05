@@ -346,4 +346,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows kinds of music", () => {
+    for (const [word, emoji] of Object.entries({"blues": "🎷", "reggae": "🎶", "hiphop": "🎤", "opera": "🎭", "choir": "🎶", "band": "🎸", "karaoke": "🎤", "ballad": "🎶"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

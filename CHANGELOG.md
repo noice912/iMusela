@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.52.0 (2026-12-05)
+
+- Kinds of music in the lyrics get emojis on the big screen: blues 🎷, hip-hop and karaoke 🎤, opera 🎭, band 🎸, reggae, choir and ballad 🎶.
+
 ## 1.51.0 (2026-12-05)
 
 - Shapes in the lyrics get emojis on the big screen: circle ⭕, square 🟥, triangle 🔺, cube 🧊, spiral 🌀, zigzag 〰️, dots ⚫.
