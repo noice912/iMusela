@@ -36,7 +36,8 @@ pub const CHANGES_PAGE: &str = "https://github.com/noice912/iMusela/blob/main/CH
 pub const PRIVACY_PAGE: &str = "https://github.com/noice912/iMusela/blob/main/legal/PRIVACY_POLICY.md";
 pub const TERMS_PAGE: &str = "https://github.com/noice912/iMusela/blob/main/legal/TERMS_OF_USE.md";
 pub const PROBLEM_PAGE: &str = "https://github.com/noice912/iMusela/issues/new/choose";
-pub const HELP_PAGE: &str = "https://github.com/noice912/iMusela/blob/main/docs/faq.md";
+/// Every guide, grouped; the questions people ask are the first of them.
+pub const HELP_PAGE: &str = "https://github.com/noice912/iMusela/blob/main/docs/README.md";
 const PROJECT_PAGES: [&str; 6] = [PROJECT_PAGE, HELP_PAGE, CHANGES_PAGE, PRIVACY_PAGE, TERMS_PAGE, PROBLEM_PAGE];
 
 const MOST_LINK_CHARS: usize = 600;

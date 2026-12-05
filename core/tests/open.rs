@@ -101,7 +101,7 @@ fn a_very_long_name_is_cut_so_the_link_can_still_be_opened() {
 #[test]
 fn imusela_s_own_pages_open_and_no_other_web_page_does() {
     use app_core::open::{CHANGES_PAGE, HELP_PAGE, PRIVACY_PAGE, PROBLEM_PAGE, PROJECT_PAGE, TERMS_PAGE};
-    assert_eq!(HELP_PAGE, "https://github.com/noice912/iMusela/blob/main/docs/faq.md");
+    assert_eq!(HELP_PAGE, "https://github.com/noice912/iMusela/blob/main/docs/README.md");
     for page in [PROJECT_PAGE, HELP_PAGE, CHANGES_PAGE, PRIVACY_PAGE, TERMS_PAGE, PROBLEM_PAGE] {
         assert!(page.starts_with("https://github.com/noice912/iMusela"));
         assert!(may_open(page), "{page}");

@@ -39,7 +39,7 @@ const DEEPER_ID: &str = "lyrics-deeper";
 const SAFE_ID: &str = "safe-mode";
 /// The About menu's pages, each opened in the browser: (id, label, page).
 const ABOUT_PAGES: [(&str, &str, &str); 6] = [
-    ("about-help", "Help and questions", app_core::open::HELP_PAGE),
+    ("about-help", "Help", app_core::open::HELP_PAGE),
     ("about-project", "iMusela on GitHub", app_core::open::PROJECT_PAGE),
     ("about-changes", "What's new", app_core::open::CHANGES_PAGE),
     ("about-privacy", "Privacy Policy", app_core::open::PRIVACY_PAGE),
