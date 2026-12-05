@@ -23,8 +23,12 @@ jobs:
       - run: npm run build
       - run: npm test
       - uses: dtolnay/rust-toolchain@stable
+        with:
+          components: clippy
       - uses: Swatinem/rust-cache@v2
       - run: cargo test --workspace
+      # Rust's own code checker: any warning fails the run.
+      - run: cargo clippy --workspace --all-targets -- -D warnings
       - name: Search server tests
         working-directory: search-server
         run: |

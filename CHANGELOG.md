@@ -3,6 +3,11 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.69.0 (2026-12-05)
+
+- GitHub also runs Clippy on each push, and any warning fails the run, so
+  the Rust code stays free of them.
+
 ## 0.68.0 (2026-12-05)
 
 - The Rust code passes Clippy, Rust's own code checker, with no warnings: a
