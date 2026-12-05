@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.91.0 (2026-12-05)
+
+- On the welcome page, the button or switch reached with Tab shows a ring in the welcome's orange, as the player and the big screen do.
+
 ## 1.90.0 (2026-12-05)
 
 - With Windows' Animation effects off, the moving wallpaper stands still and appears and goes without fading, like the rest of iMusela.

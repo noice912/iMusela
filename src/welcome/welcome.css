@@ -144,3 +144,12 @@ button.primary {
 button.primary:hover {
   background: #ffb877;
 }
+
+/* A button or the switch reached with the keyboard (Tab) shows a ring in the
+   welcome's colour, as in the player and on the big screen; a click shows
+   none. */
+button:focus-visible,
+.switch input:focus-visible {
+  outline: 2px solid var(--accent);
+  outline-offset: 2px;
+}
