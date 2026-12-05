@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.14.0 (2026-12-05)
+
+- In the player, Ctrl+C copies the song's name as "Title - Artist" when nothing is selected; the artist's line says "Copied" for a moment. In safe mode it copies the masked name, as shown.
+
 ## 2.13.0 (2026-12-05)
 
 - The mouse wheel over the big screen's seek line moves five seconds a notch, as in the player; quick notches go on from the last one, and the covers and the lyrics stay where they are.

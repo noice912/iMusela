@@ -45,6 +45,7 @@ the page answers none of them.
 | T | The song's length, or the time left |
 | L | The lyrics on the desktop on or off |
 | G | The light on or off |
+| Ctrl+C | Copy the song's name, "Title - Artist" (when nothing is selected) |
 
 In its search: type and press Enter to search; ↓ goes into the list, ↑ ↓
 choose a song (Home and End the first and the last), Enter plays it, and Escape goes back to the field (and, from

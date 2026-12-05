@@ -36,6 +36,7 @@ import {
 } from "../lib/events";
 import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
+import { songName } from "../lib/name";
 import { matchPlayed } from "../stage/find";
 import { sleepText } from "../stage/sleep";
 import { layout, nearest } from "./flow";
@@ -155,6 +156,7 @@ const SETTING_KEYS: Record<string, string> = { l: "lyrics", g: "light" };
 addEventListener("keydown", (event) => {
   const ctrlF = event.key.toLowerCase() === "f" && event.ctrlKey && !event.altKey && !event.metaKey;
   if (event.defaultPrevented) return;
+  if (copySongKey(event)) return;
   if (!ctrlF && (event.target instanceof HTMLInputElement || event.ctrlKey || event.altKey || event.metaKey)) return;
   if (event.key === "Escape" && shape === "card") {
     // Closes the panel open, and rings its button again for the keyboard.
@@ -202,6 +204,25 @@ addEventListener("keydown", (event) => {
   event.preventDefault();
   document.querySelector<HTMLButtonElement>(`[data-command="${COMMAND_KEYS[key]}"]`)?.click();
 });
+
+/** Ctrl+C with nothing selected and nothing being typed copies the song's
+ *  name ("Title - Artist"); the artist's line says "Copied" for a moment. */
+let copiedTimer = 0;
+function copySongKey(event: KeyboardEvent): boolean {
+  if (event.key.toLowerCase() !== "c" || !event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return false;
+  if (event.target instanceof HTMLInputElement || (getSelection()?.toString() ?? "") !== "") return false;
+  const name = songName(song);
+  if (!name) return false;
+  event.preventDefault();
+  void navigator.clipboard.writeText(name).then(() => {
+    window.clearTimeout(copiedTimer);
+    artist.textContent = "Copied";
+    copiedTimer = window.setTimeout(() => {
+      artist.textContent = song?.dj ? "Talking" : (song?.artist ?? "");
+    }, 1200);
+  });
+  return true;
+}
 
 // Spotify's DJ's own button, shown while the DJ is on: pressing it presses Spotify's.
 const djButton = find("dj-button");
