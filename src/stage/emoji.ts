@@ -258,6 +258,10 @@ const EMOJI: Record<string, string> = {
   // Spanish nature
   fuego: "🔥", luna: "🌙", sol: "☀️", estrella: "⭐", cielo: "🌌", mar: "🌊", playa: "🏖️", lluvia: "🌧️", noche: "🌙",
   flor: "🌸", rosa: "🌹", arcoiris: "🌈", nube: "☁️", viento: "🌬️", tierra: "🌍", montana: "⛰️",
+  // Spanish things
+  oro: "🥇", diamante: "💎", dinero: "💰", plata: "💰", baile: "💃", bailar: "💃", bailando: "💃", musica: "🎵",
+  cancion: "🎵", guitarra: "🎸", carro: "🚗", coche: "🚗", moto: "🏍️", avion: "✈️", casa: "🏠", telefono: "📱", gato: "🐱",
+  perro: "🐶", caballo: "🐎", pajaro: "🐦", tequila: "🥃", cerveza: "🍺", vino: "🍷",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
@@ -267,6 +271,8 @@ const GROWN_UP = new Set([
   "death", "hell", "jail", "prison", "war", "fight", "fighting",
   // Spanish words
   "beso", "besame", "muerte", "diablo",
+  // Spanish drinks
+  "tequila", "cerveza", "vino",
 ]);
 
 /** The emoji for `word`, or null when it has none. Case, the marks around a

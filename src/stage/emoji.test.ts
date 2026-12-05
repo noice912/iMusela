@@ -497,4 +497,17 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows spanish things", () => {
+    for (const [word, emoji] of Object.entries({"oro": "🥇", "diamante": "💎", "dinero": "💰", "plata": "💰", "baile": "💃", "bailar": "💃", "bailando": "💃", "musica": "🎵", "cancion": "🎵", "guitarra": "🎸", "carro": "🚗", "coche": "🚗", "moto": "🏍️", "avion": "✈️", "casa": "🏠", "telefono": "📱", "gato": "🐱", "perro": "🐶", "caballo": "🐎", "pajaro": "🐦", "tequila": "🥃", "cerveza": "🍺", "vino": "🍷"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives spanish drinks for grown-ups no emoji in safe mode", () => {
+    for (const word of ["tequila", "cerveza", "vino"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
 });
