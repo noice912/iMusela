@@ -716,4 +716,25 @@ describe("emojiFor", () => {
       expect(emojiFor(word, true)).toBeNull();
     }
   });
+
+  it("knows romanian", () => {
+    for (const [word, emoji] of Object.entries({"dragoste": "❤️", "iubire": "❤️", "iubesc": "❤️", "inima": "❤️", "inimi": "❤️", "sarut": "💋", "saruturi": "💋", "lacrimi": "😭", "plang": "😢", "zambet": "😊", "fericit": "😊", "fericita": "😊", "trista": "😔", "visez": "💭", "rege": "👑", "fata": "👧", "baiat": "👦", "moarte": "💀", "diavol": "😈", "foc": "🔥", "soare": "☀️", "stea": "⭐", "cer": "🌌", "ploaie": "🌧️", "noapte": "🌙", "floare": "🌸", "flori": "🌸", "pamant": "🌍", "munte": "⛰️", "bani": "💰", "dansez": "💃", "dansam": "💃", "muzica": "🎵", "cantec": "🎵", "inger": "😇", "bere": "🍺", "telefon": "📱", "masina": "🚗", "copil": "👶", "pisica": "🐱", "catel": "🐶", "cafea": "☕", "lume": "🌍", "ochi": "👀", "trandafir": "🌹", "zapada": "❄️", "iarna": "❄️", "vara": "🌞", "petrecere": "🎉", "sampanie": "🍾"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives romanian for grown-ups no emoji in safe mode", () => {
+    for (const word of ["sarut", "saruturi", "moarte", "diavol", "bere", "sampanie"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
+  it("reads romanian with its letters, written either way", () => {
+    expect(emojiFor("inimă")).toBe("❤️");
+    expect(emojiFor("pământ")).toBe("🌍");
+    expect(emojiFor("zăpadă")).toBe("❄️");
+    // "ț" with a comma below, and "ţ" with a cedilla as older keyboards type it.
+    expect(emojiFor("cățel")).toBe("🐶");
+    expect(emojiFor("căţel")).toBe("🐶");
+  });
 });

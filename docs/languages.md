@@ -22,6 +22,7 @@ show in their own letters. Nothing is translated.
 | Dutch | Yes | Yes |
 | Turkish | Yes | Yes |
 | Polish | Yes | Yes |
+| Romanian | Yes | No |
 | Swedish | Yes | Yes |
 | Norwegian and Danish | Yes | Yes |
 | Tagalog | Yes | Yes |

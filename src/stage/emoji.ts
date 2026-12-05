@@ -325,6 +325,13 @@ const EMOJI: Record<string, string> = {
   bintang: "⭐", laut: "🌊", hujan: "🌧️", malam: "🌙", bunga: "🌸", awan: "☁️", dunia: "🌍", gunung: "⛰️", uang: "💰",
   menari: "💃", tarian: "💃", lagu: "🎵", mobil: "🚗", rumah: "🏠", anjing: "🐶", kucing: "🐱", kuda: "🐎", burung: "🐦",
   bir: "🍺", kupu: "🦋", pelangi: "🌈", salju: "❄️",
+  // Romanian
+  dragoste: "❤️", iubire: "❤️", iubesc: "❤️", inima: "❤️", inimi: "❤️", sarut: "💋", saruturi: "💋", lacrimi: "😭",
+  plang: "😢", zambet: "😊", fericit: "😊", fericita: "😊", trista: "😔", visez: "💭", rege: "👑", fata: "👧", baiat: "👦",
+  moarte: "💀", diavol: "😈", foc: "🔥", soare: "☀️", stea: "⭐", cer: "🌌", ploaie: "🌧️", noapte: "🌙", floare: "🌸",
+  flori: "🌸", pamant: "🌍", munte: "⛰️", bani: "💰", dansez: "💃", dansam: "💃", muzica: "🎵", cantec: "🎵", inger: "😇",
+  bere: "🍺", telefon: "📱", masina: "🚗", copil: "👶", pisica: "🐱", catel: "🐶", cafea: "☕", lume: "🌍", ochi: "👀",
+  trandafir: "🌹", zapada: "❄️", iarna: "❄️", vara: "🌞", petrecere: "🎉", sampanie: "🍾",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
@@ -360,6 +367,8 @@ const GROWN_UP = new Set([
   "halik", "kamatayan", "demonyo", "serbesa", "alak",
   // Indonesian and Malay
   "cium", "ciuman", "kematian", "setan", "bir",
+  // Romanian
+  "sarut", "saruturi", "moarte", "diavol", "bere", "sampanie",
 ]);
 
 /** The emoji for `word`, or null when it has none. Case, the marks around a

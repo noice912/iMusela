@@ -5,6 +5,15 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.80.0 (2026-12-05)
+
+### Added
+
+- Romanian words get their emojis beside the lyrics ("dragoste" ❤️,
+  "stea" ⭐, "zăpadă" ❄️), read with or without their accents, and with
+  "ș" and "ț" written either with a comma below or the older cedilla.
+  In safe mode the grown-up ones (kisses, death, the devil, drink) have none.
+
 ## 2.79.0 (2026-12-05)
 
 ### Added
