@@ -281,6 +281,11 @@ const EMOJI: Record<string, string> = {
   sonne: "☀️", sterne: "⭐", himmel: "🌌", meer: "🌊", regen: "🌧️", nacht: "🌙", blume: "🌸", wolke: "☁️", erde: "🌍",
   berg: "⛰️", geld: "💰", tanzen: "💃", tanz: "💃", musik: "🎵", auto: "🚗", haus: "🏠", hund: "🐶", katze: "🐱", pferd: "🐎",
   vogel: "🐦", bier: "🍺", wein: "🍷",
+  // Italian
+  amore: "❤️", cuore: "❤️", bacio: "💋", lacrime: "😭", piangere: "😢", felice: "😊", sogno: "💭", regina: "👑",
+  ragazza: "👧", ragazzo: "👦", diavolo: "😈", fuoco: "🔥", stella: "⭐", stelle: "⭐", notte: "🌙", fiore: "🌸", fiori: "🌸",
+  nuvola: "☁️", montagna: "⛰️", spiaggia: "🏖️", pioggia: "🌧️", soldi: "💰", ballare: "💃", ballo: "💃", canzone: "🎵",
+  macchina: "🚗", gatto: "🐱", cavallo: "🐎", uccello: "🐦", birra: "🍺",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
@@ -300,6 +305,8 @@ const GROWN_UP = new Set([
   "beijo", "morte", "diabo", "cerveja", "vinho",
   // German words
   "kuss", "tod", "teufel", "bier", "wein",
+  // Italian words
+  "bacio", "diavolo", "birra",
 ]);
 
 /** The emoji for `word`, or null when it has none. Case, the marks around a

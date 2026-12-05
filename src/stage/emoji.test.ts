@@ -576,4 +576,17 @@ describe("emojiFor", () => {
     expect(emojiFor("König")).toBe("👑");
     expect(emojiFor("Mädchen")).toBe("👧");
   });
+
+  it("knows italian", () => {
+    for (const [word, emoji] of Object.entries({"amore": "❤️", "cuore": "❤️", "bacio": "💋", "lacrime": "😭", "piangere": "😢", "felice": "😊", "sogno": "💭", "regina": "👑", "ragazza": "👧", "ragazzo": "👦", "diavolo": "😈", "fuoco": "🔥", "stella": "⭐", "stelle": "⭐", "notte": "🌙", "fiore": "🌸", "fiori": "🌸", "nuvola": "☁️", "montagna": "⛰️", "spiaggia": "🏖️", "pioggia": "🌧️", "soldi": "💰", "ballare": "💃", "ballo": "💃", "canzone": "🎵", "macchina": "🚗", "gatto": "🐱", "cavallo": "🐎", "uccello": "🐦", "birra": "🍺"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives italian words for grown-ups no emoji in safe mode", () => {
+    for (const word of ["bacio", "diavolo", "birra"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
 });

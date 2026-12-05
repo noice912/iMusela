@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.33.0 (2026-12-05)
+
+- Italian lyrics get emojis: amore, cuore, lacrime, sogno, fuoco, stelle, notte, fiori, spiaggia, ballare, canzone and more. In safe mode, bacio, diavolo and birra get none. Words that are English too ("mare", "sole", "cane") are left out.
+
 ## 2.32.0 (2026-12-05)
 
 - German lyrics get emojis: Liebe, Herz, Tränen, Traum, Feuer, Mond, Sonne, Sterne, Himmel, Nacht, Geld, tanzen and more, capitals and umlauts included. In safe mode, Kuss, Tod, Teufel, Bier and Wein get none. Words that are English too ("stern", "lied", "strand") are left out.
