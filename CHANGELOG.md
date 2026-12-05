@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.90.0 (2026-12-05)
+
+- With Windows' Animation effects off, the moving wallpaper stands still and appears and goes without fading, like the rest of iMusela.
+
 ## 1.89.0 (2026-12-05)
 
 - In the player, T switches between the song's length and the time left, as on the big screen.

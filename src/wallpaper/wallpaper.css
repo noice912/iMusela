@@ -66,3 +66,15 @@ body {
 #wallpaper.test #dim {
   display: none;
 }
+
+/* With Windows' Animation effects off, the picture stays still and appears
+   without fading. */
+@media (prefers-reduced-motion: reduce) {
+  #wallpaper {
+    transition: none;
+  }
+  #picture,
+  #wallpaper.moving #picture {
+    animation: none;
+  }
+}

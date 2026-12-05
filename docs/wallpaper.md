@@ -14,6 +14,8 @@ It is off until you switch it on: tray menu, **Moving wallpaper**.
 - The picture is the cover made tiny and blurred, once per song. It drifts a
   few times a second, not sixty, so it costs next to nothing (see
   [measurements](measurements.md#2026-12-02-phase-7-moving-wallpaper)).
+- With **Animation effects** off in Windows, the picture stands still and
+  comes and goes without fading.
 - **Another wallpaper program** (one that draws the desktop itself) can hide
   it. If you switch it on and see nothing while music plays, that is the
   likely reason; switch it off again.

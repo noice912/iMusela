@@ -31,7 +31,8 @@ menu does (Windows key + B reaches the tray).
 
 With **Animation effects** off in Windows (Settings, Accessibility, Visual
 effects), iMusela keeps still: no sliding or fading, no embers along the
-edges of the big screen, and lines that change without moving. **Calm**,
+edges of the big screen, lines that change without moving, and a moving
+wallpaper that stands still. **Calm**,
 on the big screen or in the tray's Light menu, also stops the video and
 anything moving with the beat.
 
