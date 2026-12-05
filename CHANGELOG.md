@@ -6,6 +6,13 @@ that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windo
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.86.0 (2026-12-05)
+
+### Added
+
+- Safe mode masks Finnish swearing ("vittu", "perkele", "saatana",
+  "paska"), in its endings. The Italian "perse" (lost) is left alone.
+
 ## 2.85.0 (2026-12-05)
 
 ### Added

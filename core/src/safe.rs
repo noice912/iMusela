@@ -88,6 +88,10 @@ const WORDS: &[&str] = &[
     "baszott", "baszni", "baszok", "kibaszott", "kibaszni", "picsa", "picsába", "picsaba", "szar", "szaros",
     "szarság", "szarsag", "segg", "seggfej", "buzi", "buzik", "köcsög", "kocsog", "ribanc", "ribancok", "kurvaanyád",
     "kurvaanyad", "kurvára", "kurvara",
+    // Finnish.
+    "vittu", "vitun", "vittuun", "vitut", "vituttaa", "vitutus", "vittumainen", "perkele", "perkeleen", "saatana",
+    "saatanan", "paska", "paskaa", "paskat", "paskan", "paskiainen", "kusipää", "kusipaa", "huora", "huorat",
+    "huoran", "mulkku", "mulkut", "kyrpä", "kyrpa", "runkkari", "jumalauta",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",

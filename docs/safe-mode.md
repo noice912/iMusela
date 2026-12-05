@@ -16,8 +16,8 @@ While it is on:
   ("wtf", "stfu"), are masked the same way, and so is swearing in Spanish,
   Portuguese, French, German, Italian, Korean, Dutch, Polish, Czech, Slovak,
   Hungarian, Romanian, Turkish, Russian, Swedish, Norwegian, Danish,
-  Tagalog, and Indonesian and Malay, and in Hindi and Urdu as lyrics write
-  them in Latin letters.
+  Finnish, Tagalog, and Indonesian and Malay, and in Hindi and Urdu as
+  lyrics write them in Latin letters.
 - **Song names:** swearing in a song's title, artist or album is masked the
   same way wherever iMusela shows it: the player, the big screen, Continue
   Playing, search and the tray icon's tooltip. (The real names are still

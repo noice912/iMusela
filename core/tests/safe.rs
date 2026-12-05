@@ -272,3 +272,14 @@ fn hungarian_swearing_is_masked_too() {
     // A bass is not swearing, nor a deer, nor love.
     assert_eq!(masked("basszus, szarvas, szerelem"), "basszus, szarvas, szerelem");
 }
+
+#[test]
+fn finnish_swearing_is_masked_too() {
+    assert_eq!(masked("voi vittu, perkele"), "voi v****, p******");
+    assert!(is_swearing("saatana"));
+    assert!(is_swearing("paskaa"));
+    assert!(is_swearing("kusipää"));
+    // "Perse" is Italian for lost, and vitamins are vitamins.
+    assert_eq!(masked("le ho perse, vitamiini"), "le ho perse, vitamiini");
+    assert_eq!(masked("rakastan sinua"), "rakastan sinua");
+}

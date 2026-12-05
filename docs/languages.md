@@ -30,6 +30,7 @@ show in their own letters. Nothing is translated.
 | Tagalog | Yes | Yes |
 | Indonesian and Malay | Yes | Yes |
 | Korean | No | Yes |
+| Finnish | No | Yes |
 | Russian | No | Yes |
 | Hindi and Urdu, in Latin letters | No | Yes |
 
