@@ -530,6 +530,8 @@ function row(
   } else {
     picture.className = "no-cover";
     picture.textContent = tile;
+    // The initial stands in for a cover: it is not read aloud.
+    picture.setAttribute("aria-hidden", "true");
   }
   const names = document.createElement("div");
   names.className = "names";
@@ -555,6 +557,9 @@ function explicitMark(): HTMLElement {
   mark.className = "explicit";
   mark.textContent = "E";
   mark.title = "Explicit";
+  // Read aloud as the word, not the letter.
+  mark.setAttribute("role", "img");
+  mark.setAttribute("aria-label", "Explicit");
   return mark;
 }
 

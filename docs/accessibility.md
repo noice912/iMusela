@@ -24,6 +24,9 @@ menu does (Windows key + B reaches the tray).
   switches in the player's settings say whether they are on.
 - The search fields are named "Search for a song", not only shown it while
   empty.
+- A song marked explicit is read as "Explicit", not as the letter E on its
+  row, and a song with no cover is not read with the initial shown in its
+  place.
 - In the player, the buttons that open a panel say whether it is open, and
   the one showing the app followed says it is "Listen to" ("Listen to (now
   Spotify)").

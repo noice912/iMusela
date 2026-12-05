@@ -546,6 +546,8 @@ function playedRow(played: PlayedSong): HTMLElement {
   } else {
     thumb.textContent = (played.title.trim()[0] ?? "♪").toUpperCase();
     thumb.style.background = tint(played.title);
+    // The initial stands in for a cover: it is not read aloud.
+    thumb.setAttribute("aria-hidden", "true");
   }
   const text = rowText(played.title, played.artist);
   // How long ago it was heard, kept current by the clock.
@@ -1115,6 +1117,8 @@ function showResults(failed = false) {
         mark.className = "explicit";
         mark.textContent = "E";
         mark.title = "Explicit";
+        mark.setAttribute("role", "img");
+        mark.setAttribute("aria-label", "Explicit");
         text.firstElementChild?.prepend(mark);
       }
       row.append(thumb, text);

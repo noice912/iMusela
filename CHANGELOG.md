@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.67.0 (2026-12-05)
+
+In the player's and the big screen's search and Continue Playing, a screen reader says "Explicit" for the small E before an explicit song's title, rather than the letter, and no longer reads the initial shown in place of a missing cover before the song's name. Noted in docs/accessibility.md.
+
 ## 2.66.0 (2026-12-05)
 
 The questions page (docs/faq.md) answers which music sites in the browser are followed, which languages safe mode understands, and why a word may have no emoji; its sleep timer answer names every choice (an hour and a half too) and "15 more minutes". The 2.65.0 entry below now says more exactly why the search fields needed a name.
