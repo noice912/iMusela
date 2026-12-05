@@ -3,6 +3,11 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.45.0 (2026-12-05)
+
+- The README has a Help section linking the guides: keyboard shortcuts, safe
+  mode, the TV link, the browser companion and troubleshooting.
+
 ## 0.44.0 (2026-12-05)
 
 - docs/troubleshooting.md covers what to do when there are no lyrics, when

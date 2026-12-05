@@ -27,4 +27,4 @@ Chrome or Edge.
 ## Search and Continue Playing
 
 When you listen on one of these sites, a song picked in iMusela's search or
-Continue Playing opens on that site, in the tab you are using.
+Continue Playing opens on that site.

@@ -28,6 +28,14 @@ iMusela gives it a stage:
 Download the installer from [Releases](https://github.com/noice912/iMusela/releases)
 and run it. iMusela runs in the tray; it needs Windows 10 or 11.
 
+## Help
+
+- [Keyboard shortcuts](docs/keyboard.md)
+- [Safe mode for kids](docs/safe-mode.md)
+- [The big screen on a TV](docs/tv-link.md)
+- [Music sites in the browser](docs/browser-companion.md)
+- [When something is not right](docs/troubleshooting.md)
+
 ## Privacy
 
 No accounts, no analytics, no tracking. iMusela sends only what each
