@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.87.0 (2026-12-05)
+
+- The player answers Space (play or pause), N (next) and P (previous) while
+  it has the focus, as the big screen does; not while typing in its search.
+- docs/keyboard.md lists them.
+
 ## 0.86.0 (2026-12-05)
 
 - The tests run on actions/checkout and actions/setup-node v7 (from

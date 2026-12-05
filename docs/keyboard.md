@@ -26,8 +26,14 @@ the page answers none of them.
 
 | Key | What it does |
 | --- | --- |
+| Space | Play or pause |
+| N | Next song |
+| P | Previous song |
 | Tab | Move between the buttons; Enter or Space presses the one ringed |
 
 In its search: type and press Enter to search; ↓ goes into the list, ↑ ↓
 choose a song, Enter plays it, and Escape goes back to the field (and, from
 the field, closes the search).
+
+The player answers keys only while it has the focus (after a click on it),
+and not while you type in its search.

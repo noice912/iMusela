@@ -139,6 +139,20 @@ for (const button of all("[data-command]")) {
   });
 }
 
+// Keys, while the player has the focus and nothing is being typed, as on the
+// big screen: Space plays or pauses, N and P go to the next or previous song.
+// (See docs/keyboard.md.)
+const COMMAND_KEYS: Record<string, string> = { " ": "toggle", n: "next", p: "previous" };
+addEventListener("keydown", (event) => {
+  if (event.target instanceof HTMLInputElement || event.ctrlKey || event.altKey || event.metaKey) return;
+  // A focused button presses itself on Space: not twice.
+  if (event.key === " " && event.target instanceof HTMLButtonElement) return;
+  const key = event.key.toLowerCase();
+  if (!Object.prototype.hasOwnProperty.call(COMMAND_KEYS, key)) return;
+  event.preventDefault();
+  document.querySelector<HTMLButtonElement>(`[data-command="${COMMAND_KEYS[key]}"]`)?.click();
+});
+
 // Spotify's DJ's own button, shown while the DJ is on: pressing it presses Spotify's.
 const djButton = find("dj-button");
 function setDj(on: boolean): void {
