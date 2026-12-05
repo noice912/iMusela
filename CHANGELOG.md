@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.68.0 (2026-12-05)
+
+- A page on where iMusela keeps your things (docs/your-files.md): its two folders, moving to another computer, a damaged settings file, and clearing things.
+
 ## 1.67.0 (2026-12-05)
 
 - A page on the moving wallpaper (docs/wallpaper.md): what it shows, when, and why another wallpaper program can hide it.
