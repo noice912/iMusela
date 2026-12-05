@@ -203,3 +203,15 @@ fn hindi_swearing_in_latin_letters_is_masked_too() {
     // "Kamina" (a rascal) is teasing, and a film's name: not masked.
     assert_eq!(masked("Kaminey kamina"), "Kaminey kamina");
 }
+
+
+#[test]
+fn tagalog_swearing_is_masked_too() {
+    assert_eq!(masked("putangina mo"), "p******** mo");
+    assert!(is_swearing("tangina"));
+    assert!(is_swearing("gago"));
+    assert!(is_swearing("pakyu"));
+    // Lady Gaga is a singer, and "bobo" only means silly.
+    assert_eq!(masked("Lady Gaga, bobo"), "Lady Gaga, bobo");
+    assert_eq!(masked("mahal kita"), "mahal kita");
+}

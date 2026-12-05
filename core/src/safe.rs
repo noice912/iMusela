@@ -70,6 +70,9 @@ const WORDS: &[&str] = &[
     "knulle", "kneppe", "røvhul", "rasshøl", "luder", "ludder",
     // Hindi and Urdu, in Latin letters.
     "gaand", "gandu", "harami", "haramkhor", "haraamkhor", "lavde", "lawde", "jhaat", "jhaatu",
+    // Tagalog.
+    "putangina", "putanginamo", "putang", "tangina", "tanginamo", "tangna", "gago", "gagong", "ulol", "pakyu",
+    "pakshet", "kantot", "kupal", "punyeta", "hindot", "tarantado",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",

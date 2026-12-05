@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.58.0 (2026-12-05)
+
+Safe mode masks Tagalog swearing too ("putangina", "tangina", "gago", "pakyu" and more), in the lyrics and in song names. "Bobo" (silly) and Lady Gaga are left alone.
+
 ## 2.57.0 (2026-12-05)
 
 The big screen's list of keys ("?") names the search's own keys too: Page Up and Page Down for the first and the last song found, and Shift+Delete to forget a song played before.
