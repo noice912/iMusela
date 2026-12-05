@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.64.0 (2026-12-05)
+
+- A page on accessibility (docs/accessibility.md): the keyboard, screen readers, less motion, and what is not done yet.
+
 ## 1.63.0 (2026-12-05)
 
 - With animations off in Windows, the lyrics on the desktop change without rising into place, as the rest of iMusela already kept still.

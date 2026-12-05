@@ -1,0 +1,45 @@
+# Accessibility
+
+What iMusela does for people who use the keyboard, a screen reader, or less
+motion on screen, and what it does not do yet.
+
+## The keyboard
+
+The player and the big screen can be used without a mouse:
+
+- **Tab** moves between the buttons and the seek line; the one reached shows
+  a ring. Enter or Space presses it.
+- **Shortcuts** for playing, pausing, the next and previous song, search,
+  seeking and the lyrics: see [keyboard shortcuts](keyboard.md). On the big
+  screen, **?** lists them.
+- **The seek line** takes ← → (five seconds), Page Up and Page Down (thirty),
+  and Home (the start); 0 to 9 go to that tenth of the song.
+
+The tray menu is Windows' own, so it works with the keyboard as any tray
+menu does (Windows key + B reaches the tray).
+
+## Screen readers
+
+- The buttons say what they do ("Play or pause", "Next", "Search"), and the
+  switches in the player's settings say whether they are on.
+- In the player, the buttons that open a panel say whether it is open.
+- The seek lines are sliders, read as "1:40 of 3:20".
+- On the big screen, a nudge of the lyrics is said as it happens ("Lyrics
+  0.5 s earlier").
+
+## Less motion
+
+With **Show animations in Windows** off (Settings, Accessibility, Visual
+effects), iMusela keeps still: no sliding or fading, no embers along the
+edges of the big screen, and lines that change without moving. **Calm**,
+on the big screen or in the tray's Light menu, also stops the video and
+anything moving with the beat.
+
+## Not yet
+
+- **High contrast themes:** the pages keep their own colours.
+- **The lyrics on the desktop** are drawn for the eye only; a screen reader
+  does not read them as they are sung.
+
+If something here gets in your way, please say so:
+[report a problem](https://github.com/noice912/iMusela/issues/new/choose).
