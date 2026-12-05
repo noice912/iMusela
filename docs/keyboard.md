@@ -13,6 +13,7 @@
 | G | The light around the screen on or off |
 | ← → | Turn the album covers (when the lyrics are hidden) |
 | ↑ ↓ | Look back or ahead in the lyrics (when they are shown) |
+| H | Hide or show the clock beside the lyrics (when they are shown) |
 | 0 to 9 | Go to that tenth of the song: 0 the start, 5 halfway |
 | [ ] | Lyrics running late or early: [ moves them earlier, ] later, a quarter second a press (remembered for the song) |
 | `\` | Lyrics back on their own timing |

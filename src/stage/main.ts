@@ -1548,6 +1548,10 @@ addEventListener("keydown", (event) => {
   } else if (lyricsView && nudgeFor(event.key) !== null) {
     event.preventDefault();
     void nudge(nudgeFor(event.key)!);
+  } else if (lyricsView && event.key.toLowerCase() === "h" && !event.ctrlKey && !event.altKey && !event.metaKey) {
+    // H hides or shows the clock beside the lyrics, as the eye button does.
+    event.preventDefault();
+    byId("eye").click();
   } else if (lyricsView && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
     peekLines(event.key === "ArrowDown" ? 1 : -1);
   } else if (!lyricsView && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {

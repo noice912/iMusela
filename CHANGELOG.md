@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.58.0 (2026-12-05)
+
+- H on the big screen hides or shows the clock beside the lyrics, as the eye button does.
+
 ## 1.57.0 (2026-12-05)
 
 - G on the big screen switches the light around the screen on or off, as its button does.

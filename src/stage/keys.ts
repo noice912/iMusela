@@ -23,6 +23,7 @@ export const KEY_HELP: [string, string][] = [
   ["G", "The light around the screen on or off"],
   ["← →", "Turn the album covers"],
   ["↑ ↓", "Look back or ahead in the lyrics"],
+  ["H", "Hide or show the clock beside the lyrics"],
   ["0–9", "Go to that tenth of the song: 5 is halfway"],
   ["[ ]", "Lyrics running late or early: move them earlier or later"],
   ["\\", "Lyrics back on their own timing"],
