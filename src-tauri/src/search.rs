@@ -98,6 +98,8 @@ pub struct SearchAnswer {
     songs: Vec<SongRow>,
     /// True when the catalogue could not be asked (no internet, say).
     failed: bool,
+    /// How many songs found safe mode left out, as explicit.
+    hidden: usize,
 }
 
 #[derive(Clone, Serialize)]
@@ -244,9 +246,11 @@ pub fn player_search(app: AppHandle, search: tauri::State<'_, Search>, text: Str
         Vec::new()
     });
     // Safe mode, for children: songs marked explicit are left out.
+    let before = songs.len();
     if crate::safe_mode(&app) {
         songs.retain(|song| !song.explicit);
     }
+    let hidden = before - songs.len();
     let rows = songs
         .iter()
         .map(|song| SongRow {
@@ -260,7 +264,7 @@ pub fn player_search(app: AppHandle, search: tauri::State<'_, Search>, text: Str
     if let Ok(mut found) = search.found.lock() {
         *found = songs;
     }
-    SearchAnswer { songs: rows, failed }
+    SearchAnswer { songs: rows, failed, hidden }
 }
 
 /// The user picked the search result at `index`: it is opened in the app they

@@ -32,6 +32,7 @@ import {
   type PlayerSources,
   type PlayerSwitch,
 } from "../lib/events";
+import { nothingFound } from "../lib/found";
 import { layout, nearest } from "./flow";
 import { clock, fraction, fromFraction, untilNextSecond } from "./time";
 
@@ -400,7 +401,7 @@ async function search(): Promise<void> {
   searchHeading.textContent = answer.failed
     ? "Could not search. Is the internet there?"
     : answer.songs.length === 0
-      ? "Nothing found"
+      ? nothingFound(answer.hidden)
       : "Songs";
   searchList.replaceChildren(
     ...answer.songs.map((song, index) =>

@@ -301,6 +301,8 @@ export interface SearchAnswer {
   songs: FoundSong[];
   /** True when the catalogue could not be asked (no internet, say). */
   failed: boolean;
+  /** How many songs found Safe mode left out, as explicit. */
+  hidden: number;
 }
 
 /** A song that was listened to, for Continue Playing. */

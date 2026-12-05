@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.72.0 (2026-12-05)
+
+- Fixed: in Safe mode, a search whose songs were all explicit said
+  "Nothing found". It now says Safe mode hid them, and how many, in the player
+  and on the big screen.
+
 ## 0.71.0 (2026-12-05)
 
 - The big screen hides the mouse pointer after it rests for three seconds,

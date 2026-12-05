@@ -17,7 +17,8 @@ While it is on:
 - **Emojis:** words for grown-ups (drugs, guns, drink, sex and the like) get
   no emoji beside them. Fire, roses, stars and the rest still do.
 - **Search:** songs that Apple or Spotify mark explicit are left out of the
-  results. (Without safe mode they show a small "E".)
+  results. (Without safe mode they show a small "E".) When every song found
+  was explicit, the search says that Safe mode hid them, not "Nothing found".
 - **The big screen** says "Safe mode" under the date, so it is plain that it
   is on.
 

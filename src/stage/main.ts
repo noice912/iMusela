@@ -58,6 +58,7 @@ import { pager, placeAt, STEP } from "./flow";
 import { fitScale, lookClasses, lookFor, room, scribble as scribblePath, songSeed, stageClasses } from "./look";
 import { edgeLight } from "./edge";
 import { nudgeFor, nudgeText } from "./nudge";
+import { nothingFound } from "../lib/found";
 import { emojiFor } from "./emoji";
 import { dragScroll, restart } from "./motion";
 import { tintAt, tintCss } from "./tint";
@@ -917,6 +918,8 @@ const TYPING_PAUSE_MS = 280;
 let found: FoundSong[] = [];
 /** What the catalogue results on screen were found for. */
 let foundFor = "";
+/** How many songs found Safe mode left out. */
+let foundHidden = 0;
 let searchBusy = false;
 let searchWaiting: string | null = null;
 let typingTimer = 0;
@@ -957,6 +960,7 @@ function searchFor(text: string) {
     searchBusy = false;
     // Always shown, even if typing has gone on: these are what the app holds.
     found = answer.songs;
+    foundHidden = answer.hidden;
     foundFor = text;
     const waiting = searchWaiting;
     searchWaiting = null;
@@ -1043,7 +1047,7 @@ function showResults(failed = false) {
   else if (failed) said.textContent = "Could not search just now.";
   else if (results.length > 0) said.textContent = "↑ ↓ to choose · Enter to play";
   else if (searchBusy || typingTimer) said.textContent = "Searching…";
-  else if (foundFor === text) said.textContent = "Nothing found.";
+  else if (foundFor === text) said.textContent = `${nothingFound(foundHidden)}.`;
 }
 
 function heading(text: string): HTMLElement {
