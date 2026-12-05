@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.31.0 (2026-12-05)
+
+- The list "?" shows on the big screen includes Tab (to move between the buttons and the seek line) and the seek line's ← →, as docs/keyboard.md does.
+
 ## 2.30.0 (2026-12-05)
 
 - The tray's About iMusela has Keyboard shortcuts, which opens the list of the big screen's and the player's keys.

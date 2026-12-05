@@ -31,5 +31,7 @@ export const KEY_HELP: [string, string][] = [
   ["/ or Ctrl+F", "Search"],
   ["Ctrl+C", "Copy the song's name"],
   ["Esc", "Close, or go back to the line being sung"],
+  ["Tab", "Move between the buttons and the seek line"],
+  ["← → on the seek line", "Back or on five seconds"],
   ["?", "Show or hide this list"],
 ];
