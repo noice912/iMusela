@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.36.0 (2026-12-05)
+
+- A new guide, docs/spotify-dj.md, says how to start Spotify's DJ from the player, what its button does, and what the player and the big screen show while it talks.
+
 ## 2.35.0 (2026-12-05)
 
 - A new guide, docs/updates.md, says how to update iMusela: from Releases, or by putting a newer installer in its updates folder, which it takes by itself once nothing plays.

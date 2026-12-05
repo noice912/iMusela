@@ -5,6 +5,7 @@
 - [Questions people ask](faq.md)
 - [Which players iMusela works with](players.md)
 - [Music sites in the browser](browser-companion.md)
+- [Spotify's DJ](spotify-dj.md)
 
 ## What it shows
 

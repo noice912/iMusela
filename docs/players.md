@@ -13,7 +13,8 @@ Search uses Spotify's catalogue while you listen on Spotify, and Apple's
 otherwise.
 
 **Spotify's DJ** starts from the top of the player's list (DJ X), and its own
-button shows in the player and on the big screen while it plays.
+button shows in the player and on the big screen while it plays (more in
+[Spotify's DJ](spotify-dj.md)).
 
 When several players are open, the tray's **Listen to** menu chooses which
 one to follow; **Automatic** follows the one that is playing.
