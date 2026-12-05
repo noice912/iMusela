@@ -22,6 +22,8 @@ menu does (Windows key + B reaches the tray).
 
 - The buttons say what they do ("Play or pause", "Next", "Search"), and the
   switches in the player's settings say whether they are on.
+- The search fields are named "Search for a song", not only shown it while
+  empty.
 - In the player, the buttons that open a panel say whether it is open, and
   the one showing the app followed says it is "Listen to" ("Listen to (now
   Spotify)").

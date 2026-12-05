@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.65.0 (2026-12-05)
+
+The search fields of the player and the big screen are named "Search for a song" for screen readers; before, the name was only the hint shown while the field is empty, which goes once something is typed. Noted in docs/accessibility.md.
+
 ## 2.64.0 (2026-12-05)
 
 The big screen's coloured badge, beside the play buttons, is read by a screen reader as where the song plays ("Playing on Spotify", or "Nothing playing"); before, it was only a colour with a tooltip. Noted in docs/accessibility.md.
