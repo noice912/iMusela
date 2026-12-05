@@ -214,4 +214,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows science", () => {
+    for (const [word, emoji] of Object.entries({"science": "🔬", "microscope": "🔬", "chemistry": "🧪", "experiment": "🧪", "laboratory": "🧪", "lab": "🧪", "atom": "⚛️", "dna": "🧬", "electric": "⚡", "electricity": "⚡"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

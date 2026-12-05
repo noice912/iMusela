@@ -160,6 +160,9 @@ const EMOJI: Record<string, string> = {
   // Vegetables
   carrot: "🥕", potato: "🥔", tomato: "🍅", corn: "🌽", pumpkin: "🎃", onion: "🧅", garlic: "🧄", pepper: "🌶️",
   cucumber: "🥒", broccoli: "🥦", lettuce: "🥬", beans: "🫘", peas: "🫛",
+  // Science
+  science: "🔬", microscope: "🔬", chemistry: "🧪", experiment: "🧪", laboratory: "🧪", lab: "🧪", atom: "⚛️", dna: "🧬",
+  electric: "⚡", electricity: "⚡",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
