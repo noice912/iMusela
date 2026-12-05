@@ -35,6 +35,7 @@ fn save_then_load_round_trips() {
         safe_mode: true,
         lyrics_size: app_core::settings::LyricsSize::Large,
         lyrics_side: app_core::settings::LyricsSide::Middle,
+        lyrics_lines: app_core::settings::LyricsLines::One,
     };
     save(&path, &s).unwrap();
     assert_eq!(load(&path), s);
@@ -218,6 +219,17 @@ fn the_lyrics_size_is_medium_unless_chosen_and_reads_from_its_name() {
     assert_eq!(small.lyrics_size, LyricsSize::Small);
     assert!(LyricsSize::Small.scale() < LyricsSize::Medium.scale());
     assert!(LyricsSize::Large.scale() > LyricsSize::Medium.scale());
+}
+
+#[test]
+fn the_lyrics_show_three_lines_unless_chosen() {
+    use app_core::settings::LyricsLines;
+    assert_eq!(Settings::default().lyrics_lines, LyricsLines::Three);
+    let one: Settings = serde_json::from_str(r#"{"lyrics_lines":"one"}"#).unwrap();
+    assert_eq!(one.lyrics_lines, LyricsLines::One);
+    assert_eq!(LyricsLines::One.count(), 1);
+    assert_eq!(LyricsLines::Two.count(), 2);
+    assert_eq!(LyricsLines::Three.count(), 3);
 }
 
 #[test]

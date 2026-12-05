@@ -45,6 +45,30 @@ pub struct Settings {
     pub lyrics_size: LyricsSize,
     /// Which side of the screen the lyrics on the desktop sit on.
     pub lyrics_side: LyricsSide,
+    /// How many lines the lyrics on the desktop show: the one being sung, and
+    /// up to two before it.
+    pub lyrics_lines: LyricsLines,
+}
+
+/// How many lines the lyrics on the desktop show.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum LyricsLines {
+    One,
+    Two,
+    #[default]
+    Three,
+}
+
+impl LyricsLines {
+    /// The number of lines.
+    pub fn count(self) -> u8 {
+        match self {
+            LyricsLines::One => 1,
+            LyricsLines::Two => 2,
+            LyricsLines::Three => 3,
+        }
+    }
 }
 
 /// Which side of the screen the lyrics on the desktop sit on.
@@ -113,6 +137,7 @@ impl Default for Settings {
             safe_mode: false,
             lyrics_size: LyricsSize::Medium,
             lyrics_side: LyricsSide::Right,
+            lyrics_lines: LyricsLines::Three,
         }
     }
 }

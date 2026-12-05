@@ -137,12 +137,18 @@ pub struct LyricsLook {
     scale: f32,
     /// "left", "middle" or "right".
     side: LyricsSide,
+    /// How many lines are shown, 1 to 3.
+    lines: u8,
 }
 
 fn lyrics_look(app: &AppHandle) -> LyricsLook {
-    let (size, side) =
-        app.state::<SettingsState>().0.lock().map(|s| (s.lyrics_size, s.lyrics_side)).unwrap_or_default();
-    LyricsLook { scale: size.scale(), side }
+    let (size, side, lines) = app
+        .state::<SettingsState>()
+        .0
+        .lock()
+        .map(|s| (s.lyrics_size, s.lyrics_side, s.lyrics_lines))
+        .unwrap_or_default();
+    LyricsLook { scale: size.scale(), side, lines: lines.count() }
 }
 
 /// Tells the lyrics window how to look, after a choice in the tray.

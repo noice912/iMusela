@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.22.0 (2026-12-05)
+
+- The lyrics on the desktop can show only the line being sung, two lines, or three (as before): tray menu, Lyrics size, side and lines.
+
 ## 1.21.0 (2026-12-05)
 
 - The player's seek line works from the keyboard: Tab to it, then ← → go back or on five seconds, Page Up and Page Down thirty, Home to the start. A screen reader hears it as a slider ("1:40 of 3:20").

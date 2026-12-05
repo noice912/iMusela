@@ -1,7 +1,7 @@
 use app_core::{
     displays::{lyrics_display, Display},
     media::{source_app_from_id, Session, SourceApp},
-    settings::{self, CalmMode, LyricsSide, LyricsSize, Settings},
+    settings::{self, CalmMode, LyricsLines, LyricsSide, LyricsSize, Settings},
     state::State,
 };
 use app_core::sleep::{SleepChoice, CHOICES};
@@ -63,6 +63,12 @@ const LYRICS_SIDES: [(&str, &str, LyricsSide); 3] = [
     ("lyrics-middle", "In the middle", LyricsSide::Middle),
     ("lyrics-right", "On the right", LyricsSide::Right),
 ];
+/// The lyrics line count choices: (id, label, lines).
+const LYRICS_LINES: [(&str, &str, LyricsLines); 3] = [
+    ("lyrics-lines-1", "Only the line being sung", LyricsLines::One),
+    ("lyrics-lines-2", "Two lines", LyricsLines::Two),
+    ("lyrics-lines-3", "Three lines", LyricsLines::Three),
+];
 
 /// Adds the tray icon with the source chooser, the light, lyrics and icon switches and Quit.
 /// The tooltip is the product name from config. Needs `MediaState` and
@@ -115,6 +121,9 @@ pub fn install(app: &App) -> tauri::Result<()> {
                 crate::lyrics::tell_look(app);
             } else if let Some((_, _, side)) = LYRICS_SIDES.iter().find(|(choice, _, _)| *choice == id) {
                 change_settings(app, |s| s.lyrics_side = *side);
+                crate::lyrics::tell_look(app);
+            } else if let Some((_, _, lines)) = LYRICS_LINES.iter().find(|(choice, _, _)| *choice == id) {
+                change_settings(app, |s| s.lyrics_lines = *lines);
                 crate::lyrics::tell_look(app);
             } else if id == CLEAR_HISTORY_ID {
                 let app = app.clone();
@@ -350,7 +359,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     Menu::with_items(app, &items)
 }
 
-/// How big the lyrics on the desktop are, and which side they sit on.
+/// How big the lyrics on the desktop are, which side they sit on, and how many lines they show.
 fn lyrics_size_menu(app: &AppHandle, settings: &Settings) -> tauri::Result<Submenu<Wry>> {
     let sizes = LYRICS_SIZES
         .iter()
@@ -360,11 +369,18 @@ fn lyrics_size_menu(app: &AppHandle, settings: &Settings) -> tauri::Result<Subme
         .iter()
         .map(|(id, label, side)| CheckMenuItem::with_id(app, *id, *label, true, settings.lyrics_side == *side, None::<&str>))
         .collect::<tauri::Result<Vec<_>>>()?;
+    let counts = LYRICS_LINES
+        .iter()
+        .map(|(id, label, lines)| CheckMenuItem::with_id(app, *id, *label, true, settings.lyrics_lines == *lines, None::<&str>))
+        .collect::<tauri::Result<Vec<_>>>()?;
     let separator = PredefinedMenuItem::separator(app)?;
+    let separator_too = PredefinedMenuItem::separator(app)?;
     let mut items: Vec<&dyn IsMenuItem<Wry>> = sizes.iter().map(|choice| choice as _).collect();
     items.push(&separator);
     items.extend(sides.iter().map(|choice| choice as &dyn IsMenuItem<Wry>));
-    Submenu::with_items(app, "Lyrics size and side", settings.lyrics_on, &items)
+    items.push(&separator_too);
+    items.extend(counts.iter().map(|choice| choice as &dyn IsMenuItem<Wry>));
+    Submenu::with_items(app, "Lyrics size, side and lines", settings.lyrics_on, &items)
 }
 
 /// The app's version, and its pages on GitHub.

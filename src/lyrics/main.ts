@@ -95,10 +95,11 @@ function setPalette(palette: Palette): void {
   document.documentElement.style.setProperty("--accent", `rgb(${r} ${g} ${b})`);
 }
 
-/** The size and side chosen in the tray. */
+/** The size, side and number of lines chosen in the tray. */
 function setLook(look: LyricsLook): void {
   document.documentElement.style.setProperty("--scale", String(look.scale));
   document.documentElement.dataset.side = look.side;
+  document.documentElement.dataset.lines = String(look.lines);
 }
 
 async function start(): Promise<void> {

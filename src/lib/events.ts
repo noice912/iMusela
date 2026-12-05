@@ -130,6 +130,8 @@ export interface LyricsLook {
   /** How many times the medium size the lines are drawn. */
   scale: number;
   side: "left" | "middle" | "right";
+  /** How many lines are shown: the one being sung, and up to two before it. */
+  lines: 1 | 2 | 3;
 }
 
 /** A new size or side chosen in the tray. */

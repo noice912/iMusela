@@ -89,6 +89,12 @@ body {
   }
 }
 
+/* The number of lines chosen in the tray (three is the default above). */
+:root[data-lines="1"] .line:not(.age-0),
+:root[data-lines="2"] .line.age-2 {
+  display: none;
+}
+
 /* The side chosen in the tray (the right is the default above). */
 :root[data-side="left"] #lyrics {
   right: auto;

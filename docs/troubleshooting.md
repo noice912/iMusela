@@ -65,7 +65,7 @@ server; if that is down, it falls back to Apple's catalogue.
 
 **Reset all settings** in the tray menu (then the one item in it) puts every
 setting back as it was at install: the light, the windows, the player
-followed, the lyrics' size and side, the TV link (TVs let in must be let in
+followed, the lyrics' size, side and lines, the TV link (TVs let in must be let in
 again). Two things stay as they are: Safe mode, and the welcome, which is not
 shown again. Continue Playing and the saved lyrics have their own Clear items.
 
