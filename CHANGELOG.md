@@ -3,6 +3,11 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.82.0 (2026-12-05)
+
+- README: the lyrics nudge and Continue Playing's "how long ago".
+- Privacy policy: its date says when it last changed (5 December 2026).
+
 ## 0.81.0 (2026-12-05)
 
 - Privacy policy: the cache on this computer also keeps how far a song's

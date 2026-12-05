@@ -1,6 +1,6 @@
 # iMusela Privacy Policy
 
-Last updated: 4 December 2026
+Last updated: 5 December 2026
 
 iMusela is a desktop app for Windows that shows what is playing on your
 computer: its cover, its lyrics, its music video, and a light around the
