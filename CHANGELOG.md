@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.36.0 (2026-12-04)
+
+- Keyboard shortcuts on the big screen: Space plays or pauses, N and P go to
+  the next or previous song, L shows or hides the lyrics, and C switches
+  calm. All the keys are listed in docs/keyboard.md.
+
 ## 0.35.0 (2026-12-04)
 
 - A button reached with the keyboard (Tab) shows a ring around it, on the

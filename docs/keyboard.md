@@ -1,0 +1,29 @@
+# Keyboard shortcuts
+
+## The big screen
+
+| Key | What it does |
+| --- | --- |
+| Space | Play or pause |
+| N | Next song |
+| P | Previous song |
+| L | Show or hide the lyrics |
+| C | Calm on or off |
+| ← → | Turn the album covers (when the lyrics are hidden) |
+| ↑ ↓ | Look back or ahead in the lyrics (when they are shown) |
+| / or Ctrl+F | Search |
+| Escape | Close the search, or go back to the line being sung |
+| Tab | Move between the buttons; Enter or Space presses the one ringed |
+
+In the search: ↑ ↓ choose a song, Enter plays it, Escape closes it.
+
+On a TV (the TV link), the keys belong to the TV's browser and its remote, so
+the page answers none of them.
+
+## The player
+
+| Key | What it does |
+| --- | --- |
+| Tab | Move between the buttons; Enter or Space presses the one ringed |
+
+In its search: type, then pick a song with the mouse.

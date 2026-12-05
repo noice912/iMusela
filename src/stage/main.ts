@@ -1404,7 +1404,11 @@ void onBeat((frame) => {
 });
 
 // Keys, when the big screen has them: arrows turn the covers (or scroll the
-// lyrics), "/" searches, Escape goes back.
+// lyrics), "/" searches, Escape goes back; Space plays or pauses, N and P go
+// to the next or previous song, L shows the lyrics, C is calm. (See
+// docs/keyboard.md.)
+/** The one-key shortcuts: the key, and the button it presses. */
+const SHORTCUTS: Record<string, string> = { " ": "toggle", n: "next", p: "previous", l: "lyrics-button", c: "calm-button" };
 addEventListener("keydown", (event) => {
   // A TV's remote is for its own browser: nothing on the page answers keys.
   if (onTv) return;
@@ -1419,5 +1423,13 @@ addEventListener("keydown", (event) => {
   } else if (!lyricsView && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
     const { current } = cards();
     browse((browsing ?? current) + (event.key === "ArrowRight" ? 1 : -1));
+  } else if (!event.ctrlKey && !event.altKey && !event.metaKey) {
+    // A focused button presses itself on Space: not twice.
+    if (event.key === " " && event.target instanceof HTMLButtonElement) return;
+    const key = event.key.toLowerCase();
+    if (!Object.prototype.hasOwnProperty.call(SHORTCUTS, key)) return;
+    const button = SHORTCUTS[key];
+    event.preventDefault();
+    byId(button).click();
   }
 });
