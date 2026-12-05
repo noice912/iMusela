@@ -29,6 +29,7 @@ the page answers none of them.
 | Space | Play or pause |
 | N | Next song |
 | P | Previous song |
+| / | Search |
 | Tab | Move between the buttons; Enter or Space presses the one ringed |
 
 In its search: type and press Enter to search; ↓ goes into the list, ↑ ↓

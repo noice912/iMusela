@@ -140,11 +140,17 @@ for (const button of all("[data-command]")) {
 }
 
 // Keys, while the player has the focus and nothing is being typed, as on the
-// big screen: Space plays or pauses, N and P go to the next or previous song.
-// (See docs/keyboard.md.)
+// big screen: Space plays or pauses, N and P go to the next or previous song,
+// and "/" opens the search. (See docs/keyboard.md.)
 const COMMAND_KEYS: Record<string, string> = { " ": "toggle", n: "next", p: "previous" };
 addEventListener("keydown", (event) => {
   if (event.target instanceof HTMLInputElement || event.ctrlKey || event.altKey || event.metaKey) return;
+  if (event.key === "/") {
+    event.preventDefault();
+    if (!searching()) openPanel("search");
+    else searchField.focus();
+    return;
+  }
   // A focused button presses itself on Space: not twice.
   if (event.key === " " && event.target instanceof HTMLButtonElement) return;
   const key = event.key.toLowerCase();

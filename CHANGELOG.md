@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.96.0 (2026-12-05)
+
+- In the player, **/** opens the search with the cursor in its field, as on
+  the big screen.
+- docs/keyboard.md lists it.
+
 ## 0.95.0 (2026-12-05)
 
 - Tray: **About iMusela → Help and questions** opens the questions people
