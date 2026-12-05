@@ -510,7 +510,13 @@ async function search(): Promise<void> {
 
 searchField.addEventListener("keydown", (event) => {
   if (event.key === "Enter") void search();
-  else if (event.key === "Escape") setShape("bar");
+  else if (event.key === "Escape" && searchField.value !== "") {
+    // First what was typed goes, back to Continue Playing; then the search closes.
+    event.preventDefault();
+    searchField.value = "";
+    searchSaid.textContent = "";
+    showHistory();
+  } else if (event.key === "Escape") setShape("bar");
   else if (event.key === "ArrowDown") {
     // Down from the field goes into the list; Enter there plays the song.
     event.preventDefault();

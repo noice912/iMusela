@@ -43,7 +43,7 @@ the page answers none of them.
 
 In its search: type and press Enter to search; ↓ goes into the list, ↑ ↓
 choose a song (Home and End the first and the last), Enter plays it, and Escape goes back to the field (and, from
-the field, closes the search). In Continue Playing, Delete forgets the song ringed.
+the field, clears what was typed, then closes the search). In Continue Playing, Delete forgets the song ringed.
 
 The player answers keys only while it has the focus (after a click on it),
 and not while you type in its search.
