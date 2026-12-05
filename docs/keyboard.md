@@ -42,6 +42,7 @@ the page answers none of them.
 | Tab | Move between the buttons and the seek line; Enter or Space presses the button ringed |
 | ← → (on the seek line) | Back or on five seconds; Page Up and Page Down thirty, Home to the start |
 | 0 to 9 | Go to that tenth of the song: 0 the start, 5 halfway |
+| T | The song's length, or the time left |
 | L | The lyrics on the desktop on or off |
 | G | The light on or off |
 

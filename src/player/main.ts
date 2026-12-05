@@ -187,6 +187,12 @@ addEventListener("keydown", (event) => {
   // A focused button presses itself on Space: not twice.
   if (event.key === " " && event.target instanceof HTMLButtonElement) return;
   const key = event.key.toLowerCase();
+  if (key === "t") {
+    // The song's length, or the time left, as on the big screen.
+    event.preventDefault();
+    lengthText.click();
+    return;
+  }
   if (Object.prototype.hasOwnProperty.call(SETTING_KEYS, key)) {
     event.preventDefault();
     document.querySelector<HTMLButtonElement>(`[data-setting="${SETTING_KEYS[key]}"]`)?.click();

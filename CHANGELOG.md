@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.89.0 (2026-12-05)
+
+- In the player, T switches between the song's length and the time left, as on the big screen.
+
 ## 1.88.0 (2026-12-05)
 
 - Lyrics about beetles, mosquitoes and scorpions get emojis on the big screen.
