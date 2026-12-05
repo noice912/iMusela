@@ -516,3 +516,17 @@ svg {
   font-size: 12px;
   color: var(--quiet);
 }
+
+/* Windows' "Animation effects" switched off: the player changes shape, opens
+   its panels and turns the cover flow at once, without moving. */
+@media (prefers-reduced-motion: reduce) {
+  *,
+  *::before,
+  *::after {
+    animation-duration: 1ms !important;
+    animation-delay: 0ms !important;
+    animation-iteration-count: 1 !important;
+    transition-duration: 1ms !important;
+    transition-delay: 0ms !important;
+  }
+}

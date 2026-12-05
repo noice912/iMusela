@@ -3,6 +3,11 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.34.0 (2026-12-04)
+
+- The player follows Windows' "Animation effects" switch too: with it off, it
+  changes shape, opens its panels and turns the cover flow without moving.
+
 ## 0.33.0 (2026-12-04)
 
 - The big screen follows Windows' "Animation effects" switch (Settings >
