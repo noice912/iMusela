@@ -28,11 +28,11 @@ show in their own letters. Nothing is translated.
 | Swedish | Yes | Yes |
 | Norwegian and Danish | Yes | Yes |
 | Finnish | Yes | Yes |
+| Greek, in its own letters (safe mode: in Latin ones too) | Yes | Yes |
 | Tagalog | Yes | Yes |
 | Indonesian and Malay | Yes | Yes |
 | Korean | No | Yes |
 | Russian | No | Yes |
-| Greek, in its own letters or in Latin ones | No | Yes |
 | Hindi and Urdu, in Latin letters | No | Yes |
 
 In every language with emojis, safe mode leaves the grown-up words (drink,

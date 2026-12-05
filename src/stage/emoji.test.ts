@@ -808,4 +808,26 @@ describe("emojiFor", () => {
     expect(emojiFor("meri")).toBeNull();
     expect(emojiFor("raha")).toBeNull();
   });
+
+  it("knows greek", () => {
+    for (const [word, emoji] of Object.entries({"αγαπη": "❤️", "καρδια": "❤️", "φιλι": "💋", "δακρυα": "😭", "κλαιω": "😢", "χαμογελο": "😊", "χαρα": "😊", "λυπη": "😔", "ονειρο": "💭", "ονειρα": "💭", "βασιλιας": "👑", "βασιλισσα": "👑", "κοριτσι": "👧", "αγορι": "👦", "θανατος": "💀", "διαβολος": "😈", "φωτια": "🔥", "ηλιος": "☀️", "αστερι": "⭐", "αστερια": "⭐", "ουρανος": "🌌", "βροχη": "🌧️", "νυχτα": "🌙", "φεγγαρι": "🌙", "λουλουδι": "🌸", "λουλουδια": "🌸", "κοσμος": "🌍", "βουνο": "⛰️", "λεφτα": "💰", "χορος": "💃", "χορευω": "💃", "μουσικη": "🎵", "τραγουδι": "🎵", "αγγελος": "😇", "μπυρα": "🍺", "κρασι": "🍷", "θαλασσα": "🌊", "γατα": "🐱", "σκυλος": "🐶", "καφες": "☕", "ματια": "👀", "τριανταφυλλο": "🌹", "χιονι": "❄️", "καλοκαιρι": "🌞", "γιορτη": "🎉"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives greek for grown-ups no emoji in safe mode", () => {
+    for (const word of ["φιλι", "θανατος", "διαβολος", "μπυρα", "κρασι"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
+
+  it("reads greek with or without its accents, in capitals too", () => {
+    expect(emojiFor("αγάπη")).toBe("❤️");
+    expect(emojiFor("ΑΓΑΠΗ")).toBe("❤️");
+    expect(emojiFor("Κόσμος!")).toBe("🌍");
+    expect(emojiFor("ΟΥΡΑΝΟΣ")).toBe("🌌");
+    expect(emojiFor("θάλασσα")).toBe("🌊");
+    expect(emojiFor("φιλί", true)).toBeNull();
+  });
 });

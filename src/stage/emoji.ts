@@ -351,6 +351,13 @@ const EMOJI: Record<string, string> = {
   tahdet: "⭐", taivas: "🌌", kuu: "🌙", kukka: "🌸", kukat: "🌸", maailma: "🌍", vuori: "⛰️", tanssi: "💃", tanssii: "💃",
   musiikki: "🎵", laulu: "🎵", enkeli: "😇", olut: "🍺", viini: "🍷", kissa: "🐱", koira: "🐶", kahvi: "☕", silmat: "👀",
   ruusu: "🌹", lumi: "❄️", talvi: "❄️", juhla: "🎉",
+  // Greek
+  αγαπη: "❤️", καρδια: "❤️", φιλι: "💋", δακρυα: "😭", κλαιω: "😢", χαμογελο: "😊", χαρα: "😊", λυπη: "😔", ονειρο: "💭",
+  ονειρα: "💭", βασιλιας: "👑", βασιλισσα: "👑", κοριτσι: "👧", αγορι: "👦", θανατος: "💀", διαβολος: "😈", φωτια: "🔥",
+  ηλιος: "☀️", αστερι: "⭐", αστερια: "⭐", ουρανος: "🌌", βροχη: "🌧️", νυχτα: "🌙", φεγγαρι: "🌙", λουλουδι: "🌸",
+  λουλουδια: "🌸", κοσμος: "🌍", βουνο: "⛰️", λεφτα: "💰", χορος: "💃", χορευω: "💃", μουσικη: "🎵", τραγουδι: "🎵",
+  αγγελος: "😇", μπυρα: "🍺", κρασι: "🍷", θαλασσα: "🌊", γατα: "🐱", σκυλος: "🐶", καφες: "☕", ματια: "👀",
+  τριανταφυλλο: "🌹", χιονι: "❄️", καλοκαιρι: "🌞", γιορτη: "🎉",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
@@ -394,6 +401,8 @@ const GROWN_UP = new Set([
   "csok", "ordog", "bor",
   // Finnish
   "suudelma", "kuolema", "paholainen", "olut", "viini",
+  // Greek
+  "φιλι", "θανατος", "διαβολος", "μπυρα", "κρασι",
 ]);
 
 /** The emoji for `word`, or null when it has none. Case, the marks around a

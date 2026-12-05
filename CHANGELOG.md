@@ -6,6 +6,15 @@ that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windo
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.89.0 (2026-12-05)
+
+### Added
+
+- Greek words have emojis beside the lyrics: love, feelings, nature and
+  everyday things ("αγάπη" ❤️, "θάλασσα" 🌊, "αστέρια" ⭐), with or without
+  their accents and in capitals too. Safe mode leaves kisses, death, the
+  devil, beer and wine without one.
+
 ## 2.88.0 (2026-12-05)
 
 ### Added
