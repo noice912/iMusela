@@ -6,6 +6,14 @@ that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windo
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.82.1 (2026-12-05)
+
+### Fixed
+
+- Lyrics whose text starts with a byte-order mark, as Notepad and some
+  lyrics tools save it, lost their first line, or their offset tag when
+  that came first. Both are read now.
+
 ## 2.82.0 (2026-12-05)
 
 ### Documentation

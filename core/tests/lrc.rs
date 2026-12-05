@@ -98,6 +98,16 @@ fn lines_without_a_time_are_left_out() {
 }
 
 #[test]
+fn a_byte_order_mark_before_the_first_line_does_not_lose_it() {
+    // Text saved by Notepad and some lyrics tools starts with one.
+    assert_eq!(parse("\u{FEFF}[00:01.00]First\n[00:02.00]Second"), vec![
+        line(1_000, "First"),
+        line(2_000, "Second"),
+    ]);
+    assert_eq!(parse("\u{FEFF}[offset:+500]\n[00:10.00]a"), vec![line(9_500, "a")]);
+}
+
+#[test]
 fn rubbish_gives_nothing() {
     assert!(parse("").is_empty());
     assert!(parse("no lyrics here").is_empty());

@@ -9,6 +9,9 @@ pub const MAX_LINE_CHARS: usize = 300;
 
 /// Every timed line, in time order. Text that is not timed lyrics gives nothing.
 pub fn parse(text: &str) -> Vec<Line> {
+    // Text saved by Notepad and some lyrics tools starts with a byte-order
+    // mark, which is not a space: left there, the first line is not read.
+    let text = text.strip_prefix('\u{FEFF}').unwrap_or(text);
     // Milliseconds the whole text is early by; a tag in the text sets it.
     let mut offset: i64 = 0;
     let mut timed: Vec<(u64, String)> = Vec::new();
