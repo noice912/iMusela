@@ -180,6 +180,8 @@ const EMOJI: Record<string, string> = {
   aquarius: "♒", pisces: "♓", zodiac: "♈", horoscope: "🔮",
   // Circus
   circus: "🎪", clown: "🤡", juggle: "🤹", juggler: "🤹", acrobat: "🤸", magician: "🪄", carnival: "🎡", ferris: "🎡",
+  // Camping
+  camping: "⛺", camp: "⛺", tent: "⛺", campfire: "🔥", hike: "🥾", hiking: "🥾", trail: "🥾", cabin: "🛖",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

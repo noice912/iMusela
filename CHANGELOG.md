@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.33.0 (2026-12-05)
+
+- Camping in the lyrics gets emojis on the big screen: camp and tent ⛺, campfire 🔥, hike and trail 🥾, cabin 🛖.
+
 ## 1.32.0 (2026-12-05)
 
 - The circus in the lyrics gets emojis on the big screen: circus 🎪, clown 🤡, juggler 🤹, acrobat 🤸, magician 🪄, carnival 🎡.

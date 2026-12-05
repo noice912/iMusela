@@ -268,4 +268,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows camping", () => {
+    for (const [word, emoji] of Object.entries({"camping": "⛺", "camp": "⛺", "tent": "⛺", "campfire": "🔥", "hike": "🥾", "hiking": "🥾", "trail": "🥾", "cabin": "🛖"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
