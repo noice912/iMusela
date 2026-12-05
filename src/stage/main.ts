@@ -403,8 +403,9 @@ function showClock() {
   );
   // Said by a screen reader as what pressing it does now.
   const toggle = byId("toggle");
-  toggle.title = songClock.playing ? "Pause" : "Play";
-  toggle.setAttribute("aria-label", toggle.title);
+  const doing = songClock.playing ? "Pause" : "Play";
+  toggle.title = `${doing} (Space)`;
+  toggle.setAttribute("aria-label", doing);
   showSeek();
   embers.setRunning(!onTv && songClock.playing && !calm && !stillPlease.matches);
   showEdge();
