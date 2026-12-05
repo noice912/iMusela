@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.18.0 (2026-12-05)
+
+- More of the body in the lyrics gets emojis on the big screen: foot 🦶, nose 👃, ears 👂, teeth 🦷, bones 🦴, fist ✊, fingers 👆.
+
 ## 1.17.0 (2026-12-05)
 
 - Lights in the lyrics get emojis on the big screen: lantern 🏮, torch and spotlight 🔦, firework 🎆, sparkler 🎇, glow ✨.

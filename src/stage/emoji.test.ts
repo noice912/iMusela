@@ -244,4 +244,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows more body", () => {
+    for (const [word, emoji] of Object.entries({"foot": "🦶", "nose": "👃", "ear": "👂", "tooth": "🦷", "teeth": "🦷", "bone": "🦴", "fist": "✊", "finger": "👆"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

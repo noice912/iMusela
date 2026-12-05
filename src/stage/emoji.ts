@@ -171,6 +171,8 @@ const EMOJI: Record<string, string> = {
   coin: "🪙", cents: "🪙", penny: "🪙", nickel: "🪙", piggy: "🐷", jackpot: "💰",
   // Lights
   lantern: "🏮", torch: "🔦", spotlight: "🔦", firework: "🎆", sparkler: "🎇", glow: "✨",
+  // More body
+  foot: "🦶", nose: "👃", ear: "👂", tooth: "🦷", teeth: "🦷", bone: "🦴", fist: "✊", finger: "👆",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
