@@ -185,4 +185,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows landmarks", () => {
+    for (const [word, emoji] of Object.entries({"broadway": "🎭", "egypt": "🐫", "pyramid": "🔺", "pyramids": "🔺", "temple": "🛕"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

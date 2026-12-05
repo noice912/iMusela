@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.7.0 (2026-12-05)
+
+- Famous places in the lyrics get emojis on the big screen: Broadway 🎭, Egypt 🐫, the pyramids 🔺, a temple 🛕.
+
 ## 1.6.0 (2026-12-05)
 
 - Places outdoors in the lyrics get emojis on the big screen: rivers and lakes 🏞️, woods 🌲, canyon 🏜️, waterfall 💦, cave 🕳️, hills ⛰️, meadow 🌼.

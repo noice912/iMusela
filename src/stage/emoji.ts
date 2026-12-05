@@ -153,6 +153,8 @@ const EMOJI: Record<string, string> = {
   // Outdoors
   rivers: "🏞️", woods: "🌲", canyon: "🏜️", valley: "🏞️", waterfall: "💦", cave: "🕳️", lake: "🏞️", hill: "⛰️",
   hills: "⛰️", meadow: "🌼",
+  // Landmarks
+  broadway: "🎭", egypt: "🐫", pyramid: "🔺", pyramids: "🔺", temple: "🛕",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
