@@ -197,6 +197,8 @@ const EMOJI: Record<string, string> = {
   butter: "🧈", cafe: "☕", jalapeno: "🌶️",
   // Bath time
   soap: "🧼", towel: "🧺", toothbrush: "🪥", bubble: "🫧", bubbles: "🫧", comb: "🪮",
+  // Bedtime
+  blanket: "🛌", mattress: "🛏️", lullaby: "🎶", bedtime: "🛌", nap: "😴", snore: "😴", nightmare: "😱",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

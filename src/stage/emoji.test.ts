@@ -322,4 +322,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows bedtime", () => {
+    for (const [word, emoji] of Object.entries({"blanket": "🛌", "mattress": "🛏️", "lullaby": "🎶", "bedtime": "🛌", "nap": "😴", "snore": "😴", "nightmare": "😱"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

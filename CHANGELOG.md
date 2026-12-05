@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.48.0 (2026-12-05)
+
+- Bedtime in the lyrics gets emojis on the big screen: blanket and bedtime 🛌, mattress 🛏️, lullaby 🎶, nap and snore 😴, nightmare 😱.
+
 ## 1.47.0 (2026-12-05)
 
 - Bath time in the lyrics gets emojis on the big screen: soap 🧼, toothbrush 🪥, bubbles 🫧, comb 🪮.
