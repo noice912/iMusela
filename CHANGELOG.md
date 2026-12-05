@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.85.0 (2026-12-05)
+
+- docs/credits.md: the services iMusela uses (LRCLIB, Apple, Spotify,
+  YouTube, nip.io) and the open-source libraries it is built with, each with
+  its license. Linked from the README.
+
 ## 0.84.0 (2026-12-05)
 
 - On the big screen, **?** shows every key it answers in a small glass list;

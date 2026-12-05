@@ -38,6 +38,7 @@ and run it. iMusela runs in the tray; it needs Windows 10 or 11.
 - [The big screen on a TV](docs/tv-link.md)
 - [Music sites in the browser](docs/browser-companion.md)
 - [When something is not right](docs/troubleshooting.md)
+- [Credits](docs/credits.md): the services and open-source libraries it uses
 
 ## Privacy
 
