@@ -100,12 +100,14 @@ fn the_choices_offered() {
             SleepChoice::Minutes(30),
             SleepChoice::Minutes(45),
             SleepChoice::Minutes(60),
+            SleepChoice::Minutes(90),
             SleepChoice::Minutes(120),
             SleepChoice::EndOfSong
         ]
     );
     assert_eq!(SleepChoice::Minutes(60).label(), "1 hour");
     assert_eq!(SleepChoice::Minutes(120).label(), "2 hours");
+    assert_eq!(SleepChoice::Minutes(90).label(), "1 hour 30 minutes");
     assert_eq!(SleepChoice::Minutes(15).label(), "15 minutes");
     assert_eq!(SleepChoice::EndOfSong.label(), "At the end of this song");
     assert_eq!(SleepChoice::Off.label(), "Off");

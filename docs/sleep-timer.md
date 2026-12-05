@@ -5,7 +5,7 @@ playing ends. Set it in the tray menu: **Sleep timer**.
 
 ## The choices
 
-- **15, 30 or 45 minutes, 1 hour or 2 hours:** the music is paused that long
+- **15, 30 or 45 minutes, 1 hour, 1 hour 30 minutes or 2 hours:** the music is paused that long
   after you choose. Choosing again starts the wait again from then.
 - **At the end of this song:** the music is paused when the song playing now
   ends and another begins. Chosen with nothing playing, it waits for the end

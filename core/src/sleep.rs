@@ -13,12 +13,13 @@ pub enum SleepChoice {
 }
 
 /// The choices the tray offers, in order.
-pub const CHOICES: [SleepChoice; 7] = [
+pub const CHOICES: [SleepChoice; 8] = [
     SleepChoice::Off,
     SleepChoice::Minutes(15),
     SleepChoice::Minutes(30),
     SleepChoice::Minutes(45),
     SleepChoice::Minutes(60),
+    SleepChoice::Minutes(90),
     SleepChoice::Minutes(120),
     SleepChoice::EndOfSong,
 ];
@@ -31,9 +32,15 @@ impl SleepChoice {
     pub fn label(self) -> String {
         match self {
             SleepChoice::Off => "Off".into(),
-            SleepChoice::Minutes(60) => "1 hour".into(),
-            SleepChoice::Minutes(minutes) if minutes % 60 == 0 => format!("{} hours", minutes / 60),
-            SleepChoice::Minutes(minutes) => format!("{minutes} minutes"),
+            SleepChoice::Minutes(minutes) => {
+                let (hours, rest) = (minutes / 60, minutes % 60);
+                let hours_said = if hours == 1 { "1 hour".to_string() } else { format!("{hours} hours") };
+                match (hours, rest) {
+                    (0, _) => format!("{minutes} minutes"),
+                    (_, 0) => hours_said,
+                    _ => format!("{hours_said} {rest} minutes"),
+                }
+            }
             SleepChoice::EndOfSong => "At the end of this song".into(),
         }
     }
