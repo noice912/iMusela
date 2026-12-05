@@ -57,6 +57,7 @@ import { matchPlayed, stepLine, wheelSteps } from "./find";
 import { pager, placeAt, STEP } from "./flow";
 import { fitScale, lookClasses, lookFor, room, scribble as scribblePath, songSeed, stageClasses } from "./look";
 import { edgeLight } from "./edge";
+import { KEY_HELP, SHORTCUTS } from "./keys";
 import { nudgeFor, nudgeText } from "./nudge";
 import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
@@ -1453,13 +1454,35 @@ async function nudge(byMs: number) {
 // Keys, when the big screen has them: arrows turn the covers (or scroll the
 // lyrics), "/" searches, Escape goes back; Space plays or pauses, N and P go
 // to the next or previous song, L shows the lyrics, C is calm, [ and ] move
-// lyrics that run early or late. (See docs/keyboard.md.)
-/** The one-key shortcuts: the key, and the button it presses. */
-const SHORTCUTS: Record<string, string> = { " ": "toggle", n: "next", p: "previous", l: "lyrics-button", c: "calm-button" };
+// lyrics that run early or late, and "?" lists them all. (See docs/keyboard.md.)
+/** Shows or hides the list of keys. */
+function showKeys(on: boolean) {
+  const keys = byId("keys");
+  if (on && keys.childElementCount === 0) {
+    for (const [key, what] of KEY_HELP) {
+      const kbd = document.createElement("kbd");
+      kbd.textContent = key;
+      const text = document.createElement("span");
+      text.textContent = what;
+      keys.append(kbd, text);
+    }
+  }
+  keys.hidden = !on;
+}
+addEventListener("pointerdown", () => showKeys(false));
 addEventListener("keydown", (event) => {
   // A TV's remote is for its own browser: nothing on the page answers keys.
   if (onTv) return;
   if (document.body.classList.contains("searching") || event.target instanceof HTMLInputElement) return;
+  if (event.key === "?") {
+    event.preventDefault();
+    showKeys(byId("keys").hidden);
+    return;
+  }
+  if (event.key === "Escape" && !byId("keys").hidden) {
+    showKeys(false);
+    return;
+  }
   if (event.key === "/" || (event.key === "f" && event.ctrlKey)) {
     event.preventDefault();
     openSearch(true);

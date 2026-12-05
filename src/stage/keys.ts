@@ -1,0 +1,26 @@
+// The big screen's keys: the one-key shortcuts, and the list "?" shows of
+// every key (the same as docs/keyboard.md). Pure.
+
+/** The one-key shortcuts: the key, and the id of the button it presses. */
+export const SHORTCUTS: Record<string, string> = {
+  " ": "toggle",
+  n: "next",
+  p: "previous",
+  l: "lyrics-button",
+  c: "calm-button",
+};
+
+/** Every key, as "?" lists it: what to press, and what it does. */
+export const KEY_HELP: [string, string][] = [
+  ["Space", "Play or pause"],
+  ["N", "Next song"],
+  ["P", "Previous song"],
+  ["L", "Show or hide the lyrics"],
+  ["C", "Calm on or off"],
+  ["← →", "Turn the album covers"],
+  ["↑ ↓", "Look back or ahead in the lyrics"],
+  ["[ ]", "Lyrics running late or early: move them earlier or later"],
+  ["/", "Search"],
+  ["Esc", "Close, or go back to the line being sung"],
+  ["?", "Show or hide this list"],
+];

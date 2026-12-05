@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.84.0 (2026-12-05)
+
+- On the big screen, **?** shows every key it answers in a small glass list;
+  ?, Escape or a click hides it again.
+- docs/keyboard.md lists it.
+
 ## 0.83.0 (2026-12-05)
 
 - Tray: **Reset all settings** puts every setting back as it was at install,

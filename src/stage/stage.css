@@ -885,6 +885,29 @@ body.cover-hidden .lyrics {
 }
 
 /* ---- Search: a sheet over the middle ------------------------------------------- */
+/* The list of keys, "?" (closed again by "?", Escape or a click). */
+.keys {
+  position: absolute;
+  left: calc(var(--mid) - 380px);
+  top: 168px;
+  width: 760px;
+  padding: 22px 30px;
+  border-radius: 22px;
+  z-index: 6;
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 10px 26px;
+  font: 500 20px/1.3 var(--ui);
+  color: var(--text);
+}
+.keys[hidden] {
+  display: none;
+}
+.keys kbd {
+  font: 700 18px/1.3 var(--ui);
+  letter-spacing: 0.04em;
+  color: rgba(255, 255, 255, 0.95);
+}
 .search {
   position: absolute;
   left: calc(var(--mid) - 470px);
@@ -972,6 +995,7 @@ body.searching .dots {
 .bar,
 .queue,
 .search,
+.keys,
 .round,
 .peek {
   background:
