@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.93.0 (2026-12-05)
+
+- Lyrics about stew, curry, peanuts, chestnuts, kiwis, olives and chilies get emojis on the big screen.
+
 ## 1.92.0 (2026-12-05)
 
 - Lyrics about judo, rugby, badminton, archery, rowing, snowboards and sledding get emojis on the big screen.

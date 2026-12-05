@@ -235,6 +235,8 @@ const EMOJI: Record<string, string> = {
   beetle: "🪲", mosquito: "🦟", scorpion: "🦂",
   // More sports
   judo: "🥋", rugby: "🏉", badminton: "🏸", archery: "🏹", rowing: "🚣", snowboard: "🏂", sledding: "🛷",
+  // Pantry
+  stew: "🍲", curry: "🍛", peanut: "🥜", chestnut: "🌰", kiwi: "🥝", olive: "🫒", chili: "🌶️",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

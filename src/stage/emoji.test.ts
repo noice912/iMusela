@@ -424,4 +424,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows pantry", () => {
+    for (const [word, emoji] of Object.entries({"stew": "🍲", "curry": "🍛", "peanut": "🥜", "chestnut": "🌰", "kiwi": "🥝", "olive": "🫒", "chili": "🌶️"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
