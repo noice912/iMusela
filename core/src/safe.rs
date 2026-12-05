@@ -62,6 +62,9 @@ const WORDS: &[&str] = &[
     // Swedish.
     "jävla", "jävlar", "jävligt", "jävel", "fitta", "fittan", "fittor", "kuk", "kuken", "kukar", "knulla",
     "knullar", "knullade", "horunge", "rövhål", "subba",
+    // Norwegian and Danish.
+    "faen", "faens", "jævla", "jævlig", "jævel", "jævler", "fitte", "pikk", "pik", "pikken", "kuk",
+    "knulle", "kneppe", "røvhul", "rasshøl", "luder", "ludder",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",

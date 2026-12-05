@@ -176,3 +176,15 @@ fn swedish_swearing_is_masked_too() {
     assert_eq!(masked("a big fan of the skit"), "a big fan of the skit");
     assert_eq!(masked("jag älskar dig"), "jag älskar dig");
 }
+
+
+#[test]
+fn norwegian_and_danish_swearing_is_masked_too() {
+    assert_eq!(masked("faen i helvete"), "f*** i helvete");
+    assert!(is_swearing("jævla"));
+    assert!(is_swearing("fitte"));
+    assert!(is_swearing("pikk"));
+    // Their swearing that Swedish shares ("kuk", "fitta") is masked as Swedish.
+    assert!(is_swearing("kuk"));
+    assert_eq!(masked("jeg elsker deg"), "jeg elsker deg");
+}

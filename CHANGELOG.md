@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.53.0 (2026-12-05)
+
+Safe mode masks Norwegian and Danish swearing too ("faen", "jævla", "fitte", "pikk" and more), in the lyrics and in song names.
+
 ## 2.52.0 (2026-12-05)
 
 Safe mode masks Swedish swearing too ("jävla", "knulla", "fitta", "kuk" and more), in the lyrics and in song names. Words that are also English ones, such as "fan" and "skit", are left alone.
