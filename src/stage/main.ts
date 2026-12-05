@@ -435,6 +435,7 @@ function showEdge() {
 
 function showLook() {
   showEdge();
+  byId("safe").hidden = !(look?.safe ?? false);
   switchShown("light-button", look?.light ?? false);
   switchShown("calm-button", look?.calm ?? false);
   switchShown("lyrics-button", lyricsView);

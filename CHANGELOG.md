@@ -3,6 +3,11 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.39.0 (2026-12-04)
+
+- The big screen says "Safe mode" under the date while safe mode is on, on
+  the computer and on a TV, so it is plain that it is.
+
 ## 0.38.0 (2026-12-04)
 
 - Reporting a problem or an idea on GitHub starts from a short form (the

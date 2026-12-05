@@ -249,6 +249,22 @@ body.cover-hidden .rail {
   color: var(--copper);
 }
 
+/* Under the date while safe mode is on, so it is plain that it is. */
+.safe {
+  display: inline-block;
+  margin-top: 14px;
+  padding: 5px 11px;
+  border-radius: 999px;
+  font: 700 12px/1 var(--ui);
+  letter-spacing: 0.16em;
+  text-transform: uppercase;
+  color: rgba(255, 255, 255, 0.9);
+  background: rgba(70, 170, 110, 0.55);
+}
+.safe[hidden] {
+  display: none;
+}
+
 /* ---- The media bar, along the bottom ----------------------------------------
    Where the song comes from, the buttons, its cover and its name, how far it
    has played, and the lyrics and calm switches: one long pane of glass. */
