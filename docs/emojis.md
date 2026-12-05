@@ -11,15 +11,16 @@ weather, food and drink, animals, places, jobs, sports, music,
 celebrations, the time of day, and many more.
 
 Most are English. Spanish, French, Portuguese, German, Italian, Dutch,
-Turkish, Polish and Swedish have their own for love, feelings, nature and everyday
-things: "corazón" ❤️, "étoiles" ⭐, "saudade" 🥀, "yıldız" ⭐, "miłość" ❤️.
+Turkish, Polish, Swedish, Norwegian and Danish have their own for love,
+feelings, nature and everyday things: "corazón" ❤️, "étoiles" ⭐,
+"saudade" 🥀, "yıldız" ⭐, "miłość" ❤️.
 
 ## How a word is read
 
 - **Case and the marks around it** do not matter: "Fire!", "(love)".
 - **Plurals** are read as the word: "roses", "cherries", "peaches".
 - **Accents** do not matter: "piñata", "corazón", "garçon", "Tränen",
-  "yıldız".
+  "yıldız", "kjærlighet".
 - **"-in'"** is read as "-ing": "dancin'".
 - A word with no emoji of its own gets none, not a near miss: there is no
   submarine emoji, so "submarine" has none.

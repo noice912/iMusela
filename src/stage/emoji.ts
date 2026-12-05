@@ -308,6 +308,11 @@ const EMOJI: Record<string, string> = {
   flicka: "👧", pojke: "👦", doden: "💀", djavul: "😈", eld: "🔥", stjarna: "⭐", stjarnor: "⭐", hav: "🌊", regn: "🌧️",
   natt: "🌙", blomma: "🌸", blommor: "🌸", moln: "☁️", jorden: "🌍", pengar: "💰", dansa: "💃", bil: "🚗", hus: "🏠",
   katt: "🐱", fagel: "🐦", fjaril: "🦋", sno: "❄️",
+  // Norwegian and Danish
+  kjaerlighet: "❤️", kaerlighed: "❤️", hjerte: "❤️", kys: "💋", tarer: "😭", graede: "😢", smil: "😊", lykkelig: "😊",
+  trist: "😔", drommer: "💭", dronning: "👑", konge: "👑", jente: "👧", pige: "👧", gutt: "👦", dreng: "👦", dod: "💀",
+  djevel: "😈", djaevel: "😈", ild: "🔥", stjerne: "⭐", stjerner: "⭐", regnbue: "🌈", blomst: "🌸", blomster: "🌸",
+  jord: "🌍", fjell: "⛰️", bjerg: "⛰️", penger: "💰", penge: "💰", hest: "🐎", fugl: "🐦", sommerfugl: "🦋", sne: "❄️",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
@@ -337,6 +342,8 @@ const GROWN_UP = new Set([
   "pocalunek", "smierc", "diabel", "piwo", "wino",
   // Swedish
   "kyss", "doden", "djavul",
+  // Norwegian and Danish
+  "kys", "dod", "djevel", "djaevel",
 ]);
 
 /** The emoji for `word`, or null when it has none. Case, the marks around a
@@ -350,10 +357,11 @@ export function emojiFor(word: string, safe = false): string | null {
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     // Letters read as plain ones that carry no separate mark: Turkish "ı",
-    // Polish "ł", Danish and Norwegian "ø".
+    // Polish "ł", Danish and Norwegian "ø" and "æ".
     .replace(/ı/g, "i")
     .replace(/ł/g, "l")
     .replace(/ø/g, "o")
+    .replace(/æ/g, "ae")
     .replace(/[’']/g, "'")
     .replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}']+$/gu, "")
     .replace(/'s$/, "")

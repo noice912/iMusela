@@ -668,4 +668,26 @@ describe("emojiFor", () => {
     expect(emojiFor("ol")).toBeNull();
     expect(emojiFor("kung")).toBeNull();
   });
+
+  it("knows norwegian and danish", () => {
+    for (const [word, emoji] of Object.entries({"kjaerlighet": "❤️", "kaerlighed": "❤️", "hjerte": "❤️", "kys": "💋", "tarer": "😭", "graede": "😢", "smil": "😊", "lykkelig": "😊", "trist": "😔", "drommer": "💭", "dronning": "👑", "konge": "👑", "jente": "👧", "pige": "👧", "gutt": "👦", "dreng": "👦", "dod": "💀", "djevel": "😈", "djaevel": "😈", "ild": "🔥", "stjerne": "⭐", "stjerner": "⭐", "regnbue": "🌈", "blomst": "🌸", "blomster": "🌸", "jord": "🌍", "fjell": "⛰️", "bjerg": "⛰️", "penger": "💰", "penge": "💰", "hest": "🐎", "fugl": "🐦", "sommerfugl": "🦋", "sne": "❄️"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives norwegian and danish for grown-ups no emoji in safe mode", () => {
+    for (const word of ["kys", "dod", "djevel", "djaevel"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
+
+  it("reads Norwegian and Danish with their æ, ø and å", () => {
+    expect(emojiFor("Kjærlighet")).toBe("❤️");
+    expect(emojiFor("kærlighed")).toBe("❤️");
+    expect(emojiFor("drømmer")).toBe(emojiFor("dream"));
+    expect(emojiFor("tårer")).toBe(emojiFor("tears"));
+    // "grate" (cry) is an English word: it has none.
+    expect(emojiFor("grate")).toBeNull();
+  });
 });
