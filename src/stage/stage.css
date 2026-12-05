@@ -584,6 +584,19 @@ body.cover-hidden .eye .slash {
   font-weight: 600;
   color: rgba(255, 255, 255, 0.9);
 }
+/* The "E" before an explicit song's title. */
+.row-title .explicit {
+  display: inline-block;
+  margin-right: 7px;
+  padding: 0 5px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 800;
+  line-height: 17px;
+  vertical-align: 2px;
+  color: rgb(0 0 0 / 0.8);
+  background: rgba(255, 255, 255, 0.6);
+}
 .row-artist {
   margin-top: 2px;
   font-size: 13.5px;

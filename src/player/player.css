@@ -499,6 +499,19 @@ svg {
 #search-list .names div:first-child {
   font-weight: 650;
 }
+/* The "E" before an explicit song's title. */
+#search-list .explicit {
+  display: inline-block;
+  margin-right: 5px;
+  padding: 0 4px;
+  border-radius: 3px;
+  font-size: 10px;
+  font-weight: 800;
+  line-height: 15px;
+  vertical-align: 1px;
+  color: rgb(0 0 0 / 0.8);
+  background: var(--quiet);
+}
 #search-list .names div:last-child {
   font-size: 12px;
   color: var(--quiet);

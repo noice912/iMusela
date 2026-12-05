@@ -315,7 +315,14 @@ function setSearching(on: boolean): void {
 }
 
 /** One row of the list: a picture (or a blank tile), a name, and a line under it. */
-function row(cover: string, name: string, under: string, pick: () => Promise<OpenAnswer>, tile = ""): HTMLElement {
+function row(
+  cover: string,
+  name: string,
+  under: string,
+  pick: () => Promise<OpenAnswer>,
+  tile = "",
+  explicit = false,
+): HTMLElement {
   const button = document.createElement("button");
   button.type = "button";
   const picture = document.createElement(cover ? "img" : "div");
@@ -333,6 +340,7 @@ function row(cover: string, name: string, under: string, pick: () => Promise<Ope
   const second = document.createElement("div");
   // Names come from the internet and from other programs: plain text only.
   first.textContent = name;
+  if (explicit) first.prepend(explicitMark());
   second.textContent = under;
   names.append(first, second);
   button.append(picture, names);
@@ -342,6 +350,15 @@ function row(cover: string, name: string, under: string, pick: () => Promise<Ope
     });
   });
   return button;
+}
+
+/** The small "E" before an explicit song's title, as music apps show it. */
+function explicitMark(): HTMLElement {
+  const mark = document.createElement("span");
+  mark.className = "explicit";
+  mark.textContent = "E";
+  mark.title = "Explicit";
+  return mark;
 }
 
 /** Spotify's DJ, first in the list before anything is searched for. */
@@ -379,7 +396,14 @@ async function search(): Promise<void> {
       : "Songs";
   searchList.replaceChildren(
     ...answer.songs.map((song, index) =>
-      row(song.cover, song.title, [song.artist, song.album].filter(Boolean).join(" \u00b7 "), () => playerOpen(index)),
+      row(
+        song.cover,
+        song.title,
+        [song.artist, song.album].filter(Boolean).join(" \u00b7 "),
+        () => playerOpen(index),
+        "",
+        song.explicit,
+      ),
     ),
   );
 }

@@ -1003,7 +1003,16 @@ function showResults(failed = false) {
       const thumb = document.createElement("div");
       thumb.className = "thumb";
       picture(thumb, item.cover || null);
-      row.append(thumb, rowText(item.title, [item.artist, item.album].filter(Boolean).join(" — ")));
+      const text = rowText(item.title, [item.artist, item.album].filter(Boolean).join(" — "));
+      // The small "E" before an explicit song's title, as music apps show it.
+      if (item.explicit) {
+        const mark = document.createElement("span");
+        mark.className = "explicit";
+        mark.textContent = "E";
+        mark.title = "Explicit";
+        text.firstElementChild?.prepend(mark);
+      }
+      row.append(thumb, text);
       add(row, false, () => playerOpen(index));
     });
     list.scrollTop = 0;

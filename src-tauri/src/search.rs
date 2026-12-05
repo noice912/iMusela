@@ -89,6 +89,8 @@ pub struct SongRow {
     album: String,
     /// A small picture on Apple's picture servers; empty when there is none.
     cover: String,
+    /// Marked explicit by the catalogue: the row shows an "E".
+    explicit: bool,
 }
 
 #[derive(Clone, Serialize)]
@@ -228,6 +230,7 @@ pub fn player_search(app: AppHandle, search: tauri::State<'_, Search>, text: Str
             artist: song.artist.clone(),
             album: song.album.clone(),
             cover: song.cover_url.clone(),
+            explicit: song.explicit,
         })
         .collect();
     if let Ok(mut found) = search.found.lock() {

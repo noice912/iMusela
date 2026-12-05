@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.30.0 (2026-12-04)
+
+- Search results mark explicit songs with a small "E" before the title, in
+  the player and on the big screen, as music apps do. The mark comes from
+  Apple's catalogue or Spotify.
+
 ## 0.29.0 (2026-12-04)
 
 - Every test (the app's pages, the Rust core and app, and the search server)

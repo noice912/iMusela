@@ -269,6 +269,8 @@ export interface FoundSong {
   album: string;
   /** A small picture on Apple's picture servers; empty when there is none. */
   cover: string;
+  /** Marked explicit by the catalogue. */
+  explicit: boolean;
 }
 
 export interface SearchAnswer {
