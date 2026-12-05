@@ -382,4 +382,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows more fantasy", () => {
+    for (const [word, emoji] of Object.entries({"elf": "🧝", "troll": "🧌", "ogre": "👹", "phoenix": "🐦‍🔥"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
