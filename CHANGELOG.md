@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.66.0 (2026-12-05)
+
+- A page on the light and calm mode (docs/light-and-calm.md): what the light does, the three calm choices, the moon button, and stepping aside for full screen.
+
 ## 1.65.0 (2026-12-05)
 
 - The accessibility page names Windows 11's switch for less motion as it is: Animation effects.
