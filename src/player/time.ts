@@ -48,3 +48,24 @@ export function seekTip(part: number, length: number | null): string {
   const at = fromFraction(part, length);
   return at === null ? "" : `Go to ${clock(at)}`;
 }
+
+/** How far the arrow keys move along the seek line. */
+export const SEEK_STEP_MS = 5_000;
+
+/** Where a key pressed on the seek line goes, from `position`: the arrows go
+ *  back or on five seconds, Page Up and Down thirty, Home to the start. Null
+ *  for any other key, or when the length is unknown. */
+export function seekKey(key: string, position: number, length: number | null): number | null {
+  if (!known(length)) return null;
+  const by: Record<string, number> = {
+    ArrowLeft: -SEEK_STEP_MS,
+    ArrowDown: -SEEK_STEP_MS,
+    ArrowRight: SEEK_STEP_MS,
+    ArrowUp: SEEK_STEP_MS,
+    PageDown: -6 * SEEK_STEP_MS,
+    PageUp: 6 * SEEK_STEP_MS,
+  };
+  if (key === "Home") return 0;
+  if (!Object.prototype.hasOwnProperty.call(by, key)) return null;
+  return Math.min(length, Math.max(0, position + by[key]));
+}

@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clock, fraction, fromFraction, lengthOrLeft, seekTip, untilNextSecond } from "./time";
+import { clock, fraction, fromFraction, lengthOrLeft, seekKey, seekTip, untilNextSecond } from "./time";
 
 describe("the clock text", () => {
   it("shows minutes and two digits of seconds", () => {
@@ -78,5 +78,26 @@ describe("the seek line's tip", () => {
   it("says nothing when the length is unknown", () => {
     expect(seekTip(0.5, null)).toBe("");
     expect(seekTip(0.5, 0)).toBe("");
+  });
+});
+
+describe("keys on the seek line", () => {
+  it("go back and on, and to the start", () => {
+    expect(seekKey("ArrowRight", 60_000, 200_000)).toBe(65_000);
+    expect(seekKey("ArrowLeft", 60_000, 200_000)).toBe(55_000);
+    expect(seekKey("PageUp", 60_000, 200_000)).toBe(90_000);
+    expect(seekKey("PageDown", 60_000, 200_000)).toBe(30_000);
+    expect(seekKey("Home", 60_000, 200_000)).toBe(0);
+  });
+
+  it("stop at the ends", () => {
+    expect(seekKey("ArrowLeft", 2_000, 200_000)).toBe(0);
+    expect(seekKey("ArrowRight", 198_000, 200_000)).toBe(200_000);
+  });
+
+  it("leave other keys, and songs of unknown length, alone", () => {
+    expect(seekKey("a", 60_000, 200_000)).toBeNull();
+    expect(seekKey("toString", 60_000, 200_000)).toBeNull();
+    expect(seekKey("ArrowRight", 60_000, null)).toBeNull();
   });
 });

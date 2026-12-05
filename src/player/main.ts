@@ -36,7 +36,7 @@ import {
 import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
 import { layout, nearest } from "./flow";
-import { clock, fraction, fromFraction, lengthOrLeft, seekTip, SHOW_LEFT_KEY, untilNextSecond } from "./time";
+import { clock, fraction, fromFraction, lengthOrLeft, seekKey, seekTip, SHOW_LEFT_KEY, untilNextSecond } from "./time";
 
 type Panel = "flow" | "settings" | "sources" | "search";
 
@@ -212,6 +212,10 @@ function tellTime(): void {
   elapsed.textContent = clock(position);
   lengthText.textContent = lengthOrLeft(position, length, showLeft());
   done.style.transform = `scaleX(${fraction(position, length) ?? 0})`;
+  // For a screen reader, the line is a slider in seconds.
+  line.setAttribute("aria-valuemax", String(Math.round(length / 1000)));
+  line.setAttribute("aria-valuenow", String(Math.round(position / 1000)));
+  line.setAttribute("aria-valuetext", `${clock(position)} of ${clock(length)}`);
   if (songClock.playing && shape !== "handle" && position < length) {
     secondTimer = window.setTimeout(tellTime, untilNextSecond(position) + 4);
   }
@@ -223,14 +227,26 @@ line.addEventListener("pointermove", (event) => {
   line.title = seekTip((event.clientX - box.left) / box.width, song?.length_ms ?? null);
 });
 
+/** Asks the player to go to `wanted`, and shows it there at once; the
+ *  player's own report follows and corrects it. */
+function seekTo(wanted: number): void {
+  void playerCommand("seek", wanted);
+  songClock = { ...songClock, position: wanted, at: performance.now() };
+  drawSeek();
+}
+
 line.addEventListener("click", (event) => {
   const box = line.getBoundingClientRect();
   const wanted = fromFraction((event.clientX - box.left) / box.width, song?.length_ms ?? null);
+  if (wanted !== null) seekTo(wanted);
+});
+
+line.addEventListener("keydown", (event) => {
+  const length = song?.length_ms ?? null;
+  const wanted = seekKey(event.key, Math.min(positionNow(), length ?? 0), length);
   if (wanted === null) return;
-  void playerCommand("seek", wanted);
-  // Show it at once; the player's own report follows and corrects it.
-  songClock = { ...songClock, position: wanted, at: performance.now() };
-  drawSeek();
+  event.preventDefault();
+  seekTo(wanted);
 });
 
 // ---- The song ----

@@ -31,7 +31,8 @@ the page answers none of them.
 | N | Next song |
 | P | Previous song |
 | / | Search |
-| Tab | Move between the buttons; Enter or Space presses the one ringed |
+| Tab | Move between the buttons and the seek line; Enter or Space presses the button ringed |
+| ← → (on the seek line) | Back or on five seconds; Page Up and Page Down thirty, Home to the start |
 
 In its search: type and press Enter to search; ↓ goes into the list, ↑ ↓
 choose a song, Enter plays it, and Escape goes back to the field (and, from

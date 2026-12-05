@@ -531,8 +531,10 @@ svg {
   }
 }
 
-/* A button reached with the keyboard (Tab) shows a ring; a click shows none. */
-button:focus-visible {
+/* A button or the seek line reached with the keyboard (Tab) shows a ring; a
+   click shows none. */
+button:focus-visible,
+#line:focus-visible {
   outline: 2px solid var(--accent, rgba(255, 255, 255, 0.85));
   outline-offset: 2px;
 }
