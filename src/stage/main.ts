@@ -59,6 +59,7 @@ import { fitScale, lookClasses, lookFor, room, scribble as scribblePath, songSee
 import { edgeLight } from "./edge";
 import { KEY_HELP, SHORTCUTS } from "./keys";
 import { nudgeFor, nudgeText } from "./nudge";
+import { sleepText } from "./sleep";
 import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
 import { emojiFor } from "./emoji";
@@ -112,6 +113,7 @@ let shownTime = "";
 function tickClock() {
   showTime();
   showAgo();
+  showSleep();
   setTimeout(tickClock, untilNextMinute(new Date()) + 20);
 }
 
@@ -447,6 +449,7 @@ function showLook() {
   showEdge();
   showTime();
   byId("safe").hidden = !(look?.safe ?? false);
+  showSleep();
   switchShown("light-button", look?.light ?? false);
   switchShown("calm-button", look?.calm ?? false);
   switchShown("lyrics-button", lyricsView);
@@ -526,6 +529,14 @@ function playedRow(played: PlayedSong): HTMLElement {
   row.append(thumb, text);
   showAgo(row);
   return row;
+}
+
+/** Says when the sleep timer pauses, if it is set. */
+function showSleep() {
+  const text = sleepText(look?.sleep_until_ms ?? null, look?.sleep_end_of_song ?? false, Date.now());
+  const badge = byId("sleep");
+  badge.textContent = text;
+  badge.hidden = text === "";
 }
 
 /** Says again how long ago the songs listed (in `within`) were heard. */

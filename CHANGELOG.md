@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.94.0 (2026-12-05)
+
+- The big screen says when the sleep timer pauses, under the clock beside
+  Safe mode: "Pausing in 12 min", counting down each minute, or "Pausing
+  after this song".
+
 ## 0.93.0 (2026-12-05)
 
 - docs/architecture.md maps the parts added since 0.70: the lyrics nudge, the

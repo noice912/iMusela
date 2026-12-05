@@ -9,13 +9,35 @@ use app_core::media::{Command, MediaControl, SystemMediaControl};
 use app_core::sleep::{SleepChoice, SleepTimer};
 use tauri::{AppHandle, Manager};
 
-use crate::{now_ms, tray, MediaState};
+use crate::{lyrics::wall_ms, now_ms, tray, MediaState, Wake, Waker};
 
 #[derive(Default)]
 pub struct Sleep {
     timer: Mutex<SleepTimer>,
     /// Counts the choices made, so a wait for an older one does nothing.
     chosen: AtomicU64,
+    /// When minutes chosen are due, in milliseconds since 1970, for the big
+    /// screen to count down to.
+    until_wall_ms: AtomicU64,
+}
+
+/// What the big screen shows of the timer: when it pauses (milliseconds since
+/// 1970), or that it pauses at the end of the song.
+pub fn shown(app: &AppHandle) -> (Option<u64>, bool) {
+    let sleep = app.state::<Sleep>();
+    match choice(app) {
+        SleepChoice::Minutes(_) => (Some(sleep.until_wall_ms.load(Ordering::Relaxed)), false),
+        SleepChoice::EndOfSong => (None, true),
+        SleepChoice::Off => (None, false),
+    }
+}
+
+/// Brings the pages in line (the big screen's countdown), on the thread that does that.
+fn tell(app: &AppHandle) {
+    if let Ok(waker) = app.state::<Waker>().0.lock() {
+        let _ = waker.send(Wake::Look);
+    }
+    tray::refresh(app);
 }
 
 /// What the timer is set to, for the tray.
@@ -40,6 +62,7 @@ pub fn set(app: &AppHandle, choice: SleepChoice) {
         timer.left_ms(now_ms(app))
     });
     let chosen = sleep.chosen.fetch_add(1, Ordering::Relaxed) + 1;
+    sleep.until_wall_ms.store(left.map_or(0, |left| wall_ms() + left), Ordering::Relaxed);
     // Minutes are waited for on a thread of their own; a later choice makes it do nothing.
     if let Some(left) = left {
         let app = app.clone();
@@ -50,7 +73,7 @@ pub fn set(app: &AppHandle, choice: SleepChoice) {
             }
         });
     }
-    tray::refresh(app);
+    tell(app);
 }
 
 /// Pauses the music if the timer is due. Call after every change to the
@@ -72,5 +95,5 @@ pub fn sync(app: &AppHandle) {
             }
         });
     }
-    tray::refresh(app);
+    tell(app);
 }

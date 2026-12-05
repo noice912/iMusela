@@ -126,6 +126,11 @@ pub struct LookState {
     safe: bool,
     /// The big screen's clock counts to 24, as Windows' own does.
     hours24: bool,
+    /// When the sleep timer pauses, in milliseconds since 1970; `None` unless
+    /// minutes were chosen.
+    sleep_until_ms: Option<u64>,
+    /// The sleep timer pauses at the end of the song.
+    sleep_end_of_song: bool,
 }
 
 #[derive(Clone, PartialEq, Serialize)]
@@ -229,7 +234,8 @@ fn song_state(session: &Session, safe: bool) -> Option<SongState> {
     })
 }
 
-fn settings_state(settings: &Settings, glass: bool) -> LookState {
+fn settings_state(app: &AppHandle, settings: &Settings, glass: bool) -> LookState {
+    let (sleep_until_ms, sleep_end_of_song) = crate::sleep::shown(app);
     LookState {
         light: settings.light_on,
         lyrics: settings.lyrics_on,
@@ -239,6 +245,8 @@ fn settings_state(settings: &Settings, glass: bool) -> LookState {
         glass,
         safe: settings.safe_mode,
         hours24: app_core::clock::uses_24_hours(),
+        sleep_until_ms,
+        sleep_end_of_song,
     }
 }
 
@@ -303,7 +311,7 @@ pub fn player_state(app: AppHandle, player: tauri::State<'_, Player>) -> PlayerS
             playing: now.clock.playing(),
         },
         albums: albums_state(&now, album),
-        settings: settings_state(&settings, player.glass.load(Ordering::Relaxed)),
+        settings: settings_state(&app, &settings, player.glass.load(Ordering::Relaxed)),
         sources,
         shape: shape_name(shape(&app)),
         dj: crate::dj::on(&app),
@@ -384,7 +392,7 @@ pub fn sync(app: &AppHandle) {
     let artist = key.as_ref().map(|key| lead_artist(&key.artist)).filter(|artist| !artist.is_empty());
     let album = key.as_ref().map(|key| key.album.clone()).unwrap_or_default();
     let player = app.state::<Player>();
-    let look = settings_state(&settings, player.glass.load(Ordering::Relaxed));
+    let look = settings_state(app, &settings, player.glass.load(Ordering::Relaxed));
 
     // Decide under the lock, tell the page after it.
     let mut tell_song = None;

@@ -207,6 +207,10 @@ export interface PlayerSettings {
   safe: boolean;
   /** The clock counts to 24, as Windows' own does. */
   hours24: boolean;
+  /** When the sleep timer pauses, in milliseconds since 1970; null unless minutes were chosen. */
+  sleep_until_ms: number | null;
+  /** The sleep timer pauses at the end of the song. */
+  sleep_end_of_song: boolean;
 }
 
 export type PlayerSwitch = "light" | "lyrics" | "icon" | "fullscreen" | "calm";

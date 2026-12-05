@@ -264,6 +264,13 @@ body.cover-hidden .rail {
 .safe[hidden] {
   display: none;
 }
+/* The sleep timer, beside Safe mode: night blue. */
+.safe.sleep {
+  background: rgba(70, 90, 180, 0.55);
+}
+.safe:not([hidden]) + .sleep {
+  margin-left: 8px;
+}
 
 /* ---- The media bar, along the bottom ----------------------------------------
    Where the song comes from, the buttons, its cover and its name, how far it
