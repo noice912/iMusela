@@ -367,6 +367,17 @@ svg {
 #sources-panel button:hover {
   background: rgb(255 255 255 / 0.08);
 }
+#sleep-note[hidden] {
+  display: none;
+}
+#sleep-note {
+  margin-top: 6px;
+  color: rgb(255 255 255 / 0.7);
+}
+#sleep-note b {
+  font-weight: 600;
+  color: var(--bright);
+}
 #sources-panel button span {
   min-width: 0;
   white-space: nowrap;

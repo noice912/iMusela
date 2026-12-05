@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.82.0 (2026-12-05)
+
+- The player's settings show the sleep timer's countdown under the switches, and **Turn off** stops it.
+
 ## 1.81.0 (2026-12-05)
 
 - G in the player switches the light on or off, as on the big screen.

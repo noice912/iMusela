@@ -24,6 +24,11 @@ to stop the timer.
 Once the timer has paused the music, the big screen says "Paused by the sleep
 timer" until the music plays again. Clicking that note clears it.
 
+## In the player
+
+The player's settings show the same countdown under the switches, with
+**Turn off** to stop the timer.
+
 ## Good to know
 
 - The timer pauses the player iMusela follows, the way its own Pause button

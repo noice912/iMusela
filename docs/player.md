@@ -32,4 +32,7 @@ Switches for the edge light, the lyrics on the desktop, the cover as the
 app's icon, and stepping aside for full screen. The same switches are in the
 tray menu.
 
+While the [sleep timer](sleep-timer.md) runs, its countdown is under them;
+**Turn off** stops it.
+
 All of the player's keys are in [keyboard shortcuts](keyboard.md#the-player).

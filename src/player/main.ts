@@ -21,6 +21,7 @@ import {
   playerSource,
   playerState,
   playerTyping,
+  stageSleepOff,
   type OpenAnswer,
   type Palette,
   type PlayedSong,
@@ -36,6 +37,7 @@ import {
 import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
 import { matchPlayed } from "../stage/find";
+import { sleepText } from "../stage/sleep";
 import { layout, nearest } from "./flow";
 import { clock, fraction, fromFraction, lengthOrLeft, seekDigit, seekKey, seekTip, SHOW_LEFT_KEY, untilNextSecond } from "./time";
 
@@ -297,6 +299,7 @@ function setClock(next: PlayerClock): void {
   toggle.title = next.playing ? "Pause" : "Play";
   toggle.setAttribute("aria-label", toggle.title);
   drawSeek();
+  showSleep();
 }
 
 // ---- The cover flow ----
@@ -361,7 +364,27 @@ function setSettings(next: PlayerSettings): void {
   for (const button of all("[data-setting]")) {
     button.setAttribute("aria-checked", String(next[button.dataset.setting as PlayerSwitch]));
   }
+  settings = next;
+  showSleep();
 }
+
+// The sleep timer, under the switches: what it will do, and a way to stop it.
+let settings: PlayerSettings | null = null;
+const sleepNote = find("sleep-note");
+
+function showSleep(): void {
+  const text = settings
+    ? sleepText(settings.sleep_until_ms, settings.sleep_end_of_song, Date.now(), settings.sleep_done, songClock.playing)
+    : "";
+  sleepNote.hidden = !text;
+  sleepNote.querySelector("span")!.textContent = text;
+}
+
+sleepNote.addEventListener("click", () => void stageSleepOff());
+// The minutes go down on their own.
+setInterval(() => {
+  if (settings?.sleep_until_ms) showSleep();
+}, 15_000);
 
 function setSources(next: PlayerSources): void {
   sourceButton.textContent = next.following || "Listen to";
