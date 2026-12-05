@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.34.0 (2026-12-05)
+
+- Safe mode masks swearing in Korean too, for K-pop: the words, and the roots that make any word they are in swearing ("씨발", "병신"), keeping the first letter ("씨*"). "시발점", a starting point, is left alone.
+
 ## 2.33.0 (2026-12-05)
 
 - Italian lyrics get emojis: amore, cuore, lacrime, sogno, fuoco, stelle, notte, fiori, spiaggia, ballare, canzone and more. In safe mode, bacio, diavolo and birra get none. Words that are English too ("mare", "sole", "cane") are left out.

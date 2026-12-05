@@ -6,6 +6,8 @@ const ROOTS: &[&str] = &[
     "fuck", "shit", "bitch", "cunt", "nigg",
     // The ways lyrics sites spell them to get past filters.
     "fuk", "fck", "phuck", "biatch", "biotch", "beyotch", "shyt",
+    // Korean roots, swearing in any word they are part of ("씨발놈").
+    "씨발", "씨팔", "개새끼", "병신", "지랄", "좆",
 ];
 
 /// Words that are swearing only as themselves (so "class", "Dickens",
@@ -35,6 +37,8 @@ const WORDS: &[&str] = &[
     // Italian.
     "cazzo", "cazzi", "stronzo", "stronza", "stronzi", "vaffanculo", "fanculo", "puttana", "puttane",
     "minchia", "coglione", "coglioni", "bastardo", "bastardi",
+    // Korean.
+    "시발", "존나", "졸라",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",

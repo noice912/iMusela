@@ -99,3 +99,13 @@ fn italian_swearing_is_masked_too() {
     // Its words that only look alike are left alone.
     assert_eq!(masked("Il cuore, la strada"), "Il cuore, la strada");
 }
+
+#[test]
+fn korean_swearing_is_masked_too() {
+    assert_eq!(masked("씨발 진짜"), "씨* 진짜");
+    assert_eq!(masked("존나 좋아"), "존* 좋아");
+    assert!(is_swearing("병신아"));
+    // "시발점" is a starting point: only "시발" alone is swearing.
+    assert_eq!(masked("시발점에서"), "시발점에서");
+    assert_eq!(masked("사랑해"), "사랑해");
+}
