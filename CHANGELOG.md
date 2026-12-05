@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.35.0 (2026-12-04)
+
+- A button reached with the keyboard (Tab) shows a ring around it, on the
+  big screen and in the player, so it is clear which one Enter or Space
+  presses. Clicking shows none.
+
 ## 0.34.0 (2026-12-04)
 
 - The player follows Windows' "Animation effects" switch too: with it off, it
