@@ -247,6 +247,8 @@ const EMOJI: Record<string, string> = {
   // More jobs
   detective: "🕵️", artist: "🧑‍🎨", singer: "🧑‍🎤", plumber: "🔧", builder: "👷", ninja: "🥷", baker: "🧑‍🍳",
   fisherman: "🎣", lifeguard: "🛟", mailman: "📬",
+  // More buildings
+  mosque: "🕌", factory: "🏭", hut: "🛖", skyscraper: "🏙️", motel: "🏨",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

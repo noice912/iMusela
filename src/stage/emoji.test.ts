@@ -459,4 +459,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows more buildings", () => {
+    for (const [word, emoji] of Object.entries({"mosque": "🕌", "factory": "🏭", "hut": "🛖", "skyscraper": "🏙️", "motel": "🏨"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
