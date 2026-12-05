@@ -150,3 +150,17 @@ fn turkish_swearing_is_masked_too() {
     assert_eq!(masked("a Sikh temple"), "a Sikh temple");
     assert_eq!(masked("seni seviyorum"), "seni seviyorum");
 }
+
+
+#[test]
+fn russian_swearing_is_masked_in_all_its_endings() {
+    assert_eq!(masked("иди нахуй"), "иди н****");
+    assert!(is_swearing("пиздец"));
+    assert!(is_swearing("ёбаный"));
+    assert!(is_swearing("блядь"));
+    assert!(is_swearing("сука"));
+    assert!(is_swearing("БЛЯ"));
+    // Bread ("хлеба") and the sky ("небо") are not swearing.
+    assert_eq!(masked("кусок хлеба и небо"), "кусок хлеба и небо");
+    assert_eq!(masked("я тебя люблю"), "я тебя люблю");
+}

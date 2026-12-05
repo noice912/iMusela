@@ -13,6 +13,10 @@ const ROOTS: &[&str] = &[
     "kurw", "chuj", "pierdol", "pierdal", "jeba", "jebi",
     // Turkish roots ("siktirgit", "orospuçocuğu").
     "siktir", "orospu",
+    // Russian roots, with their many endings ("нахуй", "пиздец", "ёбаный",
+    // "блядь").
+    "хуй", "хуе", "хуё", "хуя", "пизд", "ебан", "ебат", "ебал", "ёба", "ёбн", "бляд", "блят", "мудак", "мудил",
+    "залуп", "пидор", "пидар",
 ];
 
 /// Words that are swearing only as themselves (so "class", "Dickens",
@@ -52,6 +56,9 @@ const WORDS: &[&str] = &[
     // Turkish.
     "sikerim", "sikeyim", "sikik", "piç", "piçler", "yarrak", "yarak", "göt", "götveren", "amk", "pezevenk",
     "kahpe", "ibne", "ibneler",
+    // Russian.
+    "бля", "сука", "суки", "суку", "сучка", "сучара", "шлюха", "шлюхи", "гандон", "гондон", "долбоёб",
+    "долбоеб",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",

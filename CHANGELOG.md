@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.47.0 (2026-12-05)
+
+Safe mode masks Russian swearing too, in all its endings ("нахуй", "пиздец", "ёбаный", "блядь", "сука"), in the lyrics and in song names. Words that only look alike, such as "хлеба" (bread), are left alone.
+
 ## 2.46.0 (2026-12-05)
 
 Safe mode masks Turkish swearing too ("siktir", "orospu" and the words built on them, "piç", "amk" and slurs), in the lyrics and in song names.
