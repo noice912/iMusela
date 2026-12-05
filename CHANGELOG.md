@@ -3,6 +3,13 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.44.0 (2026-12-05)
+
+- docs/troubleshooting.md covers what to do when there are no lyrics, when
+  iMusela does not see what is playing, when a picked song does not play,
+  when search fails, and when the big screen shows the cover instead of the
+  music video.
+
 ## 0.43.0 (2026-12-05)
 
 - docs/browser-companion.md explains the browser companion: which sites it
