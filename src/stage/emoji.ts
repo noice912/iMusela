@@ -91,6 +91,10 @@ const EMOJI: Record<string, string> = {
   saturday: "🎉", sunday: "☀️", calendar: "📅", christmas: "🎄", xmas: "🎄", halloween: "🎃", valentine: "💝",
   thanksgiving: "🦃", easter: "🐣", holiday: "🏖️", vacation: "🏝️", anniversary: "💐", wedding: "💒", graduation: "🎓",
   hourglass: "⏳", tomorrow: "⏩", yesterday: "⏪", fireworks: "🎆",
+  // Space
+  galaxy: "🌌", universe: "🌌", astronaut: "🧑‍🚀", comet: "☄️", meteor: "☄️", satellite: "🛰️", telescope: "🔭",
+  orbit: "🪐", saturn: "🪐", mars: "🔴", jupiter: "🪐", venus: "♀️", cosmos: "🌌", cosmic: "🌌", starlight: "✨",
+  stardust: "✨", eclipse: "🌑", gravity: "🍎",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

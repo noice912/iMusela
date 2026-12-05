@@ -79,4 +79,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows space", () => {
+    for (const [word, emoji] of Object.entries({"galaxy": "🌌", "universe": "🌌", "astronaut": "🧑‍🚀", "comet": "☄️", "meteor": "☄️", "satellite": "🛰️", "telescope": "🔭", "orbit": "🪐", "saturn": "🪐", "mars": "🔴", "jupiter": "🪐", "venus": "♀️", "cosmos": "🌌", "cosmic": "🌌", "starlight": "✨", "stardust": "✨", "eclipse": "🌑", "gravity": "🍎"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
