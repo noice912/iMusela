@@ -27,8 +27,7 @@ fn reads_thousandths_tenths_and_whole_seconds() {
 
 #[test]
 fn reads_hundredths_after_a_colon_as_some_lyrics_write_them() {
-    assert_eq!(parse("[00:12:34]First line
-[01:02:50]Second <01:03:00>line"), vec![
+    assert_eq!(parse("[00:12:34]First line\n[01:02:50]Second <01:03:00>line"), vec![
         line(12_340, "First line"),
         line(62_500, "Second line"),
     ]);
@@ -61,6 +60,9 @@ fn an_offset_tag_moves_every_line() {
     assert_eq!(parse("[offset:-250]\n[00:10.00]a"), vec![line(10_250, "a")]);
     // Never before the start of the song.
     assert_eq!(parse("[offset:5000]\n[00:01.00]a"), vec![line(0, "a")]);
+    // However the tag is written.
+    assert_eq!(parse("[Offset:+500]\n[00:10.00]a"), vec![line(9_500, "a")]);
+    assert_eq!(parse("[OFFSET: 500]\n[00:10.00]a"), vec![line(9_500, "a")]);
 }
 
 #[test]

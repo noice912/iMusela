@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.71.0 (2026-12-05)
+
+A lyrics file's offset tag, which says how early or late all its lines are, is read however it is written ([offset:], [Offset:] or [OFFSET:]); before, only the lower-case one was, and such lyrics ran early or late. Also: the test for 2.70.0's colon times is written on one line again.
+
 ## 2.70.0 (2026-12-05)
 
 Lyrics timed with a colon before the hundredths ([01:02:50] rather than [01:02.50]), as some lyrics files write them, are read; before, every such line was left out and the song showed no lyrics. Word-by-word times written that way are taken out as the others are.

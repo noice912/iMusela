@@ -25,7 +25,9 @@ pub fn parse(text: &str) -> Vec<Line> {
                 // After a time, anything else in brackets is part of the words.
                 None if !times.is_empty() => break,
                 None => {
-                    if let Some(value) = tag.strip_prefix("offset:") {
+                    // "offset", "Offset" or "OFFSET", as different tools write it.
+                    let named = tag.get(..7).is_some_and(|name| name.eq_ignore_ascii_case("offset:"));
+                    if let Some(value) = named.then(|| &tag[7..]) {
                         offset = value.trim().parse().unwrap_or(offset);
                     }
                 }
