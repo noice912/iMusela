@@ -120,6 +120,9 @@ const EMOJI: Record<string, string> = {
   // Home
   bed: "🛏️", bedroom: "🛏️", pillow: "🛏️", couch: "🛋️", sofa: "🛋️", window: "🪟", windows: "🪟", kitchen: "🍳",
   mirror: "🪞", mirrors: "🪞", shower: "🚿", bath: "🛁", bathtub: "🛁", chair: "🪑", lamp: "💡", backyard: "🏡", broom: "🧹",
+  // School
+  teacher: "🧑‍🏫", homework: "📝", pencil: "✏️", pen: "🖊️", exam: "📝", graduate: "🎓", college: "🎓", math: "➗",
+  lesson: "📚", lessons: "📚", books: "📚", library: "📚", paper: "📄", notebook: "📓", classroom: "🏫",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

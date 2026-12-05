@@ -125,4 +125,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows school", () => {
+    for (const [word, emoji] of Object.entries({"teacher": "🧑‍🏫", "homework": "📝", "pencil": "✏️", "pen": "🖊️", "exam": "📝", "graduate": "🎓", "college": "🎓", "math": "➗", "lesson": "📚", "lessons": "📚", "books": "📚", "library": "📚", "paper": "📄", "notebook": "📓", "classroom": "🏫"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
