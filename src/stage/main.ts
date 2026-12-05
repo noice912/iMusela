@@ -56,6 +56,7 @@ import { matchPlayed, stepLine, wheelSteps } from "./find";
 import { pager, placeAt, STEP } from "./flow";
 import { fitScale, lookClasses, lookFor, room, scribble as scribblePath, songSeed, stageClasses } from "./look";
 import { edgeLight } from "./edge";
+import { emojiFor } from "./emoji";
 import { dragScroll, restart } from "./motion";
 import { tintAt, tintCss } from "./tint";
 import { pieces, progress, revealed } from "./words";
@@ -726,6 +727,15 @@ function showLyrics() {
       const span = document.createElement("span");
       span.className = piece.role;
       span.textContent = piece.text;
+      // A word with an emoji has it beside it (an <i>, so the line's words
+      // are still counted by their spans).
+      const emoji = emojiFor(piece.text);
+      if (emoji) {
+        const mark = document.createElement("i");
+        mark.className = "emoji";
+        mark.textContent = emoji;
+        span.append(mark);
+      }
       // Its place in the line, so moving words ripple along it.
       span.style.setProperty("--i", String(at));
       if (piece.role === "hero") {

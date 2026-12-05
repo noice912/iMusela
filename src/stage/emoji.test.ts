@@ -1,0 +1,25 @@
+import { describe, expect, it } from "vitest";
+import { emojiFor } from "./emoji";
+
+describe("emojiFor", () => {
+  it("gives a word its emoji, whatever its case and the marks around it", () => {
+    expect(emojiFor("fire")).toBe("🔥");
+    expect(emojiFor("FIRE!")).toBe("🔥");
+    expect(emojiFor("(love)")).toBe("❤️");
+    expect(emojiFor("diamonds,")).toBe("💎");
+  });
+
+  it("knows a plain plural, a possessive and a dropped g", () => {
+    expect(emojiFor("roses")).toBe("🌹");
+    expect(emojiFor("moons")).toBe("🌙");
+    expect(emojiFor("baby's")).toBe("👶");
+    expect(emojiFor("dancin'")).toBe("💃");
+    expect(emojiFor("runnin’")).toBe("🏃");
+  });
+
+  it("leaves everything else alone", () => {
+    for (const word of ["the", "and", "constructor", "toString", "__proto__", "", "!!", "no", "up", "time", "is"]) {
+      expect(emojiFor(word)).toBeNull();
+    }
+  });
+});

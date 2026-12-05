@@ -196,6 +196,21 @@
   font-size: 22px;
   color: var(--quiet);
 }
+/* A word's emoji, beside it: in its own colours, whatever the word's look
+   paints its letters with. */
+.words i.emoji {
+  display: inline-block;
+  margin-left: 0.16em;
+  font-style: normal;
+  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
+  color: initial;
+  -webkit-text-fill-color: initial;
+  -webkit-text-stroke: 0;
+  background: none;
+  text-shadow: none;
+  filter: none;
+}
+
 /* Spotify's DJ talking between songs: said as big as a line. */
 .no-lyrics.dj {
   font-size: 64px;
