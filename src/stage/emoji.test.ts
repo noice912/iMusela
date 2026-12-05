@@ -256,4 +256,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows star signs", () => {
+    for (const [word, emoji] of Object.entries({"aries": "♈", "taurus": "♉", "gemini": "♊", "virgo": "♍", "libra": "♎", "scorpio": "♏", "sagittarius": "♐", "capricorn": "♑", "aquarius": "♒", "pisces": "♓", "zodiac": "♈", "horoscope": "🔮"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

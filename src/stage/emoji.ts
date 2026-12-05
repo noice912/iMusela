@@ -175,6 +175,9 @@ const EMOJI: Record<string, string> = {
   foot: "🦶", nose: "👃", ear: "👂", tooth: "🦷", teeth: "🦷", bone: "🦴", fist: "✊", finger: "👆",
   // Instruments
   flute: "🪈", microphone: "🎤", banjo: "🪕", accordion: "🪗", cassette: "📼", stereo: "📻", record: "💿",
+  // Star signs
+  aries: "♈", taurus: "♉", gemini: "♊", virgo: "♍", libra: "♎", scorpio: "♏", sagittarius: "♐", capricorn: "♑",
+  aquarius: "♒", pisces: "♓", zodiac: "♈", horoscope: "🔮",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
