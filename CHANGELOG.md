@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.88.0 (2026-12-05)
+
+- Safe mode also masks slurs, and swearing said in letters ("wtf", "stfu",
+  "mf"), as whole words only, so "raccoon" or "spicy" are left alone.
+- docs/safe-mode.md says so.
+
 ## 0.87.0 (2026-12-05)
 
 - The player answers Space (play or pause), N (next) and P (previous) while

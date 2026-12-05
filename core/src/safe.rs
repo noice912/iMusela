@@ -14,6 +14,11 @@ const WORDS: &[&str] = &[
     "ass", "asses", "asshole", "assholes", "dick", "dicks", "dickhead", "pussy", "pussies", "cock", "cocks", "whore",
     "whores", "slut", "sluts", "hoe", "hoes", "bastard", "bastards", "fag", "fags", "faggot", "faggots", "tits",
     "titties", "twat", "wank", "wanker", "prick", "jizz", "cum",
+    // Slurs.
+    "retard", "retards", "retarded", "spic", "spics", "chink", "chinks", "kike", "kikes", "wetback", "wetbacks",
+    "tranny", "trannies", "dyke", "dykes", "coon", "coons",
+    // Swearing said in letters.
+    "wtf", "stfu", "mf", "mfs", "mfer", "mfers", "lmfao",
 ];
 
 /// Whether `word` (letters, perhaps with apostrophes) is swearing.

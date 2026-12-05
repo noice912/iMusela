@@ -39,3 +39,13 @@ fn the_spellings_that_get_past_filters_are_masked_too() {
     // Words that only look like them are left alone.
     assert_eq!(masked("fuchsia, fun, fake"), "fuchsia, fun, fake");
 }
+
+#[test]
+fn slurs_and_swearing_in_letters_are_masked() {
+    assert_eq!(masked("you retarded mf"), "you r******* m*");
+    assert_eq!(masked("WTF, stfu"), "W**, s***");
+    assert_eq!(masked("Tranny, dykes"), "T*****, d****");
+    // Words that only start like them are left alone.
+    assert_eq!(masked("raccoon cocoon spicy chinking retardant"), "raccoon cocoon spicy chinking retardant");
+}
+

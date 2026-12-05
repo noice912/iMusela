@@ -11,7 +11,8 @@ While it is on:
   ("f***", "b*****"), on the desktop, on the big screen and on a TV. Words
   that only contain those letters ("class", "cocktail", "shoes") are left
   alone, and so are the spellings lyrics sites use to get past filters
-  ("fuk", "biatch"), which are masked too.
+  ("fuk", "biatch"), which are masked too. Slurs, and swearing said in
+  letters ("wtf", "stfu"), are masked the same way.
 - **Music videos:** none. The big screen shows the song's cover instead,
   because masking words cannot hide what a video shows.
 - **Emojis:** words for grown-ups (drugs, guns, drink, sex and the like) get
