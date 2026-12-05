@@ -3,6 +3,11 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.86.0 (2026-12-05)
+
+- The tests run on actions/checkout and actions/setup-node v7 (from
+  Dependabot's pull requests #1 and #2, which passed).
+
 ## 0.85.0 (2026-12-05)
 
 - docs/credits.md: the services iMusela uses (LRCLIB, Apple, Spotify,
