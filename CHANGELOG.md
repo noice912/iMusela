@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.5.0 (2026-12-05)
+
+- Words for gems and treasure in the lyrics get emojis on the big screen: ruby, emerald and sapphire 💎, pearls 🦪, crystals 🔮, jewels 💎, treasure 💰.
+
 ## 1.4.0 (2026-12-05)
 
 - Words about weddings in the lyrics get emojis on the big screen: bride 👰, groom 🤵, marry 💍, vows 💍, honeymoon 🏝️, engaged 💍 and more.

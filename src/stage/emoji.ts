@@ -147,6 +147,9 @@ const EMOJI: Record<string, string> = {
   // Weddings
   bride: "👰", groom: "🤵", marry: "💍", married: "💍", marriage: "💍", vow: "💍", vows: "💍", honeymoon: "🏝️", fiance: "💍",
   engaged: "💍", proposal: "💍",
+  // Gems
+  ruby: "💎", emerald: "💎", sapphire: "💎", pearl: "🦪", pearls: "🦪", crystal: "🔮", crystals: "🔮", jewel: "💎",
+  jewels: "💎", gem: "💎", gems: "💎", treasure: "💰",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

@@ -173,4 +173,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows gems", () => {
+    for (const [word, emoji] of Object.entries({"ruby": "💎", "emerald": "💎", "sapphire": "💎", "pearl": "🦪", "pearls": "🦪", "crystal": "🔮", "crystals": "🔮", "jewel": "💎", "jewels": "💎", "gem": "💎", "gems": "💎", "treasure": "💰"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
