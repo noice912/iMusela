@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.78.0 (2026-12-05)
+
+A new guide, docs/languages.md, says what iMusela does in each language: lyrics in any (shown as written, never translated), and a table of which languages get emojis beside the lyrics and which safe mode understands, with why some look-alike words are left out. It is listed in the guides' index.
+
 ## 2.77.0 (2026-12-05)
 
 Safe mode masks Indonesian and Malay swearing too ("bangsat", "bajingan", "ngentot", "jancuk" and more), in the lyrics and in song names. "Anjing" and "asu", which are first of all a dog, are left alone. The safe-mode guide and the questions page list the language.

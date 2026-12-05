@@ -24,6 +24,7 @@
 - [Keyboard shortcuts](keyboard.md)
 - [The sleep timer](sleep-timer.md)
 - [Safe mode for kids](safe-mode.md)
+- [Languages](languages.md): lyrics, emojis and safe mode in each
 - [Accessibility](accessibility.md)
 
 ## When something is not right
