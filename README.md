@@ -30,6 +30,7 @@ and run it. iMusela runs in the tray; it needs Windows 10 or 11.
 
 ## Help
 
+- [Questions people ask](docs/faq.md)
 - [Keyboard shortcuts](docs/keyboard.md)
 - [Safe mode for kids](docs/safe-mode.md)
 - [The big screen on a TV](docs/tv-link.md)

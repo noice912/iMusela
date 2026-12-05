@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.57.0 (2026-12-05)
+
+- docs/faq.md answers the questions people ask: whether iMusela plays music,
+  accounts, what it sends, where lyrics and videos come from, children, Macs,
+  TVs, games, updating and uninstalling.
+
 ## 0.56.0 (2026-12-05)
 
 - The big screen's clock counts to 24 when Windows' own clock does (Settings >
