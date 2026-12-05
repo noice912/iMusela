@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.95.0 (2026-12-05)
+
+- Lyrics about drizzle, cyclones, monsoons, sleet, frost, snowfall, raindrops, puddles, heatwaves, mist and stormy skies get emojis on the big screen.
+
 ## 1.94.0 (2026-12-05)
 
 - Lyrics about submarines, sailboats, kayaks, ferries, bicycles and vans get emojis on the big screen.

@@ -436,4 +436,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows more weather", () => {
+    for (const [word, emoji] of Object.entries({"drizzle": "🌦️", "cyclone": "🌀", "typhoon": "🌀", "monsoon": "🌧️", "sleet": "🌨️", "hailstorm": "🌨️", "frost": "❄️", "snowfall": "🌨️", "raindrop": "💧", "puddle": "💧", "heatwave": "🥵", "overcast": "☁️", "mist": "🌫️", "misty": "🌫️", "stormy": "⛈️"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
