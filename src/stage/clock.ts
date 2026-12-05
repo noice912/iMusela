@@ -3,9 +3,10 @@
 const DAYS = ["Sun", "Mon", "Tue", "Wed", "Thu", "Fri", "Sat"];
 const MONTHS = ["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"];
 
-/** "2:30" and "Tue Nov 10": the hour on a twelve-hour dial, without AM or PM. */
-export function clockText(now: Date): { time: string; date: string } {
-  const hour = now.getHours() % 12 || 12;
+/** "2:30" and "Tue Nov 10": the hour on a twelve-hour dial, without AM or PM;
+ * or, with `hours24`, "14:30", as Windows' own clock may count. */
+export function clockText(now: Date, hours24 = false): { time: string; date: string } {
+  const hour = hours24 ? String(now.getHours()).padStart(2, "0") : now.getHours() % 12 || 12;
   const minutes = String(now.getMinutes()).padStart(2, "0");
   return {
     time: `${hour}:${minutes}`,

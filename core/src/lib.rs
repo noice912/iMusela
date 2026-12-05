@@ -2,6 +2,7 @@ pub mod audio;
 pub mod cast;
 pub mod update;
 pub mod catalog;
+pub mod clock;
 pub mod companion;
 pub mod displays;
 pub mod disk_cache;

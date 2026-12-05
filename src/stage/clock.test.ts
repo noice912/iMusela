@@ -12,6 +12,11 @@ describe("clockText", () => {
   it("keeps two digits for the minutes", () => {
     expect(clockText(new Date(2026, 0, 1, 9, 7)).time).toBe("9:07");
   });
+  it("counts to 24, with two digits for the hour, when Windows does", () => {
+    expect(clockText(new Date(2026, 0, 1, 14, 30), true).time).toBe("14:30");
+    expect(clockText(new Date(2026, 0, 1, 0, 5), true).time).toBe("00:05");
+    expect(clockText(new Date(2026, 0, 1, 9, 7), true).time).toBe("09:07");
+  });
 });
 
 describe("untilNextMinute", () => {

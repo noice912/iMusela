@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.56.0 (2026-12-05)
+
+- The big screen's clock counts to 24 when Windows' own clock does (Settings >
+  Time & language > Language & region > Regional format), and stays on a
+  12-hour dial otherwise.
+
 ## 0.55.0 (2026-12-05)
 
 - Lyrics size, in the tray menu: the lyrics on the desktop in Small, Medium

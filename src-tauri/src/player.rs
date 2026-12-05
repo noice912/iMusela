@@ -122,6 +122,8 @@ pub struct LookState {
     /// Safe mode, for children: the big screen shows no video and no
     /// grown-up emojis.
     safe: bool,
+    /// The big screen's clock counts to 24, as Windows' own does.
+    hours24: bool,
 }
 
 #[derive(Clone, PartialEq, Serialize)]
@@ -224,6 +226,7 @@ fn settings_state(settings: &Settings, glass: bool) -> LookState {
         calm: settings.calm == CalmMode::Always,
         glass,
         safe: settings.safe_mode,
+        hours24: app_core::clock::uses_24_hours(),
     }
 }
 

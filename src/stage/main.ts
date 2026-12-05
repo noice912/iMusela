@@ -105,12 +105,16 @@ function fit() {
 // The time on screen, so the digits that change can be drawn in.
 let shownTime = "";
 function tickClock() {
-  const now = new Date();
-  const text = clockText(now);
-  byId("time").innerHTML = clockSvg(text.time, shownTime);
+  showTime();
+  setTimeout(tickClock, untilNextMinute(new Date()) + 20);
+}
+
+/** The time and date now, on a 12- or 24-hour clock as Windows counts. */
+function showTime() {
+  const text = clockText(new Date(), look?.hours24 ?? false);
+  if (text.time !== shownTime) byId("time").innerHTML = clockSvg(text.time, shownTime);
   shownTime = text.time;
   byId("date").textContent = text.date;
-  setTimeout(tickClock, untilNextMinute(now) + 20);
 }
 
 // ---- The background: two layers, faded between songs ----------------------
@@ -435,6 +439,7 @@ function showEdge() {
 
 function showLook() {
   showEdge();
+  showTime();
   byId("safe").hidden = !(look?.safe ?? false);
   switchShown("light-button", look?.light ?? false);
   switchShown("calm-button", look?.calm ?? false);

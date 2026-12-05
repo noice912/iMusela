@@ -190,6 +190,8 @@ export interface PlayerSettings {
   glass: boolean;
   /** Safe mode, for children: no music video and no grown-up emojis. */
   safe: boolean;
+  /** The clock counts to 24, as Windows' own does. */
+  hours24: boolean;
 }
 
 export type PlayerSwitch = "light" | "lyrics" | "icon" | "fullscreen" | "calm";
