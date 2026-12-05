@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { clock, fraction, fromFraction, lengthOrLeft, untilNextSecond } from "./time";
+import { clock, fraction, fromFraction, lengthOrLeft, seekTip, untilNextSecond } from "./time";
 
 describe("the clock text", () => {
   it("shows minutes and two digits of seconds", () => {
@@ -67,3 +67,16 @@ describe("the length, or the time left", () => {
   });
 });
 
+
+describe("the seek line's tip", () => {
+  it("says the time under the pointer", () => {
+    expect(seekTip(0.5, 200_000)).toBe("Go to 1:40");
+    expect(seekTip(0, 200_000)).toBe("Go to 0:00");
+    expect(seekTip(1.4, 200_000)).toBe("Go to 3:20");
+  });
+
+  it("says nothing when the length is unknown", () => {
+    expect(seekTip(0.5, null)).toBe("");
+    expect(seekTip(0.5, 0)).toBe("");
+  });
+});

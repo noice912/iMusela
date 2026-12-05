@@ -36,7 +36,7 @@ import {
 import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
 import { layout, nearest } from "./flow";
-import { clock, fraction, fromFraction, lengthOrLeft, SHOW_LEFT_KEY, untilNextSecond } from "./time";
+import { clock, fraction, fromFraction, lengthOrLeft, seekTip, SHOW_LEFT_KEY, untilNextSecond } from "./time";
 
 type Panel = "flow" | "settings" | "sources" | "search";
 
@@ -216,6 +216,12 @@ function tellTime(): void {
     secondTimer = window.setTimeout(tellTime, untilNextSecond(position) + 4);
   }
 }
+
+// The time under the pointer, as the line's tooltip.
+line.addEventListener("pointermove", (event) => {
+  const box = line.getBoundingClientRect();
+  line.title = seekTip((event.clientX - box.left) / box.width, song?.length_ms ?? null);
+});
 
 line.addEventListener("click", (event) => {
   const box = line.getBoundingClientRect();

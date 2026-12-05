@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.20.0 (2026-12-05)
+
+- Hovering over the player's seek line shows the time a click there goes to: "Go to 1:40".
+
 ## 1.19.0 (2026-12-05)
 
 - More instruments and players in the lyrics get emojis on the big screen: flute 🪈, microphone 🎤, banjo 🪕, accordion 🪗, cassette 📼, stereo 📻, records 💿.

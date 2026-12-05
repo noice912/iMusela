@@ -41,3 +41,10 @@ export function lengthOrLeft(position: number, length: number, left: boolean): s
 
 /** Where the choice of length or time left is kept; the player and the big screen share it. */
 export const SHOW_LEFT_KEY = "time.left";
+
+/** What the seek line says under the pointer at `part` of the way along:
+ *  "Go to 1:23"; nothing when the length is unknown. */
+export function seekTip(part: number, length: number | null): string {
+  const at = fromFraction(part, length);
+  return at === null ? "" : `Go to ${clock(at)}`;
+}
