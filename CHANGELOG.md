@@ -3,6 +3,19 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.24.6 (2026-12-04)
+
+- The music video plays on a TV that cannot find the computer's name.local.
+  The tray now gives the address by a public name that holds the computer's
+  number, such as http://10-0-0-20.nip.io:47920/<code>: the free nip.io
+  service answers that name with 10.0.0.20, so the TV opens the page by a
+  name and YouTube plays the video there (opened by the number alone it
+  refuses, error 150). All the TV asks nip.io is that name; the page itself
+  still comes straight from the computer. If the computer's number on the
+  home network changes, so does this address.
+- The app answers to such a name only for an address on the home network,
+  and only in that exact form.
+
 ## 0.24.5 (2026-12-04)
 
 - The big screen in a TV's browser is now only the music video (or the

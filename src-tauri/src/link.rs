@@ -90,10 +90,10 @@ impl Write for Timed {
 #[derive(Clone, Debug, PartialEq)]
 pub enum Status {
     Off,
-    /// Answering. The address to open on the TV, by this computer's name
-    /// (YouTube plays its videos only in a page opened by a name), and by its
-    /// number, for a TV that cannot find names (the music video then gives way
-    /// to the cover).
+    /// Answering. The address to open on the TV by a name (YouTube plays its
+    /// videos only in a page opened by a name): this computer's number as a
+    /// nip.io name, which any TV can find, else name.local. And by its number
+    /// alone, where the music video gives way to the cover.
     On { by_name: Option<String>, by_number: String },
     /// Switched on, but it could not start (the port taken, say).
     Failed(String),
@@ -212,9 +212,13 @@ fn own_name() -> Option<String> {
     fits.then_some(name)
 }
 
-/// The address by this computer's name.
+/// The address by a name: the nip.io one for this computer's number (any TV
+/// can find it), else name.local.
 fn by_name(code: &str) -> Option<String> {
-    own_name().map(|name| format!("http://{name}.local:{PORT}/{code}"))
+    home_address()
+        .and_then(link::nip_name)
+        .or_else(|| own_name().map(|name| format!("{name}.local")))
+        .map(|name| format!("http://{name}:{PORT}/{code}"))
 }
 
 /// The address by this computer's number on the home network.

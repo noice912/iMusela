@@ -2,7 +2,7 @@ use std::net::IpAddr;
 use std::time::{Duration, Instant};
 
 use app_core::link::{
-    allowed_host, allowed_peer, code_from, EVENTS, event_text, is_code, remember, route, session_from, Door, Places, Request,
+    allowed_host, allowed_peer, code_from, nip_name, EVENTS, event_text, is_code, remember, route, session_from, Door, Places, Request,
     Route, MOST_CONNECTIONS, MOST_FROM_ONE, MOST_SESSIONS, SHUT_FOR, WRONG_CODES_ALLOWED,
 };
 
@@ -50,6 +50,9 @@ fn only_this_computers_own_names_are_answered() {
         "DESKTOP-EXAMPLE.local",
         // As the home router knows it.
         "desktop-example:47920",
+        // A public name for an address on the home network.
+        "10-0-0-20.nip.io:47920",
+        "192-168-1-5.NIP.IO",
         "localhost:47920",
         "tv.localhost:47920",
         "10.0.0.20:47920",
@@ -64,6 +67,12 @@ fn only_this_computers_own_names_are_answered() {
         "desktop-example.local.evil.com",
         "other-pc.local:47920",
         "other-pc:47920",
+        // nip.io names only for home addresses, and only the address itself.
+        "8-8-8-8.nip.io:47920",
+        "evil.10-0-0-20.nip.io:47920",
+        "10-0-0-20.nip.io.evil.com",
+        "10.0.0.20.nip.io",
+        "10-0-0.nip.io",
         "8.8.8.8:47920",
         "localhost.evil.com",
         "[2001:4860::8888]:47920",
@@ -232,4 +241,17 @@ fn the_tv_is_not_sent_the_beat() {
     // moves with the beat, so it is not sent dozens of times a second.
     assert!(!EVENTS.contains(&"light:beat"));
     assert!(EVENTS.contains(&"lyrics:lines") && EVENTS.contains(&"player:clock"));
+}
+
+#[test]
+fn a_home_address_has_a_public_name_the_tv_can_find() {
+    // YouTube plays only in a page opened by a name, and a TV's browser may
+    // not find name.local: nip.io answers any browser with the address in
+    // the name itself.
+    let at = |ip: &str| nip_name(ip.parse::<IpAddr>().unwrap());
+    assert_eq!(at("10.0.0.20").as_deref(), Some("10-0-0-20.nip.io"));
+    assert_eq!(at("192.168.1.5").as_deref(), Some("192-168-1-5.nip.io"));
+    assert_eq!(at("8.8.8.8"), None);
+    assert_eq!(at("127.0.0.1"), None);
+    assert_eq!(at("fe80::1"), None);
 }

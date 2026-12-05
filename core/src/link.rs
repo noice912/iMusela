@@ -85,9 +85,27 @@ fn same(a: &str, b: &str) -> bool {
     a.len() == b.len() && a.bytes().zip(b.bytes()).fold(0u8, |diff, (x, y)| diff | (x ^ y)) == 0
 }
 
+/// The public wildcard name service whose names hold the address they stand
+/// for (10-0-0-20.nip.io is 10.0.0.20), so a browser that cannot find
+/// name.local can still open the page by a name.
+pub const NIP: &str = "nip.io";
+
+/// The nip.io name for a home-network address (an IPv4 one, not this
+/// computer's loopback): `10-0-0-20.nip.io`.
+pub fn nip_name(address: IpAddr) -> Option<String> {
+    match address {
+        IpAddr::V4(v4) if allowed_peer(address) && !v4.is_loopback() => {
+            let [a, b, c, d] = v4.octets();
+            Some(format!("{a}-{b}-{c}-{d}.{NIP}"))
+        }
+        _ => None,
+    }
+}
+
 /// Whether a request names a host this computer answers to: its own name on
 /// the home network (`name.local`, or the bare name, as a home router may
-/// know it), `localhost`, or an address on the home network. Anything else (a website's own name pointed at this computer, to
+/// know it), `localhost`, an address on the home network, or the nip.io name
+/// of one (which can only ever point at that address). Anything else (a website's own name pointed at this computer, to
 /// reach it through a browser) is refused. `host` may carry a port.
 pub fn allowed_host(host: &str, own_name: Option<&str>) -> bool {
     let bare = if let Some(inside) = host.strip_prefix('[') {
@@ -99,6 +117,10 @@ pub fn allowed_host(host: &str, own_name: Option<&str>) -> bool {
     let bare = bare.to_ascii_lowercase();
     if let Ok(ip) = bare.parse::<IpAddr>() {
         return allowed_peer(ip);
+    }
+    if let Some(dashed) = bare.strip_suffix(&format!(".{NIP}")) {
+        return dashed.split('-').count() == 4
+            && dashed.replace('-', ".").parse::<IpAddr>().is_ok_and(|ip| nip_name(ip).as_deref() == Some(bare.as_str()));
     }
     bare == "localhost"
         || bare.ends_with(".localhost")
