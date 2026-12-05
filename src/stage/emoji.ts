@@ -222,6 +222,8 @@ const EMOJI: Record<string, string> = {
   elf: "🧝", troll: "🧌", ogre: "👹", phoenix: "🐦‍🔥",
   // More sea
   seal: "🦭", starfish: "⭐", squid: "🦑", shrimp: "🦐",
+  // Screens
+  charger: "🔌", screen: "🖥️", emoji: "😀", video: "📹", app: "📱",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

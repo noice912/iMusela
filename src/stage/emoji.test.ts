@@ -394,4 +394,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows screens", () => {
+    for (const [word, emoji] of Object.entries({"charger": "🔌", "screen": "🖥️", "emoji": "😀", "video": "📹", "app": "📱"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
