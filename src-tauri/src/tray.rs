@@ -1,7 +1,7 @@
 use app_core::{
     displays::{lyrics_display, Display},
     media::{source_app_from_id, Session, SourceApp},
-    settings::{self, CalmMode, LyricsSize, Settings},
+    settings::{self, CalmMode, LyricsSide, LyricsSize, Settings},
     state::State,
 };
 use tauri::{
@@ -52,6 +52,12 @@ const LYRICS_SIZES: [(&str, &str, LyricsSize); 3] = [
     ("lyrics-medium", "Medium", LyricsSize::Medium),
     ("lyrics-large", "Large", LyricsSize::Large),
 ];
+/// The lyrics side choices: (id, label, side).
+const LYRICS_SIDES: [(&str, &str, LyricsSide); 3] = [
+    ("lyrics-left", "On the left", LyricsSide::Left),
+    ("lyrics-middle", "In the middle", LyricsSide::Middle),
+    ("lyrics-right", "On the right", LyricsSide::Right),
+];
 
 /// Adds the tray icon with the source chooser, the light, lyrics and icon switches and Quit.
 /// The tooltip is the product name from config. Needs `MediaState` and
@@ -101,7 +107,10 @@ pub fn install(app: &App) -> tauri::Result<()> {
                 }
             } else if let Some((_, _, size)) = LYRICS_SIZES.iter().find(|(choice, _, _)| *choice == id) {
                 change_settings(app, |s| s.lyrics_size = *size);
-                crate::lyrics::tell_size(app);
+                crate::lyrics::tell_look(app);
+            } else if let Some((_, _, side)) = LYRICS_SIDES.iter().find(|(choice, _, _)| *choice == id) {
+                change_settings(app, |s| s.lyrics_side = *side);
+                crate::lyrics::tell_look(app);
             } else if id == CLEAR_HISTORY_ID {
                 let app = app.clone();
                 std::thread::spawn(move || crate::search::clear_history(&app));
@@ -311,14 +320,21 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     Menu::with_items(app, &items)
 }
 
-/// How big the lyrics on the desktop are.
+/// How big the lyrics on the desktop are, and which side they sit on.
 fn lyrics_size_menu(app: &AppHandle, settings: &Settings) -> tauri::Result<Submenu<Wry>> {
-    let choices = LYRICS_SIZES
+    let sizes = LYRICS_SIZES
         .iter()
         .map(|(id, label, size)| CheckMenuItem::with_id(app, *id, *label, true, settings.lyrics_size == *size, None::<&str>))
         .collect::<tauri::Result<Vec<_>>>()?;
-    let items: Vec<&dyn IsMenuItem<Wry>> = choices.iter().map(|choice| choice as _).collect();
-    Submenu::with_items(app, "Lyrics size", settings.lyrics_on, &items)
+    let sides = LYRICS_SIDES
+        .iter()
+        .map(|(id, label, side)| CheckMenuItem::with_id(app, *id, *label, true, settings.lyrics_side == *side, None::<&str>))
+        .collect::<tauri::Result<Vec<_>>>()?;
+    let separator = PredefinedMenuItem::separator(app)?;
+    let mut items: Vec<&dyn IsMenuItem<Wry>> = sizes.iter().map(|choice| choice as _).collect();
+    items.push(&separator);
+    items.extend(sides.iter().map(|choice| choice as &dyn IsMenuItem<Wry>));
+    Submenu::with_items(app, "Lyrics size and side", settings.lyrics_on, &items)
 }
 
 /// The app's version, and its pages on GitHub.

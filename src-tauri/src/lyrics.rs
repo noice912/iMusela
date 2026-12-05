@@ -6,6 +6,7 @@ use std::sync::atomic::{AtomicBool, Ordering};
 use std::sync::{Arc, Mutex, OnceLock};
 use std::time::{Duration, SystemTime, UNIX_EPOCH};
 
+use app_core::settings::LyricsSide;
 use app_core::lyrics::{
     clock::PlayClock,
     lrclib::Lrclib,
@@ -19,7 +20,7 @@ use crate::{now_ms, MediaState, SettingsState, Wake, Waker};
 
 const LINES_EVENT: &str = "lyrics:lines";
 const CLOCK_EVENT: &str = "lyrics:clock";
-const SIZE_EVENT: &str = "lyrics:size";
+const LOOK_EVENT: &str = "lyrics:look";
 
 /// How long a song must stay before its lyrics are asked for, so that
 /// skipping through songs does not ask about every one of them.
@@ -62,8 +63,8 @@ pub struct ClockState {
 #[derive(Clone, Serialize)]
 pub struct LyricsState {
     lines: Vec<Line>,
-    /// How many times the medium size the lines are drawn.
-    scale: f32,
+    /// The size and side chosen in the tray.
+    look: LyricsLook,
     position_ms: u64,
     playing: bool,
 }
@@ -75,20 +76,30 @@ pub fn lyrics_state(app: AppHandle, lyrics: tauri::State<'_, Lyrics>) -> LyricsS
     let now = lyrics.now.lock().unwrap_or_else(|e| e.into_inner());
     LyricsState {
         lines: shown(now.shelf.lines(), crate::safe_mode(&app)),
-        scale: size_scale(&app),
+        look: lyrics_look(&app),
         position_ms: now.clock.position(now_ms(&app)),
         playing: now.clock.playing(),
     }
 }
 
-/// How big the lyrics on the desktop are, as a scale of the medium size.
-fn size_scale(app: &AppHandle) -> f32 {
-    app.state::<SettingsState>().0.lock().map(|s| s.lyrics_size.scale()).unwrap_or(1.0)
+/// How the lyrics on the desktop look, as chosen in the tray.
+#[derive(Clone, Serialize)]
+pub struct LyricsLook {
+    /// How many times the medium size the lines are drawn.
+    scale: f32,
+    /// "left", "middle" or "right".
+    side: LyricsSide,
 }
 
-/// Tells the lyrics window its size, after it was chosen in the tray.
-pub fn tell_size(app: &AppHandle) {
-    let _ = app.emit(SIZE_EVENT, size_scale(app));
+fn lyrics_look(app: &AppHandle) -> LyricsLook {
+    let (size, side) =
+        app.state::<SettingsState>().0.lock().map(|s| (s.lyrics_size, s.lyrics_side)).unwrap_or_default();
+    LyricsLook { scale: size.scale(), side }
+}
+
+/// Tells the lyrics window how to look, after a choice in the tray.
+pub fn tell_look(app: &AppHandle) {
+    let _ = app.emit(LOOK_EVENT, lyrics_look(app));
 }
 
 /// Whether there are lines to show, and whether an answer is still on its way.

@@ -122,13 +122,19 @@ export interface LyricsClock {
 
 export interface LyricsState extends LyricsClock {
   lines: LyricLine[];
-  /** How many times the medium size the lyrics are drawn (chosen in the tray). */
-  scale: number;
+  look: LyricsLook;
 }
 
-/** The lyrics size chosen in the tray, as a scale of the medium size. */
-export function onLyricsSize(handler: (scale: number) => void): Promise<UnlistenFn> {
-  return listen<number>("lyrics:size", (event) => handler(event.payload));
+/** How the lyrics on the desktop look, as chosen in the tray. */
+export interface LyricsLook {
+  /** How many times the medium size the lines are drawn. */
+  scale: number;
+  side: "left" | "middle" | "right";
+}
+
+/** A new size or side chosen in the tray. */
+export function onLyricsLook(handler: (look: LyricsLook) => void): Promise<UnlistenFn> {
+  return listen<LyricsLook>("lyrics:look", (event) => handler(event.payload));
 }
 
 /** The lyrics of the song and where it is right now; asked once when the lyrics window opens. */

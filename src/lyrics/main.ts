@@ -3,9 +3,10 @@ import {
   lyricsState,
   onLyricsClock,
   onLyricsLines,
-  onLyricsSize,
+  onLyricsLook,
   onPalette,
   type LyricsClock,
+  type LyricsLook,
   type Palette,
 } from "../lib/events";
 import { lineAt, positionAt, showing, untilNext, type Line, type SongClock } from "./lines";
@@ -94,16 +95,17 @@ function setPalette(palette: Palette): void {
   document.documentElement.style.setProperty("--accent", `rgb(${r} ${g} ${b})`);
 }
 
-/** The size chosen in the tray, as a scale of the medium size. */
-function setSize(scale: number): void {
-  document.documentElement.style.setProperty("--scale", String(scale));
+/** The size and side chosen in the tray. */
+function setLook(look: LyricsLook): void {
+  document.documentElement.style.setProperty("--scale", String(look.scale));
+  document.documentElement.dataset.side = look.side;
 }
 
 async function start(): Promise<void> {
   // Listen first, then ask, so nothing that happens in between is missed.
-  await Promise.all([onLyricsLines(setLines), onLyricsClock(setClock), onPalette(setPalette), onLyricsSize(setSize)]);
+  await Promise.all([onLyricsLines(setLines), onLyricsClock(setClock), onPalette(setPalette), onLyricsLook(setLook)]);
   const state = await lyricsState();
-  setSize(state.scale);
+  setLook(state.look);
   lines = state.lines;
   current = -2;
   setClock(state);

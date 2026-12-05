@@ -43,6 +43,18 @@ pub struct Settings {
     pub safe_mode: bool,
     /// How big the lyrics on the desktop are.
     pub lyrics_size: LyricsSize,
+    /// Which side of the screen the lyrics on the desktop sit on.
+    pub lyrics_side: LyricsSide,
+}
+
+/// Which side of the screen the lyrics on the desktop sit on.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum LyricsSide {
+    Left,
+    Middle,
+    #[default]
+    Right,
 }
 
 /// How big the lyrics on the desktop are.
@@ -100,6 +112,7 @@ impl Default for Settings {
             tv_link_sessions: Vec::new(),
             safe_mode: false,
             lyrics_size: LyricsSize::Medium,
+            lyrics_side: LyricsSide::Right,
         }
     }
 }

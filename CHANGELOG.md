@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.66.0 (2026-12-05)
+
+- The lyrics on the desktop can sit on the left, in the middle or on the
+  right of the screen: tray menu, Lyrics size and side. The bar beside the
+  line being sung moves with them (under it, in the middle).
+
 ## 0.65.0 (2026-12-05)
 
 - More music words have an emoji: violin 🎻, saxophone 🎷, concert 🎤,

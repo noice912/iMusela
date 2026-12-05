@@ -34,6 +34,7 @@ fn save_then_load_round_trips() {
         tv_link_sessions: vec!["00112233445566778899aabbccddeeff".into()],
         safe_mode: true,
         lyrics_size: app_core::settings::LyricsSize::Large,
+        lyrics_side: app_core::settings::LyricsSide::Middle,
     };
     save(&path, &s).unwrap();
     assert_eq!(load(&path), s);
