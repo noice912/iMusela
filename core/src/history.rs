@@ -93,6 +93,12 @@ impl History {
         &self.list
     }
 
+    /// Forgets the song at `index` of the list, and gives it back; `None` when
+    /// there is none there.
+    pub fn forget(&mut self, index: usize) -> Option<Played> {
+        (index < self.list.len()).then(|| self.list.remove(index))
+    }
+
     /// Forgets every song listened to. The one playing now, if already
     /// counted, is not put back. True when there was anything to forget.
     pub fn clear(&mut self) -> bool {

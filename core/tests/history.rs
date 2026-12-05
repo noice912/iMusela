@@ -222,3 +222,17 @@ fn when_it_was_heard_is_saved_and_an_older_file_without_it_still_loads() {
     assert_eq!(old.list()[0].title, "Old");
     assert_eq!(old.list()[0].at_ms, 0);
 }
+
+#[test]
+fn one_song_can_be_forgotten() {
+    let mut history = History::default();
+    listen(&mut history, "One", 0, 20_000);
+    listen(&mut history, "Two", 30_000, 50_000);
+    listen(&mut history, "Three", 60_000, 80_000);
+    assert_eq!(history.forget(1).map(|song| song.title), Some("Two".into()));
+    let titles: Vec<&str> = history.list().iter().map(|song| song.title.as_str()).collect();
+    assert_eq!(titles, ["Three", "One"]);
+    assert_eq!(history.forget(5), None);
+    assert_eq!(history.list().len(), 2);
+}
+

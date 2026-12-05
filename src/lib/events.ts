@@ -352,6 +352,11 @@ export function playerResume(index: number): Promise<OpenAnswer> {
   return invoke<OpenAnswer>("player_resume", { index });
 }
 
+/** Forgets the song at `index` of Continue Playing, shown as `title`. The list comes again. */
+export function playerForget(index: number, title: string): Promise<void> {
+  return invoke("player_forget", { index, title });
+}
+
 /** Says whether the search field is open; only then may the player take the keyboard. */
 export function playerTyping(on: boolean): Promise<void> {
   return invoke("player_typing", { on });

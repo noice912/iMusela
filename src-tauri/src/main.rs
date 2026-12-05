@@ -100,6 +100,7 @@ fn main() {
             search::player_open,
             search::player_history,
             search::player_resume,
+            search::player_forget,
             search::player_dj,
             dj::player_dj_button,
             search::player_typing,

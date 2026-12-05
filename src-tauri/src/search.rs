@@ -203,6 +203,29 @@ pub fn sync(app: &AppHandle) {
     let _ = app.emit(HISTORY_EVENT, rows);
 }
 
+/// The user asked to forget the song at `index` of Continue Playing, shown as
+/// `title` (so a list that changed meanwhile does not lose another song).
+#[tauri::command(async)]
+pub fn player_forget(app: AppHandle, search: tauri::State<'_, Search>, index: usize, title: String) {
+    let safe = crate::safe_mode(&app);
+    {
+        let mut history = search.history.lock().unwrap_or_else(|e| e.into_inner());
+        let same = history.list().get(index).is_some_and(|song| shown_name(&song.title, safe) == title);
+        if !same || history.forget(index).is_none() {
+            return;
+        }
+        if let Some(file) = &search.file {
+            if let Err(error) = history::save(file, &history) {
+                eprintln!("could not save the history: {error}");
+            }
+        }
+        if let Some(covers) = &search.covers {
+            remove_stray_covers(covers, &history);
+        }
+    }
+    tell_history(&app);
+}
+
 /// Tells the pages Continue Playing again, after safe mode was switched.
 pub fn tell_history(app: &AppHandle) {
     let search = app.state::<Search>();

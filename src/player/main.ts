@@ -13,6 +13,7 @@ import {
   playerDjButton,
   playerHistory,
   playerOpen,
+  playerForget,
   playerResume,
   playerSearch,
   playerSetting,
@@ -409,9 +410,24 @@ function showHistory(): void {
         [song.artist, song.app, agoText(song.at_ms, Date.now())].filter(Boolean).join(" \u00b7 "),
         () => playerResume(index),
       ),
-    ),
+    ).map((button, index) => {
+      // Delete forgets it (see the list's keys below).
+      button.dataset.played = String(index);
+      button.dataset.title = history[index].title;
+      button.title = "Delete forgets this song";
+      return button;
+    }),
   );
+  // After a song was forgotten, the one now in its place takes the focus.
+  if (refocusPlayed !== null) {
+    const rows = searchList.querySelectorAll<HTMLButtonElement>("button[data-played]");
+    (rows[Math.min(refocusPlayed, rows.length - 1)] ?? searchField).focus();
+    refocusPlayed = null;
+  }
 }
+
+/** Where the focus goes back to in Continue Playing once a forgotten song is gone. */
+let refocusPlayed: number | null = null;
 
 async function search(): Promise<void> {
   const text = searchField.value.trim();
@@ -463,6 +479,12 @@ searchList.addEventListener("keydown", (event) => {
     else buttons[Math.min(next, buttons.length - 1)].focus();
   } else if (event.key === "Escape") {
     searchField.focus();
+  } else if (event.key === "Delete" && buttons[at].dataset.played !== undefined) {
+    // Forgets a song of Continue Playing; the list comes again without it.
+    event.preventDefault();
+    const index = Number(buttons[at].dataset.played);
+    refocusPlayed = index;
+    void playerForget(index, buttons[at].dataset.title ?? "");
   }
 });
 
