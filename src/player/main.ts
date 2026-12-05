@@ -146,8 +146,9 @@ for (const button of all("[data-command]")) {
 // "/" or Ctrl+F opens the search, and Escape closes the panel open. (See
 // docs/keyboard.md.)
 const COMMAND_KEYS: Record<string, string> = { " ": "toggle", n: "next", p: "previous" };
-/** Keys that flip a switch of the settings, as on the big screen: L the lyrics on the desktop. */
-const SETTING_KEYS: Record<string, string> = { l: "lyrics" };
+/** Keys that flip a switch of the settings, as on the big screen: L the
+ *  lyrics on the desktop, G the light. */
+const SETTING_KEYS: Record<string, string> = { l: "lyrics", g: "light" };
 addEventListener("keydown", (event) => {
   const ctrlF = event.key.toLowerCase() === "f" && event.ctrlKey && !event.altKey && !event.metaKey;
   if (event.defaultPrevented) return;
