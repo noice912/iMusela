@@ -73,6 +73,9 @@ const WORDS: &[&str] = &[
     // Tagalog.
     "putangina", "putanginamo", "putang", "tangina", "tanginamo", "tangna", "gago", "gagong", "ulol", "pakyu",
     "pakshet", "kantot", "kupal", "punyeta", "hindot", "tarantado",
+    // Indonesian and Malay.
+    "bangsat", "bajingan", "kontol", "memek", "ngentot", "entot", "jancok", "jancuk", "pantek", "pukimak",
+    "puki", "lancau", "sundal", "pelacur",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",

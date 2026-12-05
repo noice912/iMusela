@@ -215,3 +215,15 @@ fn tagalog_swearing_is_masked_too() {
     assert_eq!(masked("Lady Gaga, bobo"), "Lady Gaga, bobo");
     assert_eq!(masked("mahal kita"), "mahal kita");
 }
+
+
+#[test]
+fn indonesian_and_malay_swearing_is_masked_too() {
+    assert_eq!(masked("dasar bangsat"), "dasar b******");
+    assert!(is_swearing("bajingan"));
+    assert!(is_swearing("ngentot"));
+    assert!(is_swearing("jancuk"));
+    // "Anjing" is a dog before it is an insult, and "asu" is too: both are left alone.
+    assert_eq!(masked("anjing dan asu"), "anjing dan asu");
+    assert_eq!(masked("aku cinta kamu"), "aku cinta kamu");
+}

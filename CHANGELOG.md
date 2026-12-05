@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.77.0 (2026-12-05)
+
+Safe mode masks Indonesian and Malay swearing too ("bangsat", "bajingan", "ngentot", "jancuk" and more), in the lyrics and in song names. "Anjing" and "asu", which are first of all a dog, are left alone. The safe-mode guide and the questions page list the language.
+
 ## 2.76.0 (2026-12-05)
 
 Indonesian and Malay words get their emojis beside the lyrics too: love ("cinta") and the heart, tears and smiles, dreams, kings and queens, fire, the moon, the sun and the stars, the sea, flowers, dancing, songs, animals and more ("hati" ❤️, "bintang" ⭐, "pelangi" 🌈). In safe mode the grown-up words ("cium", "ciuman", "kematian", "setan", "bir") get none.

@@ -39,7 +39,7 @@ It helps, but it is not a parental control.
 **Which languages does safe mode understand?**
 English, and swearing in Spanish, Portuguese, French, German, Italian,
 Korean, Dutch, Polish, Turkish, Russian, the Scandinavian languages,
-Tagalog, and Hindi and Urdu written in Latin letters. The list is in
+Tagalog, Indonesian and Malay, and Hindi and Urdu written in Latin letters. The list is in
 [safe-mode.md](safe-mode.md).
 
 **Why does a word have no emoji beside it?**
