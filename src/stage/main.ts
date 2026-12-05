@@ -76,6 +76,7 @@ import { CLOCK_HIDDEN_KEY, keep, LYRICS_VIEW_KEY, recall } from "./remember";
 import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
 import { emojiFor } from "./emoji";
+import { songName } from "../lib/name";
 import { dragScroll, restart } from "./motion";
 import { tintAt, tintCss } from "./tint";
 import { pieces, progress, revealed } from "./words";
@@ -1539,14 +1540,19 @@ void onBeat((frame) => {
 
 let nudgeTimer = 0;
 
+/** Says `text` for a moment in the note at the top right. */
+function flashNote(text: string) {
+  const note = byId("nudge");
+  clearTimeout(nudgeTimer);
+  note.textContent = text;
+  note.hidden = false;
+  nudgeTimer = window.setTimeout(() => (note.hidden = true), 1600);
+}
+
 /** Moves the lyrics a step with [ or ], and says for a moment how far they are moved. */
 async function nudge(byMs: number, reset = false) {
   const offset = await nudgeLyrics(byMs, reset);
-  const note = byId("nudge");
-  clearTimeout(nudgeTimer);
-  note.textContent = offset === null ? "No lyrics to move" : nudgeText(offset);
-  note.hidden = false;
-  nudgeTimer = window.setTimeout(() => (note.hidden = true), 1600);
+  flashNote(offset === null ? "No lyrics to move" : nudgeText(offset));
 }
 
 // Keys, when the big screen has them: arrows turn the covers (or scroll the
@@ -1572,6 +1578,15 @@ addEventListener("keydown", (event) => {
   // A TV's remote is for its own browser: nothing on the page answers keys.
   if (onTv) return;
   if (document.body.classList.contains("searching") || event.target instanceof HTMLInputElement) return;
+  // Ctrl+C with nothing selected copies the song's name, "Title - Artist".
+  if (event.key.toLowerCase() === "c" && event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
+    const name = songName(song);
+    if (name && (getSelection()?.toString() ?? "") === "") {
+      event.preventDefault();
+      void navigator.clipboard.writeText(name).then(() => flashNote("Copied"));
+    }
+    return;
+  }
   if (event.key === "?") {
     event.preventDefault();
     showKeys(byId("keys").hidden);

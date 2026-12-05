@@ -28,6 +28,7 @@ export const KEY_HELP: [string, string][] = [
   ["[ ]", "Lyrics running late or early: move them earlier or later"],
   ["\\", "Lyrics back on their own timing"],
   ["/ or Ctrl+F", "Search"],
+  ["Ctrl+C", "Copy the song's name"],
   ["Esc", "Close, or go back to the line being sung"],
   ["?", "Show or hide this list"],
 ];

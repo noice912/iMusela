@@ -18,6 +18,7 @@
 | [ ] | Lyrics running late or early: [ moves them earlier, ] later, a quarter second a press (remembered for the song) |
 | `\` | Lyrics back on their own timing |
 | / or Ctrl+F | Search |
+| Ctrl+C | Copy the song's name, "Title - Artist" (when nothing is selected) |
 | ? | Show or hide the list of these keys on the screen |
 | Escape | Close the search, or go back to the line being sung |
 | Tab | Move between the buttons and the seek line; Enter or Space presses the button ringed |
