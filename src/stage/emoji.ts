@@ -113,6 +113,10 @@ const EMOJI: Record<string, string> = {
   miami: "🌴", hawaii: "🌺", africa: "🌍", europe: "🌍", asia: "🌏", rome: "🏛️", venice: "🛶", alaska: "🏔️", island: "🏝️",
   castle: "🏰", palace: "🏰", bridge: "🌉", tower: "🗼", stadium: "🏟️", museum: "🏛️", hotel: "🏨", bank: "🏦", farm: "🚜",
   village: "🏘️", downtown: "🏙️", neighborhood: "🏘️", neighbourhood: "🏘️",
+  // More music
+  violin: "🎻", trumpet: "🎺", saxophone: "🎷", sax: "🎷", bass: "🎸", concert: "🎤", album: "💿", vinyl: "💿",
+  playlist: "🎶", chorus: "🎶", lyrics: "📝", dj: "🎧", disco: "🪩", remix: "🎛️", studio: "🎙️", tune: "🎵", tunes: "🎵",
+  harmony: "🎶", orchestra: "🎻", rap: "🎤", rapper: "🎤", rock: "🤘", jazz: "🎷",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

@@ -113,4 +113,10 @@ describe("emojiFor", () => {
   it("shows the Statue of Liberty for America, not a flag Windows draws as letters", () => {
     expect(emojiFor("America")).toBe("🗽");
   });
+
+  it("knows more music", () => {
+    for (const [word, emoji] of Object.entries({"violin": "🎻", "trumpet": "🎺", "saxophone": "🎷", "sax": "🎷", "bass": "🎸", "concert": "🎤", "album": "💿", "vinyl": "💿", "playlist": "🎶", "chorus": "🎶", "lyrics": "📝", "dj": "🎧", "disco": "🪩", "remix": "🎛️", "studio": "🎙️", "tune": "🎵", "tunes": "🎵", "harmony": "🎶", "orchestra": "🎻", "rap": "🎤", "rapper": "🎤", "rock": "🤘", "jazz": "🎷"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
