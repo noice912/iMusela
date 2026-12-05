@@ -143,6 +143,11 @@ fn keep_cover(covers: &Path, song: &Played, artwork: Option<&[u8]>, history: &Hi
             eprintln!("could not keep a cover: {error}");
         }
     }
+    remove_stray_covers(covers, history);
+}
+
+/// Removes the kept covers of songs no longer in the history.
+fn remove_stray_covers(covers: &Path, history: &History) {
     let files: Vec<String> = std::fs::read_dir(covers)
         .map(|entries| entries.flatten().filter_map(|entry| entry.file_name().into_string().ok()).collect())
         .unwrap_or_default();
@@ -188,6 +193,25 @@ pub fn sync(app: &AppHandle) {
         played_rows(&history, search.covers.as_deref())
     };
     let _ = app.emit(HISTORY_EVENT, rows);
+}
+
+/// Forgets Continue Playing: the list, its file and its covers. From the
+/// tray, off the main thread.
+pub fn clear_history(app: &AppHandle) {
+    let search = app.state::<Search>();
+    {
+        let mut history = search.history.lock().unwrap_or_else(|e| e.into_inner());
+        history.clear();
+        if let Some(file) = &search.file {
+            if let Err(error) = history::save(file, &history) {
+                eprintln!("could not save the history: {error}");
+            }
+        }
+        if let Some(covers) = &search.covers {
+            remove_stray_covers(covers, &history);
+        }
+    }
+    let _ = app.emit(HISTORY_EVENT, Vec::<PlayedRow>::new());
 }
 
 /// The app the user is listening on now, if anything plays.

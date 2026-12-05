@@ -79,6 +79,14 @@ impl History {
     pub fn list(&self) -> &[Played] {
         &self.list
     }
+
+    /// Forgets every song listened to. The one playing now, if already
+    /// counted, is not put back. True when there was anything to forget.
+    pub fn clear(&mut self) -> bool {
+        let had = !self.list.is_empty();
+        self.list.clear();
+        had
+    }
 }
 
 /// The name of the file a song's cover is kept in: the same for the same song

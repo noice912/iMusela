@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.54.0 (2026-12-05)
+
+- Clear Continue Playing, in the tray menu, forgets the songs listened to
+  and their kept covers, at once in the player and on the big screen. The
+  song playing now is not put straight back; the next one joins as usual.
+
 ## 0.53.0 (2026-12-05)
 
 - Days and holidays have an emoji: the days of the week, weekend 🎉,

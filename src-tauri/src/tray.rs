@@ -45,6 +45,7 @@ const ABOUT_PAGES: [(&str, &str, &str); 5] = [
     ("about-problem", "Report a problem", app_core::open::PROBLEM_PAGE),
 ];
 const CLEAR_CACHE_ID: &str = "clear-cache";
+const CLEAR_HISTORY_ID: &str = "clear-history";
 
 /// Adds the tray icon with the source chooser, the light, lyrics and icon switches and Quit.
 /// The tooltip is the product name from config. Needs `MediaState` and
@@ -92,6 +93,9 @@ pub fn install(app: &App) -> tauri::Result<()> {
                 if let Err(error) = app_core::open::open(page) {
                     eprintln!("could not open {page}: {error}");
                 }
+            } else if id == CLEAR_HISTORY_ID {
+                let app = app.clone();
+                std::thread::spawn(move || crate::search::clear_history(&app));
             } else if id == SAFE_ID {
                 change_settings(app, |s| s.safe_mode = !s.safe_mode);
             } else if id == DEEPER_ID {
@@ -285,13 +289,14 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let separator = PredefinedMenuItem::separator(app)?;
     let clear_cache =
         MenuItem::with_id(app, CLEAR_CACHE_ID, "Clear saved lyrics and covers", true, None::<&str>)?;
+    let clear_history = MenuItem::with_id(app, CLEAR_HISTORY_ID, "Clear Continue Playing", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, QUIT_ID, "Quit", true, None::<&str>)?;
     let mut items: Vec<&dyn IsMenuItem<Wry>> =
         vec![&following, &listen_to, &light, lyrics, &deeper, &big_screen, &cast, &tv_link];
     items.extend(tv_lines.iter().map(|line| line as &dyn IsMenuItem<Wry>));
     items.extend([
         &player as &dyn IsMenuItem<Wry>, &wallpaper, &cover_icon, &companion, &step_aside, &safe, &about, &separator, &startup,
-        &clear_cache, &quit,
+        &clear_cache, &clear_history, &quit,
     ]);
     Menu::with_items(app, &items)
 }

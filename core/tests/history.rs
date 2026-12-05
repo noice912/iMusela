@@ -159,3 +159,21 @@ fn covers_of_songs_no_longer_listed_are_strays() {
     let files = [kept.as_str(), gone.as_str(), "notes.txt"];
     assert_eq!(stray_covers(files, &history), vec![gone.clone()]);
 }
+
+#[test]
+fn clearing_empties_the_list_and_the_song_playing_is_not_put_back() {
+    let mut history = History::default();
+    listen(&mut history, "One", 0, 15_000);
+    let two = song("Two");
+    history.see(20_000, Some((&two, true)));
+    assert!(history.see(40_000, Some((&two, true))));
+    assert!(history.clear());
+    assert!(history.list().is_empty());
+    // Still the same song: it was already counted, so it stays out.
+    assert!(!history.see(60_000, Some((&two, true))));
+    assert!(history.list().is_empty());
+    assert!(!history.clear(), "nothing left to clear");
+    // The next song joins as usual.
+    assert!(listen(&mut history, "Three", 70_000, 90_000));
+    assert_eq!(history.list(), &[song("Three")]);
+}
