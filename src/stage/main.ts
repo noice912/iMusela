@@ -501,6 +501,9 @@ function same(played: PlayedSong, current: PlayerSong | null): boolean {
   );
 }
 
+/** Where the keyboard was in Recently played when a song was forgotten. */
+let refocusRow: number | null = null;
+
 function showQueue() {
   const now = byId("now-row");
   now.hidden = song === null;
@@ -521,14 +524,22 @@ function showQueue() {
     rows.replaceChildren();
     shown.forEach(({ played, index }, at) => {
       const row = playedRow(played);
-      row.title = `Play in ${played.app}`;
+      row.title = `Play in ${played.app} · Delete forgets it`;
       row.classList.add("enter");
       row.style.animationDelay = `${Math.min(at, 8) * 45}ms`;
       row.addEventListener("click", () => void playerResume(index));
-      // Reached with Tab, and played with Enter or Space, as a button is.
+      // Reached with Tab, and played with Enter or Space, as a button is;
+      // Delete forgets it, as in the player, and the next row is reached.
       row.tabIndex = 0;
       row.setAttribute("role", "button");
       row.addEventListener("keydown", (event) => {
+        if (event.key === "Delete") {
+          event.preventDefault();
+          event.stopPropagation();
+          refocusRow = at;
+          void playerForget(index, played.title);
+          return;
+        }
         if (event.key !== "Enter" && event.key !== " ") return;
         event.preventDefault();
         event.stopPropagation();
@@ -536,6 +547,12 @@ function showQueue() {
       });
       rows.append(row);
     });
+    // After a Delete, the row now in its place takes the keyboard.
+    if (refocusRow !== null) {
+      const next = rows.children[Math.min(refocusRow, rows.children.length - 1)];
+      if (next instanceof HTMLElement) next.focus();
+      refocusRow = null;
+    }
   }
   showCollage();
 }

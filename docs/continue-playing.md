@@ -19,8 +19,9 @@ and on the big screen as **Recently played**.
   minimised.
 - **Type** in the player's search and the list narrows to the songs that
   match; press Enter to search the catalogue instead.
-- **Delete** forgets the song ringed (reach it with ↓); in the big screen's
-  search, **Shift+Delete** forgets the song chosen.
+- **Delete** forgets the song ringed (reach it with ↓ in the player, or Tab
+  in the big screen's Recently played); in the big screen's search,
+  **Shift+Delete** forgets the song chosen.
 - **Clear Continue Playing** in the tray menu forgets them all.
 
 ## What is kept

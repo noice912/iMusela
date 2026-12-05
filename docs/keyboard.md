@@ -24,6 +24,7 @@
 | ? | Show or hide the list of these keys on the screen |
 | Escape | Close the search, or go back to the line being sung |
 | Tab | Move between the buttons, the seek line and the songs of Recently played; Enter or Space presses the button ringed, or plays the song |
+| Delete (on a song of Recently played) | Forget it |
 | ← → (on the seek line) | Back or on five seconds; Page Up and Page Down thirty, Home to the start |
 
 In the search: ↑ ↓ choose a song (Page Up and Page Down the first and the
