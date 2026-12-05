@@ -3,6 +3,11 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.62.0 (2026-12-05)
+
+- Clothes and things worn have an emoji: jeans 👖, hoodie 🧥, sunglasses 🕶️,
+  heels 👠, lipstick 💄 and more.
+
 ## 0.61.0 (2026-12-05)
 
 - Plants and flowers have an emoji: sunflower 🌻, tulip 🌷, cactus 🌵,

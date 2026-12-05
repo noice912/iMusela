@@ -91,4 +91,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows clothes", () => {
+    for (const [word, emoji] of Object.entries({"shirt": "👕", "tshirt": "👕", "jeans": "👖", "jacket": "🧥", "coat": "🧥", "hoodie": "🧥", "hat": "🎩", "cap": "🧢", "scarf": "🧣", "gloves": "🧤", "socks": "🧦", "boots": "👢", "heels": "👠", "lipstick": "💄", "makeup": "💄", "perfume": "🌸", "necklace": "📿", "earrings": "💎", "bracelet": "📿", "watches": "⌚", "sunglasses": "🕶️", "bikini": "👙", "suit": "🤵", "tie": "👔", "uniform": "👮", "backpack": "🎒", "purse": "👛", "wallet": "👛", "jewelry": "💎", "jewellery": "💎"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

@@ -99,6 +99,11 @@ const EMOJI: Record<string, string> = {
   sunflower: "🌻", tulip: "🌷", daisy: "🌼", lily: "🪷", lotus: "🪷", blossom: "🌸", cactus: "🌵", palm: "🌴", forest: "🌲",
   jungle: "🌴", grass: "🌱", seed: "🌱", seeds: "🌱", mushroom: "🍄", clover: "🍀", bouquet: "💐", petal: "🌸", petals: "🌸",
   vine: "🌿", herb: "🌿", maple: "🍁", oak: "🌳", bloom: "🌸", blooming: "🌸",
+  // Clothes
+  shirt: "👕", tshirt: "👕", jeans: "👖", jacket: "🧥", coat: "🧥", hoodie: "🧥", hat: "🎩", cap: "🧢", scarf: "🧣",
+  gloves: "🧤", socks: "🧦", boots: "👢", heels: "👠", lipstick: "💄", makeup: "💄", perfume: "🌸", necklace: "📿",
+  earrings: "💎", bracelet: "📿", watches: "⌚", sunglasses: "🕶️", bikini: "👙", suit: "🤵", tie: "👔", uniform: "👮",
+  backpack: "🎒", purse: "👛", wallet: "👛", jewelry: "💎", jewellery: "💎",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
