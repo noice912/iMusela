@@ -36,6 +36,7 @@ the page answers none of them.
 | Escape | Close the search or the settings |
 | Tab | Move between the buttons and the seek line; Enter or Space presses the button ringed |
 | ← → (on the seek line) | Back or on five seconds; Page Up and Page Down thirty, Home to the start |
+| 0 to 9 | Go to that tenth of the song: 0 the start, 5 halfway |
 
 In its search: type and press Enter to search; ↓ goes into the list, ↑ ↓
 choose a song, Enter plays it, and Escape goes back to the field (and, from

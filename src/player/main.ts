@@ -36,7 +36,7 @@ import {
 import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
 import { layout, nearest } from "./flow";
-import { clock, fraction, fromFraction, lengthOrLeft, seekKey, seekTip, SHOW_LEFT_KEY, untilNextSecond } from "./time";
+import { clock, fraction, fromFraction, lengthOrLeft, seekDigit, seekKey, seekTip, SHOW_LEFT_KEY, untilNextSecond } from "./time";
 
 type Panel = "flow" | "settings" | "sources" | "search";
 
@@ -161,6 +161,13 @@ addEventListener("keydown", (event) => {
     event.preventDefault();
     if (!searching()) openPanel("search");
     else searchField.focus();
+    return;
+  }
+  // 0 to 9 go to that tenth of the song: 5 is halfway.
+  const tenth = seekDigit(event.key, song?.length_ms ?? null);
+  if (tenth !== null) {
+    event.preventDefault();
+    seekTo(tenth);
     return;
   }
   // A focused button presses itself on Space: not twice.

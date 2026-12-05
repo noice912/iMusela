@@ -69,3 +69,11 @@ export function seekKey(key: string, position: number, length: number | null): n
   if (!Object.prototype.hasOwnProperty.call(by, key)) return null;
   return Math.min(length, Math.max(0, position + by[key]));
 }
+
+/** Where a number key goes: 0 to the start, 1 to a tenth of the way through,
+ *  5 halfway, 9 nine tenths. Null for any other key, or when the length is
+ *  unknown. */
+export function seekDigit(key: string, length: number | null): number | null {
+  if (!/^[0-9]$/.test(key)) return null;
+  return fromFraction(Number(key) / 10, length);
+}
