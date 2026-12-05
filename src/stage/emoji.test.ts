@@ -543,4 +543,17 @@ describe("emojiFor", () => {
       expect(emojiFor(word, true)).toBeNull();
     }
   });
+
+  it("knows portuguese", () => {
+    for (const [word, emoji] of Object.entries({"coracao": "❤️", "beijo": "💋", "chorar": "😢", "sorriso": "😊", "sonho": "💭", "rainha": "👑", "rei": "👑", "menina": "👧", "menino": "👦", "morte": "💀", "diabo": "😈", "fogo": "🔥", "lua": "🌙", "estrela": "⭐", "ceu": "🌌", "praia": "🏖️", "chuva": "🌧️", "noite": "🌙", "nuvem": "☁️", "vento": "🌬️", "terra": "🌍", "montanha": "⛰️", "dinheiro": "💰", "danca": "💃", "dancar": "💃", "cancao": "🎵", "cachorro": "🐶", "cavalo": "🐎", "passaro": "🐦", "cerveja": "🍺", "vinho": "🍷", "saudade": "🥀"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives portuguese words for grown-ups no emoji in safe mode", () => {
+    for (const word of ["beijo", "morte", "diabo", "cerveja", "vinho"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
 });
