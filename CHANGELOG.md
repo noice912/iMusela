@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.46.0 (2026-12-05)
+
+- A page listing every item in the tray menu and what it does (docs/tray-menu.md).
+
 ## 1.45.0 (2026-12-05)
 
 - Continue Playing says "a year ago" or "2 years ago" for songs heard that long ago, in place of "13 months ago".
