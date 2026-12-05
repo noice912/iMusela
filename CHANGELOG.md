@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.3.0 (2026-12-05)
+
+- Lyrics about detectives, artists, singers, plumbers, builders, ninjas, bakers, fishermen, lifeguards and mailmen get emojis on the big screen.
+
 ## 2.2.0 (2026-12-05)
 
 - The big screen's buttons name their keys when hovered ("Lyrics (L)", "Calm (C)"), and tell screen readers the same through aria-keyshortcuts.

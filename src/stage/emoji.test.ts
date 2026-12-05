@@ -453,4 +453,10 @@ describe("emojiFor", () => {
     // There is no submarine; a diving mask is not one.
     expect(emojiFor("submarine")).toBeNull();
   });
+
+  it("knows more jobs", () => {
+    for (const [word, emoji] of Object.entries({"detective": "🕵️", "artist": "🧑‍🎨", "singer": "🧑‍🎤", "plumber": "🔧", "builder": "👷", "ninja": "🥷", "baker": "🧑‍🍳", "fisherman": "🎣", "lifeguard": "🛟", "mailman": "📬"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

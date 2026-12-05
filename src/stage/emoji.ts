@@ -244,6 +244,9 @@ const EMOJI: Record<string, string> = {
   snowfall: "🌨️", raindrop: "💧", puddle: "💧", heatwave: "🥵", overcast: "☁️", mist: "🌫️", misty: "🌫️", stormy: "⛈️",
   // Toys
   doll: "🪆", boomerang: "🪃", frisbee: "🥏", lego: "🧱",
+  // More jobs
+  detective: "🕵️", artist: "🧑‍🎨", singer: "🧑‍🎤", plumber: "🔧", builder: "👷", ninja: "🥷", baker: "🧑‍🍳",
+  fisherman: "🎣", lifeguard: "🛟", mailman: "📬",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
