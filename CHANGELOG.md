@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.1.0 (2026-12-05)
+
+- The player's buttons name their keys when hovered ("Next (N)", "Search (/ or Ctrl+F)"), and tell screen readers the same through aria-keyshortcuts.
+
 ## 2.0.0 (2026-12-05)
 
 - 2.0.0 marks the second hundred versions. The README says what is new since 1.0: a fuller sleep timer, more ways to show the desktop lyrics, the same keys on the big screen and the player, 354 more emoji words, a guide for every part, and fixes.

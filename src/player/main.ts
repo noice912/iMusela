@@ -310,8 +310,9 @@ function setClock(next: PlayerClock): void {
   root.classList.toggle("playing", next.playing);
   // Said by a screen reader as what pressing it does now.
   const toggle = find("toggle");
-  toggle.title = next.playing ? "Pause" : "Play";
-  toggle.setAttribute("aria-label", toggle.title);
+  const doing = next.playing ? "Pause" : "Play";
+  toggle.title = `${doing} (Space)`;
+  toggle.setAttribute("aria-label", doing);
   drawSeek();
   showSleep();
 }

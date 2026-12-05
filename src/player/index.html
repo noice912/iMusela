@@ -16,8 +16,8 @@
           </div>
         </section>
         <section id="settings-panel">
-          <button type="button" role="switch" data-setting="light"><span>Edge light</span><i></i></button>
-          <button type="button" role="switch" data-setting="lyrics"><span>Lyrics on the desktop</span><i></i></button>
+          <button type="button" role="switch" data-setting="light" title="Key: G" aria-keyshortcuts="G"><span>Edge light</span><i></i></button>
+          <button type="button" role="switch" data-setting="lyrics" title="Key: L" aria-keyshortcuts="L"><span>Lyrics on the desktop</span><i></i></button>
           <button type="button" role="switch" data-setting="icon"><span>Cover as the app's icon</span><i></i></button>
           <button type="button" role="switch" data-setting="fullscreen"><span>Step aside for full screen</span><i></i></button>
           <button type="button" id="sleep-note" hidden><span></span><b>Turn off</b></button>
@@ -41,14 +41,14 @@
           <div id="artist"></div>
         </div>
         <div id="transport">
-          <button type="button" data-command="previous" title="Previous">
+          <button type="button" data-command="previous" title="Previous (P)" aria-label="Previous" aria-keyshortcuts="P">
             <svg viewBox="0 0 24 24"><path d="M6 5h2v14H6zM20 5v14L9 12z" /></svg>
           </button>
-          <button type="button" id="toggle" data-command="toggle" title="Play or pause">
+          <button type="button" id="toggle" data-command="toggle" title="Play or pause (Space)" aria-label="Play or pause" aria-keyshortcuts="Space">
             <svg class="play" viewBox="0 0 24 24"><path d="M7 4v16l14-8z" /></svg>
             <svg class="pause" viewBox="0 0 24 24"><path d="M6 4h4v16H6zM14 4h4v16h-4z" /></svg>
           </button>
-          <button type="button" data-command="next" title="Next">
+          <button type="button" data-command="next" title="Next (N)" aria-label="Next" aria-keyshortcuts="N">
             <svg viewBox="0 0 24 24"><path d="M16 5h2v14h-2zM4 5v14l11-7z" /></svg>
           </button>
           <button type="button" id="dj-button" title="DJ X" hidden>
@@ -61,14 +61,14 @@
         <div id="seek">
           <span id="elapsed"></span>
           <div id="line" role="slider" tabindex="0" aria-label="Where in the song" aria-valuemin="0"><div id="done"></div></div>
-          <button type="button" id="length" title="Length or time left"></button>
+          <button type="button" id="length" title="Length or time left (T)" aria-label="Length or time left" aria-keyshortcuts="T"></button>
         </div>
-        <button type="button" id="search-button" data-panel="search" title="Search">
+        <button type="button" id="search-button" data-panel="search" title="Search (/ or Ctrl+F)" aria-label="Search" aria-keyshortcuts="/ Control+F">
           <svg viewBox="0 0 24 24">
             <path d="M10.5 3a7.5 7.5 0 0 1 5.9 12.1l4.3 4.3-1.4 1.4-4.3-4.3A7.5 7.5 0 1 1 10.5 3zm0 2a5.5 5.5 0 1 0 0 11 5.5 5.5 0 0 0 0-11z" />
           </svg>
         </button>
-        <button type="button" id="settings-button" data-panel="settings" title="Settings">
+        <button type="button" id="settings-button" data-panel="settings" title="Settings (,)" aria-label="Settings" aria-keyshortcuts=",">
           <svg viewBox="0 0 24 24">
             <path d="M4 7h9v2H4zM17 7h3v2h-3zM4 15h3v2H4zM11 15h9v2h-9z" />
             <circle cx="15" cy="8" r="2.6" />
