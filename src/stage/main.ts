@@ -51,7 +51,7 @@ import {
   type VideoTimeline,
 } from "../lib/events";
 import { lineAt, positionAt, type SongClock } from "../lyrics/lines";
-import { clock as timeText, fraction, fromFraction, lengthOrLeft, seekKey, SHOW_LEFT_KEY } from "../player/time";
+import { clock as timeText, fraction, fromFraction, lengthOrLeft, seekKey, seekTip, SHOW_LEFT_KEY } from "../player/time";
 import { clockText, untilNextMinute } from "./clock";
 import { clockSvg } from "./digits";
 import { matchPlayed, stepLine, wheelSteps } from "./find";
@@ -1292,6 +1292,11 @@ byId("seek").addEventListener("click", (event) => {
   const line = byId("seek").getBoundingClientRect();
   const at = fromFraction((event.clientX - line.left) / line.width, song?.length_ms ?? null);
   if (at !== null) void playerCommand("seek", at);
+});
+// The time under the pointer, as the line's tooltip.
+byId("seek").addEventListener("pointermove", (event) => {
+  const line = byId("seek").getBoundingClientRect();
+  byId("seek").title = seekTip((event.clientX - line.left) / line.width, song?.length_ms ?? null);
 });
 // From the keyboard: ← → five seconds, Page Up and Down thirty, Home to the
 // start. The page's own arrow keys (the covers) wait while it has the focus.

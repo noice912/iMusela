@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.43.0 (2026-12-05)
+
+- Hovering over the big screen's seek line shows the time a click there goes to, as the player's does: "Go to 1:40".
+
 ## 1.42.0 (2026-12-05)
 
 - The big screen's seek line works from the keyboard, as the player's does: Tab to it, then ← → go back or on five seconds, Page Up and Page Down thirty, Home to the start. A screen reader hears it as a slider.
