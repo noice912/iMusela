@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.17.0 (2026-12-05)
+
+- Lights in the lyrics get emojis on the big screen: lantern 🏮, torch and spotlight 🔦, firework 🎆, sparkler 🎇, glow ✨.
+
 ## 1.16.0 (2026-12-05)
 
 - Coins in the lyrics get emojis on the big screen: coin, penny and cents 🪙, piggy 🐷, jackpot 💰.

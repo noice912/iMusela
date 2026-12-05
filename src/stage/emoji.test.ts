@@ -238,4 +238,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows lights", () => {
+    for (const [word, emoji] of Object.entries({"lantern": "🏮", "torch": "🔦", "spotlight": "🔦", "firework": "🎆", "sparkler": "🎇", "glow": "✨"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

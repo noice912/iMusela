@@ -169,6 +169,8 @@ const EMOJI: Record<string, string> = {
   sheep: "🐑", lamb: "🐑", rooster: "🐓", worm: "🪱", bug: "🐛", caterpillar: "🐛", robin: "🐦", hamster: "🐹",
   // Coins
   coin: "🪙", cents: "🪙", penny: "🪙", nickel: "🪙", piggy: "🐷", jackpot: "💰",
+  // Lights
+  lantern: "🏮", torch: "🔦", spotlight: "🔦", firework: "🎆", sparkler: "🎇", glow: "✨",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
