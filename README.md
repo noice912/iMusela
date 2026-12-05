@@ -51,6 +51,8 @@ and run it. iMusela runs in the tray; it needs Windows 10 or 11.
 - [Where iMusela keeps your things](docs/your-files.md)
 - [Credits](docs/credits.md): the services and open-source libraries it uses
 
+All the guides, grouped, are in [docs](docs/README.md).
+
 ## Privacy
 
 No accounts, no analytics, no tracking. iMusela sends only what each

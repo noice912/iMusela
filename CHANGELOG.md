@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.84.0 (2026-12-05)
+
+- docs/README.md lists every guide in groups, and the README links to it.
+
 ## 1.83.0 (2026-12-05)
 
 - In the player, "," opens the settings with the first switch ringed for the keyboard; pressed again, it closes them.
