@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.42.0 (2026-12-05)
+
+- docs/tv-link.md explains the TV link: switching it on, which address to
+  open, who can get in, that it is not encrypted yet, and what to check when
+  a TV cannot open it.
+
 ## 0.41.0 (2026-12-05)
 
 - docs/safe-mode.md explains safe mode: what it hides, what it does not,
