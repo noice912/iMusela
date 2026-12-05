@@ -274,4 +274,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows sand and snow", () => {
+    for (const [word, emoji] of Object.entries({"sand": "🏖️", "sunscreen": "🧴", "tide": "🌊", "sled": "🛷", "mittens": "🧤", "icicle": "🧊", "blizzard": "🌨️"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

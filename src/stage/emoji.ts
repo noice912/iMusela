@@ -182,6 +182,8 @@ const EMOJI: Record<string, string> = {
   circus: "🎪", clown: "🤡", juggle: "🤹", juggler: "🤹", acrobat: "🤸", magician: "🪄", carnival: "🎡", ferris: "🎡",
   // Camping
   camping: "⛺", camp: "⛺", tent: "⛺", campfire: "🔥", hike: "🥾", hiking: "🥾", trail: "🥾", cabin: "🛖",
+  // Sand and snow
+  sand: "🏖️", sunscreen: "🧴", tide: "🌊", sled: "🛷", mittens: "🧤", icicle: "🧊", blizzard: "🌨️",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
