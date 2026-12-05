@@ -33,6 +33,7 @@ show in their own letters. Nothing is translated.
 | Indonesian and Malay | Yes | Yes |
 | Korean | No | Yes |
 | Russian | No | Yes |
+| Ukrainian | No | Yes |
 | Hindi and Urdu, in Latin letters | No | Yes |
 
 In every language with emojis, safe mode leaves the grown-up words (drink,

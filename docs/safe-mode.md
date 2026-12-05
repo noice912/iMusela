@@ -15,9 +15,9 @@ While it is on:
   "b1tch"), which are masked too. Slurs, and swearing said in letters
   ("wtf", "stfu"), are masked the same way, and so is swearing in Spanish,
   Portuguese, French, German, Italian, Korean, Dutch, Polish, Czech, Slovak,
-  Hungarian, Romanian, Turkish, Greek, Russian, Swedish, Norwegian, Danish,
-  Finnish, Tagalog, and Indonesian and Malay, and in Hindi and Urdu as
-  lyrics write them in Latin letters.
+  Hungarian, Romanian, Turkish, Greek, Russian, Ukrainian, Swedish,
+  Norwegian, Danish, Finnish, Tagalog, and Indonesian and Malay, and in
+  Hindi and Urdu as lyrics write them in Latin letters.
 - **Song names:** swearing in a song's title, artist or album is masked the
   same way wherever iMusela shows it: the player, the big screen, Continue
   Playing, search and the tray icon's tooltip. (The real names are still

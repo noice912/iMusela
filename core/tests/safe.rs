@@ -298,3 +298,15 @@ fn greek_swearing_is_masked_with_or_without_its_accents() {
     // A wedding and a groom are not swearing, and neither is love.
     assert_eq!(masked("ο γάμος, ο γαμπρός, σ' αγαπώ"), "ο γάμος, ο γαμπρός, σ' αγαπώ");
 }
+
+#[test]
+fn ukrainian_swearing_is_masked_in_its_own_spellings() {
+    assert_eq!(masked("йобаний сором"), "й****** сором");
+    assert!(is_swearing("піздець"));
+    assert!(is_swearing("їбати"));
+    assert!(is_swearing("курва"));
+    assert!(is_swearing("гівно"));
+    assert!(is_swearing("дупа"));
+    // Chicks and love are not swearing.
+    assert_eq!(masked("курчата, я кохаю тебе"), "курчата, я кохаю тебе");
+}

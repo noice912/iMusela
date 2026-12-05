@@ -6,6 +6,15 @@ that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windo
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.90.0 (2026-12-05)
+
+### Added
+
+- Safe mode masks Ukrainian swearing where it is spelled its own way
+  ("йобаний", "піздець", "їбати", "гівно"), in its endings; what it
+  shares with Russian was masked already. Chicks ("курчата") are left
+  alone.
+
 ## 2.89.0 (2026-12-05)
 
 ### Added
