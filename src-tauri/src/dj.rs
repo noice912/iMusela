@@ -15,8 +15,9 @@ use crate::search::OpenAnswer;
 const DJ_EVENT: &str = "player:dj";
 /// Spotify's program, whose window holds the button.
 const SPOTIFY_PROGRAM: &str = "Spotify.exe";
-/// How long Spotify has to change its bar once the song changed.
-const SETTLE: Duration = Duration::from_millis(1500);
+/// When Spotify is looked at after the song changed: soon, and once more in
+/// case it was slow to change its bar.
+const LOOK_AFTER: [Duration; 2] = [Duration::from_millis(1500), Duration::from_millis(5000)];
 
 #[derive(Default)]
 pub struct Dj {
@@ -42,10 +43,18 @@ pub fn song_changed(app: &AppHandle, in_spotify: bool) {
     }
     let app = app.clone();
     std::thread::spawn(move || {
-        std::thread::sleep(SETTLE);
-        let shown = shown_in_spotify();
-        if app.state::<Dj>().looks.load(Ordering::Relaxed) == look {
+        let mut waited = Duration::ZERO;
+        for after in LOOK_AFTER {
+            std::thread::sleep(after - waited);
+            waited = after;
+            let shown = shown_in_spotify();
+            if app.state::<Dj>().looks.load(Ordering::Relaxed) != look {
+                return;
+            }
             tell(&app, shown);
+            if shown {
+                return;
+            }
         }
     });
 }

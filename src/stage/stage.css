@@ -316,6 +316,21 @@ body.cover-hidden .rail {
   width: 30px;
   height: 30px;
 }
+#dj-button[hidden] {
+  display: none;
+}
+#dj-button svg {
+  width: 34px;
+  height: 34px;
+}
+#dj-button .dj-disc {
+  fill: #1f4fd6;
+}
+#dj-button .dj-ring {
+  fill: none;
+  stroke: #3be477;
+  stroke-width: 2.2;
+}
 .key.small svg {
   width: 24px;
   height: 24px;

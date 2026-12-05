@@ -19,6 +19,8 @@ import {
   onPlayerSources,
   onPlaying,
   playerCommand,
+  playerDjButton,
+  onPlayerDj,
   playerHistory,
   playerOpen,
   playerResume,
@@ -1163,6 +1165,17 @@ const embers = (() => {
 byId("previous").addEventListener("click", () => void playerCommand("previous"));
 byId("next").addEventListener("click", () => void playerCommand("next"));
 byId("toggle").addEventListener("click", () => void playerCommand("toggle"));
+// Spotify's DJ's own button, shown while the DJ plays: pressing it presses Spotify's.
+const djButton = byId("dj-button");
+function showDj(on: boolean): void {
+  djButton.hidden = onTv || !on;
+}
+djButton.addEventListener("click", () => {
+  void playerDjButton().then((answer) => {
+    djButton.title = answer.opened ? "DJ X" : answer.said;
+  });
+});
+void onPlayerDj(showDj);
 byId("seek").addEventListener("click", (event) => {
   const line = byId("seek").getBoundingClientRect();
   const at = fromFraction((event.clientX - line.left) / line.width, song?.length_ms ?? null);
@@ -1258,6 +1271,7 @@ void playerState().then((state) => {
   albums = state.albums;
   sources = state.sources;
   look = state.settings;
+  showDj(state.dj);
   showSources();
   showLook();
   showSong();

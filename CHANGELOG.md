@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.25.2 (2026-12-04)
+
+- The DJ's own button is on the big screen's bar too, beside Next, while the
+  DJ plays (not on a TV). Spotify is looked at once more a few seconds after
+  the song changes, in case its bar was slow to show the DJ's button.
+
 ## 0.25.1 (2026-12-04)
 
 - While the DJ plays, the player shows the DJ's own round button beside Next,
