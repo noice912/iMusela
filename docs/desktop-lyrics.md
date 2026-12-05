@@ -12,7 +12,7 @@ screen, the same menu also picks the screen they are on.
 
 Tray menu, **Lyrics size, side and lines**:
 
-- **Small, Medium or Large.**
+- **Small, Medium, Large or Extra large** (for reading across a room).
 - **On the left, In the middle or On the right** of the screen.
 - **Only the line being sung, Two lines or Three lines.**
 - **Hide while paused:** the lines go while the music is paused. Without it,

@@ -95,6 +95,9 @@ pub enum LyricsSize {
     #[default]
     Medium,
     Large,
+    /// For reading across a room.
+    #[serde(rename = "extra-large")]
+    ExtraLarge,
 }
 
 impl LyricsSize {
@@ -104,6 +107,7 @@ impl LyricsSize {
             LyricsSize::Small => 0.75,
             LyricsSize::Medium => 1.0,
             LyricsSize::Large => 1.3,
+            LyricsSize::ExtraLarge => 1.6,
         }
     }
 }

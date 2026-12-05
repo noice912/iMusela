@@ -221,6 +221,10 @@ fn the_lyrics_size_is_medium_unless_chosen_and_reads_from_its_name() {
     assert_eq!(small.lyrics_size, LyricsSize::Small);
     assert!(LyricsSize::Small.scale() < LyricsSize::Medium.scale());
     assert!(LyricsSize::Large.scale() > LyricsSize::Medium.scale());
+    assert!(LyricsSize::ExtraLarge.scale() > LyricsSize::Large.scale());
+    // Kept in the settings file by its own name.
+    let extra: Settings = serde_json::from_str(r#"{"lyrics_size":"extra-large"}"#).unwrap();
+    assert_eq!(extra.lyrics_size, LyricsSize::ExtraLarge);
 }
 
 #[test]

@@ -56,10 +56,11 @@ const LYRICS_HIDE_PAUSED_ID: &str = "lyrics-hide-paused";
 /// "15 more minutes", while minutes run.
 const SLEEP_MORE_ID: &str = "sleep-more";
 /// The lyrics size choices: (id, label, size).
-const LYRICS_SIZES: [(&str, &str, LyricsSize); 3] = [
+const LYRICS_SIZES: [(&str, &str, LyricsSize); 4] = [
     ("lyrics-small", "Small", LyricsSize::Small),
     ("lyrics-medium", "Medium", LyricsSize::Medium),
     ("lyrics-large", "Large", LyricsSize::Large),
+    ("lyrics-extra-large", "Extra large", LyricsSize::ExtraLarge),
 ];
 /// The lyrics side choices: (id, label, side).
 const LYRICS_SIDES: [(&str, &str, LyricsSide); 3] = [

@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.28.0 (2026-12-05)
+
+- The lyrics on the desktop can be Extra large (tray menu, Lyrics size, side and lines), 1.6 times the medium size, for reading across a room.
+
 ## 2.27.0 (2026-12-05)
 
 - With the player's albums open, ← and → turn them, as the mouse wheel does, and a screen reader says the album that comes to the middle.
