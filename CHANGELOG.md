@@ -3,6 +3,11 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.81.0 (2026-12-05)
+
+- Privacy policy: the cache on this computer also keeps how far a song's
+  lyrics were nudged with [ and ] (since 0.70.0).
+
 ## 0.80.0 (2026-12-05)
 
 - Continue Playing says how long ago each song was heard ("5 min ago",

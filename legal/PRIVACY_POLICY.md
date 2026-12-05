@@ -75,7 +75,7 @@ All of it stays on your computer and is never uploaded.
   (title, artist, album, which player, when it was last heard) and small
   copies of their covers.
 - **A cache** of lyrics and video ids already found, so the same song is not
-  asked about again.
+  asked about again, and of how far you nudged a song's lyrics with [ and ].
 - **The TV link's code and sessions,** so a TV you let in stays let in.
 
 Uninstalling iMusela removes the app. Its settings, Continue Playing and
