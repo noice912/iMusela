@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.33.0 (2026-12-04)
+
+- The big screen follows Windows' "Animation effects" switch (Settings >
+  Accessibility > Visual effects): with it off, lyrics, rows and covers
+  arrive without moving, and the embers stop.
+
 ## 0.32.0 (2026-12-04)
 
 - The player tells screen readers what its buttons do: play/pause is named

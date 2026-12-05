@@ -390,7 +390,7 @@ function showClock() {
   toggle.title = songClock.playing ? "Pause" : "Play";
   toggle.setAttribute("aria-label", toggle.title);
   showSeek();
-  embers.setRunning(!onTv && songClock.playing && !calm);
+  embers.setRunning(!onTv && songClock.playing && !calm && !stillPlease.matches);
   showEdge();
   video.follow();
 }
@@ -1300,6 +1300,10 @@ function showCast(cast: StageCast): void {
 castButton.addEventListener("click", () => void stageCast());
 void stageCastState().then(showCast);
 void onStageCast(showCast);
+
+/** Windows' "Animation effects" switched off: nothing moves that need not. */
+const stillPlease = matchMedia("(prefers-reduced-motion: reduce)");
+stillPlease.addEventListener("change", showClock);
 
 // ---- Listening ------------------------------------------------------------------------
 
