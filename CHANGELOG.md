@@ -3,6 +3,10 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.75.0 (2026-12-05)
+
+- Words about home in the lyrics get emojis on the big screen: bed 🛏️, couch 🛋️, window 🪟, kitchen 🍳, mirror 🪞, shower 🚿, chair 🪑, lamp 💡 and more.
+
 ## 0.74.0 (2026-12-05)
 
 - The welcome window says where Safe mode for kids is and what it does, and

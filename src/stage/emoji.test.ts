@@ -119,4 +119,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows home", () => {
+    for (const [word, emoji] of Object.entries({"bed": "🛏️", "bedroom": "🛏️", "pillow": "🛏️", "couch": "🛋️", "sofa": "🛋️", "window": "🪟", "windows": "🪟", "kitchen": "🍳", "mirror": "🪞", "mirrors": "🪞", "shower": "🚿", "bath": "🛁", "bathtub": "🛁", "chair": "🪑", "lamp": "💡", "backyard": "🏡", "broom": "🧹"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

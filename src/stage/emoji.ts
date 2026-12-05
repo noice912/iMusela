@@ -117,6 +117,9 @@ const EMOJI: Record<string, string> = {
   violin: "🎻", trumpet: "🎺", saxophone: "🎷", sax: "🎷", bass: "🎸", concert: "🎤", album: "💿", vinyl: "💿",
   playlist: "🎶", chorus: "🎶", lyrics: "📝", dj: "🎧", disco: "🪩", remix: "🎛️", studio: "🎙️", tune: "🎵", tunes: "🎵",
   harmony: "🎶", orchestra: "🎻", rap: "🎤", rapper: "🎤", rock: "🤘", jazz: "🎷",
+  // Home
+  bed: "🛏️", bedroom: "🛏️", pillow: "🛏️", couch: "🛋️", sofa: "🛋️", window: "🪟", windows: "🪟", kitchen: "🍳",
+  mirror: "🪞", mirrors: "🪞", shower: "🚿", bath: "🛁", bathtub: "🛁", chair: "🪑", lamp: "💡", backyard: "🏡", broom: "🧹",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
