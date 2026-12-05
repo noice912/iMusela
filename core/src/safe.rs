@@ -76,6 +76,10 @@ const WORDS: &[&str] = &[
     // Indonesian and Malay.
     "bangsat", "bajingan", "kontol", "memek", "ngentot", "entot", "jancok", "jancuk", "pantek", "pukimak",
     "puki", "lancau", "sundal", "pelacur",
+    // Czech and Slovak.
+    "kurva", "kurvo", "kurvy", "kurvě", "kurevsky", "kurevský", "kurevsko", "hovno", "hovna", "prdel",
+    "prdele", "zmrd", "zmrde", "zmrdi", "čurák", "čuráku", "curak", "kokot", "kokote", "kokoti", "kokotina",
+    "píča", "piča", "píčo", "pičo", "sračka", "sráč", "jebem",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",

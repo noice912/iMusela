@@ -5,6 +5,14 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.79.0 (2026-12-05)
+
+### Added
+
+- Safe mode masks swearing in Czech and Slovak ("kurva", "do prdele",
+  "zmrd"), with and without the accents. A Danish or Norwegian "kurv" (a
+  basket) is left alone, and so is "vole" ("mate").
+
 ## 2.78.0 (2026-12-05)
 
 A new guide, docs/languages.md, says what iMusela does in each language: lyrics in any (shown as written, never translated), and a table of which languages get emojis beside the lyrics and which safe mode understands, with why some look-alike words are left out. It is listed in the guides' index.

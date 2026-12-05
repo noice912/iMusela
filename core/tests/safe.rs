@@ -227,3 +227,16 @@ fn indonesian_and_malay_swearing_is_masked_too() {
     assert_eq!(masked("anjing dan asu"), "anjing dan asu");
     assert_eq!(masked("aku cinta kamu"), "aku cinta kamu");
 }
+
+#[test]
+fn czech_and_slovak_swearing_is_masked_too() {
+    assert_eq!(masked("ty vole, do prdele"), "ty vole, do p*****");
+    assert!(is_swearing("kurva"));
+    assert!(is_swearing("kurevsky"));
+    assert!(is_swearing("zmrd"));
+    assert!(is_swearing("kokot"));
+    assert!(is_swearing("čurák"));
+    // "Vole" is only "mate", Kurt is a name and a Danish "kurv" is a basket.
+    assert_eq!(masked("Kurt, miluju tě"), "Kurt, miluju tě");
+    assert_eq!(masked("en kurv med kurver"), "en kurv med kurver");
+}
