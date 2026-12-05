@@ -262,4 +262,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows circus", () => {
+    for (const [word, emoji] of Object.entries({"circus": "🎪", "clown": "🤡", "juggle": "🤹", "juggler": "🤹", "acrobat": "🤸", "magician": "🪄", "carnival": "🎡", "ferris": "🎡"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

@@ -178,6 +178,8 @@ const EMOJI: Record<string, string> = {
   // Star signs
   aries: "♈", taurus: "♉", gemini: "♊", virgo: "♍", libra: "♎", scorpio: "♏", sagittarius: "♐", capricorn: "♑",
   aquarius: "♒", pisces: "♓", zodiac: "♈", horoscope: "🔮",
+  // Circus
+  circus: "🎪", clown: "🤡", juggle: "🤹", juggler: "🤹", acrobat: "🤸", magician: "🪄", carnival: "🎡", ferris: "🎡",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.32.0 (2026-12-05)
+
+- The circus in the lyrics gets emojis on the big screen: circus 🎪, clown 🤡, juggler 🤹, acrobat 🤸, magician 🪄, carnival 🎡.
+
 ## 1.31.0 (2026-12-05)
 
 - Star signs in the lyrics get their symbols on the big screen: Aries ♈, Taurus ♉, Gemini ♊, Virgo ♍ and the rest, and horoscope 🔮. (Cancer and Leo are left out: they mean other things too often.)
