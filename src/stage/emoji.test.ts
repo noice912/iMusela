@@ -55,4 +55,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows more food", () => {
+    for (const [word, emoji] of Object.entries({"burger": "🍔", "fries": "🍟", "hotdog": "🌭", "taco": "🌮", "burrito": "🌯", "sushi": "🍣", "noodles": "🍜", "ramen": "🍜", "rice": "🍚", "pasta": "🍝", "spaghetti": "🍝", "sandwich": "🥪", "salad": "🥗", "soup": "🍲", "egg": "🥚", "eggs": "🥚", "cheese": "🧀", "chocolate": "🍫", "popcorn": "🍿", "donut": "🍩", "doughnut": "🍩", "pie": "🥧", "cupcake": "🧁", "lollipop": "🍭", "banana": "🍌", "grapes": "🍇", "watermelon": "🍉", "pineapple": "🍍", "mango": "🥭", "coconut": "🥥", "avocado": "🥑", "orange": "🍊", "blueberry": "🫐", "pancake": "🥞", "waffle": "🧇", "juice": "🧃", "soda": "🥤", "smoothie": "🥤"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

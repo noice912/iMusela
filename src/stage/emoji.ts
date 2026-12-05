@@ -70,6 +70,12 @@ const EMOJI: Record<string, string> = {
   dove: "🕊️", crow: "🐦‍⬛", raven: "🐦‍⬛", unicorn: "🦄", dragon: "🐉", dinosaur: "🦖", penguin: "🐧", pig: "🐷", cow: "🐮",
   chicken: "🐔", duck: "🦆", deer: "🦌", squirrel: "🐿️", bat: "🦇", ant: "🐜", snail: "🐌", parrot: "🦜", peacock: "🦚",
   flamingo: "🦩", jellyfish: "🪼", crab: "🦀", lobster: "🦞",
+  // More food
+  burger: "🍔", fries: "🍟", hotdog: "🌭", taco: "🌮", burrito: "🌯", sushi: "🍣", noodles: "🍜", ramen: "🍜", rice: "🍚",
+  pasta: "🍝", spaghetti: "🍝", sandwich: "🥪", salad: "🥗", soup: "🍲", egg: "🥚", eggs: "🥚", cheese: "🧀", chocolate: "🍫",
+  popcorn: "🍿", donut: "🍩", doughnut: "🍩", pie: "🥧", cupcake: "🧁", lollipop: "🍭", banana: "🍌", grapes: "🍇",
+  watermelon: "🍉", pineapple: "🍍", mango: "🥭", coconut: "🥥", avocado: "🥑", orange: "🍊", blueberry: "🫐", pancake: "🥞",
+  waffle: "🧇", juice: "🧃", soda: "🥤", smoothie: "🥤",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

@@ -3,6 +3,11 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.50.0 (2026-12-05)
+
+- 38 more foods and drinks have an emoji, from burger 🍔 and tacos 🌮 to
+  sushi 🍣, pancakes 🥞 and watermelon 🍉.
+
 ## 0.49.0 (2026-12-05)
 
 - 40 more animals have an emoji, from puppy 🐶 and kitten 🐱 to dolphin 🐬,
