@@ -21,6 +21,7 @@ export const KEY_HELP: [string, string][] = [
   ["T", "The song's length, or the time left"],
   ["← →", "Turn the album covers"],
   ["↑ ↓", "Look back or ahead in the lyrics"],
+  ["0–9", "Go to that tenth of the song: 5 is halfway"],
   ["[ ]", "Lyrics running late or early: move them earlier or later"],
   ["\\", "Lyrics back on their own timing"],
   ["/", "Search"],

@@ -12,6 +12,7 @@
 | T | The song's length, or the time left (as clicking it does) |
 | ← → | Turn the album covers (when the lyrics are hidden) |
 | ↑ ↓ | Look back or ahead in the lyrics (when they are shown) |
+| 0 to 9 | Go to that tenth of the song: 0 the start, 5 halfway |
 | [ ] | Lyrics running late or early: [ moves them earlier, ] later, a quarter second a press (remembered for the song) |
 | `\` | Lyrics back on their own timing |
 | / or Ctrl+F | Search |

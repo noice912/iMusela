@@ -51,7 +51,7 @@ import {
   type VideoTimeline,
 } from "../lib/events";
 import { lineAt, positionAt, type SongClock } from "../lyrics/lines";
-import { clock as timeText, fraction, fromFraction, lengthOrLeft, seekKey, seekTip, SHOW_LEFT_KEY } from "../player/time";
+import { clock as timeText, fraction, fromFraction, lengthOrLeft, seekDigit, seekKey, seekTip, SHOW_LEFT_KEY } from "../player/time";
 import { clockText, untilNextMinute } from "./clock";
 import { clockSvg } from "./digits";
 import { matchPlayed, stepLine, wheelSteps } from "./find";
@@ -1553,6 +1553,10 @@ addEventListener("keydown", (event) => {
   } else if (!lyricsView && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {
     const { current } = cards();
     browse((browsing ?? current) + (event.key === "ArrowRight" ? 1 : -1));
+  } else if (!event.ctrlKey && !event.altKey && !event.metaKey && seekDigit(event.key, song?.length_ms ?? null) !== null) {
+    // 0 to 9 go to that tenth of the song: 5 is halfway.
+    event.preventDefault();
+    void playerCommand("seek", seekDigit(event.key, song?.length_ms ?? null)!);
   } else if (!event.ctrlKey && !event.altKey && !event.metaKey) {
     // A focused button presses itself on Space: not twice.
     if (event.key === " " && event.target instanceof HTMLButtonElement) return;
