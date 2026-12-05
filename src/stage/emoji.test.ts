@@ -873,4 +873,26 @@ describe("emojiFor", () => {
     expect(emojiFor("небо")).toBe("🌌");
     expect(emojiFor("поцілунок", true)).toBeNull();
   });
+
+  it("knows croatian, serbian and bosnian", () => {
+    for (const [word, emoji] of Object.entries({"ljubav": "❤️", "ljubavi": "❤️", "srce": "❤️", "srca": "❤️", "poljubac": "💋", "suze": "😭", "osmijeh": "😊", "sretan": "😊", "tuzan": "😔", "kralj": "👑", "kraljica": "👑", "djevojka": "👧", "djecak": "👦", "vrag": "😈", "vatra": "🔥", "sunce": "☀️", "zvijezda": "⭐", "zvijezde": "⭐", "kisa": "🌧️", "mjesec": "🌙", "cvijece": "🌸", "svijet": "🌍", "planina": "⛰️", "novac": "💰", "ples": "💃", "plesati": "💃", "glazba": "🎵", "muzika": "🎵", "pjesma": "🎵", "andjeo": "😇", "snijeg": "❄️", "ljeto": "🌞", "zabava": "🎉"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives croatian, serbian and bosnian for grown-ups no emoji in safe mode", () => {
+    for (const word of ["poljubac", "vrag"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
+
+  it("reads croatian, serbian and bosnian, with đ as dj", () => {
+    expect(emojiFor("Ljubav")).toBe("❤️");
+    expect(emojiFor("kiša")).toBe("🌧️");
+    expect(emojiFor("dječak")).toBe("👦");
+    expect(emojiFor("anđeo")).toBe("😇");
+    expect(emojiFor("ANĐEO")).toBe("😇");
+    expect(emojiFor("andjeo")).toBe("😇");
+  });
 });

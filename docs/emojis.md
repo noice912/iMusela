@@ -11,19 +11,20 @@ weather, food and drink, animals, places, jobs, sports, music,
 celebrations, the time of day, and many more.
 
 Most are English. Spanish, French, Portuguese, German, Italian, Dutch,
-Turkish, Polish, Czech, Slovak, Hungarian, Romanian, Russian, Swedish,
-Norwegian, Danish, Finnish, Greek, Ukrainian, Tagalog, and Indonesian and
-Malay have their own for love, feelings, nature and everyday things:
-"corazón" ❤️, "étoiles" ⭐, "saudade" 🥀, "yıldız" ⭐, "miłość" ❤️, "hvězdy" ⭐,
-"szív" ❤️, "sydän" ❤️, "αγάπη" ❤️, "любовь" ❤️, "dragoste" ❤️, "bituin" ⭐,
-"cinta" ❤️.
+Turkish, Polish, Czech, Slovak, Croatian, Serbian, Bosnian, Hungarian,
+Romanian, Russian, Swedish, Norwegian, Danish, Finnish, Greek, Ukrainian,
+Tagalog, and Indonesian and Malay have their own for love, feelings, nature
+and everyday things: "corazón" ❤️, "étoiles" ⭐, "saudade" 🥀, "yıldız" ⭐,
+"miłość" ❤️, "hvězdy" ⭐, "ljubav" ❤️, "szív" ❤️, "sydän" ❤️, "αγάπη" ❤️,
+"любовь" ❤️, "dragoste" ❤️, "bituin" ⭐, "cinta" ❤️.
 
 ## How a word is read
 
 - **Case and the marks around it** do not matter: "Fire!", "(love)".
 - **Plurals** are read as the word: "roses", "cherries", "peaches".
 - **Accents** do not matter: "piñata", "corazón", "garçon", "Tränen",
-  "yıldız", "kjærlighet".
+  "yıldız", "kjærlighet", "αγάπη", "звёзды"; and "anđeo" is read as
+  "andjeo", as it is written without its "đ".
 - **"-in'"** is read as "-ing": "dancin'".
 - A word with no emoji of its own gets none, not a near miss: there is no
   submarine emoji, so "submarine" has none.

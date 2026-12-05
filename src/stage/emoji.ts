@@ -371,6 +371,11 @@ const EMOJI: Record<string, string> = {
   хлопець: "👦", диявол: "😈", вогонь: "🔥", сонце: "☀️", зірка: "⭐", зірки: "⭐", дощ: "🌧️", ніч: "🌙", місяць: "🌙",
   квіти: "🌸", світ: "🌍", гроші: "💰", танцюи: "💃", музика: "🎵", пісня: "🎵", янгол: "😇", кава: "☕", очі: "👀",
   сніг: "❄️", літо: "🌞", свято: "🎉", кіт: "🐱",
+  // Croatian, Serbian and Bosnian
+  ljubav: "❤️", ljubavi: "❤️", srce: "❤️", srca: "❤️", poljubac: "💋", suze: "😭", osmijeh: "😊", sretan: "😊",
+  tuzan: "😔", kralj: "👑", kraljica: "👑", djevojka: "👧", djecak: "👦", vrag: "😈", vatra: "🔥", sunce: "☀️",
+  zvijezda: "⭐", zvijezde: "⭐", kisa: "🌧️", mjesec: "🌙", cvijece: "🌸", svijet: "🌍", planina: "⛰️", novac: "💰",
+  ples: "💃", plesati: "💃", glazba: "🎵", muzika: "🎵", pjesma: "🎵", andjeo: "😇", snijeg: "❄️", ljeto: "🌞", zabava: "🎉",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
@@ -420,6 +425,8 @@ const GROWN_UP = new Set([
   "поцелуи", "смерть", "дьявол", "пиво", "вино", "водка",
   // Ukrainian
   "поцілунок", "диявол",
+  // Croatian, Serbian and Bosnian
+  "poljubac", "vrag",
 ]);
 
 /** The emoji for `word`, or null when it has none. Case, the marks around a
@@ -433,9 +440,11 @@ export function emojiFor(word: string, safe = false): string | null {
     .normalize("NFD")
     .replace(/\p{M}/gu, "")
     // Letters read as plain ones that carry no separate mark: Turkish "ı",
-    // Polish "ł", Danish and Norwegian "ø" and "æ", and German "ß" (older
-    // lyrics write "Kuß" for "Kuss"; a capital "ẞ" is "ß" by now).
+    // Polish "ł", Danish and Norwegian "ø" and "æ", German "ß" (older
+    // lyrics write "Kuß" for "Kuss"; a capital "ẞ" is "ß" by now), and
+    // the "đ" of Croatian, Serbian and Bosnian, written "dj" without it.
     .replace(/ı/g, "i")
+    .replace(/đ/g, "dj")
     .replace(/ß/g, "ss")
     .replace(/ł/g, "l")
     .replace(/ø/g, "o")
