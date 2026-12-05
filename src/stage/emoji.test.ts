@@ -334,4 +334,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows rescue", () => {
+    for (const [word, emoji] of Object.entries({"firetruck": "🚒", "siren": "🚨", "bandage": "🩹", "fireman": "🧑‍🚒", "helmet": "⛑️"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
