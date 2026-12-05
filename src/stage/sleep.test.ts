@@ -16,6 +16,13 @@ describe("the sleep timer under the clock", () => {
     expect(sleepText(now + 10_000, false, now)).toBe("Pausing in 1 min");
   });
 
+  it("counts hours and minutes past the hour", () => {
+    expect(sleepText(now + 60 * 60_000, false, now)).toBe("Pausing in 60 min");
+    expect(sleepText(now + 61 * 60_000, false, now)).toBe("Pausing in 1 h 1 min");
+    expect(sleepText(now + 105 * 60_000, false, now)).toBe("Pausing in 1 h 45 min");
+    expect(sleepText(now + 120 * 60_000, false, now)).toBe("Pausing in 2 h");
+  });
+
   it("says when it waits for the end of the song", () => {
     expect(sleepText(null, true, now)).toBe("Pausing after this song");
   });

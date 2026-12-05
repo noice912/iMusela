@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.10.0 (2026-12-05)
+
+- The countdown under the clock says hours past the hour: "Pausing in 1 h 45 min" in place of "105 min".
+
 ## 1.9.0 (2026-12-05)
 
 - The sleep timer can wait two hours, for a long album or a film score.
