@@ -85,4 +85,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows plants", () => {
+    for (const [word, emoji] of Object.entries({"sunflower": "🌻", "tulip": "🌷", "daisy": "🌼", "lily": "🪷", "lotus": "🪷", "blossom": "🌸", "cactus": "🌵", "palm": "🌴", "forest": "🌲", "jungle": "🌴", "grass": "🌱", "seed": "🌱", "seeds": "🌱", "mushroom": "🍄", "clover": "🍀", "bouquet": "💐", "petal": "🌸", "petals": "🌸", "vine": "🌿", "herb": "🌿", "maple": "🍁", "oak": "🌳", "bloom": "🌸", "blooming": "🌸"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

@@ -95,6 +95,10 @@ const EMOJI: Record<string, string> = {
   galaxy: "🌌", universe: "🌌", astronaut: "🧑‍🚀", comet: "☄️", meteor: "☄️", satellite: "🛰️", telescope: "🔭",
   orbit: "🪐", saturn: "🪐", mars: "🔴", jupiter: "🪐", venus: "♀️", cosmos: "🌌", cosmic: "🌌", starlight: "✨",
   stardust: "✨", eclipse: "🌑", gravity: "🍎",
+  // Plants
+  sunflower: "🌻", tulip: "🌷", daisy: "🌼", lily: "🪷", lotus: "🪷", blossom: "🌸", cactus: "🌵", palm: "🌴", forest: "🌲",
+  jungle: "🌴", grass: "🌱", seed: "🌱", seeds: "🌱", mushroom: "🍄", clover: "🍀", bouquet: "💐", petal: "🌸", petals: "🌸",
+  vine: "🌿", herb: "🌿", maple: "🍁", oak: "🌳", bloom: "🌸", blooming: "🌸",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

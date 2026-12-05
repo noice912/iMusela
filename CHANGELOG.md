@@ -3,6 +3,11 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.61.0 (2026-12-05)
+
+- Plants and flowers have an emoji: sunflower 🌻, tulip 🌷, cactus 🌵,
+  forest 🌲, bouquet 💐 and more.
+
 ## 0.60.0 (2026-12-05)
 
 - Words of space have an emoji: galaxy 🌌, astronaut 🧑‍🚀, comet ☄️,
