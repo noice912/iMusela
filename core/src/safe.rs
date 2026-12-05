@@ -80,6 +80,9 @@ const WORDS: &[&str] = &[
     "kurva", "kurvo", "kurvy", "kurvě", "kurevsky", "kurevský", "kurevsko", "hovno", "hovna", "prdel",
     "prdele", "zmrd", "zmrde", "zmrdi", "čurák", "čuráku", "curak", "kokot", "kokote", "kokoti", "kokotina",
     "píča", "piča", "píčo", "pičo", "sračka", "sráč", "jebem",
+    // Romanian.
+    "căcat", "cacat", "muie", "muist", "futu", "futui", "futut", "fututi", "pulă", "pulii", "pizdă", "curvă",
+    "curvelor", "târfă", "tarfa", "târfe", "tarfe", "bulangiu", "poponar", "labagiu",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",

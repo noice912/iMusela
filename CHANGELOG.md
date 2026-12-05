@@ -5,6 +5,15 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.81.0 (2026-12-05)
+
+### Added
+
+- Safe mode masks Romanian swearing ("căcat", "muie", "târfă"). Words that
+  are harmless elsewhere when written without their accents are left
+  alone: the Tagalog "pula" (red), the Italian "curva" (a bend) and the
+  English "curve".
+
 ## 2.80.0 (2026-12-05)
 
 ### Added

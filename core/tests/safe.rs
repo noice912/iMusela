@@ -240,3 +240,17 @@ fn czech_and_slovak_swearing_is_masked_too() {
     assert_eq!(masked("Kurt, miluju tě"), "Kurt, miluju tě");
     assert_eq!(masked("en kurv med kurver"), "en kurv med kurver");
 }
+
+#[test]
+fn romanian_swearing_is_masked_too() {
+    assert_eq!(masked("ce cacat"), "ce c****");
+    assert!(is_swearing("muie"));
+    assert!(is_swearing("futu"));
+    assert!(is_swearing("târfă"));
+    assert!(is_swearing("pulă"));
+    // Without its accent "pula" is Tagalog for red, and "curva" Italian for a bend.
+    assert_eq!(masked("pula ang rosas"), "pula ang rosas");
+    assert_eq!(masked("dopo la curva"), "dopo la curva");
+    // Nor is a curve in English.
+    assert_eq!(masked("round the curve"), "round the curve");
+}
