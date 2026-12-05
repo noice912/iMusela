@@ -27,4 +27,6 @@ Chrome or Edge.
 ## Search and Continue Playing
 
 When you listen on one of these sites, a song picked in iMusela's search or
-Continue Playing opens on that site.
+Continue Playing opens on that site: YouTube Music opens the song's own
+video, SoundCloud searches for it and plays the first track, and Amazon
+Music opens its search for you to pick (see [players.md](players.md)).

@@ -3,6 +3,13 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.59.0 (2026-12-05)
+
+- docs/players.md lists the players iMusela works with (Spotify, Apple Music,
+  YouTube Music, SoundCloud, Amazon Music, and any that shows its song on
+  Windows' volume flyout) and what happens with each when a song is picked.
+  The browser companion guide now says exactly what each site does.
+
 ## 0.58.0 (2026-12-05)
 
 - docs/architecture.md explains how iMusela is built: its parts, what happens
