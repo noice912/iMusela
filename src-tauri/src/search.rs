@@ -12,7 +12,7 @@ use app_core::{
     catalog::{itunes::Itunes, spotify::SpotifySearch, FoundSong},
     companion::{play_first_message, watch_message, Site},
     history::{self, cover_name, stray_covers, History, Played},
-    media::{source_app_from_id, SourceApp},
+    media::{artist_and_album, source_app_from_id, SourceApp},
     net::Web,
     open::{is_apple_music_row, is_dj_button, is_the_song, link_for, play_button_name, spotify_dj, spotify_track},
     picture::{data_url, thumbnail},
@@ -571,6 +571,19 @@ pub fn player_resume(app: AppHandle, search: tauri::State<'_, Search>, index: us
                 // Spotify's own names, which its play button is named by.
                 return play_on_spotify(&app, id, &found.title, &found.artist);
             }
+        }
+    }
+    if played_in == SourceApp::AppleMusic {
+        // Found again in Apple's catalogue by its artist and title (the user
+        // agreed to this), so its page is opened and the song itself played.
+        // A song noted before Apple Music's artist and album were told apart
+        // has both in its artist.
+        let (artist, _) = artist_and_album(&SourceApp::AppleMusic, &song.artist, &song.album);
+        let found = search.catalog.get_or_init(Itunes::new).songs(&format!("{artist} {}", song.title)).ok();
+        let same = found.into_iter().flatten().find(|found| is_the_song(&song.title, &found.title));
+        if let Some(found) = same {
+            // Apple Music's own names, which its rows are named by.
+            return play_on_apple_music(&app, &found.title, &found.artist, &found.page);
         }
     }
     if let SourceApp::Browser(site_name) = &played_in {
