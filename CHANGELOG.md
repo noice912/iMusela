@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.73.0 (2026-12-05)
+
+- Tender words in the lyrics get emojis on the big screen: cuddle 🤗, romance, sweetheart and darling 💕, sleepy 😴, dizzy 😵‍💫.
+
 ## 1.72.0 (2026-12-05)
 
 - Hobbies in the lyrics get emojis on the big screen: painting 🎨, drawing ✏️, knitting 🧶, gardening 🌱, fishing 🎣, cooking 🍳, baking 🧁, reading 📖, photography 📷, sewing 🧵.

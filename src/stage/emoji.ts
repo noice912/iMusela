@@ -214,6 +214,8 @@ const EMOJI: Record<string, string> = {
   // Hobbies
   painting: "🎨", drawing: "✏️", knitting: "🧶", gardening: "🌱", fishing: "🎣", cooking: "🍳", baking: "🧁", reading: "📖",
   photography: "📷", sewing: "🧵",
+  // Tender words
+  cuddle: "🤗", romance: "💕", romantic: "💕", sweetheart: "💕", darling: "💕", sleepy: "😴", dizzy: "😵‍💫",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

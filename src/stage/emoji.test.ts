@@ -370,4 +370,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows tender words", () => {
+    for (const [word, emoji] of Object.entries({"cuddle": "🤗", "romance": "💕", "romantic": "💕", "sweetheart": "💕", "darling": "💕", "sleepy": "😴", "dizzy": "😵‍💫"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
