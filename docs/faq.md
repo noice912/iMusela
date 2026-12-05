@@ -43,7 +43,7 @@ Yes: tray, **Sleep timer**. Pick 15, 30 or 45 minutes, one or two hours, or the 
 of the song playing, and the music is paused then. The menu says what it is
 set to, and the big screen counts down under the clock; pick Off, or click
 the countdown, to stop it. Once it has paused the music, the big screen says
-so until the music plays again.
+so until the music plays again. More in [the sleep timer](sleep-timer.md).
 
 **Does it slow down games?**
 It steps aside: with a game or video in full screen, the light, the lyrics
