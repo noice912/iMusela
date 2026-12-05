@@ -109,4 +109,8 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("shows the Statue of Liberty for America, not a flag Windows draws as letters", () => {
+    expect(emojiFor("America")).toBe("🗽");
+  });
 });

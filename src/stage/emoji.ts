@@ -44,7 +44,7 @@ const EMOJI: Record<string, string> = {
   // Places and the rest
   city: "🏙️", street: "🛣️", streets: "🛣️", road: "🛣️", highway: "🛣️", club: "🪩", church: "⛪",
   school: "🏫", hospital: "🏥", jail: "🔒", prison: "🔒", heaven: "☁️", hell: "🔥", paradise: "🌴",
-  america: "🇺🇸", war: "⚔️", fight: "🥊", fighting: "🥊", win: "🏆", winning: "🏆", winner: "🏆",
+  america: "🗽", war: "⚔️", fight: "🥊", fighting: "🥊", win: "🏆", winning: "🏆", winner: "🏆",
   champion: "🏆", hundred: "💯",   light: "💡", lights: "💡", dark: "🌑", darkness: "🌑", magic: "✨", shine: "✨", shining: "✨",
   sparkle: "✨",   forever: "♾️", infinity: "♾️", lucky: "🍀", luck: "🍀", poison: "☠️", drugs: "💊", pill: "💊",
   pills: "💊", sex: "🔞", sexy: "🔥", boss: "😎", vibe: "✨", vibes: "✨", mood: "🎭",

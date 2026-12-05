@@ -3,6 +3,11 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.64.1 (2026-12-05)
+
+- Fixed: "America" in the lyrics showed the letters "US" instead of a flag,
+  as Windows has no flag emojis; it shows the Statue of Liberty 🗽 now.
+
 ## 0.64.0 (2026-12-05)
 
 - Places have an emoji: Paris 🗼, Hollywood 🎬, Vegas 🎰, Texas 🤠, Hawaii 🌺,
