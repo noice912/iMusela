@@ -9,6 +9,10 @@ describe("the big screen's keys", () => {
     }
   });
 
+  it("has T show the time left, as a click on the time does", () => {
+    expect(SHORTCUTS.t).toBe("bar-time");
+  });
+
   it("lists the keys the page answers besides", () => {
     const listed = KEY_HELP.map(([key]) => key);
     for (const key of ["/", "Esc", "?", "[ ]", "\\"]) expect(listed).toContain(key);

@@ -9,6 +9,7 @@
 | P | Previous song |
 | L | Show or hide the lyrics |
 | C | Calm on or off |
+| T | The song's length, or the time left (as clicking it does) |
 | ← → | Turn the album covers (when the lyrics are hidden) |
 | ↑ ↓ | Look back or ahead in the lyrics (when they are shown) |
 | [ ] | Lyrics running late or early: [ moves them earlier, ] later, a quarter second a press (remembered for the song) |

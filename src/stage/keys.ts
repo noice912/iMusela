@@ -8,6 +8,7 @@ export const SHORTCUTS: Record<string, string> = {
   p: "previous",
   l: "lyrics-button",
   c: "calm-button",
+  t: "bar-time",
 };
 
 /** Every key, as "?" lists it: what to press, and what it does. */
@@ -17,6 +18,7 @@ export const KEY_HELP: [string, string][] = [
   ["P", "Previous song"],
   ["L", "Show or hide the lyrics"],
   ["C", "Calm on or off"],
+  ["T", "The song's length, or the time left"],
   ["← →", "Turn the album covers"],
   ["↑ ↓", "Look back or ahead in the lyrics"],
   ["[ ]", "Lyrics running late or early: move them earlier or later"],
