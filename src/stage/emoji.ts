@@ -249,6 +249,8 @@ const EMOJI: Record<string, string> = {
   fisherman: "🎣", lifeguard: "🛟", mailman: "📬",
   // More buildings
   mosque: "🕌", factory: "🏭", hut: "🛖", skyscraper: "🏙️", motel: "🏨",
+  // More clothes
+  sandals: "👡", swimsuit: "🩱", handbag: "👜", kimono: "👘", sari: "🥻",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

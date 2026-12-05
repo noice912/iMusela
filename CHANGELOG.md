@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.5.0 (2026-12-05)
+
+- Lyrics about sandals, swimsuits, handbags, kimonos and saris get emojis on the big screen.
+
 ## 2.4.0 (2026-12-05)
 
 - Lyrics about mosques, factories, huts, skyscrapers and motels get emojis on the big screen.

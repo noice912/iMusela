@@ -465,4 +465,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows more clothes", () => {
+    for (const [word, emoji] of Object.entries({"sandals": "👡", "swimsuit": "🩱", "handbag": "👜", "kimono": "👘", "sari": "🥻"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
