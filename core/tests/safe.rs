@@ -122,3 +122,18 @@ fn dutch_swearing_is_masked_too() {
     assert_eq!(masked("lullig"), "lullig");
     assert_eq!(masked("ik hou van jou"), "ik hou van jou");
 }
+
+
+#[test]
+fn polish_swearing_is_masked_in_all_its_endings() {
+    assert_eq!(masked("kurwa mać"), "k**** mać");
+    assert!(is_swearing("skurwysyn"));
+    assert!(is_swearing("spierdalaj"));
+    assert!(is_swearing("pierdolony"));
+    assert!(is_swearing("zajebisty"));
+    assert!(is_swearing("chujowy"));
+    assert!(is_swearing("pizda"));
+    // Bread ("chleba") is not "jeba", and love is love.
+    assert_eq!(masked("kawałek chleba"), "kawałek chleba");
+    assert_eq!(masked("kocham cię"), "kocham cię");
+}

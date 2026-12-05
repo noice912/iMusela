@@ -8,6 +8,9 @@ const ROOTS: &[&str] = &[
     "fuk", "fck", "phuck", "biatch", "biotch", "beyotch", "shyt",
     // Korean roots, swearing in any word they are part of ("씨발놈").
     "씨발", "씨팔", "개새끼", "병신", "지랄", "좆",
+    // Polish roots, which take many endings ("kurwa", "skurwysyn",
+    // "spierdalaj", "zajebisty").
+    "kurw", "chuj", "pierdol", "pierdal", "jeba", "jebi",
 ];
 
 /// Words that are swearing only as themselves (so "class", "Dickens",
@@ -42,6 +45,8 @@ const WORDS: &[&str] = &[
     // Dutch.
     "kut", "klootzak", "klootzakken", "lul", "hoer", "hoeren", "teef", "neuken", "neukt", "neuk", "mongool",
     "mongolen", "flikker", "flikkers", "kutwijf", "kankerlijer",
+    // Polish.
+    "pizda", "pizdy", "dziwka", "dziwki", "cipa", "pedał", "pedały",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",
