@@ -267,6 +267,9 @@ const EMOJI: Record<string, string> = {
   reine: "👑", roi: "👑", fille: "👧", garcon: "👦", mort: "💀", diable: "😈", feu: "🔥", lune: "🌙", soleil: "☀️",
   etoile: "⭐", ciel: "🌌", mer: "🌊", plage: "🏖️", pluie: "🌧️", nuit: "🌙", fleur: "🌸", nuage: "☁️", terre: "🌍",
   montagne: "⛰️",
+  // French things
+  argent: "💰", danse: "💃", danser: "💃", musique: "🎵", chanson: "🎵", voiture: "🚗", maison: "🏠", chien: "🐶",
+  cheval: "🐎", oiseau: "🐦", vin: "🍷", biere: "🍺",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
@@ -280,6 +283,8 @@ const GROWN_UP = new Set([
   "tequila", "cerveza", "vino",
   // French words
   "bisou", "mort", "diable",
+  // French drinks
+  "vin", "biere",
 ]);
 
 /** The emoji for `word`, or null when it has none. Case, the marks around a

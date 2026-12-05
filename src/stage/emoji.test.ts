@@ -530,4 +530,17 @@ describe("emojiFor", () => {
     expect(emojiFor("rêve")).toBe("💭");
     expect(emojiFor("garçon")).toBe("👦");
   });
+
+  it("knows french things", () => {
+    for (const [word, emoji] of Object.entries({"argent": "💰", "danse": "💃", "danser": "💃", "musique": "🎵", "chanson": "🎵", "voiture": "🚗", "maison": "🏠", "chien": "🐶", "cheval": "🐎", "oiseau": "🐦", "vin": "🍷", "biere": "🍺"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives french drinks for grown-ups no emoji in safe mode", () => {
+    for (const word of ["vin", "biere"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
 });
