@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.93.0 (2026-12-05)
+
+- docs/architecture.md maps the parts added since 0.70: the lyrics nudge, the
+  big screen's keys, how long ago, the sleep timer, resetting settings, and
+  what Safe mode reaches.
+
 ## 0.92.0 (2026-12-05)
 
 - Tray: **Sleep timer** pauses the music after 15, 30 or 45 minutes, an hour,

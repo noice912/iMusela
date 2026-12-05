@@ -39,20 +39,23 @@ search-server/ the search server, a Cloudflare Worker that holds Spotify's key
 | The beat, from the music itself (never leaves the computer) | `core::audio` |
 | Being easy on the computer: battery, Energy Saver, full screen | `core::power` |
 | Lyrics: LRCLIB, matching, and when each line is sung | `core::lyrics`, `src-tauri/lyrics.rs`, `src/lyrics` |
+| Nudging lyrics that run early or late, remembered per song | `core::lyrics::shifted`, `src-tauri/lyrics.rs`, `src/stage/nudge.ts` |
 | The big screen | `src-tauri/stage.rs`, `src/stage` |
+| The big screen's keys, and the list "?" shows | `src/stage/keys.ts` |
 | The music video and its colours | `core::video`, `core::storyboard` |
 | The player and its cover flow | `core::player`, `src-tauri/player.rs`, `src/player` |
-| Search and Continue Playing | `core::catalog`, `core::history`, `src-tauri/search.rs` |
+| Search and Continue Playing (and how long ago each song was heard) | `core::catalog`, `core::history`, `src-tauri/search.rs`, `src/lib/ago.ts` |
 | Playing a picked song in Spotify or Apple Music | `core::open` (links and pressing play through Windows' accessibility interface) |
 | Spotify's DJ | `src-tauri/dj.rs` |
-| Safe mode | `core::safe`, and the parts above that check it |
+| Safe mode | `core::safe`, and the parts above that check it (lyrics, song names, search, emojis, videos) |
+| The sleep timer | `core::sleep`, `src-tauri/sleep.rs` |
 | The TV link | `core::link`, `src-tauri/link.rs` |
 | Casting | `core::cast`, `src-tauri/cast.rs` |
 | The wallpaper | `core::wallpaper`, `src-tauri/wallpaper.rs`, `src/wallpaper` |
 | The tray | `src-tauri/tray.rs` |
 | Windows | `core::displays`, `src-tauri/overlays` |
 | Updating from the updates folder | `core::update`, `src-tauri/update.rs` |
-| Settings | `core::settings` (kept as JSON in the app's folder) |
+| Settings, and putting them back as at install | `core::settings` (kept as JSON in the app's folder) |
 
 ## Rules the code keeps
 
