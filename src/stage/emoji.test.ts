@@ -786,4 +786,26 @@ describe("emojiFor", () => {
     // "Halál" (death) would be read as "halal": it has none.
     expect(emojiFor("halál")).toBeNull();
   });
+
+  it("knows finnish", () => {
+    for (const [word, emoji] of Object.entries({"rakkaus": "❤️", "sydan": "❤️", "suudelma": "💋", "kyyneleet": "😭", "itken": "😢", "hymy": "😊", "onnellinen": "😊", "surullinen": "😔", "unelma": "💭", "kuningas": "👑", "kuningatar": "👑", "tytto": "👧", "poika": "👦", "kuolema": "💀", "paholainen": "😈", "aurinko": "☀️", "tahdet": "⭐", "taivas": "🌌", "kuu": "🌙", "kukka": "🌸", "kukat": "🌸", "maailma": "🌍", "vuori": "⛰️", "tanssi": "💃", "tanssii": "💃", "musiikki": "🎵", "laulu": "🎵", "enkeli": "😇", "olut": "🍺", "viini": "🍷", "kissa": "🐱", "koira": "🐶", "kahvi": "☕", "silmat": "👀", "ruusu": "🌹", "lumi": "❄️", "talvi": "❄️", "juhla": "🎉"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives finnish for grown-ups no emoji in safe mode", () => {
+    for (const word of ["suudelma", "kuolema", "paholainen", "olut", "viini"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
+
+  it("reads finnish with its accents", () => {
+    expect(emojiFor("Sydän")).toBe("❤️");
+    expect(emojiFor("tähdet")).toBe("⭐");
+    expect(emojiFor("tyttö")).toBe("👧");
+    // "Meri" (sea) and "raha" (money) are Hindi words too: they have none.
+    expect(emojiFor("meri")).toBeNull();
+    expect(emojiFor("raha")).toBeNull();
+  });
 });

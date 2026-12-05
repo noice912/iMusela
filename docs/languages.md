@@ -27,10 +27,10 @@ show in their own letters. Nothing is translated.
 | Romanian | Yes | Yes |
 | Swedish | Yes | Yes |
 | Norwegian and Danish | Yes | Yes |
+| Finnish | Yes | Yes |
 | Tagalog | Yes | Yes |
 | Indonesian and Malay | Yes | Yes |
 | Korean | No | Yes |
-| Finnish | No | Yes |
 | Russian | No | Yes |
 | Hindi and Urdu, in Latin letters | No | Yes |
 

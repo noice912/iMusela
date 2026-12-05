@@ -345,6 +345,12 @@ const EMOJI: Record<string, string> = {
   csillagok: "⭐", ejszaka: "🌙", virag: "🌸", viragok: "🌸", vilag: "🌍", hegy: "⛰️", penz: "💰", tanc: "💃", tancolj: "💃",
   zene: "🎵", angyal: "😇", bor: "🍷", macska: "🐱", kutya: "🐶", kave: "☕", szem: "👀", rozsa: "🌹", tenger: "🌊",
   nyar: "🌞", buli: "🎉",
+  // Finnish
+  rakkaus: "❤️", sydan: "❤️", suudelma: "💋", kyyneleet: "😭", itken: "😢", hymy: "😊", onnellinen: "😊", surullinen: "😔",
+  unelma: "💭", kuningas: "👑", kuningatar: "👑", tytto: "👧", poika: "👦", kuolema: "💀", paholainen: "😈", aurinko: "☀️",
+  tahdet: "⭐", taivas: "🌌", kuu: "🌙", kukka: "🌸", kukat: "🌸", maailma: "🌍", vuori: "⛰️", tanssi: "💃", tanssii: "💃",
+  musiikki: "🎵", laulu: "🎵", enkeli: "😇", olut: "🍺", viini: "🍷", kissa: "🐱", koira: "🐶", kahvi: "☕", silmat: "👀",
+  ruusu: "🌹", lumi: "❄️", talvi: "❄️", juhla: "🎉",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
@@ -386,6 +392,8 @@ const GROWN_UP = new Set([
   "polibek", "bozk", "smrt", "dabel", "diabol", "pivo",
   // Hungarian
   "csok", "ordog", "bor",
+  // Finnish
+  "suudelma", "kuolema", "paholainen", "olut", "viini",
 ]);
 
 /** The emoji for `word`, or null when it has none. Case, the marks around a
