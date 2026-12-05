@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.22.0 (2026-12-05)
+
+- French lyrics get emojis for love, feelings and nature: amour, cœur, larmes, rêve, reine, feu, lune, soleil, étoiles, mer, nuit, fleurs and more, accents and plurals included. In safe mode, bisou, mort and diable get none.
+
 ## 2.21.0 (2026-12-05)
 
 - Spanish words for money, dancing, music, cars, home and animals get emojis: dinero, bailando, canción, guitarra, carro, casa, perro, caballo and more. In safe mode, tequila, cerveza and vino get none.

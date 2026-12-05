@@ -510,4 +510,24 @@ describe("emojiFor", () => {
       expect(emojiFor(word, true)).toBeNull();
     }
   });
+
+  it("knows french feelings and nature", () => {
+    for (const [word, emoji] of Object.entries({"amour": "❤️", "coeur": "❤️", "cœur": "❤️", "bisou": "💋", "larme": "😢", "pleurer": "😢", "sourire": "😊", "heureux": "😊", "reve": "💭", "reine": "👑", "roi": "👑", "fille": "👧", "garcon": "👦", "mort": "💀", "diable": "😈", "feu": "🔥", "lune": "🌙", "soleil": "☀️", "etoile": "⭐", "ciel": "🌌", "mer": "🌊", "plage": "🏖️", "pluie": "🌧️", "nuit": "🌙", "fleur": "🌸", "nuage": "☁️", "terre": "🌍", "montagne": "⛰️"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives french words for grown-ups no emoji in safe mode", () => {
+    for (const word of ["bisou", "mort", "diable"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
+
+  it("reads French as it is written, with its accents and œ", () => {
+    expect(emojiFor("Cœur")).toBe("❤️");
+    expect(emojiFor("étoiles")).toBe("⭐");
+    expect(emojiFor("rêve")).toBe("💭");
+    expect(emojiFor("garçon")).toBe("👦");
+  });
 });
