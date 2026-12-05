@@ -250,4 +250,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows instruments", () => {
+    for (const [word, emoji] of Object.entries({"flute": "🪈", "microphone": "🎤", "banjo": "🪕", "accordion": "🪗", "cassette": "📼", "stereo": "📻", "record": "💿"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

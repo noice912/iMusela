@@ -173,6 +173,8 @@ const EMOJI: Record<string, string> = {
   lantern: "🏮", torch: "🔦", spotlight: "🔦", firework: "🎆", sparkler: "🎇", glow: "✨",
   // More body
   foot: "🦶", nose: "👃", ear: "👂", tooth: "🦷", teeth: "🦷", bone: "🦴", fist: "✊", finger: "👆",
+  // Instruments
+  flute: "🪈", microphone: "🎤", banjo: "🪕", accordion: "🪗", cassette: "📼", stereo: "📻", record: "💿",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
