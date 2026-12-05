@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.9.0 (2026-12-05)
+
+- Safe mode masks swearing in German too ("Scheiße" or "Scheisse"), while words that only look alike are left alone.
+
 ## 2.8.0 (2026-12-05)
 
 - Safe mode masks swearing in French too ("putain", "enculé" with or without its accent), while words that only look alike ("connu") are left alone.

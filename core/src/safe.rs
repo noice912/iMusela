@@ -29,6 +29,9 @@ const WORDS: &[&str] = &[
     // French.
     "merde", "putain", "putains", "connard", "connards", "connasse", "salope", "salopes", "enculé", "encule",
     "enculés", "nique", "niquer", "pute", "putes", "pétasse", "petasse", "bâtard", "batard",
+    // German.
+    "scheiße", "scheisse", "scheiß", "scheiss", "arschloch", "arschlöcher", "fotze", "wichser", "ficken",
+    "fick", "fickt", "hure", "huren", "hurensohn", "schlampe",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",
