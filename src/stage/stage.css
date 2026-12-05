@@ -588,7 +588,8 @@ body.cover-hidden .eye .slash {
   border-radius: 10px;
   transition: background 0.2s;
 }
-.rows .row:hover {
+.rows .row:hover,
+.rows .row:focus-visible {
   background: rgba(255, 255, 255, 0.07);
 }
 .thumb {
@@ -1306,7 +1307,8 @@ body.still .card.middle .art {
 /* A button reached with the keyboard (Tab) shows a ring, so it can be seen
    which one Enter or Space will press. A click shows none. */
 button:focus-visible,
-.seek:focus-visible {
+.seek:focus-visible,
+.rows .row:focus-visible {
   outline: 2px solid rgba(255, 255, 255, 0.85);
   outline-offset: 3px;
 }

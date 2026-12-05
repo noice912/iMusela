@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.68.0 (2026-12-05)
+
+The songs of Recently played on the big screen can be reached with Tab and played with Enter or Space, as a button can; the one reached shows a ring. Before, they could only be clicked. docs/keyboard.md and docs/accessibility.md say so.
+
 ## 2.67.0 (2026-12-05)
 
 In the player's and the big screen's search and Continue Playing, a screen reader says "Explicit" for the small E before an explicit song's title, rather than the letter, and no longer reads the initial shown in place of a missing cover before the song's name. Noted in docs/accessibility.md.

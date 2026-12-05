@@ -525,6 +525,15 @@ function showQueue() {
       row.classList.add("enter");
       row.style.animationDelay = `${Math.min(at, 8) * 45}ms`;
       row.addEventListener("click", () => void playerResume(index));
+      // Reached with Tab, and played with Enter or Space, as a button is.
+      row.tabIndex = 0;
+      row.setAttribute("role", "button");
+      row.addEventListener("keydown", (event) => {
+        if (event.key !== "Enter" && event.key !== " ") return;
+        event.preventDefault();
+        event.stopPropagation();
+        void playerResume(index);
+      });
       rows.append(row);
     });
   }

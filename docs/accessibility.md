@@ -7,8 +7,9 @@ motion on screen, and what it does not do yet.
 
 The player and the big screen can be used without a mouse:
 
-- **Tab** moves between the buttons and the seek line; the one reached shows
-  a ring. Enter or Space presses it.
+- **Tab** moves between the buttons and the seek line (and, on the big
+  screen, the songs of Recently played); the one reached shows a ring.
+  Enter or Space presses it, or plays the song.
 - **Shortcuts** for playing, pausing, the next and previous song, search,
   seeking and the lyrics: see [keyboard shortcuts](keyboard.md). On the big
   screen, **?** lists them.
