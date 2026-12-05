@@ -157,6 +157,9 @@ const EMOJI: Record<string, string> = {
   broadway: "🎭", egypt: "🐫", pyramid: "🔺", pyramids: "🔺", temple: "🛕",
   // Messages
   text: "💬", texts: "💬", dm: "📩", inbox: "📥", offline: "📴",
+  // Vegetables
+  carrot: "🥕", potato: "🥔", tomato: "🍅", corn: "🌽", pumpkin: "🎃", onion: "🧅", garlic: "🧄", pepper: "🌶️",
+  cucumber: "🥒", broccoli: "🥦", lettuce: "🥬", beans: "🫘", peas: "🫛",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

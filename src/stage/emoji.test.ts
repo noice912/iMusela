@@ -208,4 +208,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows vegetables", () => {
+    for (const [word, emoji] of Object.entries({"carrot": "🥕", "potato": "🥔", "tomato": "🍅", "corn": "🌽", "pumpkin": "🎃", "onion": "🧅", "garlic": "🧄", "pepper": "🌶️", "cucumber": "🥒", "broccoli": "🥦", "lettuce": "🥬", "beans": "🫘", "peas": "🫛"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
