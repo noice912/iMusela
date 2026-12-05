@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.11.0 (2026-12-05)
+
+- The German safe-mode test expected one star too many for "Arschloch"; the masking was right, and the test now says so. Every test passes again.
+
 ## 2.10.0 (2026-12-05)
 
 - Safe mode masks swearing in Italian too ("cazzo", "vaffanculo"), while words that only look alike are left alone.

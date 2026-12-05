@@ -86,7 +86,7 @@ fn french_swearing_is_masked_too() {
 
 #[test]
 fn german_swearing_is_masked_too() {
-    assert_eq!(masked("So eine Scheiße, Arschloch"), "So eine S******, A*********");
+    assert_eq!(masked("So eine Scheiße, Arschloch"), "So eine S******, A********");
     assert_eq!(masked("SCHEISSE"), "S*******");
     // Its words that only look alike are left alone.
     assert_eq!(masked("Die Hütte, der Fisch"), "Die Hütte, der Fisch");
