@@ -41,6 +41,29 @@ pub struct Settings {
     /// Safe mode, for children: swearing in the lyrics masked, no music
     /// videos, no grown-up emojis, and no songs marked explicit in search.
     pub safe_mode: bool,
+    /// How big the lyrics on the desktop are.
+    pub lyrics_size: LyricsSize,
+}
+
+/// How big the lyrics on the desktop are.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq)]
+#[serde(rename_all = "lowercase")]
+pub enum LyricsSize {
+    Small,
+    #[default]
+    Medium,
+    Large,
+}
+
+impl LyricsSize {
+    /// How many times the medium size the lyrics are drawn.
+    pub fn scale(self) -> f32 {
+        match self {
+            LyricsSize::Small => 0.75,
+            LyricsSize::Medium => 1.0,
+            LyricsSize::Large => 1.3,
+        }
+    }
 }
 
 /// When the light runs in its calmer, cheaper mode.
@@ -76,6 +99,7 @@ impl Default for Settings {
             tv_link_code: None,
             tv_link_sessions: Vec::new(),
             safe_mode: false,
+            lyrics_size: LyricsSize::Medium,
         }
     }
 }

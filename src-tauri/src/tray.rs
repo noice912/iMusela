@@ -1,7 +1,7 @@
 use app_core::{
     displays::{lyrics_display, Display},
     media::{source_app_from_id, Session, SourceApp},
-    settings::{self, CalmMode, Settings},
+    settings::{self, CalmMode, LyricsSize, Settings},
     state::State,
 };
 use tauri::{
@@ -46,6 +46,12 @@ const ABOUT_PAGES: [(&str, &str, &str); 5] = [
 ];
 const CLEAR_CACHE_ID: &str = "clear-cache";
 const CLEAR_HISTORY_ID: &str = "clear-history";
+/// The lyrics size choices: (id, label, size).
+const LYRICS_SIZES: [(&str, &str, LyricsSize); 3] = [
+    ("lyrics-small", "Small", LyricsSize::Small),
+    ("lyrics-medium", "Medium", LyricsSize::Medium),
+    ("lyrics-large", "Large", LyricsSize::Large),
+];
 
 /// Adds the tray icon with the source chooser, the light, lyrics and icon switches and Quit.
 /// The tooltip is the product name from config. Needs `MediaState` and
@@ -93,6 +99,9 @@ pub fn install(app: &App) -> tauri::Result<()> {
                 if let Err(error) = app_core::open::open(page) {
                     eprintln!("could not open {page}: {error}");
                 }
+            } else if let Some((_, _, size)) = LYRICS_SIZES.iter().find(|(choice, _, _)| *choice == id) {
+                change_settings(app, |s| s.lyrics_size = *size);
+                crate::lyrics::tell_size(app);
             } else if id == CLEAR_HISTORY_ID {
                 let app = app.clone();
                 std::thread::spawn(move || crate::search::clear_history(&app));
@@ -285,6 +294,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
 
     // For children: swearing masked, no music videos, no explicit songs in search.
     let safe = CheckMenuItem::with_id(app, SAFE_ID, "Safe mode for kids", true, settings.safe_mode, None::<&str>)?;
+    let lyrics_size = lyrics_size_menu(app, &settings)?;
     let about = about_menu(app)?;
     let separator = PredefinedMenuItem::separator(app)?;
     let clear_cache =
@@ -292,13 +302,23 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let clear_history = MenuItem::with_id(app, CLEAR_HISTORY_ID, "Clear Continue Playing", true, None::<&str>)?;
     let quit = MenuItem::with_id(app, QUIT_ID, "Quit", true, None::<&str>)?;
     let mut items: Vec<&dyn IsMenuItem<Wry>> =
-        vec![&following, &listen_to, &light, lyrics, &deeper, &big_screen, &cast, &tv_link];
+        vec![&following, &listen_to, &light, lyrics, &lyrics_size, &deeper, &big_screen, &cast, &tv_link];
     items.extend(tv_lines.iter().map(|line| line as &dyn IsMenuItem<Wry>));
     items.extend([
         &player as &dyn IsMenuItem<Wry>, &wallpaper, &cover_icon, &companion, &step_aside, &safe, &about, &separator, &startup,
         &clear_cache, &clear_history, &quit,
     ]);
     Menu::with_items(app, &items)
+}
+
+/// How big the lyrics on the desktop are.
+fn lyrics_size_menu(app: &AppHandle, settings: &Settings) -> tauri::Result<Submenu<Wry>> {
+    let choices = LYRICS_SIZES
+        .iter()
+        .map(|(id, label, size)| CheckMenuItem::with_id(app, *id, *label, true, settings.lyrics_size == *size, None::<&str>))
+        .collect::<tauri::Result<Vec<_>>>()?;
+    let items: Vec<&dyn IsMenuItem<Wry>> = choices.iter().map(|choice| choice as _).collect();
+    Submenu::with_items(app, "Lyrics size", settings.lyrics_on, &items)
 }
 
 /// The app's version, and its pages on GitHub.

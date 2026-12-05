@@ -19,6 +19,7 @@ use crate::{now_ms, MediaState, SettingsState, Wake, Waker};
 
 const LINES_EVENT: &str = "lyrics:lines";
 const CLOCK_EVENT: &str = "lyrics:clock";
+const SIZE_EVENT: &str = "lyrics:size";
 
 /// How long a song must stay before its lyrics are asked for, so that
 /// skipping through songs does not ask about every one of them.
@@ -61,6 +62,8 @@ pub struct ClockState {
 #[derive(Clone, Serialize)]
 pub struct LyricsState {
     lines: Vec<Line>,
+    /// How many times the medium size the lines are drawn.
+    scale: f32,
     position_ms: u64,
     playing: bool,
 }
@@ -72,9 +75,20 @@ pub fn lyrics_state(app: AppHandle, lyrics: tauri::State<'_, Lyrics>) -> LyricsS
     let now = lyrics.now.lock().unwrap_or_else(|e| e.into_inner());
     LyricsState {
         lines: shown(now.shelf.lines(), crate::safe_mode(&app)),
+        scale: size_scale(&app),
         position_ms: now.clock.position(now_ms(&app)),
         playing: now.clock.playing(),
     }
+}
+
+/// How big the lyrics on the desktop are, as a scale of the medium size.
+fn size_scale(app: &AppHandle) -> f32 {
+    app.state::<SettingsState>().0.lock().map(|s| s.lyrics_size.scale()).unwrap_or(1.0)
+}
+
+/// Tells the lyrics window its size, after it was chosen in the tray.
+pub fn tell_size(app: &AppHandle) {
+    let _ = app.emit(SIZE_EVENT, size_scale(app));
 }
 
 /// Whether there are lines to show, and whether an answer is still on its way.

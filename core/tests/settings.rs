@@ -33,6 +33,7 @@ fn save_then_load_round_trips() {
         tv_link_code: Some("004211".into()),
         tv_link_sessions: vec!["00112233445566778899aabbccddeeff".into()],
         safe_mode: true,
+        lyrics_size: app_core::settings::LyricsSize::Large,
     };
     save(&path, &s).unwrap();
     assert_eq!(load(&path), s);
@@ -206,4 +207,14 @@ fn the_tv_link_starts_off_with_no_code() {
     let settings = Settings::default();
     assert!(!settings.tv_link);
     assert_eq!(settings.tv_link_code, None);
+}
+
+#[test]
+fn the_lyrics_size_is_medium_unless_chosen_and_reads_from_its_name() {
+    use app_core::settings::LyricsSize;
+    assert_eq!(Settings::default().lyrics_size, LyricsSize::Medium);
+    let small: Settings = serde_json::from_str(r#"{"lyrics_size":"small"}"#).unwrap();
+    assert_eq!(small.lyrics_size, LyricsSize::Small);
+    assert!(LyricsSize::Small.scale() < LyricsSize::Medium.scale());
+    assert!(LyricsSize::Large.scale() > LyricsSize::Medium.scale());
 }

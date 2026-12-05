@@ -1,4 +1,13 @@
-import { lightState, lyricsState, onLyricsClock, onLyricsLines, onPalette, type LyricsClock, type Palette } from "../lib/events";
+import {
+  lightState,
+  lyricsState,
+  onLyricsClock,
+  onLyricsLines,
+  onLyricsSize,
+  onPalette,
+  type LyricsClock,
+  type Palette,
+} from "../lib/events";
 import { lineAt, positionAt, showing, untilNext, type Line, type SongClock } from "./lines";
 
 /** How long a line takes to rise into place. */
@@ -85,10 +94,16 @@ function setPalette(palette: Palette): void {
   document.documentElement.style.setProperty("--accent", `rgb(${r} ${g} ${b})`);
 }
 
+/** The size chosen in the tray, as a scale of the medium size. */
+function setSize(scale: number): void {
+  document.documentElement.style.setProperty("--scale", String(scale));
+}
+
 async function start(): Promise<void> {
   // Listen first, then ask, so nothing that happens in between is missed.
-  await Promise.all([onLyricsLines(setLines), onLyricsClock(setClock), onPalette(setPalette)]);
+  await Promise.all([onLyricsLines(setLines), onLyricsClock(setClock), onPalette(setPalette), onLyricsSize(setSize)]);
   const state = await lyricsState();
+  setSize(state.scale);
   lines = state.lines;
   current = -2;
   setClock(state);

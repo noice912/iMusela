@@ -3,6 +3,11 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.55.0 (2026-12-05)
+
+- Lyrics size, in the tray menu: the lyrics on the desktop in Small, Medium
+  or Large. It changes at once, and is kept.
+
 ## 0.54.0 (2026-12-05)
 
 - Clear Continue Playing, in the tray menu, forgets the songs listened to
