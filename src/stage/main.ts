@@ -1146,7 +1146,12 @@ field.addEventListener("input", () => {
   showResults();
 });
 field.addEventListener("keydown", (event) => {
-  if (event.key === "Escape") {
+  if (event.key === "Escape" && field.value !== "") {
+    // First what was typed goes, back to the songs heard; then the search closes.
+    event.preventDefault();
+    field.value = "";
+    field.dispatchEvent(new Event("input"));
+  } else if (event.key === "Escape") {
     openSearch(false);
   } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     event.preventDefault();
