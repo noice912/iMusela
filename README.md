@@ -39,6 +39,7 @@ and run it. iMusela runs in the tray; it needs Windows 10 or 11.
 - [Lyrics on the desktop](docs/desktop-lyrics.md)
 - [The player](docs/player.md)
 - [The light and calm mode](docs/light-and-calm.md)
+- [The moving wallpaper](docs/wallpaper.md)
 - [Keyboard shortcuts](docs/keyboard.md)
 - [Accessibility](docs/accessibility.md)
 - [Every item in the tray menu](docs/tray-menu.md)

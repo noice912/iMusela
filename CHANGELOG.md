@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.67.0 (2026-12-05)
+
+- A page on the moving wallpaper (docs/wallpaper.md): what it shows, when, and why another wallpaper program can hide it.
+
 ## 1.66.0 (2026-12-05)
 
 - A page on the light and calm mode (docs/light-and-calm.md): what the light does, the three calm choices, the moon button, and stepping aside for full screen.
