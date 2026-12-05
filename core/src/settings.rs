@@ -51,6 +51,9 @@ pub struct Settings {
     /// What calm was before the big screen's moon set it to Always, to go
     /// back to when the moon is switched off.
     pub calm_before: CalmMode,
+    /// The lyrics on the desktop go while the music is paused (otherwise
+    /// they dim).
+    pub lyrics_hide_paused: bool,
 }
 
 /// How many lines the lyrics on the desktop show.
@@ -142,6 +145,7 @@ impl Default for Settings {
             lyrics_side: LyricsSide::Right,
             lyrics_lines: LyricsLines::Three,
             calm_before: CalmMode::Auto,
+            lyrics_hide_paused: false,
         }
     }
 }

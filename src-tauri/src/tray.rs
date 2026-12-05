@@ -51,6 +51,8 @@ const CLEAR_HISTORY_ID: &str = "clear-history";
 const RESET_ID: &str = "reset-settings";
 /// The sleep timer's choices are this and their place in `app_core::sleep::CHOICES`.
 const SLEEP_PREFIX: &str = "sleep-";
+/// The lyrics on the desktop go while the music is paused.
+const LYRICS_HIDE_PAUSED_ID: &str = "lyrics-hide-paused";
 /// "15 more minutes", while minutes run.
 const SLEEP_MORE_ID: &str = "sleep-more";
 /// The lyrics size choices: (id, label, size).
@@ -130,6 +132,9 @@ pub fn install(app: &App) -> tauri::Result<()> {
             } else if id == CLEAR_HISTORY_ID {
                 let app = app.clone();
                 std::thread::spawn(move || crate::search::clear_history(&app));
+            } else if id == LYRICS_HIDE_PAUSED_ID {
+                change_settings(app, |s| s.lyrics_hide_paused = !s.lyrics_hide_paused);
+                crate::lyrics::tell_look(app);
             } else if id == SLEEP_MORE_ID {
                 let app = app.clone();
                 std::thread::spawn(move || crate::sleep::more(&app));
@@ -385,6 +390,17 @@ fn lyrics_size_menu(app: &AppHandle, settings: &Settings) -> tauri::Result<Subme
     items.extend(sides.iter().map(|choice| choice as &dyn IsMenuItem<Wry>));
     items.push(&separator_too);
     items.extend(counts.iter().map(|choice| choice as &dyn IsMenuItem<Wry>));
+    let separator_last = PredefinedMenuItem::separator(app)?;
+    let hide_paused = CheckMenuItem::with_id(
+        app,
+        LYRICS_HIDE_PAUSED_ID,
+        "Hide while paused",
+        true,
+        settings.lyrics_hide_paused,
+        None::<&str>,
+    )?;
+    items.push(&separator_last);
+    items.push(&hide_paused);
     Submenu::with_items(app, "Lyrics size, side and lines", settings.lyrics_on, &items)
 }
 

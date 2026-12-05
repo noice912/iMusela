@@ -15,8 +15,8 @@ Tray menu, **Lyrics size, side and lines**:
 - **Small, Medium or Large.**
 - **On the left, In the middle or On the right** of the screen.
 - **Only the line being sung, Two lines or Three lines.**
-
-While the music is paused, the lines dim.
+- **Hide while paused:** the lines go while the music is paused. Without it,
+  they dim.
 
 ## When they are not right
 

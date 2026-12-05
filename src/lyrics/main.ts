@@ -102,6 +102,7 @@ function setLook(look: LyricsLook): void {
   document.documentElement.style.setProperty("--scale", String(look.scale));
   document.documentElement.dataset.side = look.side;
   document.documentElement.dataset.lines = String(look.lines);
+  document.documentElement.toggleAttribute("data-hide-paused", look.hide_paused);
 }
 
 async function start(): Promise<void> {

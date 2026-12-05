@@ -53,6 +53,10 @@ body {
 #lyrics.paused {
   opacity: 0.4;
 }
+/* Chosen in the tray: gone while paused, not dimmed. */
+:root[data-hide-paused] #lyrics.paused {
+  opacity: 0;
+}
 
 .line {
   max-width: 100%;

@@ -139,16 +139,18 @@ pub struct LyricsLook {
     side: LyricsSide,
     /// How many lines are shown, 1 to 3.
     lines: u8,
+    /// They go while the music is paused (otherwise they dim).
+    hide_paused: bool,
 }
 
 fn lyrics_look(app: &AppHandle) -> LyricsLook {
-    let (size, side, lines) = app
+    let (size, side, lines, hide_paused) = app
         .state::<SettingsState>()
         .0
         .lock()
-        .map(|s| (s.lyrics_size, s.lyrics_side, s.lyrics_lines))
+        .map(|s| (s.lyrics_size, s.lyrics_side, s.lyrics_lines, s.lyrics_hide_paused))
         .unwrap_or_default();
-    LyricsLook { scale: size.scale(), side, lines: lines.count() }
+    LyricsLook { scale: size.scale(), side, lines: lines.count(), hide_paused }
 }
 
 /// Tells the lyrics window how to look, after a choice in the tray.

@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.79.0 (2026-12-05)
+
+- The lyrics on the desktop can go while the music is paused, in place of dimming: tray menu, Lyrics size, side and lines, Hide while paused.
+
 ## 1.78.0 (2026-12-05)
 
 - While the sleep timer counts minutes down, its tray menu offers "15 more minutes", to push the pause back without starting again.

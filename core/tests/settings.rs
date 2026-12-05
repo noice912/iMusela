@@ -37,6 +37,7 @@ fn save_then_load_round_trips() {
         lyrics_side: app_core::settings::LyricsSide::Middle,
         lyrics_lines: app_core::settings::LyricsLines::One,
         calm_before: CalmMode::Never,
+        lyrics_hide_paused: true,
     };
     save(&path, &s).unwrap();
     assert_eq!(load(&path), s);
@@ -226,6 +227,8 @@ fn the_lyrics_size_is_medium_unless_chosen_and_reads_from_its_name() {
 fn the_lyrics_show_three_lines_unless_chosen() {
     use app_core::settings::LyricsLines;
     assert_eq!(Settings::default().lyrics_lines, LyricsLines::Three);
+    // Paused, they dim unless chosen to go.
+    assert!(!Settings::default().lyrics_hide_paused);
     let one: Settings = serde_json::from_str(r#"{"lyrics_lines":"one"}"#).unwrap();
     assert_eq!(one.lyrics_lines, LyricsLines::One);
     assert_eq!(LyricsLines::One.count(), 1);
