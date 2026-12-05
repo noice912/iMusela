@@ -65,7 +65,7 @@ fn a_size_or_scaling_change_moves_the_light_instead_of_reopening_it() {
     let rescaled = Display { scale: 1.5, ..display("A", 0) };
     let moved = display("A", -1920);
     for changed in [resized, rescaled, moved] {
-        let actions = reconcile(&[changed.clone()], &before, &Settings::default(), true);
+        let actions = reconcile(std::slice::from_ref(&changed), &before, &Settings::default(), true);
         assert_eq!(actions, vec![WindowAction::Move(changed)]);
     }
 }
@@ -118,7 +118,7 @@ fn no_light_is_wanted_when_nothing_plays_or_nothing_is_connected() {
 #[test]
 fn a_wanted_window_that_is_not_open_is_opened() {
     let a = display("A", 0);
-    assert_eq!(reconcile_wanted(&[a.clone()], &[]), vec![WindowAction::Open(a)]);
+    assert_eq!(reconcile_wanted(std::slice::from_ref(&a), &[]), vec![WindowAction::Open(a)]);
 }
 
 #[test]
@@ -131,8 +131,9 @@ fn an_open_window_that_is_not_wanted_is_closed() {
 fn a_window_whose_display_changed_is_moved_and_one_that_did_not_is_left() {
     let a = display("A", 0);
     let moved = Display { width: 2560, ..a.clone() };
-    assert_eq!(reconcile_wanted(&[moved.clone()], &[a.clone()]), vec![WindowAction::Move(moved)]);
-    assert_eq!(reconcile_wanted(&[a.clone()], &[a]), vec![]);
+    assert_eq!(reconcile_wanted(std::slice::from_ref(&moved), std::slice::from_ref(&a)), vec![WindowAction::Move(moved)]);
+    let same = [a];
+    assert_eq!(reconcile_wanted(&same, &same), vec![]);
 }
 
 #[test]
@@ -140,7 +141,7 @@ fn a_window_that_changes_display_closes_on_one_and_opens_on_the_other() {
     let a = display("A", 0);
     let b = display("B", 1920);
     assert_eq!(
-        reconcile_wanted(&[b.clone()], &[a]),
+        reconcile_wanted(std::slice::from_ref(&b), &[a]),
         vec![WindowAction::Open(b), WindowAction::Close("A".into())]
     );
 }

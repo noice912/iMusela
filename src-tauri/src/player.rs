@@ -338,7 +338,7 @@ pub fn player_shape(app: AppHandle, shape: String) {
 /// Follows this source; none lets the app pick. A source that is not there is ignored.
 #[tauri::command(async)]
 pub fn player_source(app: AppHandle, id: Option<String>) {
-    let known = app.state::<MediaState>().0.lock().map_or(false, |state| match &id {
+    let known = app.state::<MediaState>().0.lock().is_ok_and(|state| match &id {
         Some(id) => state.sessions().iter().any(|session| &session.id == id),
         None => true,
     });

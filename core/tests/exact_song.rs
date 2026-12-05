@@ -225,6 +225,7 @@ fn a_minimised_window_that_came_up_is_minimised_again() {
     std::thread::sleep(Duration::from_millis(300));
     let minimised = unsafe { IsIconic(window) }.as_bool();
     let _ = stand_in.kill();
+    let _ = stand_in.wait();
     assert!(minimised, "the stand-in is minimised again");
 }
 

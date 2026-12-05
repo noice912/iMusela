@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.68.0 (2026-12-05)
+
+- The Rust code passes Clippy, Rust's own code checker, with no warnings: a
+  simpler check in the player, tests that no longer copy what they only
+  read, and a test that waits for the stand-in window it starts.
+
 ## 0.67.0 (2026-12-05)
 
 - The player's search works from the keyboard: ↓ from the field goes into

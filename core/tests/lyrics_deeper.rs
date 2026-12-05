@@ -50,7 +50,7 @@ fn the_loose_match_takes_plain_lyrics_but_prefers_time_stamped_ones() {
     let wanted = song("Blue Sky", "The Band", 200);
     let plain = candidate("Blue Sky", "The Band", 200.0, None, Some("a\nb"));
     let stamped = candidate("Blue Sky", "The Band", 205.0, Some("[00:01.00]a"), None);
-    assert_eq!(choose_loosely(&wanted, &[plain.clone()]), Some(&plain));
+    assert_eq!(choose_loosely(&wanted, std::slice::from_ref(&plain)), Some(&plain));
     assert_eq!(choose_loosely(&wanted, &[plain, stamped.clone()]), Some(&stamped));
 }
 
@@ -100,5 +100,5 @@ fn a_one_line_record_loses_to_a_full_one_even_when_closer_in_length() {
     let strict = song("Blue Sky", "The Band", 212);
     assert_eq!(choose(&strict, &[junk.clone(), full.clone()]), Some(&full));
     // On its own, a short record is still better than nothing.
-    assert_eq!(choose_loosely(&wanted, &[junk.clone()]), Some(&junk));
+    assert_eq!(choose_loosely(&wanted, std::slice::from_ref(&junk)), Some(&junk));
 }
