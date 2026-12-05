@@ -110,6 +110,9 @@ fn soundcloud_is_asked_for_tracks_and_to_play_the_first() {
     // Amazon has nothing to press yet: its search is opened, the user picks.
     let amazon: serde_json::Value = serde_json::from_str(&play_first_message(Site::AmazonMusic, "a")).unwrap();
     assert_eq!(amazon["url"], "https://music.amazon.com/search/a");
+    // Bandcamp's search for tracks, where the user picks too.
+    let bandcamp: serde_json::Value = serde_json::from_str(&play_first_message(Site::Bandcamp, "a b")).unwrap();
+    assert_eq!(bandcamp["url"], "https://bandcamp.com/search?q=a%20b&item_type=t");
 }
 
 #[test]

@@ -5,6 +5,16 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.41.0 (2026-12-05)
+
+The browser companion follows **Bandcamp** (extension 0.3.0): the player on an album's or a song's page on an artist's `bandcamp.com` address.
+
+- Bandcamp does not tell the browser which song plays, so the companion names the song, its artist, album and cover to the browser; Windows' media controls show them too.
+- On a compilation whose songs are titled "Artist - Song", the artist and the song are told apart.
+- A song picked in the search or Continue Playing while you listen on Bandcamp opens Bandcamp's search for it, where you pick.
+
+If you loaded the extension before, press its reload button on the Extensions page to get Bandcamp.
+
 ## 2.40.0 (2026-12-05)
 
 A music tab whose site does not name the song to the browser shows in Windows by its page's title ("▶︎ Shy Occult | Burial"). The browser companion's report now still finds that tab, by the song's title inside the page's, and gives it the song's own title and artist. A tab of exactly the song's title still comes first, and titles under three letters are not looked for inside another.

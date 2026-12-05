@@ -597,7 +597,7 @@ fn starts_playing(app: &AppHandle, title: &str, within: Duration) -> bool {
 /// Plays the song in the browser tab of `site`: YouTube Music is sent to the
 /// song's own video (found on YouTube by its title and artist alone);
 /// SoundCloud opens its search for tracks and plays the first; Amazon Music
-/// opens its search, where the user picks.
+/// and Bandcamp open their search, where the user picks.
 fn play_in_browser(app: &AppHandle, site: Site, title: &str, artist: &str) -> OpenAnswer {
     let name = site.name();
     let video = match site {

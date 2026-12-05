@@ -24,7 +24,10 @@ const SITES = {
     search: 'https://soundcloud.com/search?q=',
     tracks: 'https://soundcloud.com/search/sounds?q=',
   },
-  'amazon-music': { tabs: AMAZON, search: 'https://music.amazon.com/search/' },
+  // Each country's Amazon keeps its own address when a search opens there.
+  'amazon-music': { tabs: AMAZON, search: 'https://music.amazon.com/search/', ownCountry: true },
+  // Songs play on each artist's own address; the search is on bandcamp.com.
+  bandcamp: { tabs: ['https://*.bandcamp.com/*'], search: 'https://bandcamp.com/search?q=' },
 };
 const EVERY_TAB = Object.values(SITES).flatMap((site) => site.tabs);
 const RETRY_MS = 5000;
@@ -127,7 +130,7 @@ function fromApp(message) {
   }
 }
 
-// Opens a search on one of the three sites, in that site's tab when there is
+// Opens a search on one of the sites, in that site's tab when there is
 // one; with `first`, the page is then asked to play the first song it found.
 async function open({ site, url, first }) {
   const known = SITES[site];
@@ -149,7 +152,6 @@ async function play({ site, url }) {
 // Takes the site's tab (the one playing, else any) to `url`, or opens a tab
 // there. Gives the tab's id.
 async function go(known, url) {
-  const rest = url.slice(new URL(url).origin.length);
   const tabs = await chrome.tabs.query({ url: known.tabs });
   const tab = tabs.find((one) => one.id === current) || tabs.find((one) => one.audible) || tabs[0];
   if (!tab) {
@@ -157,7 +159,8 @@ async function go(known, url) {
     return made.id ?? null;
   }
   // The tab keeps its own country's address (music.amazon.co.uk and the like).
-  await chrome.tabs.update(tab.id, { url: new URL(tab.url).origin + rest, active: true });
+  const there = known.ownCountry ? new URL(tab.url).origin + url.slice(new URL(url).origin.length) : url;
+  await chrome.tabs.update(tab.id, { url: there, active: true });
   await chrome.windows.update(tab.windowId, { focused: true });
   return tab.id;
 }

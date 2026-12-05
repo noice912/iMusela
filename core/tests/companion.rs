@@ -58,6 +58,7 @@ fn each_site_is_known_by_its_key_and_name() {
         ("youtube-music", Site::YoutubeMusic, "YouTube Music"),
         ("soundcloud", Site::SoundCloud, "SoundCloud"),
         ("amazon-music", Site::AmazonMusic, "Amazon Music"),
+        ("bandcamp", Site::Bandcamp, "Bandcamp"),
     ] {
         assert_eq!(Site::from_key(key), Some(site));
         assert_eq!(site.key(), key);
@@ -259,6 +260,7 @@ fn each_site_has_its_own_search_page() {
     );
     assert_eq!(Site::SoundCloud.search_url("a b"), "https://soundcloud.com/search?q=a%20b");
     assert_eq!(Site::AmazonMusic.search_url("a/b"), "https://music.amazon.com/search/a%2Fb");
+    assert_eq!(Site::Bandcamp.search_url("a b"), "https://bandcamp.com/search?q=a%20b");
 }
 
 #[test]

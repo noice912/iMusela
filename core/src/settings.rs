@@ -15,7 +15,8 @@ pub struct Settings {
     /// The display that shows the lyrics; `None` means the main one.
     pub lyrics_display: Option<String>,
     pub player_on: bool,
-    /// Listen for the browser extension (YouTube Music, SoundCloud, Amazon Music).
+    /// Listen for the browser extension (YouTube Music, SoundCloud, Amazon Music,
+    /// Bandcamp).
     pub companion_on: bool,
     /// The cover, moving slowly, behind the desktop icons while music plays.
     /// Off until it has been seen working on screen (docs/measurements.md, phase 7).

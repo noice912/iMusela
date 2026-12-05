@@ -40,9 +40,10 @@ pub enum Site {
     YoutubeMusic,
     SoundCloud,
     AmazonMusic,
+    Bandcamp,
 }
 
-const SITES: [Site; 3] = [Site::YoutubeMusic, Site::SoundCloud, Site::AmazonMusic];
+const SITES: [Site; 4] = [Site::YoutubeMusic, Site::SoundCloud, Site::AmazonMusic, Site::Bandcamp];
 
 impl Site {
     pub fn from_key(key: &str) -> Option<Site> {
@@ -59,6 +60,7 @@ impl Site {
             Site::YoutubeMusic => "youtube-music",
             Site::SoundCloud => "soundcloud",
             Site::AmazonMusic => "amazon-music",
+            Site::Bandcamp => "bandcamp",
         }
     }
 
@@ -68,6 +70,7 @@ impl Site {
             Site::YoutubeMusic => "YouTube Music",
             Site::SoundCloud => "SoundCloud",
             Site::AmazonMusic => "Amazon Music",
+            Site::Bandcamp => "Bandcamp",
         }
     }
 
@@ -78,6 +81,7 @@ impl Site {
             Site::YoutubeMusic => format!("https://music.youtube.com/search?q={words}"),
             Site::SoundCloud => format!("https://soundcloud.com/search?q={words}"),
             Site::AmazonMusic => format!("https://music.amazon.com/search/{words}"),
+            Site::Bandcamp => format!("https://bandcamp.com/search?q={words}"),
         }
     }
 
@@ -85,6 +89,7 @@ impl Site {
     pub fn tracks_url(self, words: &str) -> String {
         match self {
             Site::SoundCloud => format!("https://soundcloud.com/search/sounds?q={}", encoded(words)),
+            Site::Bandcamp => format!("https://bandcamp.com/search?q={}&item_type=t", encoded(words)),
             _ => self.search_url(words),
         }
     }

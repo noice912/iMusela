@@ -25,9 +25,10 @@
   }
 
   function look() {
+    // The site first: it may name the song to the browser as it reads it.
+    const own = site.read() || {};
     const session = navigator.mediaSession;
     const told = (session && session.metadata) || {};
-    const own = site.read() || {};
     const title = name(told.title) || name(own.title);
     if (!title) return null;
     const media = player();
