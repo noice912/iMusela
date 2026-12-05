@@ -332,6 +332,13 @@ const EMOJI: Record<string, string> = {
   flori: "🌸", pamant: "🌍", munte: "⛰️", bani: "💰", dansez: "💃", dansam: "💃", muzica: "🎵", cantec: "🎵", inger: "😇",
   bere: "🍺", telefon: "📱", masina: "🚗", copil: "👶", pisica: "🐱", catel: "🐶", cafea: "☕", lume: "🌍", ochi: "👀",
   trandafir: "🌹", zapada: "❄️", iarna: "❄️", vara: "🌞", petrecere: "🎉", sampanie: "🍾",
+  // Czech and Slovak
+  laska: "❤️", srdce: "❤️", polibek: "💋", bozk: "💋", slzy: "😭", usmev: "😊", stastny: "😊", kralovna: "👑", holka: "👧",
+  dievca: "👧", kluk: "👦", chlapec: "👦", smrt: "💀", dabel: "😈", diabol: "😈", ohen: "🔥", slunce: "☀️", slnko: "☀️",
+  hvezda: "⭐", hvezdy: "⭐", hviezda: "⭐", hviezdy: "⭐", nebe: "🌌", dest: "🌧️", dazd: "🌧️", mesic: "🌙", mesiac: "🌙",
+  kvetina: "🌸", kvety: "🌸", kvet: "🌸", svet: "🌍", penize: "💰", peniaze: "💰", tanec: "💃", tancit: "💃", tancovat: "💃",
+  hudba: "🎵", pisen: "🎵", piesen: "🎵", andel: "😇", anjel: "😇", pivo: "🍺", dite: "👶", kocka: "🐱", macka: "🐱",
+  kava: "☕", oci: "👀", ruze: "🌹", ruza: "🌹", snih: "❄️", sneh: "❄️", zima: "❄️", leto: "🌞", oslava: "🎉",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
@@ -369,6 +376,8 @@ const GROWN_UP = new Set([
   "cium", "ciuman", "kematian", "setan", "bir",
   // Romanian
   "sarut", "saruturi", "moarte", "diavol", "bere", "sampanie",
+  // Czech and Slovak
+  "polibek", "bozk", "smrt", "dabel", "diabol", "pivo",
 ]);
 
 /** The emoji for `word`, or null when it has none. Case, the marks around a

@@ -6,6 +6,16 @@ that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windo
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.83.0 (2026-12-05)
+
+### Added
+
+- Czech and Slovak words have emojis beside the lyrics: love, feelings,
+  nature and everyday things ("láska" ❤️, "hvězdy" ⭐, "slnko" ☀️), read
+  with or without their accents. Safe mode leaves kisses, death, the devil
+  and beer without one. A word Polish already has, or one that means
+  something else there ("plac" is a square), is left as it was.
+
 ## 2.82.4 (2026-12-05)
 
 ### Fixed

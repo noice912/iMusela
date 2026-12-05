@@ -743,4 +743,25 @@ describe("emojiFor", () => {
     expect(emojiFor("KUẞ")).toBe("💋");
     expect(emojiFor("Kuss")).toBe("💋");
   });
+
+  it("knows czech and slovak", () => {
+    for (const [word, emoji] of Object.entries({"laska": "❤️", "srdce": "❤️", "polibek": "💋", "bozk": "💋", "slzy": "😭", "usmev": "😊", "stastny": "😊", "kralovna": "👑", "holka": "👧", "dievca": "👧", "kluk": "👦", "chlapec": "👦", "smrt": "💀", "dabel": "😈", "diabol": "😈", "ohen": "🔥", "slunce": "☀️", "slnko": "☀️", "hvezda": "⭐", "hvezdy": "⭐", "hviezda": "⭐", "hviezdy": "⭐", "nebe": "🌌", "dest": "🌧️", "dazd": "🌧️", "mesic": "🌙", "mesiac": "🌙", "kvetina": "🌸", "kvety": "🌸", "kvet": "🌸", "svet": "🌍", "penize": "💰", "peniaze": "💰", "tanec": "💃", "tancit": "💃", "tancovat": "💃", "hudba": "🎵", "pisen": "🎵", "piesen": "🎵", "andel": "😇", "anjel": "😇", "pivo": "🍺", "dite": "👶", "kocka": "🐱", "macka": "🐱", "kava": "☕", "oci": "👀", "ruze": "🌹", "ruza": "🌹", "snih": "❄️", "sneh": "❄️", "zima": "❄️", "leto": "🌞", "oslava": "🎉"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives czech and slovak for grown-ups no emoji in safe mode", () => {
+    for (const word of ["polibek", "bozk", "smrt", "dabel", "diabol", "pivo"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
+
+  it("reads czech and slovak with their accents", () => {
+    expect(emojiFor("láska")).toBe("❤️");
+    expect(emojiFor("Hvězdy")).toBe("⭐");
+    expect(emojiFor("déšť")).toBe("🌧️");
+    expect(emojiFor("růže")).toBe("🌹");
+    expect(emojiFor("ďábel", true)).toBeNull();
+  });
 });
