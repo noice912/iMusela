@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.24.7 (2026-12-04)
+
+- The TV link answers to the nip.io name of the address it was reached at
+  only, not of any address on the home network, so it trusts nip.io no
+  further than it has to.
+
 ## 0.24.6 (2026-12-04)
 
 - The music video plays on a TV that cannot find the computer's name.local.

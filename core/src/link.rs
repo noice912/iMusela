@@ -105,9 +105,11 @@ pub fn nip_name(address: IpAddr) -> Option<String> {
 /// Whether a request names a host this computer answers to: its own name on
 /// the home network (`name.local`, or the bare name, as a home router may
 /// know it), `localhost`, an address on the home network, or the nip.io name
-/// of one (which can only ever point at that address). Anything else (a website's own name pointed at this computer, to
+/// of `reached_at`, the address the request came in on. Only that one: a
+/// nip.io name is trusted to point where it says, so no other address's name
+/// is answered to, should nip.io ever answer otherwise. Anything else (a website's own name pointed at this computer, to
 /// reach it through a browser) is refused. `host` may carry a port.
-pub fn allowed_host(host: &str, own_name: Option<&str>) -> bool {
+pub fn allowed_host(host: &str, own_name: Option<&str>, reached_at: Option<IpAddr>) -> bool {
     let bare = if let Some(inside) = host.strip_prefix('[') {
         // [v6]:port
         inside.split(']').next().unwrap_or("")
@@ -118,9 +120,8 @@ pub fn allowed_host(host: &str, own_name: Option<&str>) -> bool {
     if let Ok(ip) = bare.parse::<IpAddr>() {
         return allowed_peer(ip);
     }
-    if let Some(dashed) = bare.strip_suffix(&format!(".{NIP}")) {
-        return dashed.split('-').count() == 4
-            && dashed.replace('-', ".").parse::<IpAddr>().is_ok_and(|ip| nip_name(ip).as_deref() == Some(bare.as_str()));
+    if bare.ends_with(&format!(".{NIP}")) {
+        return reached_at.and_then(nip_name).is_some_and(|own| own == bare);
     }
     bare == "localhost"
         || bare.ends_with(".localhost")

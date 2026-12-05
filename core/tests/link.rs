@@ -45,6 +45,8 @@ fn only_the_home_network_is_answered() {
 #[test]
 fn only_this_computers_own_names_are_answered() {
     let name = Some("DESKTOP-EXAMPLE");
+    // The address the request came in on.
+    let here = Some("10.0.0.20".parse::<IpAddr>().unwrap());
     for host in [
         "desktop-example.local:47920",
         "DESKTOP-EXAMPLE.local",
@@ -52,7 +54,7 @@ fn only_this_computers_own_names_are_answered() {
         "desktop-example:47920",
         // A public name for an address on the home network.
         "10-0-0-20.nip.io:47920",
-        "192-168-1-5.NIP.IO",
+        "10-0-0-20.NIP.IO",
         "localhost:47920",
         "tv.localhost:47920",
         "10.0.0.20:47920",
@@ -60,15 +62,16 @@ fn only_this_computers_own_names_are_answered() {
         "[::1]:47920",
         "[fe80::1]:47920",
     ] {
-        assert!(allowed_host(host, name), "{host}");
+        assert!(allowed_host(host, name, here), "{host}");
     }
     for host in [
         "evil.example.com:47920",
         "desktop-example.local.evil.com",
         "other-pc.local:47920",
         "other-pc:47920",
-        // nip.io names only for home addresses, and only the address itself.
+        // nip.io names only for the address reached, and only that name itself.
         "8-8-8-8.nip.io:47920",
+        "192-168-1-5.nip.io",
         "evil.10-0-0-20.nip.io:47920",
         "10-0-0-20.nip.io.evil.com",
         "10.0.0.20.nip.io",
@@ -78,9 +81,13 @@ fn only_this_computers_own_names_are_answered() {
         "[2001:4860::8888]:47920",
         "",
     ] {
-        assert!(!allowed_host(host, name), "{host}");
+        assert!(!allowed_host(host, name, here), "{host}");
     }
-    assert!(!allowed_host("desktop-example.local", None));
+    assert!(!allowed_host("desktop-example.local", None, here));
+    // A nip.io name only for the address the request came in on.
+    assert!(!allowed_host("10-0-0-20.nip.io", name, None));
+    assert!(!allowed_host("10-0-0-20.nip.io", name, Some("10.0.0.21".parse().unwrap())));
+    assert!(allowed_host("10-0-0-21.nip.io", name, Some("10.0.0.21".parse().unwrap())));
 }
 
 #[test]

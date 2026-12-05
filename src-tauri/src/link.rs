@@ -299,6 +299,8 @@ fn answer(app: &AppHandle, stream: TcpStream, code: &str) -> std::io::Result<()>
     let mut reader = BufReader::new(Timed { stream: stream.try_clone()?, until: Instant::now() });
     let mut timed_out = Timed { stream, until: Instant::now() };
     let name = own_name();
+    // The address the TV reached this computer at, for its nip.io name.
+    let reached_at = timed_out.stream.local_addr().ok().map(|address| address.ip());
     loop {
         // The head and the question both within the time, from now.
         reader.get_mut().within(REQUEST_WITHIN);
@@ -312,9 +314,9 @@ fn answer(app: &AppHandle, stream: TcpStream, code: &str) -> std::io::Result<()>
         };
         // Only requests made to this computer by its own names, from its own
         // pages: not a website that has pointed a name of its own here.
-        let host_ok = request.header("host").is_some_and(|host| link::allowed_host(host, name.as_deref()));
+        let host_ok = request.header("host").is_some_and(|host| link::allowed_host(host, name.as_deref(), reached_at));
         let origin_ok = request.header("origin").is_none_or(|origin| {
-            origin.split_once("://").is_some_and(|(_, host)| link::allowed_host(host, name.as_deref()))
+            origin.split_once("://").is_some_and(|(_, host)| link::allowed_host(host, name.as_deref(), reached_at))
         });
         if !host_ok || !origin_ok {
             return refused(out.within(ANSWER_WITHIN));
