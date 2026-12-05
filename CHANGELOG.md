@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.69.0 (2026-12-05)
+
+Pointed at, the tray icon's tooltip says "Paused" under the song's name while it waits, so it no longer looks as if the song were still playing. A long name is still cut to fit, but "Paused" and the sleep timer's line always show whole. The tooltip's text is now made in the core, with tests.
+
 ## 2.68.0 (2026-12-05)
 
 The songs of Recently played on the big screen can be reached with Tab and played with Enter or Space, as a button can; the one reached shows a ring. Before, they could only be clicked. docs/keyboard.md and docs/accessibility.md say so.

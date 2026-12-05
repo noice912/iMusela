@@ -17,7 +17,7 @@ top.
 | Big screen in a TV's browser (not encrypted) | The [TV link](tv-link.md); while on, the lines under it say what to open on the TV. |
 | Player on the desktop | The [player](player.md). |
 | Moving wallpaper | The cover, moving slowly, behind the desktop icons while music plays. |
-| Cover as icon | This icon becomes the song's cover, with a ring that beats with the music. |
+| Cover as icon | This icon becomes the song's cover, with a ring that beats with the music; pointed at, it names the song ("Paused" under it while it waits). |
 | Music sites in the browser | Listen for the [browser companion](browser-companion.md). |
 | Step aside for full screen | Hide the light, lyrics, player and wallpaper while a game or film is in full screen. |
 | Safe mode for kids | [Safe mode](safe-mode.md). |

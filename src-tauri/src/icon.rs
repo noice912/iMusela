@@ -12,9 +12,6 @@ use tauri::{image::Image, tray::TrayIcon, AppHandle, Manager};
 
 use crate::{feed, now_ms, power_facts, tray::TRAY_ID, MediaState, SettingsState};
 
-/// The longest tooltip Windows shows is a little over this.
-const TOOLTIP_CHARS: usize = 100;
-
 /// What the icon shows right now. Never lock this on the main thread: setting
 /// the icon waits for the main thread while the lock is held.
 pub struct Icon(Mutex<Shown>);
@@ -83,6 +80,7 @@ pub fn sync(app: &AppHandle) {
     let now = now_ms(app);
     let session = app.state::<MediaState>().0.lock().ok().and_then(|s| s.listen_to(now).cloned());
     let track = session.as_ref().and_then(|session| session.track.as_ref());
+    let playing = session.as_ref().is_some_and(|session| session.playing);
     let cover = track.and_then(|track| track.artwork.as_deref());
     let made_from = (cover.map_or(0, <[u8]>::len), feed::palette(app));
     let new_art = shown.art.is_none() || (session.is_some() && shown.made_from != Some(made_from));
@@ -96,12 +94,12 @@ pub fn sync(app: &AppHandle) {
         shown.drawings = 0;
     } else if !new_art {
         // Nothing about the picture changed; the beat moves the ring by itself.
-        set_tooltip(&tray, &mut shown, app, tooltip_for(track, crate::safe_mode(app)));
+        set_tooltip(&tray, &mut shown, app, tooltip_for(track, playing, crate::safe_mode(app)));
         return;
     }
     // A new song or a new mode starts from the resting ring.
     draw(&tray, &mut shown, 0);
-    set_tooltip(&tray, &mut shown, app, tooltip_for(track, crate::safe_mode(app)).or(app.config().product_name.clone()));
+    set_tooltip(&tray, &mut shown, app, tooltip_for(track, playing, crate::safe_mode(app)).or(app.config().product_name.clone()));
 }
 
 /// The beat moved the ring. Called from the beat thread, at most 15 times a second.
@@ -138,17 +136,11 @@ fn set_tooltip(tray: &TrayIcon, shown: &mut Shown, app: &AppHandle, text: Option
     }
 }
 
-/// "Title - Artist", or nothing when the player gave no title.
-fn tooltip_for(track: Option<&app_core::media::Track>, safe: bool) -> Option<String> {
-    let track = track.filter(|track| !track.title.is_empty())?;
-    let text = if track.artist.is_empty() {
-        track.title.clone()
-    } else {
-        format!("{} - {}", track.title, track.artist)
-    };
-    // In safe mode, with swearing masked.
-    let text = crate::player::shown_name(&text, safe);
-    Some(text.chars().take(TOOLTIP_CHARS).collect())
+/// "Title - Artist" (with "Paused" under it while it waits), or nothing when
+/// the player gave no title. In safe mode, with swearing masked.
+fn tooltip_for(track: Option<&app_core::media::Track>, playing: bool, safe: bool) -> Option<String> {
+    let track = track?;
+    app_core::icon::tooltip(&track.title, &track.artist, playing, |name| crate::player::shown_name(name, safe))
 }
 
 fn log_change(shown: &Shown, to: IconMode) {

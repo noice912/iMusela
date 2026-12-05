@@ -26,6 +26,23 @@ const FRAMES_PER_DRAWING: u32 = 4;
 /// The ring falls back to rest over this many frames (200 ms).
 const FALL_FRAMES: f32 = 12.0;
 
+/// The longest song name the icon's tooltip shows (Windows keeps 127
+/// characters in all, the lines under it included).
+pub const TOOLTIP_CHARS: usize = 100;
+
+/// What the icon's tooltip says of the song: "Title - Artist" (or the title
+/// alone), passed through `shown` (safe mode's masking) and cut to size,
+/// with "Paused" on a line of its own while the song waits. Nothing for a
+/// song with no title.
+pub fn tooltip(title: &str, artist: &str, playing: bool, shown: impl Fn(&str) -> String) -> Option<String> {
+    if title.is_empty() {
+        return None;
+    }
+    let name = if artist.is_empty() { title.to_string() } else { format!("{title} - {artist}") };
+    let name: String = shown(&name).chars().take(TOOLTIP_CHARS).collect();
+    Some(if playing { name } else { format!("{name}\nPaused") })
+}
+
 /// One song's icon, ready to be drawn at any ring step.
 pub struct IconArt {
     /// The disc alone, as red, green, blue and opacity.

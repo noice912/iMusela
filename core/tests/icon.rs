@@ -4,7 +4,7 @@
 use std::io::Cursor;
 
 use app_core::audio::BeatFrame;
-use app_core::icon::{IconArt, IconBeat, ICON_SIZE, RING_STEPS};
+use app_core::icon::{tooltip, IconArt, IconBeat, ICON_SIZE, RING_STEPS, TOOLTIP_CHARS};
 use app_core::palette::{Palette, Rgb};
 use image::{ImageFormat, Rgb as Pixel, RgbImage};
 
@@ -205,4 +205,33 @@ fn the_same_step_is_never_asked_for_twice_in_a_row() {
             last = Some(step);
         }
     }
+}
+
+// ---- The tooltip ----
+
+fn plain(name: &str) -> String {
+    name.to_string()
+}
+
+#[test]
+fn the_tooltip_names_the_song_and_says_when_it_is_paused() {
+    assert_eq!(tooltip("Levitating", "Dua Lipa", true, plain).as_deref(), Some("Levitating - Dua Lipa"));
+    assert_eq!(tooltip("Levitating", "Dua Lipa", false, plain).as_deref(), Some("Levitating - Dua Lipa\nPaused"));
+    assert_eq!(tooltip("Levitating", "", true, plain).as_deref(), Some("Levitating"));
+    assert_eq!(tooltip("", "Dua Lipa", true, plain), None);
+}
+
+#[test]
+fn the_tooltip_cuts_a_long_name_but_keeps_paused_whole() {
+    let long = "a".repeat(300);
+    let said = tooltip(&long, "", false, plain).unwrap();
+    let (name, rest) = said.split_once('\n').unwrap();
+    assert_eq!(name.chars().count(), TOOLTIP_CHARS);
+    assert_eq!(rest, "Paused");
+}
+
+#[test]
+fn the_tooltip_shows_the_name_as_safe_mode_does() {
+    let masked = tooltip("Song", "Band", true, |name| name.replace("Song", "S***")).unwrap();
+    assert_eq!(masked, "S*** - Band");
 }
