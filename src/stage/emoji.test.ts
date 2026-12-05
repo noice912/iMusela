@@ -292,4 +292,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows the west", () => {
+    for (const [word, emoji] of Object.entries({"cowboy": "🤠", "cowgirl": "🤠", "rodeo": "🐎", "ranch": "🐄", "saddle": "🐎", "lasso": "🤠", "sheriff": "🤠"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

@@ -188,6 +188,8 @@ const EMOJI: Record<string, string> = {
   confetti: "🎊", celebrate: "🎉", celebration: "🎉", pinata: "🪅", fiesta: "🎉",
   // Spooky
   spooky: "👻", haunted: "👻", costume: "🎭", mask: "🎭",
+  // The West
+  cowboy: "🤠", cowgirl: "🤠", rodeo: "🐎", ranch: "🐄", saddle: "🐎", lasso: "🤠", sheriff: "🤠",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
