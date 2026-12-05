@@ -36,14 +36,35 @@ pub struct Lyrics {
     /// Whether the lines last sent were masked for safe mode, so switching it
     /// sends them again.
     masked: AtomicBool,
+    /// How far the song's lyrics were nudged with [ and ] on the big screen.
+    nudge: Mutex<Nudge>,
 }
 
-/// The lines as they are shown: in safe mode, with swearing masked.
-fn shown(lines: &[Line], safe: bool) -> Vec<Line> {
-    if !safe {
-        return lines.to_vec();
+/// A nudge to the song's lyrics, remembered for that song.
+#[derive(Default)]
+struct Nudge {
+    /// The song's [`app_core::lyrics::song_key`]; empty until its lyrics came.
+    key: String,
+    offset_ms: i64,
+}
+
+/// Lyrics nudges are kept for years: they are only ever a number.
+const NUDGES_KEPT: Duration = Duration::from_secs(10 * 365 * 24 * 60 * 60);
+
+impl Lyrics {
+    fn offset_ms(&self) -> i64 {
+        self.nudge.lock().map(|nudge| nudge.offset_ms).unwrap_or(0)
     }
-    lines.iter().map(|line| Line { at_ms: line.at_ms, text: app_core::safe::masked(&line.text) }).collect()
+}
+
+/// The lines as they are shown: moved by the song's nudge, and in safe mode
+/// with swearing masked.
+fn shown(lines: &[Line], safe: bool, offset_ms: i64) -> Vec<Line> {
+    let lines = app_core::lyrics::shifted(lines, offset_ms);
+    if !safe {
+        return lines;
+    }
+    lines.into_iter().map(|line| Line { at_ms: line.at_ms, text: app_core::safe::masked(&line.text) }).collect()
 }
 
 #[derive(Default)]
@@ -75,11 +96,32 @@ pub struct LyricsState {
 pub fn lyrics_state(app: AppHandle, lyrics: tauri::State<'_, Lyrics>) -> LyricsState {
     let now = lyrics.now.lock().unwrap_or_else(|e| e.into_inner());
     LyricsState {
-        lines: shown(now.shelf.lines(), crate::safe_mode(&app)),
+        lines: shown(now.shelf.lines(), crate::safe_mode(&app), lyrics.offset_ms()),
         look: lyrics_look(&app),
         position_ms: now.clock.position(now_ms(&app)),
         playing: now.clock.playing(),
     }
+}
+
+/// Moves the song's lyrics `by_ms` later (or earlier, when less than nothing)
+/// and remembers it for the song. Answers how far they are moved now, or
+/// nothing when there are no lyrics to move.
+#[tauri::command(async)]
+pub fn nudge_lyrics(app: AppHandle, lyrics: tauri::State<'_, Lyrics>, by_ms: i64) -> Option<i64> {
+    let lines = lyrics.now.lock().map(|now| now.shelf.lines().to_vec()).unwrap_or_default();
+    let (key, offset_ms) = {
+        let mut nudge = lyrics.nudge.lock().ok()?;
+        if nudge.key.is_empty() || lines.is_empty() {
+            return None;
+        }
+        nudge.offset_ms = app_core::lyrics::nudged(nudge.offset_ms, by_ms);
+        (nudge.key.clone(), nudge.offset_ms)
+    };
+    if !from_file() {
+        crate::cache::put("lyrics-nudge", &key, &offset_ms);
+    }
+    let _ = app.emit(LINES_EVENT, shown(&lines, crate::safe_mode(&app), offset_ms));
+    Some(offset_ms)
 }
 
 /// How the lyrics on the desktop look, as chosen in the tray.
@@ -147,6 +189,11 @@ pub fn sync(app: &AppHandle) {
         (want, tick)
     };
 
+    if !matches!(want, Want::Same) {
+        if let Ok(mut nudge) = lyrics.nudge.lock() {
+            *nudge = Nudge::default();
+        }
+    }
     match (want, song) {
         (Want::Ask(ticket), Some(song)) => {
             let _ = app.emit(LINES_EVENT, Vec::<Line>::new());
@@ -159,7 +206,9 @@ pub fn sync(app: &AppHandle) {
             // Safe mode switched: the same lines again, masked or not.
             let safe = crate::safe_mode(app);
             if lyrics.masked.swap(safe, Ordering::Relaxed) != safe {
-                let lines = lyrics.now.lock().map(|now| shown(now.shelf.lines(), safe)).unwrap_or_default();
+                let offset_ms = lyrics.offset_ms();
+                let lines =
+                    lyrics.now.lock().map(|now| shown(now.shelf.lines(), safe, offset_ms)).unwrap_or_default();
                 let _ = app.emit(LINES_EVENT, lines);
             }
         }
@@ -183,13 +232,8 @@ fn ask(app: &AppHandle, song: Song, ticket: u64) {
         }
         let deeper =
             app.state::<SettingsState>().0.lock().map(|s| s.lyrics_deeper).unwrap_or(true);
-        let key = format!(
-            "{}|{}|{}|{}|{deeper}",
-            song.title.to_lowercase(),
-            song.artist.to_lowercase(),
-            song.album.to_lowercase(),
-            song.duration_ms / 1000
-        );
+        let song_key = app_core::lyrics::song_key(&song);
+        let key = format!("{song_key}|{deeper}");
         // Lyrics found are kept for months; "none" only for a few days, as
         // LRCLIB keeps growing. A test reading lyrics from a file skips it.
         let use_cache = !from_file();
@@ -226,9 +270,14 @@ fn ask(app: &AppHandle, song: Song, ticket: u64) {
         if !kept {
             return;
         }
+        // A nudge made to this song before comes back with it.
+        let offset_ms = if use_cache { crate::cache::get("lyrics-nudge", &song_key, NUDGES_KEPT).unwrap_or(0) } else { 0 };
+        if let Ok(mut nudge) = lyrics.nudge.lock() {
+            *nudge = Nudge { key: song_key, offset_ms };
+        }
         let safe = crate::safe_mode(&app);
         lyrics.masked.store(safe, Ordering::Relaxed);
-        let _ = app.emit(LINES_EVENT, shown(&lines, safe));
+        let _ = app.emit(LINES_EVENT, shown(&lines, safe, offset_ms));
         // The lyrics window opens, or stops waiting, on the thread that keeps
         // the windows in line.
         if let Ok(waker) = app.state::<Waker>().0.lock() {

@@ -6,6 +6,7 @@
 import {
   lightState,
   lyricsState,
+  nudgeLyrics,
   onBeat,
   onCalm,
   onLyricsClock,
@@ -56,6 +57,7 @@ import { matchPlayed, stepLine, wheelSteps } from "./find";
 import { pager, placeAt, STEP } from "./flow";
 import { fitScale, lookClasses, lookFor, room, scribble as scribblePath, songSeed, stageClasses } from "./look";
 import { edgeLight } from "./edge";
+import { nudgeFor, nudgeText } from "./nudge";
 import { emojiFor } from "./emoji";
 import { dragScroll, restart } from "./motion";
 import { tintAt, tintCss } from "./tint";
@@ -1409,10 +1411,24 @@ void onBeat((frame) => {
   }
 });
 
+// ---- Lyrics that run early or late ------------------------------------------
+
+let nudgeTimer = 0;
+
+/** Moves the lyrics a step with [ or ], and says for a moment how far they are moved. */
+async function nudge(byMs: number) {
+  const offset = await nudgeLyrics(byMs);
+  const note = byId("nudge");
+  clearTimeout(nudgeTimer);
+  note.textContent = offset === null ? "No lyrics to move" : nudgeText(offset);
+  note.hidden = false;
+  nudgeTimer = window.setTimeout(() => (note.hidden = true), 1600);
+}
+
 // Keys, when the big screen has them: arrows turn the covers (or scroll the
 // lyrics), "/" searches, Escape goes back; Space plays or pauses, N and P go
-// to the next or previous song, L shows the lyrics, C is calm. (See
-// docs/keyboard.md.)
+// to the next or previous song, L shows the lyrics, C is calm, [ and ] move
+// lyrics that run early or late. (See docs/keyboard.md.)
 /** The one-key shortcuts: the key, and the button it presses. */
 const SHORTCUTS: Record<string, string> = { " ": "toggle", n: "next", p: "previous", l: "lyrics-button", c: "calm-button" };
 addEventListener("keydown", (event) => {
@@ -1424,6 +1440,9 @@ addEventListener("keydown", (event) => {
     openSearch(true);
   } else if (event.key === "Escape") {
     endPeek();
+  } else if (lyricsView && nudgeFor(event.key) !== null) {
+    event.preventDefault();
+    void nudge(nudgeFor(event.key)!);
   } else if (lyricsView && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
     peekLines(event.key === "ArrowDown" ? 1 : -1);
   } else if (!lyricsView && (event.key === "ArrowLeft" || event.key === "ArrowRight")) {

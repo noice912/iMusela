@@ -16,6 +16,15 @@ title, artist, album and length.
 - **Clear saved lyrics and covers** (tray menu) forgets every answer kept,
   so the next song is asked about afresh.
 
+## The lyrics run early or late
+
+Lyrics are timed for one recording of the song; another (a radio edit, a
+video's version) can be a little ahead or behind. On the big screen, with the
+lyrics shown, press **]** to move them later or **[** to move them earlier, a
+quarter of a second each press. A note at the top right says how far they are
+moved. The nudge is remembered for that song, on the big screen and the
+desktop alike, until "Clear saved lyrics and covers" in the tray.
+
 ## iMusela does not see what is playing
 
 iMusela follows what music players tell Windows (the same thing that shows

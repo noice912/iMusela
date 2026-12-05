@@ -11,6 +11,7 @@
 | C | Calm on or off |
 | ← → | Turn the album covers (when the lyrics are hidden) |
 | ↑ ↓ | Look back or ahead in the lyrics (when they are shown) |
+| [ ] | Lyrics running late or early: [ moves them earlier, ] later, a quarter second a press (remembered for the song) |
 | / or Ctrl+F | Search |
 | Escape | Close the search, or go back to the line being sung |
 | Tab | Move between the buttons; Enter or Space presses the one ringed |

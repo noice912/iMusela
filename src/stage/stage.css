@@ -857,6 +857,10 @@ body.cover-hidden .lyrics {
   transform: translateY(-130px) scale(1.15);
 }
 /* Scrolled to another line: a note above it says where. */
+.peek.nudge {
+  left: auto;
+  right: 40px;
+}
 .peek {
   position: absolute;
   left: 40px;

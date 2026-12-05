@@ -168,6 +168,36 @@ pub fn spread(plain: &str, duration_ms: u64) -> Vec<Line> {
         .collect()
 }
 
+/// The most lyrics can be nudged either way, in milliseconds.
+pub const MAX_NUDGE_MS: i64 = 10_000;
+
+/// `lines` moved by `by_ms`: later when it is more than nothing, earlier when
+/// less (a line can not start before the song does). For lyrics that run a
+/// little early or late against the song.
+pub fn shifted(lines: &[Line], by_ms: i64) -> Vec<Line> {
+    lines
+        .iter()
+        .map(|line| Line { at_ms: line.at_ms.saturating_add_signed(by_ms), text: line.text.clone() })
+        .collect()
+}
+
+/// A nudge added to one already made, kept within [`MAX_NUDGE_MS`] either way.
+pub fn nudged(offset_ms: i64, by_ms: i64) -> i64 {
+    offset_ms.saturating_add(by_ms).clamp(-MAX_NUDGE_MS, MAX_NUDGE_MS)
+}
+
+/// The words a song's lyrics are remembered by when they are nudged: its
+/// title, artist, album and length in seconds.
+pub fn song_key(song: &Song) -> String {
+    format!(
+        "{}|{}|{}|{}",
+        song.title.to_lowercase(),
+        song.artist.to_lowercase(),
+        song.album.to_lowercase(),
+        song.duration_ms / 1000
+    )
+}
+
 /// A title as it is compared: small letters and digits only, without what is
 /// often added after the name ("(Live)", "- Remastered 2011", "feat. X").
 fn plain_title(title: &str) -> String {

@@ -142,6 +142,15 @@ export function lyricsState(): Promise<LyricsState> {
   return invoke<LyricsState>("lyrics_state");
 }
 
+/**
+ * Moves the song's lyrics `byMs` later (earlier when less than nothing), for
+ * lyrics that run early or late; remembered for the song. Answers how far
+ * they are moved now, or null when there are no lyrics to move.
+ */
+export function nudgeLyrics(byMs: number): Promise<number | null> {
+  return invoke<number | null>("nudge_lyrics", { byMs });
+}
+
 /** The lyrics changed (another song, usually). An empty list means there are none. */
 export function onLyricsLines(handler: (lines: LyricLine[]) => void): Promise<UnlistenFn> {
   return listen<LyricLine[]>("lyrics:lines", (event) => handler(event.payload));

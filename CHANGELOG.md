@@ -3,6 +3,15 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.70.0 (2026-12-05)
+
+- Lyrics that run a little early or late against the song can be moved: on
+  the big screen, with the lyrics shown, **]** moves them later and **[**
+  earlier, a quarter of a second a press, up to ten seconds either way. A note
+  says how far they are moved.
+- The nudge is remembered for the song, and moves the desktop lyrics too.
+- docs: keyboard and troubleshooting say how.
+
 ## 0.69.0 (2026-12-05)
 
 - GitHub also runs Clippy on each push, and any warning fails the run, so
