@@ -432,7 +432,7 @@ describe("emojiFor", () => {
   });
 
   it("knows boats and wheels", () => {
-    for (const [word, emoji] of Object.entries({"submarine": "🤿", "sailboat": "⛵", "kayak": "🛶", "ferry": "⛴️", "bicycle": "🚲", "van": "🚐"})) {
+    for (const [word, emoji] of Object.entries({"sailboat": "⛵", "kayak": "🛶", "ferry": "⛴️", "bicycle": "🚲", "van": "🚐"})) {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
@@ -447,5 +447,10 @@ describe("emojiFor", () => {
     for (const [word, emoji] of Object.entries({"doll": "🪆", "boomerang": "🪃", "frisbee": "🥏", "lego": "🧱"})) {
       expect(emojiFor(word)).toBe(emoji);
     }
+  });
+
+  it("gives a word with no emoji of its own nothing rather than a near miss", () => {
+    // There is no submarine; a diving mask is not one.
+    expect(emojiFor("submarine")).toBeNull();
   });
 });

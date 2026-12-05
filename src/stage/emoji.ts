@@ -238,7 +238,7 @@ const EMOJI: Record<string, string> = {
   // Pantry
   stew: "🍲", curry: "🍛", peanut: "🥜", chestnut: "🌰", kiwi: "🥝", olive: "🫒", chili: "🌶️",
   // Boats and wheels
-  submarine: "🤿", sailboat: "⛵", kayak: "🛶", ferry: "⛴️", bicycle: "🚲", van: "🚐",
+  sailboat: "⛵", kayak: "🛶", ferry: "⛴️", bicycle: "🚲", van: "🚐",
   // More weather
   drizzle: "🌦️", cyclone: "🌀", typhoon: "🌀", monsoon: "🌧️", sleet: "🌨️", hailstorm: "🌨️", frost: "❄️",
   snowfall: "🌨️", raindrop: "💧", puddle: "💧", heatwave: "🥵", overcast: "☁️", mist: "🌫️", misty: "🌫️", stormy: "⛈️",
