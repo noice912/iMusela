@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.32.0 (2026-12-05)
+
+- German lyrics get emojis: Liebe, Herz, Tränen, Traum, Feuer, Mond, Sonne, Sterne, Himmel, Nacht, Geld, tanzen and more, capitals and umlauts included. In safe mode, Kuss, Tod, Teufel, Bier and Wein get none. Words that are English too ("stern", "lied", "strand") are left out.
+
 ## 2.31.0 (2026-12-05)
 
 - The list "?" shows on the big screen includes Tab (to move between the buttons and the seek line) and the seek line's ← →, as docs/keyboard.md does.

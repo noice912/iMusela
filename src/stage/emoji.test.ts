@@ -556,4 +556,24 @@ describe("emojiFor", () => {
       expect(emojiFor(word, true)).toBeNull();
     }
   });
+
+  it("knows german", () => {
+    for (const [word, emoji] of Object.entries({"liebe": "❤️", "herz": "❤️", "kuss": "💋", "tranen": "😭", "weinen": "😢", "lacheln": "😊", "glucklich": "😊", "traurig": "😔", "traum": "💭", "konigin": "👑", "konig": "👑", "madchen": "👧", "junge": "👦", "tod": "💀", "teufel": "😈", "feuer": "🔥", "mond": "🌙", "sonne": "☀️", "sterne": "⭐", "himmel": "🌌", "meer": "🌊", "regen": "🌧️", "nacht": "🌙", "blume": "🌸", "wolke": "☁️", "erde": "🌍", "berg": "⛰️", "geld": "💰", "tanzen": "💃", "tanz": "💃", "musik": "🎵", "auto": "🚗", "haus": "🏠", "hund": "🐶", "katze": "🐱", "pferd": "🐎", "vogel": "🐦", "bier": "🍺", "wein": "🍷"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives german words for grown-ups no emoji in safe mode", () => {
+    for (const word of ["kuss", "tod", "teufel", "bier", "wein"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
+
+  it("reads German as it is written, with its capitals and umlauts", () => {
+    expect(emojiFor("Herz")).toBe("❤️");
+    expect(emojiFor("Tränen")).toBe("😭");
+    expect(emojiFor("König")).toBe("👑");
+    expect(emojiFor("Mädchen")).toBe("👧");
+  });
 });

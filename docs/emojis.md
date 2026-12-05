@@ -10,7 +10,7 @@ Over 1,300 words, in groups: feelings, the body, money, nature and the
 weather, food and drink, animals, places, jobs, sports, music,
 celebrations, the time of day, and many more.
 
-Most are English. Spanish, French and Portuguese have their own for love,
+Most are English. Spanish, French, Portuguese and German have their own for love,
 feelings, nature and everyday things: "corazón" ❤️, "étoiles" ⭐, "saudade"
 🥀.
 
@@ -18,7 +18,7 @@ feelings, nature and everyday things: "corazón" ❤️, "étoiles" ⭐, "saudad
 
 - **Case and the marks around it** do not matter: "Fire!", "(love)".
 - **Plurals** are read as the word: "roses", "cherries", "peaches".
-- **Accents** do not matter: "piñata", "corazón", "garçon".
+- **Accents** do not matter: "piñata", "corazón", "garçon", "Tränen".
 - **"-in'"** is read as "-ing": "dancin'".
 - A word with no emoji of its own gets none, not a near miss: there is no
   submarine emoji, so "submarine" has none.
