@@ -58,3 +58,12 @@ fn signs_and_digits_standing_in_for_letters_are_masked() {
     // Signs and digits elsewhere are left alone.
     assert_eq!(masked("$100, me@home, wow! 1999, 4 u, ra1n"), "$100, me@home, wow! 1999, 4 u, ra1n");
 }
+
+#[test]
+fn spanish_swearing_is_masked_too() {
+    assert_eq!(masked("Qué mierda, cabrón"), "Qué m*****, c*****");
+    assert_eq!(masked("Pendejos, PUTA"), "P*******, P***");
+    // Its words that only look alike are left alone.
+    assert_eq!(masked("Mi corazón, la perrera"), "Mi corazón, la perrera");
+    assert!(is_swearing("Coño"));
+}

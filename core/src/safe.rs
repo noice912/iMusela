@@ -19,6 +19,10 @@ const WORDS: &[&str] = &[
     "tranny", "trannies", "dyke", "dykes", "coon", "coons",
     // Swearing said in letters.
     "wtf", "stfu", "mf", "mfs", "mfer", "mfers", "lmfao",
+    // Spanish, with and without its accents.
+    "mierda", "puta", "putas", "puto", "putos", "pendejo", "pendejos", "pendeja", "pendejas", "cabrón",
+    "cabron", "cabrones", "coño", "joder", "jodido", "jodida", "chingar", "chingada", "chingado", "verga",
+    "culero", "pinche", "perra", "perras", "zorra", "zorras", "maricón", "maricon",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",
