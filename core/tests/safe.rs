@@ -137,3 +137,16 @@ fn polish_swearing_is_masked_in_all_its_endings() {
     assert_eq!(masked("kawałek chleba"), "kawałek chleba");
     assert_eq!(masked("kocham cię"), "kocham cię");
 }
+
+
+#[test]
+fn turkish_swearing_is_masked_too() {
+    assert_eq!(masked("siktir git"), "s***** git");
+    assert!(is_swearing("siktirgit"));
+    assert!(is_swearing("orospuçocuğu"));
+    assert!(is_swearing("piç"));
+    assert!(is_swearing("amk"));
+    // A Sikh is not swearing, and neither is love.
+    assert_eq!(masked("a Sikh temple"), "a Sikh temple");
+    assert_eq!(masked("seni seviyorum"), "seni seviyorum");
+}

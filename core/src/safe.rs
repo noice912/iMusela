@@ -11,6 +11,8 @@ const ROOTS: &[&str] = &[
     // Polish roots, which take many endings ("kurwa", "skurwysyn",
     // "spierdalaj", "zajebisty").
     "kurw", "chuj", "pierdol", "pierdal", "jeba", "jebi",
+    // Turkish roots ("siktirgit", "orospuçocuğu").
+    "siktir", "orospu",
 ];
 
 /// Words that are swearing only as themselves (so "class", "Dickens",
@@ -47,6 +49,9 @@ const WORDS: &[&str] = &[
     "mongolen", "flikker", "flikkers", "kutwijf", "kankerlijer",
     // Polish.
     "pizda", "pizdy", "dziwka", "dziwki", "cipa", "pedał", "pedały",
+    // Turkish.
+    "sikerim", "sikeyim", "sikik", "piç", "piçler", "yarrak", "yarak", "göt", "götveren", "amk", "pezevenk",
+    "kahpe", "ibne", "ibneler",
 ];
 
 /// Signs and digits that stand in for letters to get past filters ("sh!t",
