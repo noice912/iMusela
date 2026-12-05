@@ -123,7 +123,8 @@ svg .fill {
 .bg.shown {
   opacity: 1;
 }
-body.still .bg {
+body.still .bg,
+body.on-tv .bg {
   animation-play-state: paused;
 }
 @keyframes drift {
@@ -436,6 +437,13 @@ body.on-tv #collapse {
 }
 .eye .slash {
   display: none;
+}
+#fullscreen-button .shrink,
+body.full #fullscreen-button .grow {
+  display: none;
+}
+body.full #fullscreen-button .shrink {
+  display: inline;
 }
 body.cover-hidden .eye .slash {
   display: inline;
@@ -905,6 +913,18 @@ body.searching .dots {
     0 22px 50px rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(22px) saturate(1.7) brightness(0.95);
   backdrop-filter: url(#liquid) blur(20px) saturate(1.7) brightness(0.95);
+}
+/* A TV's browser has far less to draw with: blurring what is behind each
+   pane, again on every frame, is what makes it stutter. There the panes are
+   clear tinted glass, a little darker so the words stay as easy to read. */
+body.on-tv .rail,
+body.on-tv .bar,
+body.on-tv .queue,
+body.on-tv .search,
+body.on-tv .round,
+body.on-tv .peek {
+  --ink: color-mix(in srgb, var(--copper) 10%, rgba(8, 9, 12, 0.8));
+  backdrop-filter: none;
 }
 /* The bar is lit along its top by the video's colour. */
 .bar {

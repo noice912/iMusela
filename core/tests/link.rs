@@ -2,7 +2,7 @@ use std::net::IpAddr;
 use std::time::{Duration, Instant};
 
 use app_core::link::{
-    allowed_host, allowed_peer, code_from, event_text, is_code, remember, route, session_from, Door, Places, Request,
+    allowed_host, allowed_peer, beat_for_tv, code_from, event_text, is_code, remember, route, session_from, Door, Places, Request,
     Route, MOST_CONNECTIONS, MOST_FROM_ONE, MOST_SESSIONS, SHUT_FOR, WRONG_CODES_ALLOWED,
 };
 
@@ -221,4 +221,19 @@ fn the_right_code_forgets_the_wrong_ones() {
     door.right_code();
     door.wrong_code(start);
     assert!(door.open(start));
+}
+
+#[test]
+fn the_tv_is_sent_the_beat_at_most_thirty_times_a_second_but_never_misses_one() {
+    let soon = Duration::from_millis(10);
+    let later = Duration::from_millis(40);
+    // The first is always sent.
+    assert!(beat_for_tv(None, r#"{"level":0.5,"onset":false}"#));
+    // Loudness alone waits its turn.
+    assert!(!beat_for_tv(Some(soon), r#"{"level":0.5,"onset":false}"#));
+    assert!(beat_for_tv(Some(later), r#"{"level":0.5,"onset":false}"#));
+    // A beat goes at once.
+    assert!(beat_for_tv(Some(soon), r#"{"level":0.9,"onset":true}"#));
+    // Spaces in the JSON make no difference.
+    assert!(beat_for_tv(Some(soon), r#"{"level": 0.9, "onset": true}"#));
 }

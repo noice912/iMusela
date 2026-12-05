@@ -24,6 +24,19 @@ pub const COOKIE: &str = "link";
 /// forgotten first.
 pub const MOST_SESSIONS: usize = 8;
 
+/// The beat's loudness goes to the TV at most this often: a TV's browser has
+/// far less to draw with than the computer, and the light there draws half as
+/// often anyway (see src/stage/edge.ts).
+pub const TV_BEAT_GAP: Duration = Duration::from_millis(33);
+
+/// Whether a beat event (its JSON, `{"level":..,"onset":..}`) is passed on to
+/// the TV, `since_last` after the last one was: a beat landing always is;
+/// loudness alone, no more than every [`TV_BEAT_GAP`].
+pub fn beat_for_tv(since_last: Option<Duration>, json: &str) -> bool {
+    let onset = json.split_whitespace().collect::<String>().contains("\"onset\":true");
+    onset || since_last.is_none_or(|gap| gap >= TV_BEAT_GAP)
+}
+
 /// What the app tells the big screen's page; passed on to the TV as they happen.
 pub const EVENTS: &[&str] = &[
     "light:palette",

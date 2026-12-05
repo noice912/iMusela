@@ -60,7 +60,7 @@ import { pieces, progress, revealed } from "./words";
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 /** The light around the big screen, in the clock's colours. */
-const edge = edgeLight(byId("edge-light"));
+const edge = edgeLight(byId("edge-light"), { fewer: onTv });
 
 // In a TV's browser (see lib/events.ts) there is nothing to cast or close.
 document.body.classList.toggle("on-tv", onTv);
@@ -1074,9 +1074,14 @@ const embers = (() => {
    * frame the screen shows. */
   const STEP = 1000 / 30;
 
+  /** On a TV, drawn at the page's own sharpness, not the screen's. */
+  const sharpness = onTv ? 1 : devicePixelRatio;
+  /** On a TV, fewer of them: a third as many. */
+  const share = onTv ? 1 / 3 : 1;
+
   function resize() {
-    canvas.width = Math.round(innerWidth * devicePixelRatio);
-    canvas.height = Math.round(innerHeight * devicePixelRatio);
+    canvas.width = Math.round(innerWidth * sharpness);
+    canvas.height = Math.round(innerHeight * sharpness);
   }
 
   function spawn() {
@@ -1101,8 +1106,8 @@ const embers = (() => {
     // after a pause).
     const steps = last === 0 ? 1 : Math.min(4, (now - last) / STEP);
     last = now;
-    const target = 220 + boost * 300;
-    for (let i = 0; i < Math.ceil(12 * steps) && sparks.length < target; i++) spawn();
+    const target = (220 + boost * 300) * share;
+    for (let i = 0; i < Math.ceil(12 * steps * share) && sparks.length < target; i++) spawn();
     boost *= 0.9 ** steps;
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, canvas.width, canvas.height);
@@ -1181,6 +1186,32 @@ byId("search-button").addEventListener("click", () =>
   openSearch(!document.body.classList.contains("searching")),
 );
 byId("collapse").addEventListener("click", () => void stageClose());
+
+// Full screen, in a TV's browser (the app's own big screen already fills its
+// monitor). Older TV browsers know it only by its WebKit name.
+const page = document as Document & { webkitFullscreenEnabled?: boolean; webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => void };
+const root = document.documentElement as HTMLElement & { webkitRequestFullscreen?: () => void };
+const isFull = () => Boolean(document.fullscreenElement ?? page.webkitFullscreenElement);
+if (onTv && (document.fullscreenEnabled || page.webkitFullscreenEnabled)) {
+  const button = byId("fullscreen-button");
+  button.hidden = false;
+  button.addEventListener("click", () => {
+    if (isFull()) {
+      if (document.exitFullscreen) void document.exitFullscreen().catch(() => {});
+      else page.webkitExitFullscreen?.();
+    } else if (root.requestFullscreen) {
+      void root.requestFullscreen().catch(() => {});
+    } else {
+      root.webkitRequestFullscreen?.();
+    }
+  });
+  const showFull = () => {
+    document.body.classList.toggle("full", isFull());
+    button.title = isFull() ? "Leave full screen" : "Full screen";
+  };
+  document.addEventListener("fullscreenchange", showFull);
+  document.addEventListener("webkitfullscreenchange", showFull);
+}
 
 // Cast: Windows' own list of TVs opens; the big screen moves to the one picked.
 // Lit while it is on a TV, breathing while a TV is being picked and connects.

@@ -21,7 +21,13 @@ export interface EdgeLight {
   calm(on: boolean): void;
 }
 
-export function edgeLight(light: HTMLElement): EdgeLight {
+export interface EdgeOptions {
+  /** Half as many drawings (as in calm), still swelling on the beat: for a
+   * TV's browser, which has far less to draw with. */
+  fewer?: boolean;
+}
+
+export function edgeLight(light: HTMLElement, options: EdgeOptions = {}): EdgeLight {
   light.style.setProperty("--reach", `${BEAT_DEPTH * 100}vmin`);
   const edges = SIDES.map((side) => {
     const element = document.createElement("div");
@@ -38,7 +44,7 @@ export function edgeLight(light: HTMLElement): EdgeLight {
 
   function tick(now: number): void {
     frame = requestAnimationFrame(tick);
-    if (!due(lastDrawn, now, calm)) return;
+    if (!due(lastDrawn, now, calm || (options.fewer ?? false))) return;
     lastDrawn = now;
     const { depth, brightness } = draw(glow, now, calm);
     const scale = (depth / BEAT_DEPTH).toFixed(4);

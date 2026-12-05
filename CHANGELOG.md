@@ -3,6 +3,18 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.24.4 (2026-12-04)
+
+- The big screen in a TV's browser runs much more smoothly. A TV has far less
+  to draw with than the computer, so there the panes are plain tinted glass
+  instead of blurring what is behind them, the background holds still, there
+  are a third as many embers, the light around the screen draws half as often,
+  and the app sends the TV the music's loudness at most 30 times a second
+  (every beat still gets through).
+- A full-screen button at the top right of the big screen in a TV's browser,
+  so the browser's own bars go away. It shows only where the TV's browser
+  allows full screen.
+
 ## 0.24.3 (2026-12-04)
 
 - Picking a song no longer takes you out of a game. While the song is opened
