@@ -76,6 +76,12 @@ pub fn set(app: &AppHandle, choice: SleepChoice) {
     tell(app);
 }
 
+/// The big screen's countdown was clicked: the timer stops.
+#[tauri::command(async)]
+pub fn stage_sleep_off(app: AppHandle) {
+    set(&app, SleepChoice::Off);
+}
+
 /// Pauses the music if the timer is due. Call after every change to the
 /// media state, off the main thread.
 pub fn sync(app: &AppHandle) {

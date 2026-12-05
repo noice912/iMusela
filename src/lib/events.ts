@@ -452,6 +452,11 @@ export function stageClose(): Promise<void> {
   return invoke("stage_close");
 }
 
+/** Stops the sleep timer (its countdown on the big screen was clicked). */
+export function stageSleepOff(): Promise<void> {
+  return invoke("stage_sleep_off");
+}
+
 /** Casting the big screen to a TV: off, waiting for one to be picked, or on one. */
 export type StageCast = { state: "off" } | { state: "looking" } | { state: "on"; tv: string };
 

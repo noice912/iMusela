@@ -267,6 +267,14 @@ body.cover-hidden .rail {
 /* The sleep timer, beside Safe mode: night blue. */
 .safe.sleep {
   background: rgba(70, 90, 180, 0.55);
+  border: 0;
+  cursor: pointer;
+  /* The clock lets clicks through; this one, which stops the timer, takes them. */
+  pointer-events: auto;
+}
+body.on-tv .safe.sleep {
+  cursor: default;
+  pointer-events: none;
 }
 .safe:not([hidden]) + .sleep {
   margin-left: 8px;

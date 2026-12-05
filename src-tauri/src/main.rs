@@ -110,6 +110,7 @@ fn main() {
             welcome::welcome_extension,
             welcome::welcome_close,
             stage::stage_close,
+            sleep::stage_sleep_off,
             stage::stage_video,
             stage::stage_video_timeline,
             cast::stage_cast,

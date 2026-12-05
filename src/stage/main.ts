@@ -7,6 +7,7 @@ import {
   lightState,
   lyricsState,
   nudgeLyrics,
+  stageSleepOff,
   onBeat,
   onCalm,
   onLyricsClock,
@@ -530,6 +531,11 @@ function playedRow(played: PlayedSong): HTMLElement {
   showAgo(row);
   return row;
 }
+
+// Clicking the countdown stops the timer (on the computer; a TV only shows it).
+byId("sleep").addEventListener("click", () => {
+  if (!onTv) void stageSleepOff();
+});
 
 /** Says when the sleep timer pauses, if it is set. */
 function showSleep() {

@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.99.0 (2026-12-05)
+
+- Clicking the big screen's sleep timer countdown stops the timer. (On a TV
+  the countdown is only shown.)
+- docs/faq.md says so.
+
 ## 0.98.0 (2026-12-05)
 
 - Privacy policy: how to remove what iMusela keeps from the tray, without
