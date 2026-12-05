@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.28.0 (2026-12-05)
+
+- A page on the lyrics on the desktop (docs/desktop-lyrics.md): switching them on, their size, side and lines, and what to do when they are not right.
+
 ## 1.27.0 (2026-12-05)
 
 - A page on the sleep timer (docs/sleep-timer.md): its choices, the countdown on the big screen, and what to know about how it pauses.

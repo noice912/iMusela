@@ -1,0 +1,32 @@
+# Lyrics on the desktop
+
+While a song plays, its lyrics are drawn on the desktop, in step with the
+song: the line being sung in big white capitals with a bar of the album's
+colour beside it, and the lines before it smaller and fading. Clicks go
+straight through them to whatever is underneath.
+
+Switch them on or off in the tray menu: **Lyrics**. With more than one
+screen, the same menu also picks the screen they are on.
+
+## How they look
+
+Tray menu, **Lyrics size, side and lines**:
+
+- **Small, Medium or Large.**
+- **On the left, In the middle or On the right** of the screen.
+- **Only the line being sung, Two lines or Three lines.**
+
+While the music is paused, the lines dim.
+
+## When they are not right
+
+- **No lyrics for a song:** see
+  [troubleshooting](troubleshooting.md#no-lyrics-for-this-song). **Deeper
+  lyrics search** in the tray looks more ways, from the next song.
+- **Running early or late:** nudge them with [ and ] on the big screen
+  ([keyboard shortcuts](keyboard.md)); the lyrics on the desktop move with
+  them, and the nudge is remembered for the song. `\` puts them back.
+- **In the way of a game or a film:** with **Step aside for full screen** on,
+  they hide while something is in full screen.
+
+In [safe mode](safe-mode.md), swearing in them is masked.
