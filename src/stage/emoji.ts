@@ -59,6 +59,11 @@ const EMOJI: Record<string, string> = {
   rainy: "🌧️", umbrella: "☂️", snowflake: "❄️", snowman: "⛄", sunrise: "🌅", thunderstorm: "⛈️", hail: "🌨️",
   breeze: "🌬️", cloudy: "☁️", sunlight: "☀️", moonlight: "🌙", volcano: "🌋", flood: "🌊", desert: "🏜️", weather: "🌦️",
   rainfall: "🌧️", snowing: "🌨️", windy: "🌬️",
+  // Getting around
+  bus: "🚌", taxi: "🚕", cab: "🚕", truck: "🚚", subway: "🚇", tram: "🚊", helicopter: "🚁", motorcycle: "🏍️",
+  motorbike: "🏍️", scooter: "🛴", airplane: "✈️", airport: "🛫", sailing: "⛵", sail: "⛵", canoe: "🛶", ambulance: "🚑",
+  police: "🚓", tractor: "🚜", limousine: "🚘", limo: "🚘", racecar: "🏎️", fuel: "⛽", parachute: "🪂", ufo: "🛸",
+  spaceship: "🚀", anchor: "⚓",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

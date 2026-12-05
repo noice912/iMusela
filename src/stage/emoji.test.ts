@@ -43,4 +43,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows getting around", () => {
+    for (const [word, emoji] of Object.entries({"bus": "🚌", "taxi": "🚕", "cab": "🚕", "truck": "🚚", "subway": "🚇", "tram": "🚊", "helicopter": "🚁", "motorcycle": "🏍️", "motorbike": "🏍️", "scooter": "🛴", "airplane": "✈️", "airport": "🛫", "sailing": "⛵", "sail": "⛵", "canoe": "🛶", "ambulance": "🚑", "police": "🚓", "tractor": "🚜", "limousine": "🚘", "limo": "🚘", "racecar": "🏎️", "fuel": "⛽", "parachute": "🪂", "ufo": "🛸", "spaceship": "🚀", "anchor": "⚓"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
