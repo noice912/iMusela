@@ -51,7 +51,18 @@ import {
   type VideoTimeline,
 } from "../lib/events";
 import { lineAt, positionAt, type SongClock } from "../lyrics/lines";
-import { clock as timeText, fraction, fromFraction, lengthOrLeft, seekDigit, seekKey, seekTip, SHOW_LEFT_KEY } from "../player/time";
+import {
+  clock as timeText,
+  fraction,
+  fromFraction,
+  lengthOrLeft,
+  seekDigit,
+  seekKey,
+  seekTip,
+  seekWheel,
+  SHOW_LEFT_KEY,
+  WHEEL_NOTCH,
+} from "../player/time";
 import { clockText, untilNextMinute } from "./clock";
 import { clockSvg } from "./digits";
 import { matchPlayed, stepLine, wheelSteps } from "./find";
@@ -1304,6 +1315,33 @@ byId("seek").addEventListener("pointermove", (event) => {
   const line = byId("seek").getBoundingClientRect();
   byId("seek").title = seekTip((event.clientX - line.left) / line.width, song?.length_ms ?? null);
 });
+// The mouse wheel over the line: five seconds a notch, up on and down back,
+// as in the player. The page's own wheel (the covers, the lyrics) waits. The
+// player reports where it went a moment later, so notches turned quickly go
+// on from the last one.
+let seekTurned = 0;
+let seekWent: { at: number; when: number } | null = null;
+byId("seek").addEventListener(
+  "wheel",
+  (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    const length = song?.length_ms ?? null;
+    if (!length) {
+      seekTurned = 0;
+      return;
+    }
+    seekTurned += event.deltaMode === WheelEvent.DOM_DELTA_LINE ? (event.deltaY * WHEEL_NOTCH) / 3 : event.deltaY;
+    const now = performance.now();
+    const from = seekWent && now - seekWent.when < 1500 ? seekWent.at : Math.min(positionAt(songClock, now), length);
+    const at = seekWheel(seekTurned, from, length);
+    if (at === null) return;
+    seekTurned %= WHEEL_NOTCH;
+    seekWent = { at, when: now };
+    void playerCommand("seek", at);
+  },
+  { passive: false },
+);
 // From the keyboard: ← → five seconds, Page Up and Down thirty, Home to the
 // start. The page's own arrow keys (the covers) wait while it has the focus.
 byId("seek").addEventListener("keydown", (event) => {

@@ -26,6 +26,8 @@ screen to a TV...** in the tray.
   [sleep timer](sleep-timer.md)'s countdown.
 - **The bar:** previous, play or pause, next, the song and how far through it
   is, and the song's length. Click the length (or press T) for the time left.
+  Click the line to go there; the mouse wheel over it moves five seconds a
+  notch (up on, down back).
 
 ## The lyrics
 

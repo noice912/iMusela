@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.13.0 (2026-12-05)
+
+- The mouse wheel over the big screen's seek line moves five seconds a notch, as in the player; quick notches go on from the last one, and the covers and the lyrics stay where they are.
+
 ## 2.12.0 (2026-12-05)
 
 - The mouse wheel over the player's seek line moves five seconds a notch: up goes on, down goes back. A touchpad's small turns add up to a notch first.
