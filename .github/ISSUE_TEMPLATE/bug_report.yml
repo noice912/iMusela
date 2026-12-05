@@ -1,0 +1,60 @@
+name: Something is wrong
+description: iMusela does something it should not, or not what it should.
+labels: [bug]
+body:
+  - type: markdown
+    attributes:
+      value: |
+        Thank you for telling us. Issues are public: please leave out anything
+        personal (your name, your computer's name, addresses on your network,
+        accounts).
+  - type: input
+    id: version
+    attributes:
+      label: iMusela version
+      description: In the tray, About iMusela shows it.
+      placeholder: "0.38.0"
+    validations:
+      required: true
+  - type: dropdown
+    id: player
+    attributes:
+      label: What were you listening with?
+      options:
+        - Spotify
+        - Apple Music
+        - YouTube Music (browser)
+        - SoundCloud (browser)
+        - Amazon Music (browser)
+        - Something else
+    validations:
+      required: true
+  - type: dropdown
+    id: part
+    attributes:
+      label: Which part of iMusela?
+      options:
+        - The big screen
+        - The player
+        - Lyrics on the desktop
+        - The light
+        - Search or Continue Playing
+        - The TV link
+        - Safe mode
+        - The moving wallpaper
+        - Installing or updating
+        - Something else
+    validations:
+      required: true
+  - type: textarea
+    id: what
+    attributes:
+      label: What happened, and what did you expect?
+      description: A song's title and artist help, if it is about one song.
+    validations:
+      required: true
+  - type: input
+    id: windows
+    attributes:
+      label: Windows version
+      placeholder: Windows 11 24H2

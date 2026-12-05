@@ -3,6 +3,13 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.38.0 (2026-12-04)
+
+- Reporting a problem or an idea on GitHub starts from a short form (the
+  version, the player, the part of iMusela, what happened), with a
+  reminder to leave out anything personal. Security problems go to private
+  reporting instead.
+
 ## 0.37.0 (2026-12-04)
 
 - The tray has an About iMusela menu: the version you have, and iMusela on
