@@ -219,3 +219,25 @@ fn the_lyrics_size_is_medium_unless_chosen_and_reads_from_its_name() {
     assert!(LyricsSize::Small.scale() < LyricsSize::Medium.scale());
     assert!(LyricsSize::Large.scale() > LyricsSize::Medium.scale());
 }
+
+#[test]
+fn a_reset_goes_back_to_how_it_was_at_install_but_keeps_safe_mode_and_the_welcome() {
+    let changed = Settings {
+        light_on: false,
+        followed_source: Some("Spotify.exe".into()),
+        calm: CalmMode::Always,
+        player_on: false,
+        tv_link: true,
+        tv_link_code: Some("1234".into()),
+        tv_link_sessions: vec!["session".into()],
+        welcomed: true,
+        safe_mode: true,
+        ..Settings::default()
+    };
+    let reset = changed.reset();
+    assert_eq!(reset, Settings { welcomed: true, safe_mode: true, ..Settings::default() });
+    // Off stays off.
+    let plain = Settings { welcomed: true, ..Settings::default() };
+    assert!(!plain.reset().safe_mode);
+}
+

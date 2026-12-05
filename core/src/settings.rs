@@ -117,6 +117,15 @@ impl Default for Settings {
     }
 }
 
+impl Settings {
+    /// The settings as they were at install, for "Reset all settings": all
+    /// but two. The welcome is not shown again, and Safe mode stays as it is,
+    /// so a reset does not switch it off for a child.
+    pub fn reset(&self) -> Settings {
+        Settings { welcomed: self.welcomed, safe_mode: self.safe_mode, ..Settings::default() }
+    }
+}
+
 /// Reads settings from `path`. Never fails: a missing file gives defaults, and a
 /// corrupt file gives defaults after being moved to `settings.bad.json` beside it.
 pub fn load(path: &Path) -> Settings {

@@ -3,6 +3,15 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.83.0 (2026-12-05)
+
+- Tray: **Reset all settings** puts every setting back as it was at install,
+  and follows the player Automatic again. It sits in a submenu of its own so
+  one stray click cannot undo every choice.
+- Safe mode stays as it is through a reset, so a reset does not switch it off
+  for a child; the welcome is not shown again.
+- docs: troubleshooting and safe mode say so.
+
 ## 0.82.0 (2026-12-05)
 
 - README: the lyrics nudge and Continue Playing's "how long ago".

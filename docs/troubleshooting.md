@@ -60,6 +60,14 @@ server; if that is down, it falls back to Apple's catalogue.
 - On a TV, the address was opened by its number: open the nip.io name
   instead (see [tv-link.md](tv-link.md)).
 
+## Too many things changed to undo one by one
+
+**Reset all settings** in the tray menu (then the one item in it) puts every
+setting back as it was at install: the light, the windows, the player
+followed, the lyrics' size and side, the TV link (TVs let in must be let in
+again). Two things stay as they are: Safe mode, and the welcome, which is not
+shown again. Continue Playing and the saved lyrics have their own Clear items.
+
 ## Something else
 
 Report it from the tray: **About iMusela → Report a problem**. Please leave

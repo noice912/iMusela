@@ -46,6 +46,7 @@ const ABOUT_PAGES: [(&str, &str, &str); 5] = [
 ];
 const CLEAR_CACHE_ID: &str = "clear-cache";
 const CLEAR_HISTORY_ID: &str = "clear-history";
+const RESET_ID: &str = "reset-settings";
 /// The lyrics size choices: (id, label, size).
 const LYRICS_SIZES: [(&str, &str, LyricsSize); 3] = [
     ("lyrics-small", "Small", LyricsSize::Small),
@@ -114,6 +115,8 @@ pub fn install(app: &App) -> tauri::Result<()> {
             } else if id == CLEAR_HISTORY_ID {
                 let app = app.clone();
                 std::thread::spawn(move || crate::search::clear_history(&app));
+            } else if id == RESET_ID {
+                reset_settings(app);
             } else if id == SAFE_ID {
                 change_settings(app, |s| s.safe_mode = !s.safe_mode);
             } else if id == DEEPER_ID {
@@ -157,6 +160,16 @@ pub fn session_labels(state: &State) -> Vec<(String, String)> {
         .iter()
         .map(|s| (s.id.clone(), session_label(s)))
         .collect()
+}
+
+/// Puts the settings back as they were at install (but for Safe mode and the
+/// welcome): following Automatic again, and the desktop lyrics told.
+fn reset_settings(app: &AppHandle) {
+    if let Ok(mut state) = app.state::<MediaState>().0.lock() {
+        state.set_user_choice(None, now_ms(app));
+    }
+    change_settings(app, |s| *s = s.reset());
+    crate::lyrics::tell_look(app);
 }
 
 /// The user picked a source (`None` is Automatic).
@@ -309,13 +322,17 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let clear_cache =
         MenuItem::with_id(app, CLEAR_CACHE_ID, "Clear saved lyrics and covers", true, None::<&str>)?;
     let clear_history = MenuItem::with_id(app, CLEAR_HISTORY_ID, "Clear Continue Playing", true, None::<&str>)?;
+    // In a submenu of its own, so one stray click does not undo every choice.
+    let reset_item =
+        MenuItem::with_id(app, RESET_ID, "Reset every setting to how it was at install", true, None::<&str>)?;
+    let reset = Submenu::with_items(app, "Reset all settings", true, &[&reset_item])?;
     let quit = MenuItem::with_id(app, QUIT_ID, "Quit", true, None::<&str>)?;
     let mut items: Vec<&dyn IsMenuItem<Wry>> =
         vec![&following, &listen_to, &light, lyrics, &lyrics_size, &deeper, &big_screen, &cast, &tv_link];
     items.extend(tv_lines.iter().map(|line| line as &dyn IsMenuItem<Wry>));
     items.extend([
         &player as &dyn IsMenuItem<Wry>, &wallpaper, &cover_icon, &companion, &step_aside, &safe, &about, &separator, &startup,
-        &clear_cache, &clear_history, &quit,
+        &clear_cache, &clear_history, &reset, &quit,
     ]);
     Menu::with_items(app, &items)
 }
