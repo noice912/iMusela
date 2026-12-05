@@ -419,7 +419,30 @@ async function search(): Promise<void> {
 searchField.addEventListener("keydown", (event) => {
   if (event.key === "Enter") void search();
   else if (event.key === "Escape") setShape("bar");
+  else if (event.key === "ArrowDown") {
+    // Down from the field goes into the list; Enter there plays the song.
+    event.preventDefault();
+    resultButtons()[0]?.focus();
+  }
 });
+searchList.addEventListener("keydown", (event) => {
+  const buttons = resultButtons();
+  const at = buttons.indexOf(document.activeElement as HTMLButtonElement);
+  if (at < 0) return;
+  if (event.key === "ArrowDown" || event.key === "ArrowUp") {
+    event.preventDefault();
+    const next = at + (event.key === "ArrowDown" ? 1 : -1);
+    if (next < 0) searchField.focus();
+    else buttons[Math.min(next, buttons.length - 1)].focus();
+  } else if (event.key === "Escape") {
+    searchField.focus();
+  }
+});
+
+/** The rows of the list, in order: each one a button. */
+function resultButtons(): HTMLButtonElement[] {
+  return Array.from(searchList.querySelectorAll<HTMLButtonElement>(":scope > button"));
+}
 searchField.addEventListener("input", () => {
   if (searchField.value === "") showHistory();
 });

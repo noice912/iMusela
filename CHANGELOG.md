@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.67.0 (2026-12-05)
+
+- The player's search works from the keyboard: ↓ from the field goes into
+  the list, ↑ ↓ choose a song, Enter plays it, and Escape goes back to the
+  field. docs/keyboard.md lists the keys.
+
 ## 0.66.0 (2026-12-05)
 
 - The lyrics on the desktop can sit on the left, in the middle or on the

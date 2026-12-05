@@ -26,4 +26,6 @@ the page answers none of them.
 | --- | --- |
 | Tab | Move between the buttons; Enter or Space presses the one ringed |
 
-In its search: type, then pick a song with the mouse.
+In its search: type and press Enter to search; ↓ goes into the list, ↑ ↓
+choose a song, Enter plays it, and Escape goes back to the field (and, from
+the field, closes the search).
