@@ -41,6 +41,7 @@ the page answers none of them.
 | Tab | Move between the buttons and the seek line; Enter or Space presses the button ringed |
 | ← → (on the seek line) | Back or on five seconds; Page Up and Page Down thirty, Home to the start |
 | 0 to 9 | Go to that tenth of the song: 0 the start, 5 halfway |
+| L | The lyrics on the desktop on or off |
 
 In its search: type and press Enter to search; ↓ goes into the list, ↑ ↓
 choose a song (Home and End the first and the last), Enter plays it, and Escape goes back to the field (and, from

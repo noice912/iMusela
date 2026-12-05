@@ -146,6 +146,8 @@ for (const button of all("[data-command]")) {
 // "/" or Ctrl+F opens the search, and Escape closes the panel open. (See
 // docs/keyboard.md.)
 const COMMAND_KEYS: Record<string, string> = { " ": "toggle", n: "next", p: "previous" };
+/** Keys that flip a switch of the settings, as on the big screen: L the lyrics on the desktop. */
+const SETTING_KEYS: Record<string, string> = { l: "lyrics" };
 addEventListener("keydown", (event) => {
   const ctrlF = event.key.toLowerCase() === "f" && event.ctrlKey && !event.altKey && !event.metaKey;
   if (event.defaultPrevented) return;
@@ -174,6 +176,11 @@ addEventListener("keydown", (event) => {
   // A focused button presses itself on Space: not twice.
   if (event.key === " " && event.target instanceof HTMLButtonElement) return;
   const key = event.key.toLowerCase();
+  if (Object.prototype.hasOwnProperty.call(SETTING_KEYS, key)) {
+    event.preventDefault();
+    document.querySelector<HTMLButtonElement>(`[data-setting="${SETTING_KEYS[key]}"]`)?.click();
+    return;
+  }
   if (!Object.prototype.hasOwnProperty.call(COMMAND_KEYS, key)) return;
   event.preventDefault();
   document.querySelector<HTMLButtonElement>(`[data-command="${COMMAND_KEYS[key]}"]`)?.click();
