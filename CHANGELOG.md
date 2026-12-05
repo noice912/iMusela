@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.31.0 (2026-12-04)
+
+- The big screen tells screen readers what its buttons do: play/pause is
+  named "Play" or "Pause" as it is, and the light, calm and lyrics switches
+  say whether they are on.
+
 ## 0.30.0 (2026-12-04)
 
 - Search results mark explicit songs with a small "E" before the title, in

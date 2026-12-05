@@ -385,6 +385,10 @@ function showClock() {
     "d",
     songClock.playing ? "M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" : "M8 5v14l11-7z",
   );
+  // Said by a screen reader as what pressing it does now.
+  const toggle = byId("toggle");
+  toggle.title = songClock.playing ? "Pause" : "Play";
+  toggle.setAttribute("aria-label", toggle.title);
   showSeek();
   embers.setRunning(!onTv && songClock.playing && !calm);
   showEdge();
@@ -431,9 +435,16 @@ function showEdge() {
 
 function showLook() {
   showEdge();
-  byId("light-button").classList.toggle("on", look?.light ?? false);
-  byId("calm-button").classList.toggle("on", look?.calm ?? false);
-  byId("lyrics-button").classList.toggle("on", lyricsView);
+  switchShown("light-button", look?.light ?? false);
+  switchShown("calm-button", look?.calm ?? false);
+  switchShown("lyrics-button", lyricsView);
+}
+
+/** A switch button lit when on, and said to be pressed to a screen reader. */
+function switchShown(id: string, on: boolean) {
+  const button = byId(id);
+  button.classList.toggle("on", on);
+  button.setAttribute("aria-pressed", String(on));
 }
 
 // ---- Continue Playing ------------------------------------------------------
