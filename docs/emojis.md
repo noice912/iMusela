@@ -1,0 +1,30 @@
+# The emojis beside the lyrics
+
+With the lyrics shown on the big screen (and on a TV), a word that has an
+emoji gets it beside it as it is sung: "fire" 🔥, "roses" 🌹, "dancing" 💃.
+The lyrics on the desktop have none, to keep them light.
+
+## Which words have one
+
+Over 1,300 words, in groups: feelings, the body, money, nature and the
+weather, food and drink, animals, places, jobs, sports, music,
+celebrations, the time of day, and many more.
+
+Most are English. Spanish, French and Portuguese have their own for love,
+feelings, nature and everyday things: "corazón" ❤️, "étoiles" ⭐, "saudade"
+🥀.
+
+## How a word is read
+
+- **Case and the marks around it** do not matter: "Fire!", "(love)".
+- **Plurals** are read as the word: "roses", "cherries", "peaches".
+- **Accents** do not matter: "piñata", "corazón", "garçon".
+- **"-in'"** is read as "-ing": "dancin'".
+- A word with no emoji of its own gets none, not a near miss: there is no
+  submarine emoji, so "submarine" has none.
+
+## In safe mode
+
+Words for grown-ups (drugs, guns, drink, sex, death and the like, in every
+language above) get no emoji. Fire, roses, stars and the rest still do. See
+[safe mode](safe-mode.md).

@@ -10,6 +10,7 @@
 
 - [The big screen](big-screen.md)
 - [Lyrics on the desktop](desktop-lyrics.md)
+- [The emojis beside the lyrics](emojis.md)
 - [The player](player.md)
 - [The light and calm mode](light-and-calm.md)
 - [The moving wallpaper](wallpaper.md)

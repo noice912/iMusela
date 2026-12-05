@@ -32,7 +32,8 @@ screen to a TV...** in the tray.
 ## The lyrics
 
 The lyrics button (or L) swaps the cover flow for the lyrics, set big, word by
-word with the song, and an emoji beside the words that have one. ↑ ↓ look
+word with the song, and an emoji beside the words that have one
+([which words](emojis.md)). ↑ ↓ look
 back or ahead; Escape comes back to the line being sung. The eye button hides
 or shows the clock beside them. The big screen opens again the way you left
 it: with the lyrics or the cover flow, and the clock shown or hidden.
