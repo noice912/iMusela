@@ -145,7 +145,8 @@ for (const button of all("[data-command]")) {
 
 // Keys, while the player has the focus and nothing is being typed, as on the
 // big screen: Space plays or pauses, N and P go to the next or previous song,
-// "/" or Ctrl+F opens the search, and Escape closes the panel open. (See
+// "/" or Ctrl+F opens the search, "," the settings, and Escape closes the
+// panel open. (See
 // docs/keyboard.md.)
 const COMMAND_KEYS: Record<string, string> = { " ": "toggle", n: "next", p: "previous" };
 /** Keys that flip a switch of the settings, as on the big screen: L the
@@ -167,6 +168,13 @@ addEventListener("keydown", (event) => {
     event.preventDefault();
     if (!searching()) openPanel("search");
     else searchField.focus();
+    return;
+  }
+  if (event.key === ",") {
+    // The settings, with the first switch ringed for the keyboard; again closes them.
+    event.preventDefault();
+    openPanel("settings");
+    if (shape === "card") document.querySelector<HTMLButtonElement>("[data-setting]")?.focus();
     return;
   }
   // 0 to 9 go to that tenth of the song: 5 is halfway.
