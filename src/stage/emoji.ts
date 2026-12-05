@@ -220,6 +220,8 @@ const EMOJI: Record<string, string> = {
   haircut: "💇", shampoo: "🧴", lotion: "🧴", glitter: "✨",
   // More fantasy
   elf: "🧝", troll: "🧌", ogre: "👹", phoenix: "🐦‍🔥",
+  // More sea
+  seal: "🦭", starfish: "⭐", squid: "🦑", shrimp: "🦐",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
