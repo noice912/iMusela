@@ -316,4 +316,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows bath time", () => {
+    for (const [word, emoji] of Object.entries({"soap": "🧼", "towel": "🧺", "toothbrush": "🪥", "bubble": "🫧", "bubbles": "🫧", "comb": "🪮"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

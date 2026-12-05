@@ -195,6 +195,8 @@ const EMOJI: Record<string, string> = {
   // Breakfast and bakery
   bakery: "🥐", croissant: "🥐", bagel: "🥯", pretzel: "🥨", dumpling: "🥟", cereal: "🥣", steak: "🥩", bacon: "🥓",
   butter: "🧈", cafe: "☕", jalapeno: "🌶️",
+  // Bath time
+  soap: "🧼", towel: "🧺", toothbrush: "🪥", bubble: "🫧", bubbles: "🫧", comb: "🪮",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
