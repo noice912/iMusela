@@ -36,6 +36,7 @@ fn save_then_load_round_trips() {
         lyrics_size: app_core::settings::LyricsSize::Large,
         lyrics_side: app_core::settings::LyricsSide::Middle,
         lyrics_lines: app_core::settings::LyricsLines::One,
+        calm_before: CalmMode::Never,
     };
     save(&path, &s).unwrap();
     assert_eq!(load(&path), s);
@@ -230,6 +231,22 @@ fn the_lyrics_show_three_lines_unless_chosen() {
     assert_eq!(LyricsLines::One.count(), 1);
     assert_eq!(LyricsLines::Two.count(), 2);
     assert_eq!(LyricsLines::Three.count(), 3);
+}
+
+#[test]
+fn the_moon_goes_back_to_the_calm_chosen_before() {
+    let mut settings = Settings { calm: CalmMode::Never, ..Settings::default() };
+    settings.switch_calm(true);
+    assert_eq!(settings.calm, CalmMode::Always);
+    settings.switch_calm(false);
+    assert_eq!(settings.calm, CalmMode::Never);
+    // Off when it is not on changes nothing; Always chosen in the tray goes back to the default.
+    settings.switch_calm(false);
+    assert_eq!(settings.calm, CalmMode::Never);
+    let mut always = Settings { calm: CalmMode::Always, ..Settings::default() };
+    always.switch_calm(true);
+    always.switch_calm(false);
+    assert_eq!(always.calm, CalmMode::Auto);
 }
 
 #[test]

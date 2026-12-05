@@ -16,7 +16,7 @@ beat (it still brightens with the music) and is redrawn less often, and the
 icon's ring rests.
 
 The moon button on the big screen (or C) switches calm mode to **Always**,
-and back to **On battery or in Energy Saver**; while it is Always, the big screen also shows the
+and back to what it was before; while it is Always, the big screen also shows the
 cover in place of the music video, and no embers.
 
 Tray menu, **Light**, then **Calm mode**:

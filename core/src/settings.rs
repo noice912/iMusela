@@ -48,6 +48,9 @@ pub struct Settings {
     /// How many lines the lyrics on the desktop show: the one being sung, and
     /// up to two before it.
     pub lyrics_lines: LyricsLines,
+    /// What calm was before the big screen's moon set it to Always, to go
+    /// back to when the moon is switched off.
+    pub calm_before: CalmMode,
 }
 
 /// How many lines the lyrics on the desktop show.
@@ -138,11 +141,22 @@ impl Default for Settings {
             lyrics_size: LyricsSize::Medium,
             lyrics_side: LyricsSide::Right,
             lyrics_lines: LyricsLines::Three,
+            calm_before: CalmMode::Auto,
         }
     }
 }
 
 impl Settings {
+    /// The big screen's moon: on is calm Always; off is calm as it was before.
+    pub fn switch_calm(&mut self, on: bool) {
+        if on && self.calm != CalmMode::Always {
+            self.calm_before = self.calm;
+            self.calm = CalmMode::Always;
+        } else if !on && self.calm == CalmMode::Always {
+            self.calm = if self.calm_before == CalmMode::Always { CalmMode::Auto } else { self.calm_before };
+        }
+    }
+
     /// The settings as they were at install, for "Reset all settings": all
     /// but two. The welcome is not shown again, and Safe mode stays as it is,
     /// so a reset does not switch it off for a child.

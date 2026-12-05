@@ -378,7 +378,7 @@ pub fn player_setting(app: AppHandle, name: String, on: bool) {
         "lyrics" => settings.lyrics_on = on,
         "icon" => settings.icon_on = on,
         "fullscreen" => settings.hide_for_fullscreen = on,
-        "calm" => settings.calm = if on { CalmMode::Always } else { CalmMode::Auto },
+        "calm" => settings.switch_calm(on),
         _ => {}
     });
 }

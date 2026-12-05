@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.69.0 (2026-12-05)
+
+- The big screen's moon (Calm), switched off, puts calm mode back to what it was before (Never stays Never), not always to "On battery or in Energy Saver".
+
 ## 1.68.0 (2026-12-05)
 
 - A page on where iMusela keeps your things (docs/your-files.md): its two folders, moving to another computer, a damaged settings file, and clearing things.
