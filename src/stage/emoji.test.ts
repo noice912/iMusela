@@ -690,4 +690,17 @@ describe("emojiFor", () => {
     // "grate" (cry) is an English word: it has none.
     expect(emojiFor("grate")).toBeNull();
   });
+
+  it("knows tagalog", () => {
+    for (const [word, emoji] of Object.entries({"mahal": "❤️", "pagmamahal": "❤️", "puso": "❤️", "halik": "💋", "luha": "😭", "iyak": "😢", "ngiti": "😊", "masaya": "😊", "malungkot": "😔", "panaginip": "💭", "reyna": "👑", "hari": "👑", "dalaga": "👧", "binata": "👦", "kamatayan": "💀", "demonyo": "😈", "apoy": "🔥", "buwan": "🌙", "araw": "☀️", "bituin": "⭐", "langit": "☁️", "dagat": "🌊", "ulan": "🌧️", "gabi": "🌙", "bulaklak": "🌸", "ulap": "☁️", "bundok": "⛰️", "sayaw": "💃", "musika": "🎵", "kanta": "🎵", "kotse": "🚗", "bahay": "🏠", "aso": "🐶", "pusa": "🐱", "kabayo": "🐎", "ibon": "🐦", "serbesa": "🍺", "alak": "🍷", "paruparo": "🦋"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives tagalog for grown-ups no emoji in safe mode", () => {
+    for (const word of ["halik", "kamatayan", "demonyo", "serbesa", "alak"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
 });

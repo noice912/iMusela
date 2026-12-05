@@ -313,6 +313,12 @@ const EMOJI: Record<string, string> = {
   trist: "😔", drommer: "💭", dronning: "👑", konge: "👑", jente: "👧", pige: "👧", gutt: "👦", dreng: "👦", dod: "💀",
   djevel: "😈", djaevel: "😈", ild: "🔥", stjerne: "⭐", stjerner: "⭐", regnbue: "🌈", blomst: "🌸", blomster: "🌸",
   jord: "🌍", fjell: "⛰️", bjerg: "⛰️", penger: "💰", penge: "💰", hest: "🐎", fugl: "🐦", sommerfugl: "🦋", sne: "❄️",
+  // Tagalog
+  mahal: "❤️", pagmamahal: "❤️", puso: "❤️", halik: "💋", luha: "😭", iyak: "😢", ngiti: "😊", masaya: "😊",
+  malungkot: "😔", panaginip: "💭", reyna: "👑", hari: "👑", dalaga: "👧", binata: "👦", kamatayan: "💀", demonyo: "😈",
+  apoy: "🔥", buwan: "🌙", araw: "☀️", bituin: "⭐", langit: "☁️", dagat: "🌊", ulan: "🌧️", gabi: "🌙", bulaklak: "🌸",
+  ulap: "☁️", bundok: "⛰️", sayaw: "💃", musika: "🎵", kanta: "🎵", kotse: "🚗", bahay: "🏠", aso: "🐶", pusa: "🐱",
+  kabayo: "🐎", ibon: "🐦", serbesa: "🍺", alak: "🍷", paruparo: "🦋",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
@@ -344,6 +350,8 @@ const GROWN_UP = new Set([
   "kyss", "doden", "djavul",
   // Norwegian and Danish
   "kys", "dod", "djevel", "djaevel",
+  // Tagalog
+  "halik", "kamatayan", "demonyo", "serbesa", "alak",
 ]);
 
 /** The emoji for `word`, or null when it has none. Case, the marks around a
