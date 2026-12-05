@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.41.0 (2026-12-05)
+
+- The big screen opens again the way it was left: with the lyrics or the cover flow, and the clock beside the lyrics shown or hidden. (On a TV it is always the lyrics, as before.)
+
 ## 1.40.0 (2026-12-05)
 
 - More food in the lyrics gets emojis on the big screen: croissant 🥐, bagel 🥯, pretzel 🥨, dumplings 🥟, cereal 🥣, steak 🥩, bacon 🥓, butter 🧈, café ☕, jalapeño 🌶️.

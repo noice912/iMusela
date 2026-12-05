@@ -61,6 +61,7 @@ import { edgeLight } from "./edge";
 import { KEY_HELP, SHORTCUTS } from "./keys";
 import { NUDGE_RESET_KEY, nudgeFor, nudgeText } from "./nudge";
 import { sleepText } from "./sleep";
+import { CLOCK_HIDDEN_KEY, keep, LYRICS_VIEW_KEY, recall } from "./remember";
 import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
 import { emojiFor } from "./emoji";
@@ -93,9 +94,10 @@ let lyricsClock: SongClock = { position: 0, at: performance.now(), playing: fals
 let calm = false;
 /** The cover's colours, for when there is no video to follow. */
 let coverColours: Palette | null = null;
-/** On a TV, always the lyrics, with the clock slid away. */
-let lyricsView = onTv;
-let coverHidden = onTv;
+/** On a TV, always the lyrics, with the clock slid away; on a monitor, as
+ *  they were left last time. */
+let lyricsView = onTv || recall(localStorage, LYRICS_VIEW_KEY);
+let coverHidden = onTv || recall(localStorage, CLOCK_HIDDEN_KEY);
 
 // ---- Fitting the stage to the monitor ------------------------------------
 
@@ -1288,6 +1290,7 @@ byId("seek").addEventListener("click", (event) => {
 });
 byId("lyrics-button").addEventListener("click", () => {
   lyricsView = !lyricsView;
+  if (!onTv) keep(localStorage, LYRICS_VIEW_KEY, lyricsView);
   shownLine = -2;
   peek = null;
   showLook();
@@ -1296,6 +1299,7 @@ byId("lyrics-button").addEventListener("click", () => {
 });
 byId("eye").addEventListener("click", () => {
   coverHidden = !coverHidden;
+  if (!onTv) keep(localStorage, CLOCK_HIDDEN_KEY, coverHidden);
   fitWords();
   showFlow();
   showLyrics();
