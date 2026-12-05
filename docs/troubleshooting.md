@@ -26,6 +26,19 @@ moved. The nudge is remembered for that song, on the big screen and the
 desktop alike, until "Clear saved lyrics and covers" in the tray; `\`
 puts that song's lyrics back on their own timing.
 
+## The lyrics on the desktop do not show
+
+- **Lyrics** in the tray menu is off: switch it on.
+- **They are on another screen:** with more than one screen, the same menu
+  picks the screen they are on.
+- **Something is in full screen** (a game, a film) while **Step aside for
+  full screen** is on: they come back when it closes.
+- **The music is paused** with **Hide while paused** on (tray menu,
+  **Lyrics size, side and lines**).
+- **The song has no lyrics** that could be found: see
+  ["No lyrics for this song"](#no-lyrics-for-this-song). Spotify's DJ
+  talking between songs has none either.
+
 ## iMusela does not see what is playing
 
 iMusela follows what music players tell Windows (the same thing that shows

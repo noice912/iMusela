@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.98.0 (2026-12-05)
+
+- Troubleshooting has a new section, "The lyrics on the desktop do not show", with the five reasons they may be missing.
+
 ## 1.97.0 (2026-12-05)
 
 - A submarine in the lyrics no longer gets a diving mask: there is no submarine emoji, so it gets none.
