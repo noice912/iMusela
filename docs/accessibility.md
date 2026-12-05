@@ -26,6 +26,8 @@ menu does (Windows key + B reaches the tray).
   the one showing the app followed says it is "Listen to" ("Listen to (now
   Spotify)").
 - The seek lines are sliders, read as "1:40 of 3:20".
+- The big screen's coloured badge beside the buttons is read as where the
+  song plays ("Playing on Spotify").
 - The player and the big screen say the song when it changes ("Now
   playing: Levitating - Dua Lipa"); the player also says what its search
   found or could not find.

@@ -463,6 +463,8 @@ function showSources() {
   const name = sources?.following ?? "";
   byId("badge").style.background = sourceColour(name);
   byId("badge").title = name;
+  // The badge is only a colour: read aloud, it says where the song plays.
+  byId("badge").setAttribute("aria-label", name ? `Playing on ${name}` : "Nothing playing");
   byId("queue-sub").textContent = name ? `Playing on ${name}` : "Recently played";
 }
 

@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.64.0 (2026-12-05)
+
+The big screen's coloured badge, beside the play buttons, is read by a screen reader as where the song plays ("Playing on Spotify", or "Nothing playing"); before, it was only a colour with a tooltip. Noted in docs/accessibility.md.
+
 ## 2.63.0 (2026-12-05)
 
 The player's button that shows the app followed now says what it opens: a screen reader reads it as "Listen to (now Spotify)", not just "Spotify", and its tooltip says the same. Noted in docs/accessibility.md.
