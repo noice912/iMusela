@@ -27,6 +27,24 @@ iMusela gives it a stage:
   emojis for grown-up words, and no songs marked explicit in search. A help,
   not a parental control: see the [Terms of Use](legal/TERMS_OF_USE.md).
 
+## New in 3.0
+
+The versions since 2.82, in short (every one is in the
+[changelog](CHANGELOG.md)):
+
+- **Emojis in ten more languages:** Czech, Slovak, Hungarian, Finnish,
+  Greek, Russian, Ukrainian, Croatian, Serbian and Bosnian have their own
+  for love, feelings, nature and everyday things, read with or without
+  their accents (Greek in capitals too).
+- **Safe mode in more languages:** Hungarian, Finnish, Greek (in its own
+  letters and in Latin ones), Ukrainian, Croatian, Serbian, Bosnian,
+  Bulgarian and Vietnamese. [The languages](docs/languages.md) has them
+  all, and why some have no emojis.
+- **Fixes:** lyrics starting with a byte-order mark keep their first line,
+  the tray icon's tooltip keeps its lines whole, German words written with
+  "ß" get their emojis, and safe mode catches "$hit" and "@ss", and a
+  swear word whose accent is written apart from its letter.
+
 ## New in 2.82
 
 The versions since 2.0, in short (every one is in the

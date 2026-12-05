@@ -1,10 +1,19 @@
 # Changelog
 
 One minor version per change: a feature, a fix or a page of help. 1.0.0
-marks the first hundred, 2.0.0 the second, and 2.82.0 the eighty-two after
-that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windows may warn
-before it runs), and the app updates itself only from its own computer's
-updates folder; both are still to come.
+marks the first hundred, 2.0.0 the second, and 3.0.0 the hundred and three
+after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
+2.99.0. The installer is still not signed (Windows may warn before it
+runs), and the app updates itself only from its own computer's updates
+folder; both are still to come.
+
+## 3.0.0 (2026-12-05)
+
+### Changed
+
+- The README says what is new in 3.0: emojis in ten more languages, safe
+  mode in nine more, and the fixes since 2.82. The changelog's opening says
+  what 3.0.0 marks.
 
 ## 2.99.0 (2026-12-05)
 
