@@ -27,9 +27,12 @@
           <input id="search-field" type="text" placeholder="Search for a song, then press Enter" spellcheck="false" autocomplete="off" maxlength="200" />
           <div id="search-heading"></div>
           <div id="search-list"></div>
-          <div id="search-said"></div>
+          <div id="search-said" aria-live="polite"></div>
         </section>
       </div>
+
+      <!-- For screen readers only: the song, said when it changes. -->
+      <div id="now-said" class="unseen" aria-live="polite"></div>
 
       <div id="bar">
         <button type="button" id="source" data-panel="sources" title="Listen to"></button>

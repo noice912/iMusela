@@ -24,6 +24,10 @@ menu does (Windows key + B reaches the tray).
   switches in the player's settings say whether they are on.
 - In the player, the buttons that open a panel say whether it is open.
 - The seek lines are sliders, read as "1:40 of 3:20".
+- The player says the song when it changes ("Now playing: Levitating - Dua
+  Lipa"), and what its search found or could not find.
+- The buttons name their keys ("Next (N)") as they are hovered, and tell a
+  screen reader the same.
 - On the big screen, a nudge of the lyrics is said as it happens ("Lyrics
   0.5 s earlier").
 

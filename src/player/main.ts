@@ -337,7 +337,16 @@ line.addEventListener("keydown", (event) => {
 
 // ---- The song ----
 
+// A screen reader says the song when it changes, not at every report of it.
+const nowSaid = find("now-said");
+function sayNow(next: PlayerSong | null): void {
+  const name = songName(next);
+  const said = name ? `Now playing: ${name}` : "";
+  if (nowSaid.textContent !== said) nowSaid.textContent = said;
+}
+
 function setSong(next: PlayerSong | null): void {
+  sayNow(next);
   song = next;
   // Titles come from other programs: they are only ever set as plain text.
   title.textContent = next?.dj ? "DJ X" : next?.title || (next ? "Unknown song" : "Nothing playing");

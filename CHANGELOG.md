@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.17.0 (2026-12-05)
+
+- The player tells a screen reader the song when it changes ("Now playing: Title - Artist"), and reads out what its search says, such as "Nothing found".
+
 ## 2.16.0 (2026-12-05)
 
 - The sleep timer offers 1 hour 30 minutes, between 1 hour and 2 hours.
