@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.27.1 (2026-12-04)
+
+- The TV link says it is not encrypted: the tray calls it "Big screen in a
+  TV's browser (not encrypted)", and while it is on, a line under it says
+  others on your Wi-Fi could see what plays. Encrypting it is planned.
+
 ## 0.27.0 (2026-12-04)
 
 - The app is called **iMusela**, and its code is public at

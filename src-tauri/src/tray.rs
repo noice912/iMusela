@@ -31,6 +31,9 @@ const STARTUP_ID: &str = "startup";
 const STAGE_ID: &str = "stage";
 const CAST_ID: &str = "cast";
 const TV_LINK_ID: &str = "tv-link";
+const TV_LINK_LABEL: &str = "Big screen in a TV's browser (not encrypted)";
+/// The TV link is not encrypted yet: what that means, shown while it is on.
+const TV_LINK_WARNING: &str = "    Not encrypted: others on your Wi-Fi could see what plays";
 const DEEPER_ID: &str = "lyrics-deeper";
 const CLEAR_CACHE_ID: &str = "clear-cache";
 
@@ -183,15 +186,17 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let big_screen = CheckMenuItem::with_id(app, STAGE_ID, stage_label, true, stage_ticked, None::<&str>)?;
     // Opens Windows' list of TVs nearby; the big screen goes to the one picked.
     let cast = MenuItem::with_id(app, CAST_ID, "Cast big screen to a TV...", true, None::<&str>)?;
-    // Or the TV's own browser shows it, at the TV's own resolution.
-    let tv_link = CheckMenuItem::with_id(app, TV_LINK_ID, "Big screen in a TV's browser", true, settings.tv_link, None::<&str>)?;
+    // Or the TV's own browser shows it, at the TV's own resolution. Plain
+    // HTTP on the home network for now, so it says so before it is switched on.
+    let tv_link = CheckMenuItem::with_id(app, TV_LINK_ID, TV_LINK_LABEL, true, settings.tv_link, None::<&str>)?;
     let tv_lines = match crate::link::status() {
         crate::link::Status::On { by_name: Some(name), by_number } => vec![
             format!("    On the TV, open {name}"),
             format!("    Or, without the music video: {by_number}"),
+            TV_LINK_WARNING.to_string(),
         ],
         crate::link::Status::On { by_name: None, by_number } => {
-            vec![format!("    On the TV, open {by_number}")]
+            vec![format!("    On the TV, open {by_number}"), TV_LINK_WARNING.to_string()]
         }
         crate::link::Status::Failed(why) => vec![format!("    Could not start: {why}")],
         crate::link::Status::Off => Vec::new(),

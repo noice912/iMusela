@@ -15,6 +15,7 @@ iMusela gives it a stage:
 - **Spotify's DJ X:** start it from the player, and press the DJ's own
   button from the player or the big screen.
 - **The TV link:** the big screen in a TV's own browser, on your home network.
+  It is not encrypted yet, so others on your Wi-Fi could see what plays.
 - **A moving wallpaper** made from the cover, behind the desktop icons.
 
 ## Install
