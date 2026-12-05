@@ -1,0 +1,63 @@
+# iMusela
+
+A music companion for Windows. Whatever is playing on your computer
+(Spotify, Apple Music, YouTube Music, SoundCloud, Amazon Music and others),
+iMusela gives it a stage:
+
+- **The big screen:** the song's music video or cover, its lyrics set big
+  and moving with the song (with an emoji beside the words that have one),
+  the clock, and the cover flow of the artist's albums.
+- **The light:** a glow around the app's windows in the song's colours.
+- **Lyrics on the desktop,** in step with the song.
+- **The player:** a small glass window with the song, its controls, search
+  and Continue Playing. A song you pick plays right away in the app you
+  listen on, which stays minimised, and a game keeps the focus.
+- **Spotify's DJ X:** start it from the player, and press the DJ's own
+  button from the player or the big screen.
+- **The TV link:** the big screen in a TV's own browser, on your home network.
+- **A moving wallpaper** made from the cover, behind the desktop icons.
+
+## Install
+
+Download the installer from [Releases](https://github.com/noice912/iMusela/releases)
+and run it. iMusela runs in the tray; it needs Windows 10 or 11.
+
+## Privacy
+
+No accounts, no analytics, no tracking. iMusela sends only what each
+question needs (a song's name to find its lyrics, the words of a search),
+always encrypted. See the [Privacy Policy](legal/PRIVACY_POLICY.md) for
+exactly what goes where.
+
+## Versions
+
+Every release is tagged `vX.Y.Z`; what each one changed is in the
+[changelog](CHANGELOG.md). See [SECURITY.md](SECURITY.md) for which versions
+are safe to use and how to report a security problem.
+
+## Legal
+
+- [License](LICENSE): all rights reserved. The code is here to be read; it
+  may not be copied or reused without permission.
+- [Terms of Use](legal/TERMS_OF_USE.md): using the app.
+- [Terms of Service](legal/TERMS_OF_SERVICE.md): iMusela's search server.
+- [Privacy Policy](legal/PRIVACY_POLICY.md)
+
+iMusela is not made, endorsed or supported by Spotify, Apple, Google,
+SoundCloud or Amazon. Their names belong to their owners.
+
+## Building
+
+Rust (stable), Node.js 22 or later, and the Tauri 2 prerequisites for Windows.
+
+```powershell
+npm install
+npm test
+cargo test --workspace
+npm run release
+```
+
+`npm run release` builds the installer into `installer/`. Spotify search
+needs a search server of your own (see [search-server](search-server/README.md))
+and its address in `APP_SEARCH_SERVER` when building; without one, search
+uses Apple's catalogue.

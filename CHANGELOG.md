@@ -3,6 +3,23 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.27.0 (2026-12-04)
+
+- The app is called **iMusela**, and its code is public at
+  github.com/noice912/iMusela, with a license (all rights reserved), Terms of
+  Use, Terms of Service, a Privacy Policy and a security page. The name shows
+  in the windows, the tray, the installer and the Start menu, and the app
+  names itself iMusela/<version> to the services it asks. Its own id is
+  unchanged, so settings and Continue Playing carry over. As a new name,
+  iMusela installs beside "App Name" rather than over it: uninstall App Name
+  first (keeping its data), then install iMusela.
+- Continue Playing plays the song itself in Apple Music too: the song is
+  found again in Apple's catalogue by its artist and title, and played from
+  its page as a picked song is.
+- Words of the lyrics that have an emoji show it beside them (fire, diamonds,
+  roses, dancin' and a few hundred more), in the emoji's own colours whatever
+  the line's look.
+
 ## 0.26.0 (2026-12-04)
 
 - Lyrics are found for songs played in Apple Music. Apple Music for Windows
