@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.63.0 (2026-12-05)
+
+- With animations off in Windows, the lyrics on the desktop change without rising into place, as the rest of iMusela already kept still.
+
 ## 1.62.0 (2026-12-05)
 
 - Escape in the big screen's search first clears what was typed; a second Escape closes the search, as in the player.

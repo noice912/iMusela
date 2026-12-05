@@ -16,6 +16,8 @@ const RISE_MS = 420;
 const RISE = "cubic-bezier(0.2, 0.8, 0.2, 1)";
 
 const stack = document.getElementById("lyrics")!;
+/** With animations off in Windows, the lines change without rising. */
+const stillPlease = matchMedia("(prefers-reduced-motion: reduce)");
 /** The lines on screen, by their place in the song. */
 const onScreen = new Map<number, HTMLElement>();
 
@@ -49,7 +51,7 @@ function show(index: number, rise: boolean): void {
     element.className = `line age-${line.age}`;
     stack.append(element);
   }
-  if (!rise) return;
+  if (!rise || stillPlease.matches) return;
 
   for (const element of onScreen.values()) {
     const was = before.get(element);
