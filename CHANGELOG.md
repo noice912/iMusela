@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.70.0 (2026-12-05)
+
+Lyrics timed with a colon before the hundredths ([01:02:50] rather than [01:02.50]), as some lyrics files write them, are read; before, every such line was left out and the song showed no lyrics. Word-by-word times written that way are taken out as the others are.
+
 ## 2.69.0 (2026-12-05)
 
 Pointed at, the tray icon's tooltip says "Paused" under the song's name while it waits, so it no longer looks as if the song were still playing. A long name is still cut to fit, but "Paused" and the sleep timer's line always show whole. The tooltip's text is now made in the core, with tests.

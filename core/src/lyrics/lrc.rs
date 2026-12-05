@@ -51,10 +51,16 @@ pub fn parse(text: &str) -> Vec<Line> {
     lines
 }
 
-/// `mm:ss`, `mm:ss.x`, `mm:ss.xx` or `mm:ss.xxx` as milliseconds.
+/// `mm:ss`, `mm:ss.x`, `mm:ss.xx` or `mm:ss.xxx` as milliseconds; some
+/// lyrics put a colon before the hundredths too (`mm:ss:xx`, always two
+/// and two digits, so "1:2:3" stays rubbish).
 fn time(tag: &str) -> Option<u64> {
     let (minutes, rest) = tag.split_once(':')?;
-    let (seconds, fraction) = rest.split_once('.').unwrap_or((rest, "0"));
+    let (seconds, fraction) = match rest.split_once(':') {
+        Some((seconds, hundredths)) if seconds.len() == 2 && hundredths.len() == 2 => (seconds, hundredths),
+        Some(_) => return None,
+        None => rest.split_once('.').unwrap_or((rest, "0")),
+    };
     let minutes: u64 = digits(minutes, 3)?.parse().ok()?;
     let seconds: u64 = digits(seconds, 2)?.parse().ok()?;
     let fraction = digits(fraction, 3)?;

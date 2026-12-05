@@ -26,6 +26,15 @@ fn reads_thousandths_tenths_and_whole_seconds() {
 }
 
 #[test]
+fn reads_hundredths_after_a_colon_as_some_lyrics_write_them() {
+    assert_eq!(parse("[00:12:34]First line
+[01:02:50]Second <01:03:00>line"), vec![
+        line(12_340, "First line"),
+        line(62_500, "Second line"),
+    ]);
+}
+
+#[test]
 fn a_line_with_several_times_appears_at_each() {
     assert_eq!(parse("[00:10.00][00:30.00]Chorus\n[00:20.00]Verse"), vec![
         line(10_000, "Chorus"),
