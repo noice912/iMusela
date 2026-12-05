@@ -19,6 +19,7 @@ pub mod picture;
 pub mod player;
 pub mod power;
 pub mod settings;
+pub mod sleep;
 pub mod safe;
 pub mod startup;
 pub mod state;

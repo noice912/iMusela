@@ -3,6 +3,13 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.92.0 (2026-12-05)
+
+- Tray: **Sleep timer** pauses the music after 15, 30 or 45 minutes, an hour,
+  or at the end of the song playing. The menu's name says what it is set to;
+  choosing again starts it again, and Off stops it.
+- docs: FAQ and README.
+
 ## 0.91.0 (2026-12-05)
 
 - More creatures of the sea and the air in the lyrics get emojis on the big screen: sharks 🦈, seashells 🐚, coral 🪸, sailors ⚓, lighthouse 🗼, swans 🦢, bees 🐝, ladybug 🐞, fireflies ✨ and more.

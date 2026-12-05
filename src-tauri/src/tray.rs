@@ -4,6 +4,7 @@ use app_core::{
     settings::{self, CalmMode, LyricsSide, LyricsSize, Settings},
     state::State,
 };
+use app_core::sleep::{SleepChoice, CHOICES};
 use tauri::{
     menu::{CheckMenuItem, IsMenuItem, Menu, MenuItem, PredefinedMenuItem, Submenu},
     tray::TrayIconBuilder,
@@ -47,6 +48,8 @@ const ABOUT_PAGES: [(&str, &str, &str); 5] = [
 const CLEAR_CACHE_ID: &str = "clear-cache";
 const CLEAR_HISTORY_ID: &str = "clear-history";
 const RESET_ID: &str = "reset-settings";
+/// The sleep timer's choices are this and their place in `app_core::sleep::CHOICES`.
+const SLEEP_PREFIX: &str = "sleep-";
 /// The lyrics size choices: (id, label, size).
 const LYRICS_SIZES: [(&str, &str, LyricsSize); 3] = [
     ("lyrics-small", "Small", LyricsSize::Small),
@@ -115,6 +118,11 @@ pub fn install(app: &App) -> tauri::Result<()> {
             } else if id == CLEAR_HISTORY_ID {
                 let app = app.clone();
                 std::thread::spawn(move || crate::search::clear_history(&app));
+            } else if let Some(choice) =
+                id.strip_prefix(SLEEP_PREFIX).and_then(|at| at.parse::<usize>().ok()).and_then(|at| CHOICES.get(at))
+            {
+                let (app, choice) = (app.clone(), *choice);
+                std::thread::spawn(move || crate::sleep::set(&app, choice));
             } else if id == RESET_ID {
                 reset_settings(app);
             } else if id == SAFE_ID {
@@ -321,6 +329,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
     let safe = CheckMenuItem::with_id(app, SAFE_ID, "Safe mode for kids", true, settings.safe_mode, None::<&str>)?;
     let lyrics_size = lyrics_size_menu(app, &settings)?;
     let about = about_menu(app)?;
+    let sleep = sleep_menu(app)?;
     let separator = PredefinedMenuItem::separator(app)?;
     let clear_cache =
         MenuItem::with_id(app, CLEAR_CACHE_ID, "Clear saved lyrics and covers", true, None::<&str>)?;
@@ -334,7 +343,7 @@ fn build_menu(app: &AppHandle) -> tauri::Result<Menu<Wry>> {
         vec![&following, &listen_to, &light, lyrics, &lyrics_size, &deeper, &big_screen, &cast, &tv_link];
     items.extend(tv_lines.iter().map(|line| line as &dyn IsMenuItem<Wry>));
     items.extend([
-        &player as &dyn IsMenuItem<Wry>, &wallpaper, &cover_icon, &companion, &step_aside, &safe, &about, &separator, &startup,
+        &player as &dyn IsMenuItem<Wry>, &wallpaper, &cover_icon, &companion, &step_aside, &safe, &sleep, &about, &separator, &startup,
         &clear_cache, &clear_history, &reset, &quit,
     ]);
     Menu::with_items(app, &items)
@@ -358,6 +367,26 @@ fn lyrics_size_menu(app: &AppHandle, settings: &Settings) -> tauri::Result<Subme
 }
 
 /// The app's version, and its pages on GitHub.
+/// The sleep timer: off, a number of minutes, or the end of the song. Its
+/// name says what it is set to.
+fn sleep_menu(app: &AppHandle) -> tauri::Result<Submenu<Wry>> {
+    let chosen = crate::sleep::choice(app);
+    let choices = CHOICES
+        .iter()
+        .enumerate()
+        .map(|(at, choice)| {
+            CheckMenuItem::with_id(app, format!("{SLEEP_PREFIX}{at}"), choice.label(), true, *choice == chosen, None::<&str>)
+        })
+        .collect::<tauri::Result<Vec<_>>>()?;
+    let items: Vec<&dyn IsMenuItem<Wry>> = choices.iter().map(|item| item as &dyn IsMenuItem<Wry>).collect();
+    let title = match chosen {
+        SleepChoice::Off => "Sleep timer".to_string(),
+        SleepChoice::EndOfSong => "Sleep timer: end of this song".to_string(),
+        choice => format!("Sleep timer: {}", choice.label()),
+    };
+    Submenu::with_items(app, title, true, &items)
+}
+
 fn about_menu(app: &AppHandle) -> tauri::Result<Submenu<Wry>> {
     let version = MenuItem::new(app, format!("iMusela {}", app.package_info().version), false, None::<&str>)?;
     let pages = ABOUT_PAGES

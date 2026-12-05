@@ -1,0 +1,76 @@
+//! The sleep timer, from the tray: pauses the music after a while, or when
+//! the song playing ends. The timing is `app_core::sleep`.
+
+use std::sync::atomic::{AtomicU64, Ordering};
+use std::sync::Mutex;
+use std::time::Duration;
+
+use app_core::media::{Command, MediaControl, SystemMediaControl};
+use app_core::sleep::{SleepChoice, SleepTimer};
+use tauri::{AppHandle, Manager};
+
+use crate::{now_ms, tray, MediaState};
+
+#[derive(Default)]
+pub struct Sleep {
+    timer: Mutex<SleepTimer>,
+    /// Counts the choices made, so a wait for an older one does nothing.
+    chosen: AtomicU64,
+}
+
+/// What the timer is set to, for the tray.
+pub fn choice(app: &AppHandle) -> SleepChoice {
+    app.state::<Sleep>().timer.lock().map(|timer| timer.choice()).unwrap_or_default()
+}
+
+/// The song playing now, by its names; `None` between songs.
+fn song_now(app: &AppHandle) -> Option<String> {
+    let media = app.state::<MediaState>();
+    let state = media.0.lock().ok()?;
+    let track = state.current()?.track.as_ref()?;
+    (!track.title.is_empty()).then(|| format!("{}|{}|{}", track.title, track.artist, track.album))
+}
+
+/// The user chose in the tray.
+pub fn set(app: &AppHandle, choice: SleepChoice) {
+    let song = song_now(app);
+    let sleep = app.state::<Sleep>();
+    let left = sleep.timer.lock().ok().and_then(|mut timer| {
+        timer.set(choice, now_ms(app), song.as_deref());
+        timer.left_ms(now_ms(app))
+    });
+    let chosen = sleep.chosen.fetch_add(1, Ordering::Relaxed) + 1;
+    // Minutes are waited for on a thread of their own; a later choice makes it do nothing.
+    if let Some(left) = left {
+        let app = app.clone();
+        std::thread::spawn(move || {
+            std::thread::sleep(Duration::from_millis(left));
+            if app.state::<Sleep>().chosen.load(Ordering::Relaxed) == chosen {
+                sync(&app);
+            }
+        });
+    }
+    tray::refresh(app);
+}
+
+/// Pauses the music if the timer is due. Call after every change to the
+/// media state, off the main thread.
+pub fn sync(app: &AppHandle) {
+    let song = song_now(app);
+    let due = app.state::<Sleep>().timer.lock().is_ok_and(|mut timer| timer.due(now_ms(app), song.as_deref()));
+    if !due {
+        return;
+    }
+    let playing = app.state::<MediaState>().0.lock().ok().and_then(|state| {
+        state.current().filter(|session| session.playing).map(|session| session.id.clone())
+    });
+    // Asking waits for the system's answer: on a thread of its own.
+    if let Some(id) = playing {
+        std::thread::spawn(move || {
+            if let Err(error) = SystemMediaControl.send(&id, Command::Pause) {
+                eprintln!("the sleep timer could not pause: {error}");
+            }
+        });
+    }
+    tray::refresh(app);
+}

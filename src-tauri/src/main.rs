@@ -11,6 +11,7 @@ mod lyrics;
 mod overlays;
 mod player;
 mod search;
+mod sleep;
 mod stage;
 mod tray;
 mod update;
@@ -129,6 +130,7 @@ fn main() {
             app.manage(player::Player::default());
             app.manage(dj::Dj::default());
             app.manage(search::Search::load(app.handle()));
+            app.manage(sleep::Sleep::default());
             app.manage(companion::Companion::default());
             app.manage(wallpaper::Wallpaper::default());
             app.manage(feed::Feed::new(Box::new(SystemAudioTap::new())));
@@ -234,6 +236,7 @@ fn follow(app: AppHandle, wakes: Receiver<Wake>) {
         lyrics::sync(&app);
         player::sync(&app);
         search::sync(&app);
+        sleep::sync(&app);
         wallpaper::sync(&app);
         // Every wake re-checks the windows, so a display plugged in or removed
         // is picked up without a timer of our own.
