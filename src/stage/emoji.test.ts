@@ -328,4 +328,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows desk", () => {
+    for (const [word, emoji] of Object.entries({"glue": "🧴", "crayon": "🖍️", "ruler": "📏", "paperclip": "📎", "diary": "📔", "journal": "📓", "poem": "📜", "poetry": "📜"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
