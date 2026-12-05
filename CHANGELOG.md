@@ -1,7 +1,39 @@
 # Changelog
 
-One minor version per finished milestone. 1.0.0 waits for what the plan calls
-"ready to hand out": a signed installer, and updates for other computers too.
+One minor version per change: a feature, a fix or a page of help. 1.0.0
+marks the first hundred. The installer is still not signed (Windows may warn
+before it runs), and the app updates itself only from its own computer's
+updates folder; both are still to come.
+
+## 1.0.0 (2026-12-05)
+
+The first hundred versions. Since 0.28.0, the last release:
+
+- **Safe mode for kids** reaches further: song names, slurs and swearing in
+  letters masked; a search it empties says so; Reset all settings leaves it
+  on.
+- **The big screen:** nudge lyrics that run early or late with [ and ]
+  (remembered per song); ? lists every key; the pointer hides when it rests;
+  the sleep timer counts down under the clock.
+- **The tray:** a sleep timer (15–60 minutes, or the end of the song), Reset
+  all settings, Clear Continue Playing, the lyrics' size and side, and an
+  About menu with help, the changelog, the policies and a way to report a
+  problem.
+- **The player:** Space, N, P and / like the big screen; the explicit "E" in
+  search; arrow keys in search; Continue Playing says how long ago each song
+  was heard, and Delete forgets one.
+- **The clock** follows Windows' 12- or 24-hour choice.
+- **Emojis** for many more words: home, school, fantasy, jobs, games, tools,
+  the sea and more.
+- **Accessibility:** names for every button, focus rings, and less motion when
+  Windows asks for it.
+- **Help pages:** questions people ask, keyboard, Safe mode, the TV link, the
+  browser companion, troubleshooting, supported players, architecture and
+  credits.
+- **Tests on every push,** with Clippy refusing any warning, and Dependabot
+  keeping the actions current.
+- The changelog's opening says what 1.0.0 is, and what is still to come
+  (a signed installer, updates for other computers).
 
 ## 0.99.0 (2026-12-05)
 
