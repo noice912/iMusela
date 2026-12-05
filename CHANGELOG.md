@@ -3,6 +3,18 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.24.5 (2026-12-04)
+
+- The big screen in a TV's browser is now only the music video (or the
+  cover, when there is no video) and the lyrics, large: no clock or date, no
+  media bar, no Continue Playing, no covers, no search and no buttons. Nothing
+  moves with the beat there any more: the light around the screen and the
+  embers are gone from the TV, and the app no longer sends it the beat at all.
+  The one thing left is the full-screen button at the top right, which fades
+  away with the pointer after three seconds.
+- The TV link also answers to the computer's plain name (as a home router
+  knows it), besides name.local and its number.
+
 ## 0.24.4 (2026-12-04)
 
 - The big screen in a TV's browser runs much more smoothly. A TV has far less

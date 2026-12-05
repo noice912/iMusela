@@ -2,7 +2,7 @@ use std::net::IpAddr;
 use std::time::{Duration, Instant};
 
 use app_core::link::{
-    allowed_host, allowed_peer, beat_for_tv, code_from, event_text, is_code, remember, route, session_from, Door, Places, Request,
+    allowed_host, allowed_peer, code_from, EVENTS, event_text, is_code, remember, route, session_from, Door, Places, Request,
     Route, MOST_CONNECTIONS, MOST_FROM_ONE, MOST_SESSIONS, SHUT_FOR, WRONG_CODES_ALLOWED,
 };
 
@@ -48,6 +48,8 @@ fn only_this_computers_own_names_are_answered() {
     for host in [
         "desktop-example.local:47920",
         "DESKTOP-EXAMPLE.local",
+        // As the home router knows it.
+        "desktop-example:47920",
         "localhost:47920",
         "tv.localhost:47920",
         "10.0.0.20:47920",
@@ -61,6 +63,7 @@ fn only_this_computers_own_names_are_answered() {
         "evil.example.com:47920",
         "desktop-example.local.evil.com",
         "other-pc.local:47920",
+        "other-pc:47920",
         "8.8.8.8:47920",
         "localhost.evil.com",
         "[2001:4860::8888]:47920",
@@ -224,16 +227,9 @@ fn the_right_code_forgets_the_wrong_ones() {
 }
 
 #[test]
-fn the_tv_is_sent_the_beat_at_most_thirty_times_a_second_but_never_misses_one() {
-    let soon = Duration::from_millis(10);
-    let later = Duration::from_millis(40);
-    // The first is always sent.
-    assert!(beat_for_tv(None, r#"{"level":0.5,"onset":false}"#));
-    // Loudness alone waits its turn.
-    assert!(!beat_for_tv(Some(soon), r#"{"level":0.5,"onset":false}"#));
-    assert!(beat_for_tv(Some(later), r#"{"level":0.5,"onset":false}"#));
-    // A beat goes at once.
-    assert!(beat_for_tv(Some(soon), r#"{"level":0.9,"onset":true}"#));
-    // Spaces in the JSON make no difference.
-    assert!(beat_for_tv(Some(soon), r#"{"level": 0.9, "onset": true}"#));
+fn the_tv_is_not_sent_the_beat() {
+    // The page on a TV shows only the video and the lyrics: nothing there
+    // moves with the beat, so it is not sent dozens of times a second.
+    assert!(!EVENTS.contains(&"light:beat"));
+    assert!(EVENTS.contains(&"lyrics:lines") && EVENTS.contains(&"player:clock"));
 }

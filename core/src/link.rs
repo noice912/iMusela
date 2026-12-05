@@ -24,25 +24,11 @@ pub const COOKIE: &str = "link";
 /// forgotten first.
 pub const MOST_SESSIONS: usize = 8;
 
-/// The beat's loudness goes to the TV at most this often: a TV's browser has
-/// far less to draw with than the computer, and the light there draws half as
-/// often anyway (see src/stage/edge.ts).
-pub const TV_BEAT_GAP: Duration = Duration::from_millis(33);
-
-/// Whether a beat event (its JSON, `{"level":..,"onset":..}`) is passed on to
-/// the TV, `since_last` after the last one was: a beat landing always is;
-/// loudness alone, no more than every [`TV_BEAT_GAP`].
-pub fn beat_for_tv(since_last: Option<Duration>, json: &str) -> bool {
-    let onset = json.split_whitespace().collect::<String>().contains("\"onset\":true");
-    onset || since_last.is_none_or(|gap| gap >= TV_BEAT_GAP)
-}
-
 /// What the app tells the big screen's page; passed on to the TV as they happen.
 pub const EVENTS: &[&str] = &[
     "light:palette",
     "light:playing",
     "light:calm",
-    "light:beat",
     "lyrics:lines",
     "lyrics:clock",
     "player:song",
@@ -100,8 +86,8 @@ fn same(a: &str, b: &str) -> bool {
 }
 
 /// Whether a request names a host this computer answers to: its own name on
-/// the home network (`name.local`), `localhost`, or an address on the home
-/// network. Anything else (a website's own name pointed at this computer, to
+/// the home network (`name.local`, or the bare name, as a home router may
+/// know it), `localhost`, or an address on the home network. Anything else (a website's own name pointed at this computer, to
 /// reach it through a browser) is refused. `host` may carry a port.
 pub fn allowed_host(host: &str, own_name: Option<&str>) -> bool {
     let bare = if let Some(inside) = host.strip_prefix('[') {
@@ -116,7 +102,10 @@ pub fn allowed_host(host: &str, own_name: Option<&str>) -> bool {
     }
     bare == "localhost"
         || bare.ends_with(".localhost")
-        || own_name.is_some_and(|name| bare == format!("{}.local", name.to_ascii_lowercase()))
+        || own_name.is_some_and(|name| {
+            let name = name.to_ascii_lowercase();
+            bare == name || bare == format!("{name}.local")
+        })
 }
 
 /// Whether `address` is on the home network (or this computer): only those

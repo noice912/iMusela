@@ -60,9 +60,11 @@ import { pieces, progress, revealed } from "./words";
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 /** The light around the big screen, in the clock's colours. */
-const edge = edgeLight(byId("edge-light"), { fewer: onTv });
+const edge = edgeLight(byId("edge-light"));
 
-// In a TV's browser (see lib/events.ts) there is nothing to cast or close.
+// In a TV's browser (see lib/events.ts) the big screen is only the music
+// video (or the cover) and the lyrics: no clock, no bar, no list, no search,
+// no buttons, nothing moving with the beat (stage.css hides the rest).
 document.body.classList.toggle("on-tv", onTv);
 
 // ---- What is known -------------------------------------------------------
@@ -81,8 +83,9 @@ let lyricsClock: SongClock = { position: 0, at: performance.now(), playing: fals
 let calm = false;
 /** The cover's colours, for when there is no video to follow. */
 let coverColours: Palette | null = null;
-let lyricsView = false;
-let coverHidden = false;
+/** On a TV, always the lyrics, with the clock slid away. */
+let lyricsView = onTv;
+let coverHidden = onTv;
 
 // ---- Fitting the stage to the monitor ------------------------------------
 
@@ -367,7 +370,7 @@ function showClock() {
     songClock.playing ? "M7 5h3.6v14H7zM13.4 5H17v14h-3.6z" : "M8 5v14l11-7z",
   );
   showSeek();
-  embers.setRunning(songClock.playing && !calm);
+  embers.setRunning(!onTv && songClock.playing && !calm);
   showEdge();
   video.follow();
 }
@@ -407,7 +410,7 @@ function showSources() {
 /** The light around the screen shows while a song plays, if it is switched on. */
 function showEdge() {
   edge.calm(calm);
-  edge.show(songClock.playing && (look?.light ?? false));
+  edge.show(!onTv && songClock.playing && (look?.light ?? false));
 }
 
 function showLook() {
@@ -1074,14 +1077,9 @@ const embers = (() => {
    * frame the screen shows. */
   const STEP = 1000 / 30;
 
-  /** On a TV, drawn at the page's own sharpness, not the screen's. */
-  const sharpness = onTv ? 1 : devicePixelRatio;
-  /** On a TV, fewer of them: a third as many. */
-  const share = onTv ? 1 / 3 : 1;
-
   function resize() {
-    canvas.width = Math.round(innerWidth * sharpness);
-    canvas.height = Math.round(innerHeight * sharpness);
+    canvas.width = Math.round(innerWidth * devicePixelRatio);
+    canvas.height = Math.round(innerHeight * devicePixelRatio);
   }
 
   function spawn() {
@@ -1106,8 +1104,8 @@ const embers = (() => {
     // after a pause).
     const steps = last === 0 ? 1 : Math.min(4, (now - last) / STEP);
     last = now;
-    const target = (220 + boost * 300) * share;
-    for (let i = 0; i < Math.ceil(12 * steps * share) && sparks.length < target; i++) spawn();
+    const target = 220 + boost * 300;
+    for (let i = 0; i < Math.ceil(12 * steps) && sparks.length < target; i++) spawn();
     boost *= 0.9 ** steps;
     context.setTransform(1, 0, 0, 1, 0, 0);
     context.clearRect(0, 0, canvas.width, canvas.height);
@@ -1187,6 +1185,9 @@ byId("search-button").addEventListener("click", () =>
 );
 byId("collapse").addEventListener("click", () => void stageClose());
 
+/** How long the pointer rests before the full-screen button fades, on a TV. */
+const IDLE_AFTER_MS = 3000;
+
 // Full screen, in a TV's browser (the app's own big screen already fills its
 // monitor). Older TV browsers know it only by its WebKit name.
 const page = document as Document & { webkitFullscreenEnabled?: boolean; webkitFullscreenElement?: Element | null; webkitExitFullscreen?: () => void };
@@ -1211,6 +1212,17 @@ if (onTv && (document.fullscreenEnabled || page.webkitFullscreenEnabled)) {
   };
   document.addEventListener("fullscreenchange", showFull);
   document.addEventListener("webkitfullscreenchange", showFull);
+  // The one button there is fades away, with the pointer, when the pointer
+  // has not moved for a few seconds.
+  let idleTimer = 0;
+  const wake = () => {
+    document.body.classList.remove("idle");
+    clearTimeout(idleTimer);
+    idleTimer = window.setTimeout(() => document.body.classList.add("idle"), IDLE_AFTER_MS);
+  };
+  addEventListener("pointermove", wake);
+  addEventListener("pointerdown", wake);
+  wake();
 }
 
 // Cast: Windows' own list of TVs opens; the big screen moves to the one picked.
@@ -1322,6 +1334,8 @@ void onBeat((frame) => {
 // Keys, when the big screen has them: arrows turn the covers (or scroll the
 // lyrics), "/" searches, Escape goes back.
 addEventListener("keydown", (event) => {
+  // A TV's remote is for its own browser: nothing on the page answers keys.
+  if (onTv) return;
   if (document.body.classList.contains("searching") || event.target instanceof HTMLInputElement) return;
   if (event.key === "/" || (event.key === "f" && event.ctrlKey)) {
     event.preventDefault();

@@ -243,19 +243,10 @@ fn random<const N: usize>() -> Option<[u8; N]> {
 fn hear(app: &AppHandle) {
     HEARING.get_or_init(|| {
         for name in EVENTS {
-            // When the beat was last passed on (see link::beat_for_tv).
-            let beat_sent: Mutex<Option<Instant>> = Mutex::new(None);
             app.listen_any(*name, move |event| {
                 let mut pages = LISTENING.lock().unwrap_or_else(|e| e.into_inner());
                 if pages.is_empty() {
                     return;
-                }
-                if *name == "light:beat" {
-                    let mut sent = beat_sent.lock().unwrap_or_else(|e| e.into_inner());
-                    if !link::beat_for_tv(sent.map(|at| at.elapsed()), event.payload()) {
-                        return;
-                    }
-                    *sent = Some(Instant::now());
                 }
                 let text = link::event_text(name, event.payload());
                 pages.retain(|page| page.send(text.clone()).is_ok());
