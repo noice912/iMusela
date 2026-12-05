@@ -35,6 +35,7 @@ import {
 } from "../lib/events";
 import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
+import { matchPlayed } from "../stage/find";
 import { layout, nearest } from "./flow";
 import { clock, fraction, fromFraction, lengthOrLeft, seekDigit, seekKey, seekTip, SHOW_LEFT_KEY, untilNextSecond } from "./time";
 
@@ -388,7 +389,7 @@ function setSearching(on: boolean): void {
   showHistory();
   void playerHistory().then((songs) => {
     history = songs;
-    if (searchField.value === "") showHistory();
+    if (!showingFound) showHistory(searchField.value);
   });
   // The window needs a moment to be given the keyboard.
   window.setTimeout(() => searchField.focus(), 80);
@@ -448,21 +449,33 @@ function djRow(): HTMLElement {
   return button;
 }
 
-function showHistory(): void {
-  searchHeading.textContent = history.length > 0 ? "Continue Playing" : "Nothing listened to yet";
+/** True while the list shows the catalogue's songs, not Continue Playing. */
+let showingFound = false;
+
+/** Continue Playing; while something is typed, only the songs that match it. */
+function showHistory(typed = ""): void {
+  showingFound = false;
+  const filtered = typed.trim() !== "";
+  const shown = filtered ? matchPlayed(history, typed, history.length) : history.map((_, index) => index);
+  searchHeading.textContent =
+    history.length === 0
+      ? "Nothing listened to yet"
+      : filtered && shown.length === 0
+        ? "Press Enter to search"
+        : "Continue Playing";
   searchList.replaceChildren(
-    djRow(),
-    ...history.map((song, index) =>
-      row(
+    ...(filtered ? [] : [djRow()]),
+    ...shown.map((index) => {
+      const song = history[index];
+      const button = row(
         song.cover ?? "",
         song.title,
         [song.artist, song.app, agoText(song.at_ms, Date.now())].filter(Boolean).join(" \u00b7 "),
         () => playerResume(index),
-      ),
-    ).map((button, index) => {
+      );
       // Delete forgets it (see the list's keys below).
       button.dataset.played = String(index);
-      button.dataset.title = history[index].title;
+      button.dataset.title = song.title;
       button.title = "Delete forgets this song";
       return button;
     }),
@@ -489,6 +502,7 @@ async function search(): Promise<void> {
   const answer = await playerSearch(text);
   // The field may have changed while the answer was on its way.
   if (searchField.value.trim() !== text) return;
+  showingFound = true;
   searchHeading.textContent = answer.failed
     ? "Could not search. Is the internet there?"
     : answer.songs.length === 0
@@ -553,9 +567,9 @@ searchList.addEventListener("keydown", (event) => {
 function resultButtons(): HTMLButtonElement[] {
   return Array.from(searchList.querySelectorAll<HTMLButtonElement>(":scope > button"));
 }
-searchField.addEventListener("input", () => {
-  if (searchField.value === "") showHistory();
-});
+// As it is typed, Continue Playing narrows to the songs that match; Enter
+// searches the catalogue.
+searchField.addEventListener("input", () => showHistory(searchField.value));
 
 // ---- The colour ----
 
@@ -579,7 +593,7 @@ async function start(): Promise<void> {
     onPalette(setPalette),
     onPlayerHistory((songs) => {
       history = songs;
-      if (searching() && searchField.value === "") showHistory();
+      if (searching() && !showingFound) showHistory(searchField.value);
     }),
   ]);
   const state = await playerState();

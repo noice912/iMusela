@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.71.0 (2026-12-05)
+
+- As you type in the player's search, Continue Playing narrows to the songs heard that match (title or artist, accents or not); Enter searches the catalogue as before.
+
 ## 1.70.0 (2026-12-05)
 
 - The welcome says what iMusela shows now: the lyrics on the desktop, the player, and the big screen on a second monitor, with the glow around it (it no longer goes around every screen).

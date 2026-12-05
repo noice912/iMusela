@@ -21,7 +21,7 @@ it opens into a bar. Four seconds after the mouse leaves, it rests again.
 ## Search and Continue Playing
 
 Search opens with Continue Playing: the songs you heard, and how long ago.
-Type and press Enter to search (Spotify's catalogue while you listen on
+As you type, it narrows to the songs heard that match. Press Enter to search (Spotify's catalogue while you listen on
 Spotify, Apple's otherwise); pick a song and it plays right away in the app
 you listen on, which stays minimised. In Continue Playing, Delete forgets the song ringed; the tray's
 **Clear Continue Playing** forgets them all.
