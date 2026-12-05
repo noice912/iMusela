@@ -251,6 +251,10 @@ const EMOJI: Record<string, string> = {
   mosque: "🕌", factory: "🏭", hut: "🛖", skyscraper: "🏙️", motel: "🏨",
   // More clothes
   sandals: "👡", swimsuit: "🩱", handbag: "👜", kimono: "👘", sari: "🥻",
+  // Spanish feelings
+  amor: "❤️", corazon: "❤️", beso: "💋", besame: "💋", lagrima: "😢", llorar: "😢", sonrisa: "😊", feliz: "😊",
+  triste: "😔", sueno: "💭", dios: "🙏", reina: "👑", rey: "👑", chica: "👧", chico: "👦", nena: "👧", muerte: "💀",
+  diablo: "😈",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
@@ -258,6 +262,8 @@ const GROWN_UP = new Set([
   "sex", "sexy", "drugs", "pill", "pills", "gun", "knife", "bomb", "drunk", "drink", "drinking", "wine", "beer",
   "champagne", "whiskey", "smoke", "smoking", "poison", "kiss", "kisses", "devil", "skull", "dead", "die", "dying",
   "death", "hell", "jail", "prison", "war", "fight", "fighting",
+  // Spanish words
+  "beso", "besame", "muerte", "diablo",
 ]);
 
 /** The emoji for `word`, or null when it has none. Case, the marks around a

@@ -471,4 +471,24 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows spanish feelings", () => {
+    for (const [word, emoji] of Object.entries({"amor": "❤️", "corazon": "❤️", "beso": "💋", "besame": "💋", "lagrima": "😢", "llorar": "😢", "sonrisa": "😊", "feliz": "😊", "triste": "😔", "sueno": "💭", "dios": "🙏", "reina": "👑", "rey": "👑", "chica": "👧", "chico": "👦", "nena": "👧", "muerte": "💀", "diablo": "😈"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives spanish words for grown-ups no emoji in safe mode", () => {
+    for (const word of ["beso", "besame", "muerte", "diablo"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
+
+  it("reads Spanish as it is written, with its accents, plurals and ñ", () => {
+    expect(emojiFor("Corazón")).toBe("❤️");
+    expect(emojiFor("lágrimas")).toBe("😢");
+    expect(emojiFor("sueño")).toBe("💭");
+    expect(emojiFor("corazones")).toBe("❤️");
+  });
 });

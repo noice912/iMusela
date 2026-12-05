@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.19.0 (2026-12-05)
+
+- Spanish lyrics get emojis too, beginning with love and feelings: amor, corazón, lágrimas, feliz, triste, sueño, reina and more, accents and plurals included. In safe mode, beso, muerte and diablo get none, as their English twins get none.
+
 ## 2.18.0 (2026-12-05)
 
 - The big screen tells a screen reader the song when it changes ("Now playing: Title - Artist"), as the player does.
