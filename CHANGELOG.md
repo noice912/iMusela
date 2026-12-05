@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.71.0 (2026-12-05)
+
+- The big screen hides the mouse pointer after it rests for three seconds,
+  so it does not sit on the video. Moving it brings it back. (Before, only a
+  TV's browser did this.)
+
 ## 0.70.0 (2026-12-05)
 
 - Lyrics that run a little early or late against the song can be moved: on

@@ -458,8 +458,10 @@ body.on-tv.idle #fullscreen-button {
   opacity: 0;
   pointer-events: none;
 }
-body.on-tv.idle {
-  cursor: none;
+/* The pointer, resting a few seconds, hides (over the buttons too). */
+body.idle,
+body.idle * {
+  cursor: none !important;
 }
 .tools {
   position: absolute;

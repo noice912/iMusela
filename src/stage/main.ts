@@ -1252,8 +1252,20 @@ byId("search-button").addEventListener("click", () =>
 );
 byId("collapse").addEventListener("click", () => void stageClose());
 
-/** How long the pointer rests before the full-screen button fades, on a TV. */
+/** How long the pointer rests before it hides (and, on a TV, the full-screen button fades). */
 const IDLE_AFTER_MS = 3000;
+
+// The pointer hides when it has not moved for a few seconds, so it does not
+// sit on the video; moving it or clicking brings it back.
+let idleTimer = 0;
+const wake = () => {
+  document.body.classList.remove("idle");
+  clearTimeout(idleTimer);
+  idleTimer = window.setTimeout(() => document.body.classList.add("idle"), IDLE_AFTER_MS);
+};
+addEventListener("pointermove", wake);
+addEventListener("pointerdown", wake);
+wake();
 
 // Full screen, in a TV's browser (the app's own big screen already fills its
 // monitor). Older TV browsers know it only by its WebKit name.
@@ -1279,17 +1291,6 @@ if (onTv && (document.fullscreenEnabled || page.webkitFullscreenEnabled)) {
   };
   document.addEventListener("fullscreenchange", showFull);
   document.addEventListener("webkitfullscreenchange", showFull);
-  // The one button there is fades away, with the pointer, when the pointer
-  // has not moved for a few seconds.
-  let idleTimer = 0;
-  const wake = () => {
-    document.body.classList.remove("idle");
-    clearTimeout(idleTimer);
-    idleTimer = window.setTimeout(() => document.body.classList.add("idle"), IDLE_AFTER_MS);
-  };
-  addEventListener("pointermove", wake);
-  addEventListener("pointerdown", wake);
-  wake();
 }
 
 // Cast: Windows' own list of TVs opens; the big screen moves to the one picked.
