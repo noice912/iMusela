@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.35.0 (2026-12-05)
+
+- A new guide, docs/updates.md, says how to update iMusela: from Releases, or by putting a newer installer in its updates folder, which it takes by itself once nothing plays.
+
 ## 2.34.0 (2026-12-05)
 
 - Safe mode masks swearing in Korean too, for K-pop: the words, and the roots that make any word they are in swearing ("씨발", "병신"), keeping the first letter ("씨*"). "시발점", a starting point, is left alone.

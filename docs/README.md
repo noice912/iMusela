@@ -28,6 +28,7 @@
 
 - [When something is not right](troubleshooting.md)
 - [Where iMusela keeps your things](your-files.md)
+- [Updating iMusela](updates.md)
 
 ## Behind it
 

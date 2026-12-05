@@ -52,7 +52,8 @@ Energy Saver it runs calmer.
 
 **How do I update it?**
 Download the newest installer from Releases and run it; your settings and
-Continue Playing stay.
+Continue Playing stay. It can also update itself from a folder on your
+computer: see [updating iMusela](updates.md).
 
 **How do I uninstall it?**
 From Windows' Settings > Apps, like any app. Its settings stay unless you
