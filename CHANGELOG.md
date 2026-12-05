@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.30.0 (2026-12-05)
+
+- The tray's About iMusela has Keyboard shortcuts, which opens the list of the big screen's and the player's keys.
+
 ## 2.29.0 (2026-12-05)
 
 - The tray's About iMusela, Help, opens the index of every guide (docs/README.md), the questions people ask first among them, rather than only those questions.

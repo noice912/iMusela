@@ -38,8 +38,9 @@ const TV_LINK_WARNING: &str = "    Not encrypted: others on your Wi-Fi could see
 const DEEPER_ID: &str = "lyrics-deeper";
 const SAFE_ID: &str = "safe-mode";
 /// The About menu's pages, each opened in the browser: (id, label, page).
-const ABOUT_PAGES: [(&str, &str, &str); 6] = [
+const ABOUT_PAGES: [(&str, &str, &str); 7] = [
     ("about-help", "Help", app_core::open::HELP_PAGE),
+    ("about-keys", "Keyboard shortcuts", app_core::open::KEYS_PAGE),
     ("about-project", "iMusela on GitHub", app_core::open::PROJECT_PAGE),
     ("about-changes", "What's new", app_core::open::CHANGES_PAGE),
     ("about-privacy", "Privacy Policy", app_core::open::PRIVACY_PAGE),

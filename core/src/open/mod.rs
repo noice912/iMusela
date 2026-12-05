@@ -38,7 +38,9 @@ pub const TERMS_PAGE: &str = "https://github.com/noice912/iMusela/blob/main/lega
 pub const PROBLEM_PAGE: &str = "https://github.com/noice912/iMusela/issues/new/choose";
 /// Every guide, grouped; the questions people ask are the first of them.
 pub const HELP_PAGE: &str = "https://github.com/noice912/iMusela/blob/main/docs/README.md";
-const PROJECT_PAGES: [&str; 6] = [PROJECT_PAGE, HELP_PAGE, CHANGES_PAGE, PRIVACY_PAGE, TERMS_PAGE, PROBLEM_PAGE];
+/// The keys of the big screen and the player.
+pub const KEYS_PAGE: &str = "https://github.com/noice912/iMusela/blob/main/docs/keyboard.md";
+const PROJECT_PAGES: [&str; 7] = [PROJECT_PAGE, HELP_PAGE, KEYS_PAGE, CHANGES_PAGE, PRIVACY_PAGE, TERMS_PAGE, PROBLEM_PAGE];
 
 const MOST_LINK_CHARS: usize = 600;
 /// The longest the words searched for may be once written into a link.

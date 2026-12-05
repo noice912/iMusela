@@ -22,7 +22,7 @@ top.
 | Step aside for full screen | Hide the light, lyrics, player and wallpaper while a game or film is in full screen. |
 | Safe mode for kids | [Safe mode](safe-mode.md). |
 | Sleep timer | The [sleep timer](sleep-timer.md); its name says what it is set to. |
-| About iMusela | The version, this help (every guide), the project page, what's new, the Privacy Policy, the Terms of Use, and reporting a problem. |
+| About iMusela | The version, this help (every guide), the keyboard shortcuts, the project page, what's new, the Privacy Policy, the Terms of Use, and reporting a problem. |
 | Start with Windows | Start iMusela when you sign in. |
 | Clear saved lyrics and covers | Forget the lyrics and covers kept so songs open faster. |
 | Clear Continue Playing | Forget the songs listened to. |
