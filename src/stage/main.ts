@@ -524,7 +524,7 @@ function showQueue() {
     rows.replaceChildren();
     shown.forEach(({ played, index }, at) => {
       const row = playedRow(played);
-      row.title = `Play in ${played.app} · Delete forgets it`;
+      row.title = onTv ? `Play in ${played.app}` : `Play in ${played.app} · Delete forgets it`;
       row.classList.add("enter");
       row.style.animationDelay = `${Math.min(at, 8) * 45}ms`;
       row.addEventListener("click", () => void playerResume(index));
@@ -533,7 +533,8 @@ function showQueue() {
       row.tabIndex = 0;
       row.setAttribute("role", "button");
       row.addEventListener("keydown", (event) => {
-        if (event.key === "Delete") {
+        // On a TV the list is the computer's to change: Delete does nothing there.
+        if (event.key === "Delete" && !onTv) {
           event.preventDefault();
           event.stopPropagation();
           refocusRow = at;

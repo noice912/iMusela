@@ -5,6 +5,10 @@ marks the first hundred, and 2.0.0 the second. The installer is still not signed
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.73.0 (2026-12-05)
+
+On a TV (the TV link), Delete on a song of Recently played does nothing, and the rows no longer offer it: the TV link cannot change the computer's list, so since 2.72.0 the key only gave a quiet error there.
+
 ## 2.72.0 (2026-12-05)
 
 On the big screen, Delete forgets the song of Recently played reached with Tab, as it does in the player, and the next song takes the keyboard. The rows say so when pointed at; docs/keyboard.md and docs/continue-playing.md list it.
