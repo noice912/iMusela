@@ -49,4 +49,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows more animals", () => {
+    for (const [word, emoji] of Object.entries({"puppy": "🐶", "kitten": "🐱", "kitty": "🐱", "mouse": "🐭", "rabbit": "🐰", "fox": "🦊", "panda": "🐼", "koala": "🐨", "elephant": "🐘", "giraffe": "🦒", "zebra": "🦓", "dolphin": "🐬", "whale": "🐳", "octopus": "🐙", "turtle": "🐢", "frog": "🐸", "owl": "🦉", "eagle": "🦅", "dove": "🕊️", "crow": "🐦‍⬛", "raven": "🐦‍⬛", "unicorn": "🦄", "dragon": "🐉", "dinosaur": "🦖", "penguin": "🐧", "pig": "🐷", "cow": "🐮", "chicken": "🐔", "duck": "🦆", "deer": "🦌", "squirrel": "🐿️", "bat": "🦇", "ant": "🐜", "snail": "🐌", "parrot": "🦜", "peacock": "🦚", "flamingo": "🦩", "jellyfish": "🪼", "crab": "🦀", "lobster": "🦞"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
