@@ -103,4 +103,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows places", () => {
+    for (const [word, emoji] of Object.entries({"paris": "🗼", "london": "💂", "tokyo": "🗼", "japan": "🗾", "hollywood": "🎬", "vegas": "🎰", "texas": "🤠", "california": "🌴", "miami": "🌴", "hawaii": "🌺", "africa": "🌍", "europe": "🌍", "asia": "🌏", "rome": "🏛️", "venice": "🛶", "alaska": "🏔️", "island": "🏝️", "castle": "🏰", "palace": "🏰", "bridge": "🌉", "tower": "🗼", "stadium": "🏟️", "museum": "🏛️", "hotel": "🏨", "bank": "🏦", "farm": "🚜", "village": "🏘️", "downtown": "🏙️", "neighborhood": "🏘️", "neighbourhood": "🏘️"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

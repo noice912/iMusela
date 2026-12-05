@@ -108,6 +108,11 @@ const EMOJI: Record<string, string> = {
   laptop: "💻", computer: "💻", internet: "🌐", online: "🌐", wifi: "📶", texting: "💬", message: "💬", messages: "💬",
   email: "📧", selfie: "🤳", battery: "🔋", robot: "🤖", keyboard: "⌨️", printer: "🖨️", speaker: "🔊", volume: "🔊",
   notification: "🔔", download: "📥", upload: "📤", password: "🔑",
+  // Places
+  paris: "🗼", london: "💂", tokyo: "🗼", japan: "🗾", hollywood: "🎬", vegas: "🎰", texas: "🤠", california: "🌴",
+  miami: "🌴", hawaii: "🌺", africa: "🌍", europe: "🌍", asia: "🌏", rome: "🏛️", venice: "🛶", alaska: "🏔️", island: "🏝️",
+  castle: "🏰", palace: "🏰", bridge: "🌉", tower: "🗼", stadium: "🏟️", museum: "🏛️", hotel: "🏨", bank: "🏦", farm: "🚜",
+  village: "🏘️", downtown: "🏙️", neighborhood: "🏘️", neighbourhood: "🏘️",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

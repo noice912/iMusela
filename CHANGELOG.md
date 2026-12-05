@@ -3,6 +3,11 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.64.0 (2026-12-05)
+
+- Places have an emoji: Paris 🗼, Hollywood 🎬, Vegas 🎰, Texas 🤠, Hawaii 🌺,
+  island 🏝️, castle 🏰 and more. (No flags: Windows shows them as letters.)
+
 ## 0.63.0 (2026-12-05)
 
 - Phones and computers have an emoji: laptop 💻, texting 💬, selfie 🤳,
