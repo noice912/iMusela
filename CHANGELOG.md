@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.58.0 (2026-12-05)
+
+- docs/architecture.md explains how iMusela is built: its parts, what happens
+  when a song plays, where each feature lives in the code, and the rules the
+  code keeps.
+
 ## 0.57.0 (2026-12-05)
 
 - docs/faq.md answers the questions people ask: whether iMusela plays music,
