@@ -242,6 +242,8 @@ const EMOJI: Record<string, string> = {
   // More weather
   drizzle: "🌦️", cyclone: "🌀", typhoon: "🌀", monsoon: "🌧️", sleet: "🌨️", hailstorm: "🌨️", frost: "❄️",
   snowfall: "🌨️", raindrop: "💧", puddle: "💧", heatwave: "🥵", overcast: "☁️", mist: "🌫️", misty: "🌫️", stormy: "⛈️",
+  // Toys
+  doll: "🪆", boomerang: "🪃", frisbee: "🥏", lego: "🧱",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

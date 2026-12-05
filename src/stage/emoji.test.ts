@@ -442,4 +442,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows toys", () => {
+    for (const [word, emoji] of Object.entries({"doll": "🪆", "boomerang": "🪃", "frisbee": "🥏", "lego": "🧱"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
