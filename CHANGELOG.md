@@ -3,6 +3,10 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.90.0 (2026-12-05)
+
+- Words for tools and things around the house in the lyrics get emojis on the big screen: hammer 🔨, wrench 🔧, ladder 🪜, axe 🪓, magnet 🧲, rope 🪢, scissors ✂️, flashlight 🔦, compass 🧭 and more.
+
 ## 0.89.0 (2026-12-05)
 
 - Safe mode masks swearing in song names too (title, artist, album): in the

@@ -133,6 +133,9 @@ const EMOJI: Record<string, string> = {
   // Games and toys
   dice: "🎲", cards: "🃏", chess: "♟️", puzzle: "🧩", puzzles: "🧩", kite: "🪁", toy: "🧸", toys: "🧸", teddy: "🧸",
   balloon: "🎈", balloons: "🎈", yoyo: "🪀", joker: "🃏", controller: "🎮", darts: "🎯", target: "🎯",
+  // Tools
+  hammer: "🔨", wrench: "🔧", screw: "🔩", nails: "💅", ladder: "🪜", shovel: "⛏️", axe: "🪓", magnet: "🧲", rope: "🪢",
+  toolbox: "🧰", scissors: "✂️", bucket: "🪣", brush: "🖌️", plug: "🔌", bulb: "💡", flashlight: "🔦", compass: "🧭",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */

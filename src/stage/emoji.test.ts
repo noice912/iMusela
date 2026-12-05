@@ -149,4 +149,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows tools", () => {
+    for (const [word, emoji] of Object.entries({"hammer": "🔨", "wrench": "🔧", "screw": "🔩", "nails": "💅", "ladder": "🪜", "shovel": "⛏️", "axe": "🪓", "magnet": "🧲", "rope": "🪢", "toolbox": "🧰", "scissors": "✂️", "bucket": "🪣", "brush": "🖌️", "plug": "🔌", "bulb": "💡", "flashlight": "🔦", "compass": "🧭"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });
