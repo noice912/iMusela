@@ -22,7 +22,7 @@ describe("how long ago a song was heard", () => {
     expect(agoText(hours(23), now)).toBe("23 h ago");
   });
 
-  it("counts days, then weeks, then months", () => {
+  it("counts days, then weeks, then months, then years", () => {
     expect(agoText(hours(30), now)).toBe("yesterday");
     expect(agoText(days(2), now)).toBe("2 days ago");
     expect(agoText(days(6), now)).toBe("6 days ago");
@@ -30,6 +30,8 @@ describe("how long ago a song was heard", () => {
     expect(agoText(days(20), now)).toBe("2 weeks ago");
     expect(agoText(days(62), now)).toBe("8 weeks ago");
     expect(agoText(days(63), now)).toBe("2 months ago");
-    expect(agoText(days(400), now)).toBe("13 months ago");
+    expect(agoText(days(364), now)).toBe("12 months ago");
+    expect(agoText(days(400), now)).toBe("a year ago");
+    expect(agoText(days(800), now)).toBe("2 years ago");
   });
 });

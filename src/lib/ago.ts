@@ -17,6 +17,8 @@ export function agoText(atMs: number, nowMs: number): string {
   if (since < 7 * DAY) return `${Math.floor(since / DAY)} days ago`;
   const weeks = Math.floor(since / (7 * DAY));
   if (weeks < 9) return weeks === 1 ? "a week ago" : `${weeks} weeks ago`;
+  const years = Math.floor(since / (365 * DAY));
+  if (years >= 1) return years === 1 ? "a year ago" : `${years} years ago`;
   const months = Math.floor(since / (30 * DAY));
   return `${months} months ago`;
 }

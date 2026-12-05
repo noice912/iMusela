@@ -5,6 +5,10 @@ marks the first hundred. The installer is still not signed (Windows may warn
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 1.45.0 (2026-12-05)
+
+- Continue Playing says "a year ago" or "2 years ago" for songs heard that long ago, in place of "13 months ago".
+
 ## 1.44.0 (2026-12-05)
 
 - The sleep timer's "At the end of this song" works with Repeat One: a song that plays to its end and starts again counts as ended, so the music is paused.
