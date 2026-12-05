@@ -6,6 +6,15 @@ that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windo
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.91.0 (2026-12-05)
+
+### Added
+
+- Russian words have emojis beside the lyrics: love, feelings, nature and
+  everyday things ("любовь" ❤️, "звёзды" ⭐, "море" 🌊), written with "ё"
+  or with "е" as lyrics often have it. Safe mode leaves kisses, death, the
+  devil, beer, wine and vodka without one.
+
 ## 2.90.0 (2026-12-05)
 
 ### Added
