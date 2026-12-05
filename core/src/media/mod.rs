@@ -42,6 +42,23 @@ pub struct Session {
     pub position_stamp_ms: Option<u64>,
 }
 
+/// How Apple Music for Windows joins the artist and the album.
+const APPLE_MUSIC_JOIN: &str = " \u{2014} ";
+
+/// The artist and album of what `app` plays, as the player gave them. Apple
+/// Music for Windows gives no album and writes "artist — album" as the artist,
+/// so that is split in two; anything else is left as it is.
+pub fn artist_and_album(app: &SourceApp, artist: &str, album: &str) -> (String, String) {
+    if *app == SourceApp::AppleMusic && album.trim().is_empty() {
+        if let Some((name, album)) = artist.split_once(APPLE_MUSIC_JOIN) {
+            if !name.trim().is_empty() && !album.trim().is_empty() {
+                return (name.trim().to_string(), album.trim().to_string());
+            }
+        }
+    }
+    (artist.to_string(), album.to_string())
+}
+
 /// Names Spotify may give what plays while its DJ talks between songs, as
 /// its title or its artist. Whole names only, so "DJ Khaled" is a song's artist.
 const DJ_TITLES: [&str; 4] = ["dj", "dj x", "spotify dj", "ai dj"];

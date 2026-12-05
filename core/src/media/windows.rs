@@ -316,6 +316,7 @@ fn read_session(os: &OsSession, id: String, covers: &mut CoverCache) -> Option<S
             let title = props.Title().map(|s| s.to_string()).unwrap_or_default();
             let artist = props.Artist().map(|s| s.to_string()).unwrap_or_default();
             let album = props.AlbumTitle().map(|s| s.to_string()).unwrap_or_default();
+            let (artist, album) = super::artist_and_album(&source_app_from_id(&id), &artist, &album);
             let key = format!("{title}\u{0}{artist}\u{0}{album}");
             let cover = covers.get_or_read(&id, &key, || {
                 props.Thumbnail().ok().and_then(|t| read_stream(&t))
