@@ -75,3 +75,11 @@ fn portuguese_swearing_is_masked_too() {
     // Its words that only look alike are left alone.
     assert_eq!(masked("A porta, o carro"), "A porta, o carro");
 }
+
+#[test]
+fn french_swearing_is_masked_too() {
+    assert_eq!(masked("Putain, quelle merde"), "P*****, quelle m****");
+    assert_eq!(masked("Enculé, connard"), "E*****, c******");
+    // Its words that only look alike are left alone.
+    assert_eq!(masked("La mer, le connu"), "La mer, le connu");
+}
