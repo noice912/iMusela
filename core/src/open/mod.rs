@@ -16,7 +16,7 @@ pub use windows::{open, show_folder};
 #[cfg(windows)]
 mod press;
 #[cfg(windows)]
-pub use press::press_button;
+pub use press::{note_windows, press_button, put_windows_back, NotedWindows};
 
 const SPOTIFY_SEARCH: &str = "spotify:search:";
 const SPOTIFY_TRACK: &str = "spotify:track:";
@@ -77,6 +77,28 @@ pub fn spotify_track(id: &str) -> Option<String> {
 /// <artists>", the artists as Spotify writes them, joined by ", ".
 pub fn play_button_name(title: &str, artist: &str) -> String {
     format!("Play {} by {}", title.trim(), artist.trim())
+}
+
+/// How a program's window is shown.
+#[derive(Debug, Clone, Copy, PartialEq, Eq)]
+pub enum Shown {
+    /// Not on screen at all, such as a player closed to the tray.
+    Hidden,
+    /// Minimised to the taskbar.
+    Minimised,
+    /// On screen.
+    Open,
+}
+
+/// How to put back a window that was shown as `was` and is now shown as `now`
+/// (opening a link in a program brings its window up): minimised or hidden
+/// again, as it was. `None` leaves it as it is.
+pub fn put_back(was: Shown, now: Shown) -> Option<Shown> {
+    match (was, now) {
+        (Shown::Minimised, Shown::Open) => Some(Shown::Minimised),
+        (Shown::Hidden, Shown::Open) => Some(Shown::Hidden),
+        _ => None,
+    }
 }
 
 /// Whether the song a player says is playing, `playing`, is the one picked,

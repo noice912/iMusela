@@ -254,21 +254,25 @@ pub fn player_open(app: AppHandle, search: tauri::State<'_, Search>, index: usiz
 /// writes them. Opening a song's link in Spotify only shows it, selected, on
 /// its album's page; so the play button on that song's row is then pressed,
 /// the way a screen reader presses it (nothing is clicked or brought to the
-/// front). If it still has not started, the user is asked to press play.
+/// front). Opening the link brings Spotify's window up, so once the song is
+/// playing a window that was minimised (or closed to the tray) goes back. If
+/// it still has not started, the user is asked to press play, with Spotify up.
 fn play_on_spotify(app: &AppHandle, id: &str, title: &str, artist: &str) -> OpenAnswer {
     let Some(link) = spotify_track(id) else {
         return OpenAnswer { opened: false, said: "That song cannot be opened.".into() };
     };
+    let windows = note_spotify();
     if let Err(error) = hand_over(&link) {
         eprintln!("could not open the song: {error}");
         return OpenAnswer { opened: false, said: "Spotify could not be opened.".into() };
     }
     // Picking the song that already plays: its button says Pause, not Play.
     if starts_playing(app, title, Duration::ZERO) {
+        put_spotify_back(windows);
         return OpenAnswer { opened: true, said: "Playing in Spotify.".into() };
     }
     match press_play(&play_button_name(title, artist)) {
-        Ok(true) => {}
+        Ok(true) => put_spotify_back(windows),
         Ok(false) => eprintln!("Spotify did not show the song's play button"),
         Err(error) => eprintln!("could not press Spotify's play button: {error}"),
     }
@@ -278,6 +282,32 @@ fn play_on_spotify(app: &AppHandle, id: &str, title: &str, artist: &str) -> Open
         OpenAnswer { opened: true, said: "Opened in Spotify. Press play there.".into() }
     }
 }
+
+/// How Spotify's windows are shown before a song is opened there. A test copy
+/// that writes its links down (`APP_OPEN_LOG`) notes nothing, so nothing of
+/// the real Spotify is ever minimised by a test.
+#[cfg(windows)]
+fn note_spotify() -> Option<app_core::open::NotedWindows> {
+    #[cfg(debug_assertions)]
+    if std::env::var_os("APP_OPEN_LOG").is_some() {
+        return None;
+    }
+    Some(app_core::open::note_windows(SPOTIFY_PROGRAM))
+}
+#[cfg(not(windows))]
+fn note_spotify() -> Option<()> {
+    None
+}
+
+/// Minimises (or hides) Spotify's window again if it was before.
+#[cfg(windows)]
+fn put_spotify_back(windows: Option<app_core::open::NotedWindows>) {
+    if let Some(windows) = windows {
+        app_core::open::put_windows_back(&windows);
+    }
+}
+#[cfg(not(windows))]
+fn put_spotify_back(_: Option<()>) {}
 
 /// Presses Spotify's button called `name`. A test copy that writes its links
 /// down (`APP_OPEN_LOG`) writes this down too, and presses nothing.

@@ -3,6 +3,12 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.24.2 (2026-12-04)
+
+- Spotify stays as you left it: if its window was minimised (or closed to the
+  tray) when you pick a song, it goes back once the song is playing. Opening
+  the song brings it up for a moment, as the song is found there.
+
 ## 0.24.1 (2026-12-04)
 
 - The light is only ever around the app: with the big screen closed there is

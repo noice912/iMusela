@@ -173,3 +173,56 @@ fn a_button_is_pressed_in_another_programs_window_without_touching_anything() {
         Ok(false)
     );
 }
+
+#[test]
+fn a_window_brought_up_by_a_link_is_put_back_as_it_was() {
+    use app_core::open::{put_back, Shown};
+    assert_eq!(put_back(Shown::Minimised, Shown::Open), Some(Shown::Minimised));
+    assert_eq!(put_back(Shown::Hidden, Shown::Open), Some(Shown::Hidden));
+    // Left alone: it was open, or it did not come up.
+    assert_eq!(put_back(Shown::Open, Shown::Open), None);
+    assert_eq!(put_back(Shown::Minimised, Shown::Minimised), None);
+    assert_eq!(put_back(Shown::Hidden, Shown::Hidden), None);
+    assert_eq!(put_back(Shown::Open, Shown::Minimised), None);
+}
+
+/// A stand-in window starts minimised, is brought up (without taking the
+/// focus), and is minimised again. Run by hand:
+/// `cargo test -p app-core --test exact_song -- --ignored`.
+#[cfg(windows)]
+#[test]
+#[ignore]
+fn a_minimised_window_that_came_up_is_minimised_again() {
+    use std::time::{Duration, Instant};
+    use windows::core::HSTRING;
+    use windows::Win32::UI::WindowsAndMessaging::{FindWindowW, IsIconic, ShowWindow, SW_SHOWNOACTIVATE};
+    let title = format!("put back test {}", std::process::id());
+    let script = format!(
+        "Add-Type -AssemblyName System.Windows.Forms; \
+         $f = New-Object Windows.Forms.Form; $f.Text = '{title}'; $f.WindowState = 'Minimized'; \
+         $t = New-Object Windows.Forms.Timer; $t.Interval = 8000; $t.Add_Tick({{ $f.Close() }}); $t.Start(); \
+         [void]$f.ShowDialog()"
+    );
+    let mut stand_in = std::process::Command::new("powershell.exe").args(["-NoProfile", "-Command", &script]).spawn().unwrap();
+    let until = Instant::now() + Duration::from_secs(5);
+    let window = loop {
+        if let Ok(window) = unsafe { FindWindowW(None, &HSTRING::from(&title)) } {
+            if unsafe { IsIconic(window) }.as_bool() {
+                break window;
+            }
+        }
+        assert!(Instant::now() < until, "the stand-in window did not show up");
+        std::thread::sleep(Duration::from_millis(100));
+    };
+    let noted = app_core::open::note_windows("powershell.exe");
+    unsafe {
+        let _ = ShowWindow(window, SW_SHOWNOACTIVATE);
+    }
+    std::thread::sleep(Duration::from_millis(300));
+    assert!(!unsafe { IsIconic(window) }.as_bool(), "the stand-in came up");
+    app_core::open::put_windows_back(&noted);
+    std::thread::sleep(Duration::from_millis(300));
+    let minimised = unsafe { IsIconic(window) }.as_bool();
+    let _ = stand_in.kill();
+    assert!(minimised, "the stand-in is minimised again");
+}

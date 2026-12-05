@@ -5,6 +5,8 @@
 //!
 //! Used to start a song in Spotify: opening a song's link there only selects
 //! it, but each song's row has a play button named "Play <song> by <artists>".
+//! Opening the link also brings Spotify's window up, so how its windows were
+//! shown is noted first and put back after.
 
 use std::path::Path;
 use std::time::{Duration, Instant};
@@ -24,7 +26,12 @@ use windows::Win32::UI::Accessibility::{
     UIA_ButtonControlTypeId, UIA_ControlTypePropertyId, UIA_InvokePatternId, UIA_NamePropertyId,
 };
 use windows::Win32::System::Variant::{VariantClear, VARENUM, VARIANT, VARIANT_0, VARIANT_0_0, VARIANT_0_0_0, VT_BSTR, VT_I4};
-use windows::Win32::UI::WindowsAndMessaging::{EnumWindows, GetWindowThreadProcessId, IsWindowVisible};
+use windows::Win32::UI::WindowsAndMessaging::{
+    EnumWindows, GetWindowTextLengthW, GetWindowThreadProcessId, IsIconic, IsWindow, IsWindowVisible, ShowWindow,
+    SW_HIDE, SW_MINIMIZE,
+};
+
+use super::{put_back, Shown};
 use windows::core::PWSTR;
 
 /// How often the windows are looked at again while the button is not there
@@ -73,7 +80,7 @@ unsafe fn press(program: &str, name: &str, within: Duration) -> Result<bool, Str
     let wanted = automation.CreateAndCondition(&is_button, &is_named).map_err(|error| error.to_string())?;
     let until = Instant::now() + within;
     loop {
-        for window in windows_of(program) {
+        for window in windows_of(program, true) {
             let Ok(root) = automation.ElementFromHandle(window) else { continue };
             let Ok(button) = root.FindFirst(TreeScope_Descendants, &wanted) else { continue };
             let Ok(invoke) = button.GetCurrentPatternAs::<IUIAutomationInvokePattern>(UIA_InvokePatternId) else {
@@ -103,20 +110,72 @@ fn value(kind: VARENUM, held: VARIANT_0_0_0) -> VARIANT {
     }
 }
 
-/// The visible top-level windows of the program whose file is `program`.
-fn windows_of(program: &str) -> Vec<HWND> {
+/// How a program's top-level windows were shown, noted before its window is
+/// brought up, to put them back after (see [`put_windows_back`]).
+#[derive(Debug, Default)]
+pub struct NotedWindows(Vec<(isize, Shown)>);
+
+/// Notes how each titled top-level window of the program whose file is
+/// `program` is shown right now.
+pub fn note_windows(program: &str) -> NotedWindows {
+    NotedWindows(
+        windows_of(program, false)
+            .into_iter()
+            .filter(|window| unsafe { GetWindowTextLengthW(*window) } > 0)
+            .map(|window| (window.0 as isize, shown(window)))
+            .collect(),
+    )
+}
+
+/// Minimises or hides again each noted window that was minimised or hidden and
+/// has since come up. Nothing else is touched.
+pub fn put_windows_back(noted: &NotedWindows) {
+    for (handle, was) in &noted.0 {
+        let window = HWND(*handle as *mut _);
+        if !unsafe { IsWindow(Some(window)) }.as_bool() {
+            continue;
+        }
+        let how = match put_back(*was, shown(window)) {
+            Some(Shown::Minimised) => SW_MINIMIZE,
+            Some(Shown::Hidden) => SW_HIDE,
+            _ => continue,
+        };
+        unsafe {
+            let _ = ShowWindow(window, how);
+        }
+    }
+}
+
+/// How `window` is shown.
+fn shown(window: HWND) -> Shown {
+    unsafe {
+        if !IsWindowVisible(window).as_bool() {
+            Shown::Hidden
+        } else if IsIconic(window).as_bool() {
+            Shown::Minimised
+        } else {
+            Shown::Open
+        }
+    }
+}
+
+/// The top-level windows of the program whose file is `program`; only the
+/// visible ones when `visible_only`.
+fn windows_of(program: &str, visible_only: bool) -> Vec<HWND> {
     struct Search<'a> {
         program: &'a str,
+        visible_only: bool,
         found: Vec<HWND>,
     }
     unsafe extern "system" fn each(window: HWND, search: LPARAM) -> BOOL {
         let search = unsafe { &mut *(search.0 as *mut Search) };
-        if unsafe { IsWindowVisible(window) }.as_bool() && is_of(window, search.program) {
+        let shows = !search.visible_only || unsafe { IsWindowVisible(window) }.as_bool();
+        if shows && is_of(window, search.program) {
             search.found.push(window);
         }
         BOOL(1)
     }
-    let mut search = Search { program, found: Vec::new() };
+    let mut search = Search { program, visible_only, found: Vec::new() };
     unsafe {
         let _ = EnumWindows(Some(each), LPARAM(&mut search as *mut Search as isize));
     }
