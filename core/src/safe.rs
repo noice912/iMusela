@@ -2,7 +2,11 @@
 
 /// Roots that are swearing wherever they are in a word ("motherfucker",
 /// "bullshit", "bitches").
-const ROOTS: &[&str] = &["fuck", "shit", "bitch", "cunt", "nigg"];
+const ROOTS: &[&str] = &[
+    "fuck", "shit", "bitch", "cunt", "nigg",
+    // The ways lyrics sites spell them to get past filters.
+    "fuk", "fck", "phuck", "biatch", "biotch", "beyotch", "shyt",
+];
 
 /// Words that are swearing only as themselves (so "class", "Dickens",
 /// "cocktail" and "shoes" are left alone).

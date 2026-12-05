@@ -3,6 +3,11 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.40.0 (2026-12-05)
+
+- Safe mode also masks the spellings lyrics sites use to get swearing past
+  filters, such as "fuk", "fck", "phuck", "biatch" and "shyt".
+
 ## 0.39.0 (2026-12-04)
 
 - The big screen says "Safe mode" under the date while safe mode is on, on

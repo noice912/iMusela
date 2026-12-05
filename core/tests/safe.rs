@@ -31,3 +31,11 @@ fn curly_apostrophes_and_other_scripts_are_kept() {
     assert_eq!(masked("fuckin\u{2019} niña"), "f*****\u{2019} niña");
     assert_eq!(masked("a\u{2019}"), "a\u{2019}");
 }
+
+#[test]
+fn the_spellings_that_get_past_filters_are_masked_too() {
+    assert_eq!(masked("fukin' biatch"), "f****' b*****");
+    assert_eq!(masked("Shyt, fck, phuckin"), "S***, f**, p******");
+    // Words that only look like them are left alone.
+    assert_eq!(masked("fuchsia, fun, fake"), "fuchsia, fun, fake");
+}
