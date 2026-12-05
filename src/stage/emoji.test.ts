@@ -286,4 +286,10 @@ describe("emojiFor", () => {
       expect(emojiFor(word)).toBe(emoji);
     }
   });
+
+  it("knows spooky", () => {
+    for (const [word, emoji] of Object.entries({"spooky": "👻", "haunted": "👻", "costume": "🎭", "mask": "🎭"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
 });

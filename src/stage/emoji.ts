@@ -186,6 +186,8 @@ const EMOJI: Record<string, string> = {
   sand: "🏖️", sunscreen: "🧴", tide: "🌊", sled: "🛷", mittens: "🧤", icicle: "🧊", blizzard: "🌨️",
   // Celebrations
   confetti: "🎊", celebrate: "🎉", celebration: "🎉", pinata: "🪅", fiesta: "🎉",
+  // Spooky
+  spooky: "👻", haunted: "👻", costume: "🎭", mask: "🎭",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
