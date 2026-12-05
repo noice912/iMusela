@@ -8,17 +8,17 @@ it on or off in the tray menu: **Safe mode for kids**.
 While it is on:
 
 - **Lyrics:** swear words are masked, keeping their first letter ("f***",
-  "b*****"), on the desktop, on the big screen and on a TV. Words that only
-  contain those letters ("class", "cocktail", "shoes") are left alone, and
-  so are the spellings lyrics sites use to get past filters ("fuk",
-  "biatch", or signs and digits for letters: "sh!t", "a$$", "$hit",
-  "b1tch"), which are masked too. Slurs, and swearing said in letters
-  ("wtf", "stfu"), are masked the same way, and so is swearing in Spanish,
-  Portuguese, French, German, Italian, Korean, Dutch, Polish, Czech, Slovak,
-  Croatian, Serbian, Bosnian, Hungarian, Romanian, Turkish, Greek, Russian,
-  Ukrainian, Swedish, Norwegian, Danish, Finnish, Tagalog, Vietnamese, and
-  Indonesian and Malay, and in Hindi and Urdu as lyrics write them in Latin
-  letters.
+  "b*****"), on the desktop, on the big screen and on a TV. So are the
+  spellings lyrics sites use to get past filters ("fuk", "biatch"), signs
+  and digits standing in for letters ("sh!t", "a$$", "$hit", "b1tch"),
+  slurs, and swearing said in letters ("wtf", "stfu"). Words that only
+  contain those letters ("class", "cocktail", "shoes") are left alone.
+  Swearing is masked in Spanish, Portuguese, French, German, Italian,
+  Korean, Dutch, Polish, Czech, Slovak, Croatian, Serbian, Bosnian,
+  Hungarian, Romanian, Turkish, Greek, Russian, Ukrainian, Swedish,
+  Norwegian, Danish, Finnish, Tagalog, Vietnamese, and Indonesian and Malay
+  too, and in Hindi and Urdu as lyrics write them in Latin letters ([by
+  language](languages.md)).
 - **Song names:** swearing in a song's title, artist or album is masked the
   same way wherever iMusela shows it: the player, the big screen, Continue
   Playing, search and the tray icon's tooltip. (The real names are still

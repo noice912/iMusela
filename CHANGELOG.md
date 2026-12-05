@@ -6,6 +6,15 @@ that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windo
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.97.0 (2026-12-05)
+
+### Changed
+
+- The safe mode help page said what it masks in a sentence that read as
+  if the spellings that get past filters ("fuk", "sh!t") were left alone.
+  It now says plainly that they are masked, what is left alone, and links
+  the languages page.
+
 ## 2.96.0 (2026-12-05)
 
 ### Fixed
