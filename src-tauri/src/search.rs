@@ -109,9 +109,9 @@ pub struct PlayedRow {
 
 #[derive(Clone, Serialize)]
 pub struct OpenAnswer {
-    opened: bool,
+    pub(crate) opened: bool,
     /// What to tell the user, in a few words.
-    said: String,
+    pub(crate) said: String,
 }
 
 fn played_rows(history: &History, covers: Option<&Path>) -> Vec<PlayedRow> {

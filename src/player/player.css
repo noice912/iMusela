@@ -198,6 +198,20 @@ svg {
 #transport #toggle:hover {
   background: var(--pale);
 }
+#dj-button[hidden] {
+  display: none;
+}
+#dj-button {
+  padding: 6px;
+}
+#dj-button .disc {
+  fill: #1f4fd6;
+}
+#dj-button .ring {
+  fill: none;
+  stroke: #3be477;
+  stroke-width: 2.2;
+}
 #transport button:active {
   scale: 0.9;
 }

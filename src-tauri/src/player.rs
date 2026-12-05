@@ -10,7 +10,7 @@ use std::time::Duration;
 use app_core::{
     catalog::{arrange, bigger_cover, itunes::Itunes, lead_artist, Album, Catalog},
     lyrics::clock::PlayClock,
-    media::{Command, MediaControl, Session, SystemMediaControl},
+    media::{Command, MediaControl, Session, SourceApp, SystemMediaControl},
     once::{AskOnce, Want},
     picture::data_url,
     player::Shape,
@@ -143,6 +143,8 @@ pub struct PlayerState {
     settings: LookState,
     sources: SourcesState,
     shape: &'static str,
+    /// Whether Spotify's DJ is on, with its own button to show.
+    dj: bool,
 }
 
 fn shape_from(number: u8) -> Shape {
@@ -285,6 +287,7 @@ pub fn player_state(app: AppHandle, player: tauri::State<'_, Player>) -> PlayerS
         settings: settings_state(&settings, player.glass.load(Ordering::Relaxed)),
         sources,
         shape: shape_name(shape(&app)),
+        dj: crate::dj::on(&app),
     }
 }
 
@@ -437,6 +440,7 @@ pub fn sync(app: &AppHandle) {
 
     if let Some(song) = tell_song {
         let _ = app.emit(SONG_EVENT, song);
+        crate::dj::song_changed(app, session.as_ref().is_some_and(|session| session.app == SourceApp::Spotify));
     }
     if let Some(clock) = tell_clock {
         let _ = app.emit(CLOCK_EVENT, clock);

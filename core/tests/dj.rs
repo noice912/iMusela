@@ -1,5 +1,5 @@
 use app_core::media::{is_dj_talking, SourceApp, Track};
-use app_core::open::{is_dj_button, may_open, spotify_dj};
+use app_core::open::{dj_button_at, is_dj_button, may_open, spotify_dj};
 
 fn track(title: &str, artist: &str) -> Track {
     Track { title: title.into(), artist: artist.into(), album: String::new(), duration_ms: Some(20_000), artwork: None }
@@ -42,4 +42,30 @@ fn the_dj_talking_is_told_from_a_song() {
     }
     // Only Spotify has the DJ.
     assert!(!is_dj_talking(&SourceApp::AppleMusic, &track("DJ", "Spotify")));
+}
+
+fn bar(names: &[(bool, &str)]) -> Vec<(bool, String)> {
+    names.iter().map(|(button, name)| (*button, name.to_string())).collect()
+}
+
+#[test]
+fn the_djs_own_button_is_the_unnamed_one_before_lyrics() {
+    // Spotify's now playing bar while the DJ plays: the DJ's button has no name.
+    let playing_dj = bar(&[
+        (false, "Now playing: MOOO! by Doja Cat"),
+        (false, "Player controls"),
+        (true, ""),
+        (true, "Lyrics"),
+        (true, "Queue"),
+    ]);
+    assert_eq!(dj_button_at(&playing_dj), Some(2));
+    // Without the DJ there is no such button.
+    let no_dj = bar(&[(false, "Player controls"), (true, "Lyrics"), (true, "Queue")]);
+    assert_eq!(dj_button_at(&no_dj), None);
+    // Something else without a name, or not right before Lyrics, is not it.
+    let other = bar(&[(true, ""), (true, "Queue"), (true, "Lyrics")]);
+    assert_eq!(dj_button_at(&other), None);
+    let not_a_button = bar(&[(false, ""), (true, "Lyrics")]);
+    assert_eq!(dj_button_at(&not_a_button), None);
+    assert_eq!(dj_button_at(&bar(&[(true, "Lyrics")])), None);
 }

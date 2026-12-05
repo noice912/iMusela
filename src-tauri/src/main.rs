@@ -2,6 +2,7 @@
 
 mod cache;
 mod cast;
+mod dj;
 mod companion;
 mod feed;
 mod icon;
@@ -92,6 +93,7 @@ fn main() {
             search::player_history,
             search::player_resume,
             search::player_dj,
+            dj::player_dj_button,
             search::player_typing,
             wallpaper::wallpaper_state,
             welcome::welcome_state,
@@ -118,6 +120,7 @@ fn main() {
             app.manage(icon::Icon::default());
             app.manage(lyrics::Lyrics::default());
             app.manage(player::Player::default());
+            app.manage(dj::Dj::default());
             app.manage(search::Search::load(app.handle()));
             app.manage(companion::Companion::default());
             app.manage(wallpaper::Wallpaper::default());

@@ -22,7 +22,7 @@ use windows::Win32::System::Threading::{
     OpenProcess, QueryFullProcessImageNameW, PROCESS_NAME_WIN32, PROCESS_QUERY_LIMITED_INFORMATION,
 };
 use windows::Win32::UI::Accessibility::{
-    CUIAutomation, IUIAutomation, IUIAutomationInvokePattern, TreeScope_Descendants,
+    CUIAutomation, IUIAutomation, IUIAutomationInvokePattern, TreeScope_Children, TreeScope_Descendants,
     UIA_ButtonControlTypeId, UIA_ControlTypePropertyId, UIA_InvokePatternId, UIA_NamePropertyId,
 };
 use windows::Win32::System::Variant::{VariantClear, VARENUM, VARIANT, VARIANT_0, VARIANT_0_0, VARIANT_0_0_0, VT_BSTR, VT_I4};
@@ -56,6 +56,56 @@ pub fn press_button(program: &str, name: &str, within: Duration) -> Result<bool,
 /// program whose file is `program`, as [`press_button`] does.
 pub fn press_button_where(program: &str, matches: fn(&str) -> bool, within: Duration) -> Result<bool, String> {
     on_own_thread(program, Wanted::Matching(matches), within)
+}
+
+/// Whether Spotify's DJ button (see [`super::dj_button_at`]) is in a visible
+/// window of the program whose file is `program`, and with `press`, presses
+/// it. Looks once: `Ok(false)` when it is not there.
+pub fn dj_button(program: &str, press: bool) -> Result<bool, String> {
+    let program = program.to_string();
+    std::thread::spawn(move || unsafe {
+        let started = CoInitializeEx(None, COINIT_MULTITHREADED);
+        let found = find_dj_button(&program, press);
+        if started.is_ok() {
+            CoUninitialize();
+        }
+        found
+    })
+    .join()
+    .map_err(|_| "the DJ's button could not be looked for".to_string())?
+}
+
+unsafe fn find_dj_button(program: &str, press: bool) -> Result<bool, String> {
+    let automation: IUIAutomation =
+        CoCreateInstance(&CUIAutomation, None, CLSCTX_INPROC_SERVER).map_err(|error| error.to_string())?;
+    let mut text = value(VT_BSTR, VARIANT_0_0_0 { bstrVal: ManuallyDrop::new(BSTR::from(super::DJ_BUTTON_AREA)) });
+    let is_area = automation.CreatePropertyCondition(UIA_NamePropertyId, &text);
+    let _ = VariantClear(&mut text);
+    let is_area = is_area.map_err(|error| error.to_string())?;
+    let anything = automation.CreateTrueCondition().map_err(|error| error.to_string())?;
+    for window in windows_of(program, true) {
+        let Ok(root) = automation.ElementFromHandle(window) else { continue };
+        let Ok(area) = root.FindFirst(TreeScope_Descendants, &is_area) else { continue };
+        let Ok(parts) = area.FindAll(TreeScope_Children, &anything) else { continue };
+        let parts: Vec<_> = (0..parts.Length().unwrap_or(0)).filter_map(|at| parts.GetElement(at).ok()).collect();
+        let named: Vec<(bool, String)> = parts
+            .iter()
+            .map(|part| {
+                let button = part.CurrentControlType().is_ok_and(|kind| kind == UIA_ButtonControlTypeId);
+                let name = part.CurrentName().map(|name| name.to_string()).unwrap_or_default();
+                (button, name)
+            })
+            .collect();
+        let Some(at) = super::dj_button_at(&named) else { continue };
+        if !press {
+            return Ok(true);
+        }
+        let invoke = parts[at]
+            .GetCurrentPatternAs::<IUIAutomationInvokePattern>(UIA_InvokePatternId)
+            .map_err(|error| error.to_string())?;
+        return invoke.Invoke().map(|()| true).map_err(|error| error.to_string());
+    }
+    Ok(false)
 }
 
 /// The button looked for.

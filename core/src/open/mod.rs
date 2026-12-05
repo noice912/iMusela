@@ -17,7 +17,7 @@ pub use windows::{open, show_folder};
 mod press;
 #[cfg(windows)]
 pub use press::{
-    give_focus_back, hold_focus, note_focus, note_windows, press_button, press_button_where, put_windows_back, NotedFocus,
+    dj_button, give_focus_back, hold_focus, note_focus, note_windows, press_button, press_button_where, put_windows_back, NotedFocus,
     NotedWindows,
 };
 
@@ -93,6 +93,24 @@ pub fn spotify_dj() -> String {
 pub fn is_dj_button(name: &str) -> bool {
     let name = name.trim().to_lowercase();
     name == "play dj" || (name.starts_with("dj ") && name.ends_with("click to start listening"))
+}
+
+/// The part of Spotify's window that holds the DJ's own button while the DJ
+/// plays (the round one beside the lyrics button, which asks the DJ for
+/// something else).
+pub const DJ_BUTTON_AREA: &str = "Now playing bar";
+/// The button right after the DJ's own one.
+const DJ_BUTTON_NEXT: &str = "Lyrics";
+
+/// Where the DJ's own button is among the parts of Spotify's now playing bar,
+/// each given as whether it is a button and its name: Spotify gives it no
+/// name, and it comes right before the lyrics button. `None` when it is not
+/// there, as when the DJ is not playing.
+pub fn dj_button_at(parts: &[(bool, String)]) -> Option<usize> {
+    parts.windows(2).position(|pair| {
+        let [(button, name), (next_button, next)] = pair else { return false };
+        *button && name.trim().is_empty() && *next_button && next == DJ_BUTTON_NEXT
+    })
 }
 
 /// The name Spotify gives the play button on a song's row: "Play <song> by

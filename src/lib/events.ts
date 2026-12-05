@@ -207,6 +207,8 @@ export interface PlayerState {
   settings: PlayerSettings;
   sources: PlayerSources;
   shape: PlayerShape;
+  /** Whether Spotify's DJ is on, with its own button to show. */
+  dj: boolean;
 }
 
 /** Everything the player shows; asked once when its window opens. */
@@ -317,6 +319,16 @@ export function playerResume(index: number): Promise<OpenAnswer> {
 /** Says whether the search field is open; only then may the player take the keyboard. */
 export function playerTyping(on: boolean): Promise<void> {
   return invoke("player_typing", { on });
+}
+
+/** Spotify's DJ came on or went off. */
+export function onPlayerDj(handler: (on: boolean) => void): Promise<UnlistenFn> {
+  return listen<boolean>("player:dj", (event) => handler(event.payload));
+}
+
+/** Presses Spotify's own DJ button. */
+export function playerDjButton(): Promise<OpenAnswer> {
+  return invoke<OpenAnswer>("player_dj_button");
 }
 
 export function onPlayerHistory(handler: (songs: PlayedSong[]) => void): Promise<UnlistenFn> {

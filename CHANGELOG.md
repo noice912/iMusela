@@ -3,6 +3,18 @@
 One minor version per finished milestone. 1.0.0 waits for what the plan calls
 "ready to hand out": a signed installer, and updates for other computers too.
 
+## 0.25.1 (2026-12-04)
+
+- While the DJ plays, the player shows the DJ's own round button beside Next,
+  and pressing it presses Spotify's (the one beside Spotify's lyrics button),
+  the way a screen reader does, without bringing Spotify up. Spotify gives
+  that button no name, so it is known by where it is: the unnamed button
+  right before Lyrics in Spotify's now playing bar. Spotify is looked at for
+  it only when the song changes.
+- Checked against the real DJ: while X talks, Spotify tells Windows the song
+  X is talking over, not anything of the DJ's own. So "DJ X is talking"
+  (0.25.0) does not show; the song's lyrics and video do.
+
 ## 0.25.0 (2026-12-04)
 
 - Spotify's DJ X can be started from the player: open the search, and DJ X is

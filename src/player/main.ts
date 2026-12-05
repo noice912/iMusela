@@ -3,12 +3,14 @@ import {
   onPalette,
   onPlayerAlbums,
   onPlayerClock,
+  onPlayerDj,
   onPlayerHistory,
   onPlayerSettings,
   onPlayerSong,
   onPlayerSources,
   playerCommand,
   playerDj,
+  playerDjButton,
   playerHistory,
   playerOpen,
   playerResume,
@@ -130,6 +132,17 @@ for (const button of all("[data-command]")) {
     void playerCommand(button.dataset.command as "previous" | "toggle" | "next");
   });
 }
+
+// Spotify's DJ's own button, shown while the DJ is on: pressing it presses Spotify's.
+const djButton = find("dj-button");
+function setDj(on: boolean): void {
+  djButton.hidden = !on;
+}
+djButton.addEventListener("click", () => {
+  void playerDjButton().then((answer) => {
+    djButton.title = answer.opened ? "DJ X" : answer.said;
+  });
+});
 
 for (const button of all("[data-setting]")) {
   button.addEventListener("click", () => {
@@ -397,6 +410,7 @@ async function start(): Promise<void> {
     onPlayerAlbums(setAlbums),
     onPlayerSettings(setSettings),
     onPlayerSources(setSources),
+    onPlayerDj(setDj),
     onPalette(setPalette),
     onPlayerHistory((songs) => {
       history = songs;
@@ -409,6 +423,7 @@ async function start(): Promise<void> {
   albums = state.albums;
   setSettings(state.settings);
   setSources(state.sources);
+  setDj(state.dj);
   setSong(state.song);
   setClock(state.clock);
   setPalette((await lightState()).palette);
