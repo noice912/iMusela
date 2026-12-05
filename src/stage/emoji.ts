@@ -339,6 +339,12 @@ const EMOJI: Record<string, string> = {
   kvetina: "🌸", kvety: "🌸", kvet: "🌸", svet: "🌍", penize: "💰", peniaze: "💰", tanec: "💃", tancit: "💃", tancovat: "💃",
   hudba: "🎵", pisen: "🎵", piesen: "🎵", andel: "😇", anjel: "😇", pivo: "🍺", dite: "👶", kocka: "🐱", macka: "🐱",
   kava: "☕", oci: "👀", ruze: "🌹", ruza: "🌹", snih: "❄️", sneh: "❄️", zima: "❄️", leto: "🌞", oslava: "🎉",
+  // Hungarian
+  szerelem: "❤️", szerelmem: "❤️", sziv: "❤️", csok: "💋", konnyek: "😭", sirok: "😢", mosoly: "😊", boldog: "😊",
+  szomoru: "😔", alom: "💭", kiraly: "👑", kiralyno: "👑", lany: "👧", fiu: "👦", ordog: "😈", tuz: "🔥", csillag: "⭐",
+  csillagok: "⭐", ejszaka: "🌙", virag: "🌸", viragok: "🌸", vilag: "🌍", hegy: "⛰️", penz: "💰", tanc: "💃", tancolj: "💃",
+  zene: "🎵", angyal: "😇", bor: "🍷", macska: "🐱", kutya: "🐶", kave: "☕", szem: "👀", rozsa: "🌹", tenger: "🌊",
+  nyar: "🌞", buli: "🎉",
 };
 
 /** Words whose emoji is for grown-ups only: none of them in safe mode. */
@@ -378,6 +384,8 @@ const GROWN_UP = new Set([
   "sarut", "saruturi", "moarte", "diavol", "bere", "sampanie",
   // Czech and Slovak
   "polibek", "bozk", "smrt", "dabel", "diabol", "pivo",
+  // Hungarian
+  "csok", "ordog", "bor",
 ]);
 
 /** The emoji for `word`, or null when it has none. Case, the marks around a

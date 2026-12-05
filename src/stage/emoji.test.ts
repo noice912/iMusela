@@ -764,4 +764,26 @@ describe("emojiFor", () => {
     expect(emojiFor("růže")).toBe("🌹");
     expect(emojiFor("ďábel", true)).toBeNull();
   });
+
+  it("knows hungarian", () => {
+    for (const [word, emoji] of Object.entries({"szerelem": "❤️", "szerelmem": "❤️", "sziv": "❤️", "csok": "💋", "konnyek": "😭", "sirok": "😢", "mosoly": "😊", "boldog": "😊", "szomoru": "😔", "alom": "💭", "kiraly": "👑", "kiralyno": "👑", "lany": "👧", "fiu": "👦", "ordog": "😈", "tuz": "🔥", "csillag": "⭐", "csillagok": "⭐", "ejszaka": "🌙", "virag": "🌸", "viragok": "🌸", "vilag": "🌍", "hegy": "⛰️", "penz": "💰", "tanc": "💃", "tancolj": "💃", "zene": "🎵", "angyal": "😇", "bor": "🍷", "macska": "🐱", "kutya": "🐶", "kave": "☕", "szem": "👀", "rozsa": "🌹", "tenger": "🌊", "nyar": "🌞", "buli": "🎉"})) {
+      expect(emojiFor(word)).toBe(emoji);
+    }
+  });
+
+  it("gives hungarian for grown-ups no emoji in safe mode", () => {
+    for (const word of ["csok", "ordog", "bor"]) {
+      expect(emojiFor(word)).not.toBeNull();
+      expect(emojiFor(word, true)).toBeNull();
+    }
+  });
+
+  it("reads hungarian with its long accents", () => {
+    expect(emojiFor("szív")).toBe("❤️");
+    expect(emojiFor("Tűz")).toBe("🔥");
+    expect(emojiFor("könnyek")).toBe("😭");
+    expect(emojiFor("rózsa")).toBe("🌹");
+    // "Halál" (death) would be read as "halal": it has none.
+    expect(emojiFor("halál")).toBeNull();
+  });
 });

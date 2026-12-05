@@ -23,13 +23,13 @@ show in their own letters. Nothing is translated.
 | Turkish | Yes | Yes |
 | Polish | Yes | Yes |
 | Czech and Slovak | Yes | Yes |
+| Hungarian | Yes | Yes |
 | Romanian | Yes | Yes |
 | Swedish | Yes | Yes |
 | Norwegian and Danish | Yes | Yes |
 | Tagalog | Yes | Yes |
 | Indonesian and Malay | Yes | Yes |
 | Korean | No | Yes |
-| Hungarian | No | Yes |
 | Russian | No | Yes |
 | Hindi and Urdu, in Latin letters | No | Yes |
 

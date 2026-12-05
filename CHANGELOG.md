@@ -6,6 +6,16 @@ that; 2.82.1 to 2.82.4 are fixes to it. The installer is still not signed (Windo
 before it runs), and the app updates itself only from its own computer's
 updates folder; both are still to come.
 
+## 2.85.0 (2026-12-05)
+
+### Added
+
+- Hungarian words have emojis beside the lyrics: love, feelings, nature and
+  everyday things ("szív" ❤️, "tűz" 🔥, "csillagok" ⭐), read with or
+  without their accents. Safe mode leaves kisses, the devil and wine
+  without one. "Halál" (death) has none: read without its accents it is
+  "halal".
+
 ## 2.84.0 (2026-12-05)
 
 ### Added
