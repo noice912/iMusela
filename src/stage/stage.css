@@ -736,6 +736,10 @@ body.playing .bars i {
   position: absolute;
   inset: 0;
   pointer-events: none;
+  /* Seen from in front of the middle card, so the turned cards at the sides
+     stand back in depth. */
+  perspective: 1000px;
+  perspective-origin: var(--mid) 660px;
 }
 .flow:has(.card.side:not(.gone))::before {
   content: "Albums";
@@ -747,12 +751,26 @@ body.playing .bars i {
   text-transform: uppercase;
   color: var(--quiet);
 }
+/* Each album is a card of glass: its cover, and under it its name, then its
+   year and what it is. */
 .card {
   position: absolute;
-  left: calc(var(--mid) - 118px);
-  top: 520px;
-  width: 236px;
-  height: 236px;
+  left: calc(var(--mid) - 130px);
+  top: 508px;
+  box-sizing: border-box;
+  width: 260px;
+  height: 314px;
+  padding: 12px 12px 0;
+  border-radius: 22px;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.17), rgba(255, 255, 255, 0.05) 60%, rgba(255, 255, 255, 0.09)),
+    color-mix(in srgb, var(--lyric-deep, #222) 22%, rgba(16, 18, 26, 0.42));
+  border: 1px solid rgba(255, 255, 255, 0.16);
+  box-shadow:
+    0 26px 54px rgba(0, 0, 0, 0.55),
+    inset 0 1px 0 rgba(255, 255, 255, 0.28),
+    inset 0 -1px 0 rgba(255, 255, 255, 0.06);
+  backdrop-filter: blur(18px) saturate(1.6);
   transform-origin: 50% 100%;
   transition:
     transform 0.6s var(--ease),
@@ -762,55 +780,45 @@ body.playing .bars i {
   cursor: pointer;
 }
 .card.side {
-  filter: brightness(0.62) saturate(0.9);
+  filter: brightness(0.66) saturate(0.9);
 }
 .card.side:hover {
   filter: brightness(0.95);
 }
 .card.middle {
   cursor: default;
+  border-color: rgba(255, 255, 255, 0.26);
 }
 .card.gone {
   opacity: 0;
   pointer-events: none;
 }
 .art {
-  width: 100%;
-  height: 100%;
-  border-radius: 8px;
+  width: 236px;
+  height: 236px;
+  border-radius: 12px;
   background: rgba(255, 255, 255, 0.08) center / cover;
   box-shadow:
-    0 24px 50px rgba(0, 0, 0, 0.6),
+    0 8px 22px rgba(0, 0, 0, 0.45),
     0 0 0 1px rgba(255, 255, 255, 0.1);
-}
-/* A faint reflection on the shelf's floor. */
-.card.middle .art {
-  -webkit-box-reflect: below 2px linear-gradient(transparent 72%, rgba(255, 255, 255, 0.16));
 }
 .card .t,
 .card .a {
-  position: absolute;
-  left: -82px;
-  width: 400px;
   text-align: center;
   white-space: nowrap;
   overflow: hidden;
   text-overflow: ellipsis;
-  opacity: 0;
-  transition: opacity 0.4s ease;
-}
-.card.middle .t,
-.card.middle .a {
-  opacity: 1;
 }
 .card .t {
-  top: calc(100% + 22px);
-  font: 700 26px/1.1 var(--display);
+  margin-top: 13px;
+  font: 700 19px/1.15 var(--display);
   font-stretch: 75%;
+  text-transform: uppercase;
+  letter-spacing: 0.04em;
 }
 .card .a {
-  top: calc(100% + 56px);
-  font-size: 15px;
+  margin-top: 4px;
+  font: 500 13px/1.2 var(--ui);
   color: var(--quiet);
 }
 
@@ -1298,7 +1306,7 @@ body.still .search::after {
   touch-action: none;
   user-select: none;
 }
-.card.middle .art {
+.card.middle {
   animation: float 7s ease-in-out infinite;
 }
 @keyframes float {
@@ -1306,7 +1314,7 @@ body.still .search::after {
     translate: 0 -6px;
   }
 }
-body.still .card.middle .art {
+body.still .card.middle {
   animation: none;
 }
 

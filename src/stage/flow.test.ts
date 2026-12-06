@@ -1,13 +1,16 @@
 import { describe, expect, it } from "vitest";
-import { CARD, place, pager, STEP } from "./flow";
+import { CARD, place, pager, shelfLabel, STEP } from "./flow";
 
 describe("place", () => {
   it("leaves the middle card full size, in front", () => {
     expect(place(0)).toMatchObject({ x: 0, turn: 0, scale: 1, hidden: false });
     expect(place(0).depth).toBeGreaterThan(place(1).depth);
   });
-  it("keeps every card flat on the shelf, the two sides mirrored", () => {
-    for (const offset of [-3, -2, -1, 1, 2, 3]) expect(place(offset).turn).toBe(0);
+  it("turns the side cards a little to face the middle, the two sides mirrored", () => {
+    expect(place(-1).turn).toBeGreaterThan(0);
+    expect(place(1).turn).toBeLessThan(0);
+    expect(Math.abs(place(1).turn)).toBeLessThan(35);
+    expect(place(-2).turn).toBe(-place(2).turn);
     expect(place(-1).x).toBe(-place(1).x);
     expect(place(-2).x).toBe(-place(2).x);
   });
@@ -38,5 +41,18 @@ describe("pager", () => {
   });
   it("has no dots without cards", () => {
     expect(pager(0, 0)).toEqual({ dots: 0, lit: 0 });
+  });
+});
+
+describe("shelfLabel", () => {
+  it("names the album, with its year and what it is", () => {
+    expect(shelfLabel("Heroes & Villains", 2022)).toEqual({ name: "Heroes & Villains", kind: "2022 · Album" });
+  });
+  it("takes the catalogue's mark off a single or an EP and says so", () => {
+    expect(shelfLabel("Summer Nights - Single", 2021)).toEqual({ name: "Summer Nights", kind: "2021 · Single" });
+    expect(shelfLabel("Four Songs - EP", null)).toEqual({ name: "Four Songs", kind: "EP" });
+  });
+  it("leaves a dash inside a name alone", () => {
+    expect(shelfLabel("Up - Down - Around", 2019).name).toBe("Up - Down - Around");
   });
 });

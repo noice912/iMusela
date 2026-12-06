@@ -7,6 +7,11 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.14.0 (2026-12-06)
+
+- Every album on the big screen's shelf is now a card of glass: the cover, its name under it, and its year and what it is (album, single or EP).
+- The cards beside the middle one turn a little to face it, in depth, and the middle card floats as a whole.
+
 ## 3.13.0 (2026-12-06)
 
 - Two new ways in for the big screen's lyrics: words that streak in from the side, smeared with speed, and words that punch in and stop dead with a jolt.

@@ -25,7 +25,9 @@ screen to a TV...** in the settings.
 
 - **The music video,** when one is found for the song, kept in step with it.
   Otherwise the cover, large and softly lit.
-- **The cover flow:** the artist's albums. ← → turn them.
+- **The cover flow:** the artist's albums, each on a card of glass with its
+  name under the cover and its year and what it is (album, single or EP).
+  The cards beside the middle one turn a little to face it. ← → turn them.
 - **Recently played,** or what the player you listen on has lined up.
 - **The clock and the date,** on a 12- or 24-hour clock as Windows has it.
   Under them: "Safe mode" while [safe mode](safe-mode.md) is on, and the

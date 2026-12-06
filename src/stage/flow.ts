@@ -1,11 +1,12 @@
 // Where each card of the big screen's shelf goes. Pure: the page turns these
-// into styles. The albums stand flat, side by side, on one line along the
-// bottom: the one in the middle full size, the others smaller, three to a side.
+// into styles. The albums stand side by side on one line along the bottom: the
+// one in the middle full size and square on, the others smaller and turned a
+// little to face it, two to a side.
 
 export interface Card {
   /** Pixels from the middle of the shelf, on the 1920-wide stage. */
   x: number;
-  /** Degrees about the upright axis (the shelf keeps every card flat). */
+  /** Degrees about the upright axis: the side cards turn to face the middle. */
   turn: number;
   /** Scaled about the card's foot, so every card stands on the shelf. */
   scale: number;
@@ -16,11 +17,13 @@ export interface Card {
 
 /** The most dots under the shelf. */
 const MOST_DOTS = 8;
-/** The middle card's side, the others' size beside it, and the gaps. */
-export const CARD = 236;
-const SIDE = 0.66;
-const GAP = 24;
-const SIDE_GAP = 16;
+/** The middle card's width (its cover and the glass around it), the others'
+ * size beside it, the gaps, and how far the side cards turn. */
+export const CARD = 260;
+const SIDE = 0.6;
+const GAP = 28;
+const SIDE_GAP = 22;
+const TURN = 28;
 /** How far apart the cards at the sides stand: one card's width of dragging. */
 export const STEP = CARD * SIDE + SIDE_GAP;
 /** Cards shown at each side: two, so the shelf stays clear of Continue
@@ -34,7 +37,7 @@ export function place(offset: number): Card {
   if (away === 0) return { x: 0, turn: 0, scale: 1, depth: 10, hidden: false };
   return {
     x: side * (CARD / 2 + GAP + (CARD * SIDE) / 2 + (away - 1) * STEP),
-    turn: 0,
+    turn: -side * TURN,
     scale: SIDE,
     depth: 10 - away,
     hidden: away > EACH_SIDE,
@@ -67,4 +70,13 @@ export function pager(count: number, middle: number): { dots: number; lit: numbe
   if (count <= MOST_DOTS) return { dots, lit: middle };
   // Too many cards: the dots stand for stretches of them.
   return { dots, lit: Math.min(dots - 1, Math.floor((middle / count) * dots)) };
+}
+
+/** What a card says under its cover: the album's name, without the " - Single"
+ * or " - EP" the catalogue adds, and its year and what it is. */
+export function shelfLabel(title: string, year: number | null): { name: string; kind: string } {
+  const marked = /\s+-\s+(single|ep)$/i.exec(title);
+  const name = marked ? title.slice(0, marked.index) : title;
+  const what = marked ? (marked[1].toLowerCase() === "ep" ? "EP" : "Single") : "Album";
+  return { name, kind: year ? `${year} · ${what}` : what };
 }

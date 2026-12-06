@@ -73,7 +73,7 @@ import {
 import { clockText, untilNextMinute } from "./clock";
 import { clockSvg } from "./digits";
 import { matchPlayed, stepLine, wheelSteps } from "./find";
-import { pager, placeAt, STEP } from "./flow";
+import { pager, placeAt, shelfLabel, STEP } from "./flow";
 import { fitScale, lookClasses, lookFor, room, scribble as scribblePath, songSeed, stageClasses } from "./look";
 import { edgeLight } from "./edge";
 import { sourceColour } from "./source";
@@ -674,8 +674,9 @@ function showCollage() {
 
 interface Shown {
   cover: string | null;
-  title: string;
-  artist: string;
+  /** What the card says under its cover: the album, and its year and kind. */
+  name: string;
+  kind: string;
 }
 
 /** The cards: the artist's albums, with the song standing in for its own album;
@@ -685,13 +686,14 @@ function cards(): { list: Shown[]; current: number } {
   // The album's own cover from the catalogue is far larger than the little
   // picture players hand Windows, so the song's card takes it when known.
   const large = albums.current !== null ? albums.albums[albums.current]?.cover : null;
-  const own = { cover: large || song.cover, title: song.title, artist: song.artist };
-  if (albums.albums.length === 0 || albums.current === null) return { list: [own], current: 0 };
-  const list = albums.albums.map((album, index) =>
-    index === albums.current
-      ? own
-      : { cover: album.cover, title: album.title, artist: album.year ? `${song!.artist} · ${album.year}` : song!.artist },
-  );
+  if (albums.albums.length === 0 || albums.current === null) {
+    // The album unknown, the card says what the player says of it.
+    return { list: [{ cover: song.cover, name: song.album || song.title, kind: song.artist }], current: 0 };
+  }
+  const list = albums.albums.map((album, index) => ({
+    cover: index === albums.current ? large || song!.cover : album.cover,
+    ...shelfLabel(album.title, album.year),
+  }));
   return { list, current: albums.current };
 }
 
@@ -700,7 +702,7 @@ function showFlow() {
   const { list, current } = cards();
   const middle = Math.min(list.length - 1, Math.max(0, browsing ?? current));
   // Built afresh only when the cards themselves change.
-  const key = list.map((card) => `${card.title}|${card.cover}`).join("\n");
+  const key = list.map((card) => `${card.name}|${card.kind}|${card.cover}`).join("\n");
   if (flow.dataset.key !== key) {
     flow.dataset.key = key;
     flow.replaceChildren();
@@ -710,13 +712,15 @@ function showFlow() {
       const art = document.createElement("div");
       art.className = "art";
       picture(art, card.cover);
-      const title = document.createElement("div");
-      title.className = "t";
-      title.textContent = card.title;
-      const artist = document.createElement("div");
-      artist.className = "a";
-      artist.textContent = card.artist;
-      element.append(art, title, artist);
+      // Under the cover, on the card's glass: the album, then its year and kind.
+      const name = document.createElement("div");
+      name.className = "t";
+      name.textContent = card.name;
+      name.title = card.name;
+      const kind = document.createElement("div");
+      kind.className = "a";
+      kind.textContent = card.kind;
+      element.append(art, name, kind);
       element.addEventListener("click", () => browse(index));
       flow.append(element);
     });
