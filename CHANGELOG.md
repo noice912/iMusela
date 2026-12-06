@@ -7,6 +7,11 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.15.0 (2026-12-06)
+
+- A song picked on the big screen, from search or Continue Playing, now comes up in the middle on a card of glass while it starts: its cover, title and artist, and a pill saying which app it is starting on, with moving bars.
+- The pill then says it is playing, and the card goes; if the app needs play pressed, or the song could not start, the pill says so and stays longer.
+
 ## 3.14.1 (2026-12-06)
 
 - A test of the big screen's shelf still expected flat cards while dragging; it now expects them to turn part way, as they do.

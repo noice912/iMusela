@@ -94,6 +94,7 @@ import { songName } from "../lib/name";
 import { dragScroll, restart } from "./motion";
 import { tintAt, tintCss } from "./tint";
 import { pieces, progress, revealed, sungBefore } from "./words";
+import { starting } from "./starting";
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 /** The light around the big screen, in the clock's colours. */
@@ -547,7 +548,8 @@ function showQueue() {
       row.title = onTv ? `Play in ${played.app}` : `Play in ${played.app} · Delete forgets it`;
       row.classList.add("enter");
       row.style.animationDelay = `${Math.min(at, 8) * 45}ms`;
-      row.addEventListener("click", () => void playerResume(index));
+      const picked = { title: played.title, artist: played.artist, cover: played.cover, app: played.app };
+      row.addEventListener("click", () => startSong(picked, () => playerResume(index)));
       // Reached with Tab, and played with Enter or Space, as a button is;
       // Delete forgets it, as in the player, and the next row is reached.
       row.tabIndex = 0;
@@ -564,7 +566,7 @@ function showQueue() {
         if (event.key !== "Enter" && event.key !== " ") return;
         event.preventDefault();
         event.stopPropagation();
-        void playerResume(index);
+        startSong(picked, () => playerResume(index));
       });
       rows.append(row);
     });
@@ -1164,6 +1166,8 @@ let enterFor: string | null = null;
 
 interface Result {
   row: HTMLElement;
+  /** The song, for its card while it starts. */
+  song: Picked;
   /** From the history, which needs no search to be current. */
   played: boolean;
   open: () => Promise<OpenAnswer>;
@@ -1189,6 +1193,7 @@ function showResults(failed = false) {
     let at = 0;
     const add = (
       row: HTMLElement,
+      song: Picked,
       played: boolean,
       open: () => Promise<OpenAnswer>,
       forget?: () => Promise<void>,
@@ -1198,7 +1203,7 @@ function showResults(failed = false) {
       const index = results.length;
       row.addEventListener("click", () => choose(index));
       row.addEventListener("pointermove", () => pick(index, false));
-      results.push({ row, played, open, forget });
+      results.push({ row, song, played, open, forget });
       list.append(row);
     };
     if (playedMatches.length > 0) list.append(heading("Played before"));
@@ -1207,7 +1212,8 @@ function showResults(failed = false) {
       const row = playedRow(played);
       // On a TV the list is the computer's to change: no forgetting there.
       row.title = onTv ? `Play in ${played.app}` : `Play in ${played.app} · Shift+Delete forgets it`;
-      add(row, true, () => playerResume(index), onTv ? undefined : () => playerForget(index, played.title));
+      const song = { title: played.title, artist: played.artist, cover: played.cover, app: played.app };
+      add(row, song, true, () => playerResume(index), onTv ? undefined : () => playerForget(index, played.title));
     }
     if (catalogue.length > 0) list.append(heading("Songs"));
     catalogue.forEach((item, index) => {
@@ -1228,7 +1234,8 @@ function showResults(failed = false) {
         text.firstElementChild?.prepend(mark);
       }
       row.append(thumb, text);
-      add(row, false, () => playerOpen(index));
+      const song = { title: item.title, artist: item.artist, cover: item.cover || null, app: sources?.following ?? "" };
+      add(row, song, false, () => playerOpen(index));
     });
     list.scrollTop = 0;
     picked = results.length > 0 && text ? 0 : -1;
@@ -1264,9 +1271,55 @@ function choose(index: number) {
   if (!result) return;
   pick(index, false);
   byId("search-said").textContent = "Opening…";
-  void result.open().then((answer) => {
+  startSong(result.song, result.open, (answer) => {
     byId("search-said").textContent = answer.said;
     if (answer.opened) setTimeout(() => openSearch(false), 1400);
+  });
+}
+
+// ---- A song picked: its card while it starts ---------------------------------------
+
+/** A song picked to play, and the app it is to start on. */
+interface Picked {
+  title: string;
+  artist: string;
+  cover: string | null;
+  app: string;
+}
+
+let startingTimer = 0;
+/** Counts the songs picked, so an answer for one picked before is let be. */
+let startingCount = 0;
+
+/** Starts `song` by `open`, showing its card over the screen until the app
+ *  has answered, and a moment after; `then` hears the answer too. */
+function startSong(song: Picked, open: () => Promise<OpenAnswer>, then?: (answer: OpenAnswer) => void) {
+  const card = byId("starting");
+  const mine = ++startingCount;
+  clearTimeout(startingTimer);
+  picture(byId("starting-art"), song.cover);
+  byId("starting-title").textContent = song.title;
+  byId("starting-artist").textContent = song.artist;
+  const say = (answer: OpenAnswer | null) => {
+    const now = starting(song.app, answer);
+    byId("starting-said").textContent = now.pill;
+    const pill = byId("starting-pill");
+    pill.classList.toggle("waiting", now.waiting);
+    pill.classList.toggle("trouble", now.trouble);
+    return now;
+  };
+  say(null);
+  card.classList.remove("going");
+  card.hidden = false;
+  restart(card, "shown");
+  void open().then((answer) => {
+    then?.(answer);
+    if (mine !== startingCount) return;
+    const now = say(answer);
+    startingTimer = window.setTimeout(() => {
+      card.classList.add("going");
+      startingTimer = window.setTimeout(() => (card.hidden = true), 380);
+    }, now.stayMs ?? 1400);
   });
 }
 
@@ -1924,7 +1977,7 @@ addEventListener("keydown", (event) => {
 // Every pane of glass bends the light at its edges with a lens of its own. A
 // TV's browser has too little to draw with for that.
 if (!onTv) {
-  for (const pane of Array.from(document.querySelectorAll<HTMLElement>(".rail, .bar, .queue, .search, .keys, .settings, .peek, .round"))) {
+  for (const pane of Array.from(document.querySelectorAll<HTMLElement>(".rail, .bar, .queue, .search, .keys, .settings, .peek, .round, .starting"))) {
     addGlass(pane);
   }
 }

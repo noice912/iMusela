@@ -83,6 +83,10 @@ is always over a bigger one's, so every part can be picked up.
 ## The other buttons
 
 - **Search** (/ or Ctrl+F): find a song and play it in the app you listen on.
+  A song picked here, or from Continue Playing, comes up in the middle of the
+  screen on a card of glass while it starts, with a pill saying which app it
+  is starting on, then playing on; if the app needs you to press play, the
+  pill says so.
 - **The light** around the screen, in the song's colours.
 - **Calm** (C): no video and nothing moving with the beat, for a quieter
   screen or a slower computer.

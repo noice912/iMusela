@@ -111,6 +111,16 @@
         </section>
 
         <div id="keys" class="keys" role="dialog" aria-label="Keyboard shortcuts" hidden></div>
+        <!-- A song picked: its card, and a pill saying where it is starting. -->
+        <div id="starting" class="starting" role="status" hidden>
+          <div id="starting-art" class="starting-art"></div>
+          <div id="starting-title" class="starting-title"></div>
+          <div id="starting-artist" class="starting-artist"></div>
+          <div id="starting-pill" class="starting-pill">
+            <span class="bars" aria-hidden="true"><i></i><i></i><i></i><i></i></span>
+            <span id="starting-said"></span>
+          </div>
+        </div>
         <!-- The settings, opened by the button above or the tray icon by the clock. -->
         <div id="settings" class="settings" role="dialog" aria-label="Settings" hidden></div>
 
