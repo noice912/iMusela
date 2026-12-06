@@ -1105,35 +1105,35 @@ body.on-tv .settings {
   background: rgba(255, 255, 255, 0.1);
   border-color: rgba(255, 255, 255, 0.24);
 }
-.bars {
+/* The pill's own bars (the playing row's are .bars, further up). */
+.pill-bars {
   display: flex;
   align-items: flex-end;
   gap: 2.5px;
   height: 14px;
   flex: none;
 }
-.bars i {
+.pill-bars i {
   width: 3px;
   height: 100%;
   border-radius: 2px;
   background: currentColor;
   transform-origin: 50% 100%;
-  scale: 1 0.35;
+  scale: 1 0.6;
 }
-.starting-pill.waiting .bars i,
-.bars.moving i {
-  animation: bar 0.9s ease-in-out infinite alternate;
+.starting-pill.waiting .pill-bars i {
+  animation: pill-bar 0.9s ease-in-out infinite alternate;
 }
-.bars i:nth-child(2) {
-  animation-delay: -0.45s !important;
+.pill-bars i:nth-child(2) {
+  animation-delay: -0.45s;
 }
-.bars i:nth-child(3) {
-  animation-delay: -0.2s !important;
+.pill-bars i:nth-child(3) {
+  animation-delay: -0.2s;
 }
-.bars i:nth-child(4) {
-  animation-delay: -0.65s !important;
+.pill-bars i:nth-child(4) {
+  animation-delay: -0.65s;
 }
-@keyframes bar {
+@keyframes pill-bar {
   from {
     scale: 1 0.25;
   }
@@ -1141,15 +1141,12 @@ body.on-tv .settings {
     scale: 1 1;
   }
 }
-.starting-pill:not(.waiting) .bars i {
-  scale: 1 0.6;
-}
-.starting-pill.trouble .bars {
+.starting-pill.trouble .pill-bars {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
   .starting,
-  .bars i {
+  .pill-bars i {
     animation: none !important;
   }
 }

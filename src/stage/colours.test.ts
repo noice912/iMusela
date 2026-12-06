@@ -63,3 +63,11 @@ describe("the lyrics' colours", () => {
     }
   });
 });
+
+describe("animations", () => {
+  it("defines each animation once: a second would quietly replace the first everywhere", () => {
+    const names = Array.from(css.replace(/\/\*[\s\S]*?\*\//g, "").matchAll(/@keyframes\s+([\w-]+)/g), (match) => match[1]);
+    const twice = names.filter((name, index) => names.indexOf(name) !== index);
+    expect(twice).toEqual([]);
+  });
+});

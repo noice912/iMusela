@@ -7,6 +7,11 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.17.1 (2026-12-06)
+
+- Fixed: since 3.15.0 the moving bars by the playing song in the big screen's Continue Playing stood at a third of their height. The new card shown while a song starts had redefined their animation; its bars have their own now.
+- A test now fails if any of the big screen's animations is defined twice.
+
 ## 3.17.0 (2026-12-06)
 
 - Search can now play the songs it finds on an app you choose: Auto (the app you listen on, as before), Spotify, Apple Music, YouTube Music, SoundCloud, Amazon Music or Bandcamp (the sites through the browser companion).
