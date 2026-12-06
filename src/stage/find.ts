@@ -64,3 +64,27 @@ export function wheelSteps(held: number, delta: number, size = 80): { steps: num
   const steps = Math.trunc(total / size);
   return { steps, held: total - steps * size };
 }
+
+/**
+ * The result chosen after ↑ or ↓ (`down`) from `picked`, with `count` results
+ * in all: the songs played before one to a row, then the songs found from
+ * `firstTile` on, `columns` to a row. Up and down move a row at a time and
+ * stop at either end; -1 picks nothing.
+ */
+export function stepPick(picked: number, down: boolean, count: number, firstTile: number, columns: number): number {
+  if (count <= 0) return -1;
+  if (picked < 0) return down ? 0 : count - 1;
+  const inTiles = picked >= firstTile;
+  if (down) {
+    if (!inTiles) return Math.min(count - 1, picked + 1);
+    const next = picked + columns;
+    // Down from the next-to-last row, to a shorter last row: its last song.
+    if (next >= count) return Math.ceil((picked - firstTile + 1) / columns) < Math.ceil((count - firstTile) / columns) ? count - 1 : picked;
+    return next;
+  }
+  if (!inTiles) return Math.max(0, picked - 1);
+  const back = picked - columns;
+  // Up from the first row of songs: the last song played before, if any.
+  if (back < firstTile) return firstTile > 0 ? firstTile - 1 : picked;
+  return back;
+}

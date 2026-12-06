@@ -72,7 +72,7 @@ import {
 } from "../player/time";
 import { clockText, untilNextMinute } from "./clock";
 import { clockSvg } from "./digits";
-import { matchPlayed, stepLine, wheelSteps } from "./find";
+import { matchPlayed, stepLine, wheelSteps, stepPick } from "./find";
 import { pager, placeAt, shelfLabel, STEP } from "./flow";
 import { fitScale, lookClasses, lookFor, room, scribble as scribblePath, songSeed, stageClasses } from "./look";
 import { edgeLight } from "./edge";
@@ -1175,6 +1175,12 @@ interface Result {
   forget?: () => Promise<void>;
 }
 let results: Result[] = [];
+/** Where the songs found start among the results, set as tiles. */
+let firstTile = 0;
+/** The songs found, so many to a row. */
+const TILE_COLUMNS = 6;
+/** The tiles that stand in for the songs found while they are looked for. */
+const WAITING_TILES = 12;
 /** The place in the list to choose again once a forgotten song has gone. */
 let pickAfterForget: number | null = null;
 
@@ -1185,7 +1191,9 @@ function showResults(failed = false) {
   const before = list.dataset.key ?? "";
   const playedMatches = matchPlayed(history, text, MOST_PLAYED_MATCHES);
   const catalogue = text.length >= 2 && foundFor !== "" ? found : [];
-  const key = `${playedMatches.join(",")}|${foundFor}|${catalogue.length}`;
+  // Looking, with nothing found yet: tiles stand in for the songs to come.
+  const waiting = catalogue.length === 0 && text.length >= 2 && !failed && (searchBusy || typingTimer !== 0);
+  const key = `${playedMatches.join(",")}|${foundFor}|${catalogue.length}|${waiting}`;
   if (key !== before) {
     list.dataset.key = key;
     list.replaceChildren();
@@ -1197,14 +1205,15 @@ function showResults(failed = false) {
       played: boolean,
       open: () => Promise<OpenAnswer>,
       forget?: () => Promise<void>,
+      into: HTMLElement = list,
     ) => {
       row.classList.add("enter");
-      row.style.animationDelay = `${Math.min(at++, 8) * 35}ms`;
+      row.style.animationDelay = `${Math.min(at++, 12) * 30}ms`;
       const index = results.length;
       row.addEventListener("click", () => choose(index));
       row.addEventListener("pointermove", () => pick(index, false));
       results.push({ row, song, played, open, forget });
-      list.append(row);
+      into.append(row);
     };
     if (playedMatches.length > 0) list.append(heading("Played before"));
     for (const index of playedMatches) {
@@ -1215,14 +1224,28 @@ function showResults(failed = false) {
       const song = { title: played.title, artist: played.artist, cover: played.cover, app: played.app };
       add(row, song, true, () => playerResume(index), onTv ? undefined : () => playerForget(index, played.title));
     }
-    if (catalogue.length > 0) list.append(heading("Songs"));
+    firstTile = results.length;
+    const tiles = document.createElement("div");
+    tiles.className = "tiles";
+    if (catalogue.length > 0 || waiting) list.append(heading("Songs"), tiles);
+    if (waiting) {
+      for (let i = 0; i < WAITING_TILES; i++) {
+        const tile = document.createElement("div");
+        tile.className = "tile waiting";
+        tile.style.setProperty("--i", String(i));
+        tile.innerHTML = '<div class="thumb"></div><i></i><i></i>';
+        tiles.append(tile);
+      }
+    }
     catalogue.forEach((item, index) => {
+      // Each song found is a tile: its cover, its name, and that it is a song, by whom.
       const row = document.createElement("div");
-      row.className = "row";
+      row.className = "tile";
+      row.title = [item.title, item.artist, item.album].filter(Boolean).join(" — ");
       const thumb = document.createElement("div");
       thumb.className = "thumb";
       picture(thumb, item.cover || null);
-      const text = rowText(item.title, [item.artist, item.album].filter(Boolean).join(" — "));
+      const text = rowText(item.title, item.artist ? `Song · ${item.artist}` : "Song");
       // The small "E" before an explicit song's title, as music apps show it.
       if (item.explicit) {
         const mark = document.createElement("span");
@@ -1235,7 +1258,7 @@ function showResults(failed = false) {
       }
       row.append(thumb, text);
       const song = { title: item.title, artist: item.artist, cover: item.cover || null, app: sources?.following ?? "" };
-      add(row, song, false, () => playerOpen(index));
+      add(row, song, false, () => playerOpen(index), undefined, tiles);
     });
     list.scrollTop = 0;
     picked = results.length > 0 && text ? 0 : -1;
@@ -1346,7 +1369,7 @@ field.addEventListener("keydown", (event) => {
     openSearch(false);
   } else if (event.key === "ArrowDown" || event.key === "ArrowUp") {
     event.preventDefault();
-    pick(picked + (event.key === "ArrowDown" ? 1 : -1));
+    pick(stepPick(picked, event.key === "ArrowDown", results.length, firstTile, TILE_COLUMNS));
   } else if (event.key === "Delete" && event.shiftKey && results[picked]?.forget) {
     // Shift+Delete forgets the song of Continue Playing chosen, as it takes
     // a suggestion out of a list in Windows; the list comes again without it.

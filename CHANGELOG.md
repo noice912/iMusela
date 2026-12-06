@@ -7,6 +7,12 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.16.0 (2026-12-06)
+
+- The big screen's search now opens just above the media bar, what it finds growing up above the field.
+- The songs found are tiles with their covers, six to a row, each saying "Song · artist"; ↑ ↓ move a row at a time among them.
+- While it looks, blank tiles with a light passing over them stand in for the songs to come.
+
 ## 3.15.0 (2026-12-06)
 
 - A song picked on the big screen, from search or Continue Playing, now comes up in the middle on a card of glass while it starts: its cover, title and artist, and a pill saying which app it is starting on, with moving bars.

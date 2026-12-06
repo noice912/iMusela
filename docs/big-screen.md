@@ -83,6 +83,9 @@ is always over a bigger one's, so every part can be picked up.
 ## The other buttons
 
 - **Search** (/ or Ctrl+F): find a song and play it in the app you listen on.
+  It opens just above the bar and searches as you type: the songs played
+  before come first, then the songs found, as tiles with their covers, six to
+  a row. While it looks, blank tiles stand in for them.
   A song picked here, or from Continue Playing, comes up in the middle of the
   screen on a card of glass while it starts, with a pill saying which app it
   is starting on, then playing on; if the app needs you to press play, the

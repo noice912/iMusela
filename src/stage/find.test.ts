@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { matchPlayed, plain, stepLine, wheelSteps } from "./find";
+import { matchPlayed, plain, stepLine, wheelSteps, stepPick } from "./find";
 import { place, placeAt } from "./flow";
 
 const lines = [
@@ -83,5 +83,33 @@ describe("placeAt", () => {
   it("hides cards well off to the side", () => {
     expect(placeAt(2.4).hidden).toBe(false);
     expect(placeAt(2.6).hidden).toBe(true);
+  });
+});
+
+describe("stepPick", () => {
+  // Two songs played before (0, 1), then seven found, three to a row: 2 3 4 / 5 6 7 / 8.
+  const step = (picked: number, down: boolean) => stepPick(picked, down, 9, 2, 3);
+  it("moves one at a time through the songs played before, into the songs found", () => {
+    expect(step(0, true)).toBe(1);
+    expect(step(1, true)).toBe(2);
+    expect(step(1, false)).toBe(0);
+    expect(step(0, false)).toBe(0);
+  });
+  it("moves a row at a time through the songs found", () => {
+    expect(step(3, true)).toBe(6);
+    expect(step(6, false)).toBe(3);
+  });
+  it("goes to the last song from above a shorter last row, and stays on the last row", () => {
+    expect(step(7, true)).toBe(8);
+    expect(step(8, true)).toBe(8);
+  });
+  it("goes back up from the first row of songs found to the last song played before", () => {
+    expect(step(4, false)).toBe(1);
+    expect(stepPick(1, false, 5, 0, 3)).toBe(1);
+  });
+  it("starts at an end when nothing is picked, and picks nothing with no results", () => {
+    expect(step(-1, true)).toBe(0);
+    expect(step(-1, false)).toBe(8);
+    expect(stepPick(0, true, 0, 0, 3)).toBe(-1);
   });
 });

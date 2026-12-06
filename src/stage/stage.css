@@ -1154,14 +1154,20 @@ body.on-tv .settings {
   }
 }
 
+/* Search sits just over the bar, its field at the foot next to it, and what
+   it finds grows up above the field (the page's order is field, words,
+   results; seen the other way up). */
 .search {
   position: absolute;
   left: calc(var(--mid) - 470px);
-  top: 168px;
+  bottom: 178px;
   width: 940px;
-  padding: 26px 26px 18px;
+  box-sizing: border-box;
+  padding: 18px 26px 22px;
   border-radius: 22px;
   z-index: 5;
+  display: flex;
+  flex-direction: column-reverse;
 }
 .search input {
   width: 100%;
@@ -1183,7 +1189,7 @@ body.on-tv .settings {
   border-bottom-color: var(--lyric);
 }
 .search-said {
-  margin: 12px 2px 0;
+  margin: 6px 2px 12px;
   font: 600 13px/1.2 var(--ui);
   letter-spacing: 0.14em;
   text-transform: uppercase;
@@ -1191,8 +1197,8 @@ body.on-tv .settings {
   min-height: 16px;
 }
 .search-results {
-  max-height: 520px;
-  margin-top: 8px;
+  max-height: 600px;
+  margin-bottom: 6px;
   overflow-x: hidden;
   overflow-y: auto;
   overscroll-behavior: contain;
@@ -1209,6 +1215,94 @@ body.on-tv .settings {
 .search-results .row.picked {
   background: color-mix(in srgb, var(--copper) 18%, transparent);
   box-shadow: inset 3px 0 0 var(--lyric);
+}
+/* The songs found: a tile each, six to a row. */
+.tiles {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: 16px 14px;
+  padding: 4px 6px 8px;
+}
+.tile {
+  min-width: 0;
+  padding: 6px;
+  border-radius: 14px;
+  cursor: pointer;
+  transition: background 0.2s;
+}
+.tile .thumb {
+  width: 100%;
+  height: auto;
+  aspect-ratio: 1;
+  border-radius: 10px;
+  box-shadow: 0 8px 20px rgba(0, 0, 0, 0.35);
+  transition: scale 0.2s ease;
+}
+.tile:hover {
+  background: rgba(255, 255, 255, 0.07);
+}
+.tile:hover .thumb {
+  scale: 1.04;
+}
+.tile.picked {
+  background: color-mix(in srgb, var(--copper) 20%, transparent);
+  box-shadow: inset 0 0 0 2px color-mix(in srgb, var(--lyric) 70%, transparent);
+}
+.tile .row-text {
+  margin-top: 9px;
+  padding: 0 2px;
+}
+.tile .row-title {
+  font-size: 14.5px;
+}
+.tile .row-artist {
+  font-size: 12.5px;
+}
+.tile.enter {
+  animation: tile-in 0.45s var(--ease) both;
+}
+@keyframes tile-in {
+  from {
+    opacity: 0;
+    scale: 0.92;
+    translate: 0 10px;
+  }
+}
+/* Standing in while songs are looked for: blank tiles with a light passing. */
+.tile.waiting {
+  cursor: default;
+}
+.tile.waiting .thumb,
+.tile.waiting i {
+  background: linear-gradient(100deg, rgba(255, 255, 255, 0.06) 30%, rgba(255, 255, 255, 0.16) 50%, rgba(255, 255, 255, 0.06) 70%)
+    0 0 / 300% 100%;
+  animation: waiting-light 1.3s linear infinite;
+  animation-delay: calc(var(--i, 0) * 60ms);
+}
+.tile.waiting i {
+  display: block;
+  height: 11px;
+  margin: 10px 4px 0;
+  border-radius: 6px;
+}
+.tile.waiting i + i {
+  width: 60%;
+  margin-top: 7px;
+}
+@keyframes waiting-light {
+  from {
+    background-position: 100% 0;
+  }
+  to {
+    background-position: 0 0;
+  }
+}
+@media (prefers-reduced-motion: reduce) {
+  .tile.waiting .thumb,
+  .tile.waiting i,
+  .tile.enter {
+    animation: none;
+  }
 }
 .results-head {
   margin: 14px 8px 6px;
