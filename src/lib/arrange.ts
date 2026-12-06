@@ -104,6 +104,17 @@ export interface Part {
   /** What the frame around it says, in a word or two. */
   label: string;
   element: HTMLElement;
+  /** Where the part can be seen, when that is less than its element's box
+   *  (the albums' element covers the whole screen; only their covers show).
+   *  The frame is drawn there. Null when nothing of it shows. */
+  seen?: () => DOMRect | null;
+}
+
+/** The order frames are stacked in: each frame's z-index, by name, the
+ *  smallest on top, so a big part's frame never hides a small one's. */
+export function stacking(areas: ReadonlyMap<string, number>): Map<string, number> {
+  const biggestFirst = [...areas.entries()].sort((a, b) => b[1] - a[1]);
+  return new Map(biggestFirst.map(([name], at) => [name, at + 1]));
 }
 
 export interface ArrangeOptions {
@@ -221,12 +232,16 @@ export class Arranger {
   private frameAll(): void {
     cancelAnimationFrame(this.redraw);
     this.redraw = requestAnimationFrame(() => {
+      const areas = new Map<string, number>();
       for (const part of this.options.parts) {
         const frame = this.frames.get(part.name);
         if (!frame) continue;
-        const box = part.element.getBoundingClientRect();
-        const shown = box.width > 0 && box.height > 0 && getComputedStyle(part.element).visibility !== "hidden";
+        const box = part.seen ? part.seen() : part.element.getBoundingClientRect();
+        const shown =
+          box !== null && box.width > 0 && box.height > 0 && getComputedStyle(part.element).visibility !== "hidden";
         frame.hidden = !shown;
+        if (!box || !shown) continue;
+        areas.set(part.name, box.width * box.height);
         // A small part shows its name only when pointed at or chosen.
         frame.classList.toggle("small", box.width < 140 || box.height < 48);
         Object.assign(frame.style, {
@@ -235,6 +250,10 @@ export class Arranger {
           width: `${box.width}px`,
           height: `${box.height}px`,
         });
+      }
+      for (const [name, z] of stacking(areas)) {
+        const frame = this.frames.get(name);
+        if (frame) frame.style.zIndex = String(z);
       }
     });
   }

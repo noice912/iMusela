@@ -1462,12 +1462,26 @@ byId("lyrics-button").addEventListener("click", () => {
 });
 // ---- Arranging: every part moved and resized where you like, kept ---------
 
+/** Where the album covers are on screen, all together; null with none showing. */
+function coversSeen(): DOMRect | null {
+  const boxes = Array.from(byId("flow").querySelectorAll<HTMLElement>(".card:not(.gone)"))
+    .map((card) => card.getBoundingClientRect())
+    .filter((box) => box.width > 0 && box.height > 0);
+  if (boxes.length === 0) return null;
+  const left = Math.min(...boxes.map((box) => box.left));
+  const top = Math.min(...boxes.map((box) => box.top));
+  const right = Math.max(...boxes.map((box) => box.right));
+  const bottom = Math.max(...boxes.map((box) => box.bottom));
+  return new DOMRect(left, top, right - left, bottom - top);
+}
+
 const arranger = new Arranger({
   parts: [
     { name: "clock", label: "Clock", element: document.querySelector<HTMLElement>(".rail")! },
     { name: "tools", label: "Buttons", element: document.querySelector<HTMLElement>(".tools")! },
     { name: "queue", label: "Continue Playing", element: byId("queue") },
-    { name: "albums", label: "Albums", element: byId("flow") },
+    // The albums' element covers the screen; their frame goes round the covers.
+    { name: "albums", label: "Albums", element: byId("flow"), seen: () => coversSeen() },
     { name: "dots", label: "Album dots", element: byId("dots") },
     { name: "lyrics", label: "Lyrics", element: byId("lyrics") },
     { name: "bar", label: "Media bar", element: document.querySelector<HTMLElement>(".bar")! },

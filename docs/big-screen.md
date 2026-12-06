@@ -64,7 +64,8 @@ corner to make it bigger or smaller; a double click puts it back. With a
 frame chosen, the arrows move it (ten at a time with Shift) and + and -
 resize it. **Done** (or Enter) keeps the layout for next time, **Cancel**
 (or Esc) goes back to how it was, and **Reset all** puts everything where
-it started.
+it started. The albums' frame goes round their covers, and a smaller part's frame
+is always over a bigger one's, so every part can be picked up.
 
 ## The other buttons
 

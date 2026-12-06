@@ -7,6 +7,16 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.11.1 (2026-12-05)
+
+### Fixed
+
+- Arranging the big screen: the albums' frame covered the whole screen, over
+  every other part's frame, so whatever you grabbed moved the albums. It now
+  goes round the covers only, and a smaller part's frame is always over a
+  bigger one's. The Done bar stays on top of every frame.
+- Continue Playing stays over the albums, however they are arranged.
+
 ## 3.11.0 (2026-12-05)
 
 ### Added

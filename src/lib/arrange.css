@@ -55,8 +55,9 @@
 .arrange-frame.small:is(:hover, :focus-visible, .held) .arrange-label {
   opacity: 1;
 }
-.arrange-frame:is(:hover, :focus-visible, .held) {
-  z-index: 1;
+/* The frame being dragged comes over the others while it is. */
+.arrange-frame.held {
+  z-index: 1000 !important;
 }
 .arrange-label {
   position: absolute;
@@ -85,6 +86,7 @@
 
 .arrange-bar {
   position: fixed;
+  z-index: 2000;
   left: 50%;
   translate: -50% 0;
   display: flex;

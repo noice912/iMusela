@@ -526,6 +526,9 @@ body.cover-hidden .eye .slash {
 /* ---- Continue Playing, down the right ------------------------------------------ */
 .queue {
   position: absolute;
+  /* Over the albums, however they are arranged (the buttons and the bar are
+     over them already). */
+  z-index: 2;
   right: 56px;
   top: 146px;
   width: 392px;

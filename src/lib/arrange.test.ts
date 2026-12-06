@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { HOME, MAX_SIZE, MIN_SIZE, movedBy, nudged, readLayout, sizedBy, writeLayout } from "./arrange";
+import { HOME, MAX_SIZE, MIN_SIZE, movedBy, nudged, readLayout, sizedBy, stacking, writeLayout } from "./arrange";
 
 describe("a saved layout", () => {
   it("is empty when nothing was saved, or it is not a layout", () => {
@@ -54,5 +54,19 @@ describe("moving and resizing a part", () => {
     expect(nudged(HOME, "+", false)?.size).toBeCloseTo(1.05);
     expect(nudged(HOME, "-", false)?.size).toBeCloseTo(1 / 1.05);
     expect(nudged(HOME, "q", false)).toBeNull();
+  });
+});
+
+describe("stacking", () => {
+  it("puts the smallest frame on top, so a big part never hides a small one", () => {
+    const z = stacking(new Map([["clock", 200 * 150], ["albums", 1800 * 300], ["tools", 40 * 300], ["screen", 1920 * 1080]]));
+    expect(z.get("screen")).toBe(1);
+    expect(z.get("albums")).toBe(2);
+    expect(z.get("clock")).toBe(3);
+    expect(z.get("tools")).toBe(4);
+  });
+
+  it("has nothing to stack without frames", () => {
+    expect(stacking(new Map()).size).toBe(0);
   });
 });
