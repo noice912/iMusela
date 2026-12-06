@@ -658,3 +658,29 @@ The soft cover is the cover at 24×24 pixels, blurred: under 8 KB, made once per
 
 - Signing (needs a code-signing certificate) and automatic updates (need somewhere to publish releases). See the phase 8 plan.
 - Running the real installer and uninstaller: that would replace the user's installed copy.
+
+## 2026-12-06: The big screen stays under other windows
+
+**Question:** does the big screen keep under the user's other windows, when
+it opens and when it is asked to come up?
+
+**How:** a debug copy (`APP_TEST_ID=dev.appname.stagetest`, big screen on
+this monitor, `APP_STAGE_OFFSCREEN`, `APP_NO_KEYBOARD`), its place among the
+top-level windows read with `EnumWindows`, then asked to the top with
+`SetWindowPos(HWND_TOP, SWP_NOACTIVATE)`. The keyboard and the mouse were
+not touched.
+
+| Check | Result |
+|---|---|
+| With only the handler that refuses to come up, as it opened | on top of the user's apps: 23 visible windows under it, only the always-on-top ones (6) over it |
+| The same, asked to the top | back down, just over the desktop |
+| With the handler and a push down as it opens, as it opened | just over the desktop: 28 visible windows over it, only the desktop under it |
+| The same, asked to the top | the same place, just over the desktop |
+
+### Not covered
+
+- A real click, and real typing in its search: each asks the window to come
+  up the way the test did, but neither was tried with the real mouse or
+  keyboard.
+- That it leaves the taskbar free on the only monitor: the test copy opens
+  off every monitor, so its size there was not seen.

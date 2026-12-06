@@ -7,6 +7,11 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.21.1 (2026-12-06)
+
+### Fixed
+- The big screen stays under your other windows, just over the desktop. Clicking it, or typing in its search, no longer brings it over the apps you have open, so you can use them while it plays. With only one monitor it also leaves the taskbar free.
+
 ## 3.21.0 (2026-12-06)
 
 ### Added

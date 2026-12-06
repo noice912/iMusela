@@ -33,8 +33,8 @@ struct Kind {
     takes_clicks: bool,
     /// Sits behind the desktop icons instead of over everything.
     behind_icons: bool,
-    /// An ordinary opaque window filling the whole display, full screen, not
-    /// kept over other windows.
+    /// An ordinary opaque window filling the display (full screen over a
+    /// whole monitor), kept under every other window.
     full: bool,
 }
 
@@ -151,7 +151,9 @@ fn sync_now(app: &AppHandle) {
 
     // The big screen stays while it is switched on, playing or not: it is the clock then.
     let main = app.primary_monitor().ok().flatten().and_then(|monitor| monitor.name().cloned());
-    let stage = stage_display(&connected, &settings, main.as_deref(), crate::cast::tv_id().as_deref());
+    // On the only monitor it leaves the taskbar free, for the user's other apps.
+    let stage = stage_display(&connected, &settings, main.as_deref(), crate::cast::tv_id().as_deref())
+        .map(|display| if Some(&display.id) == main.as_ref() { free_part(app, display) } else { display });
     let stage_id = stage.as_ref().map(|d| d.id.clone());
     let actions = reconcile_wanted(&stage.into_iter().collect::<Vec<_>>(), &open.stage);
     apply(app, &STAGE, actions, &mut open.stage);
@@ -365,6 +367,9 @@ fn open_window(app: &AppHandle, kind: &Kind, area: &Display) -> tauri::Result<()
         }
         return Ok(());
     }
+    if kind.full && !keep_under(&window) {
+        eprintln!("could not keep the {} under other windows", kind.name);
+    }
     place(&window, kind, area)?;
     if kind.full {
         // For testing on a computer with one monitor: the big screen opens at
@@ -375,12 +380,22 @@ fn open_window(app: &AppHandle, kind: &Kind, area: &Display) -> tauri::Result<()
             window.set_size(PhysicalSize::new(1920, 1080))?;
             return show(&window);
         }
-        window.set_fullscreen(true)?;
+        // Full screen over a whole monitor; over the part the taskbar leaves
+        // free it is only placed there.
+        if whole_monitor(app, area) {
+            window.set_fullscreen(true)?;
+        }
     }
     if !kind.takes_clicks {
         window.set_ignore_cursor_events(true)?;
     }
     show(&window)
+}
+
+/// Whether `area` is all of one of the connected monitors.
+fn whole_monitor(app: &AppHandle, area: &Display) -> bool {
+    let bounds = |d: &Display| (d.x, d.y, d.width, d.height);
+    connected_displays(app).iter().any(|display| bounds(display) == bounds(area))
 }
 
 fn place(window: &WebviewWindow, kind: &Kind, area: &Display) -> tauri::Result<()> {
@@ -408,6 +423,17 @@ fn behind_icons(window: &WebviewWindow, area: &Display) -> tauri::Result<()> {
 #[cfg(not(windows))]
 fn behind_icons(_window: &WebviewWindow, _area: &Display) -> tauri::Result<()> {
     Err(tauri::Error::WindowNotFound)
+}
+
+/// Keeps the window under every other window. False when it could not.
+#[cfg(windows)]
+fn keep_under(window: &WebviewWindow) -> bool {
+    windows::keep_under(window)
+}
+
+#[cfg(not(windows))]
+fn keep_under(_window: &WebviewWindow) -> bool {
+    true
 }
 
 /// Makes the window blur what is behind it, or stops it. True when it is glass now.

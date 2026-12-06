@@ -15,8 +15,12 @@ grain. (In a TV's browser the panes are simpler, so it keeps up.)
 In the [settings](settings.md):
 
 - With two monitors or more: **Big screen on the second monitor**.
-- With one: **Big screen on this monitor** (it covers the screen, so it is
-  only there when asked for).
+- With one: **Big screen on this monitor** (only there when asked for). It
+  leaves the taskbar free.
+
+Either way the big screen stays under your other windows, just over the
+desktop: clicking it, or typing in its search, never brings it over the
+apps you have open. Move or minimise them to see more of it.
 
 To have it on a TV instead, see [the TV link](tv-link.md), or **Cast big
 screen to a TV...** in the settings.

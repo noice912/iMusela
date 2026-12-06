@@ -2,14 +2,17 @@
 
 use tauri::WebviewWindow;
 use windows::core::{s, w};
-use windows::Win32::Foundation::HWND;
+use windows::Win32::Foundation::{HWND, LPARAM, LRESULT, WPARAM};
 use windows::Win32::Graphics::Dwm::{
     DwmSetWindowAttribute, DWMWA_WINDOW_CORNER_PREFERENCE, DWMWCP_ROUND,
 };
 use windows::Win32::System::LibraryLoader::{GetModuleHandleW, GetProcAddress};
+use windows::Win32::UI::Shell::{DefSubclassProc, SetWindowSubclass};
 use windows::Win32::UI::WindowsAndMessaging::{
     GetWindowLongPtrW, SetForegroundWindow, SetWindowLongPtrW, ShowWindow, GWL_EXSTYLE,
-    SW_SHOWNOACTIVATE, WS_EX_APPWINDOW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
+    SetWindowPos, HWND_BOTTOM, SWP_NOACTIVATE, SWP_NOMOVE, SWP_NOSIZE, SWP_NOZORDER,
+    SW_SHOWNOACTIVATE, WINDOWPOS, WM_WINDOWPOSCHANGING,
+    WS_EX_APPWINDOW, WS_EX_NOACTIVATE, WS_EX_TOOLWINDOW,
 };
 
 /// Shows the window without giving it keyboard focus and keeps it out of Alt-Tab.
@@ -25,6 +28,48 @@ pub fn show_passive(window: &WebviewWindow) -> tauri::Result<()> {
         let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
     }
     Ok(())
+}
+
+/// Keeps the window under every other window, just over the desktop, however
+/// it is asked to come up: when it opens, when it is clicked or when it takes
+/// the keyboard. Whatever the user has open stays over it. Must be called on
+/// the thread that made the window; false when it could not be done.
+pub fn keep_under(window: &WebviewWindow) -> bool {
+    let Ok(hwnd) = window.hwnd() else {
+        return false;
+    };
+    let hwnd = HWND(hwnd.0 as _);
+    unsafe {
+        if !SetWindowSubclass(hwnd, Some(stay_under), UNDER, 0).as_bool() {
+            return false;
+        }
+        // A new window starts on top of the others; down it goes.
+        SetWindowPos(hwnd, Some(HWND_BOTTOM), 0, 0, 0, 0, SWP_NOMOVE | SWP_NOSIZE | SWP_NOACTIVATE)
+            .is_ok()
+    }
+}
+
+/// Which of the window's handlers `keep_under` adds.
+const UNDER: usize = 0x756e_6472;
+
+/// Every move of the window that would change its place among the others
+/// puts it at the bottom instead (the desktop itself stays under it).
+unsafe extern "system" fn stay_under(
+    hwnd: HWND,
+    message: u32,
+    wparam: WPARAM,
+    lparam: LPARAM,
+    _id: usize,
+    _data: usize,
+) -> LRESULT {
+    if message == WM_WINDOWPOSCHANGING {
+        if let Some(position) = unsafe { (lparam.0 as *mut WINDOWPOS).as_mut() } {
+            if !position.flags.contains(SWP_NOZORDER) {
+                position.hwndInsertAfter = HWND_BOTTOM;
+            }
+        }
+    }
+    unsafe { DefSubclassProc(hwnd, message, wparam, lparam) }
 }
 
 /// What `SetWindowCompositionAttribute` is handed to change how a window is
