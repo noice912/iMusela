@@ -10,6 +10,7 @@ import {
   type Palette,
 } from "../lib/events";
 import { withEmojis } from "../lib/emoji";
+import { emojiMark } from "../lib/outline";
 import { lineAt, positionAt, showing, untilNext, type Line, type SongClock } from "./lines";
 
 /** How long a line takes to rise into place. */
@@ -35,12 +36,7 @@ function fill(element: HTMLElement, text: string): void {
   // Lyrics come from the internet: they are only ever set as plain text.
   for (const piece of withEmojis(text, safe)) {
     element.append(piece.text);
-    if (piece.emoji) {
-      const mark = document.createElement("i");
-      mark.className = "emoji";
-      mark.textContent = piece.emoji;
-      element.append(mark);
-    }
+    if (piece.emoji) element.append(emojiMark(piece.emoji));
   }
 }
 

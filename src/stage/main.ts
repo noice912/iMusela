@@ -86,6 +86,7 @@ import { LYRICS_WAIT_MS, showsLyrics } from "./view";
 import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
 import { emojiFor } from "../lib/emoji";
+import { emojiMark } from "../lib/outline";
 import { songName } from "../lib/name";
 import { dragScroll, restart } from "./motion";
 import { tintAt, tintCss } from "./tint";
@@ -876,12 +877,7 @@ function showLyrics() {
       // A word with an emoji has it beside it (an <i>, so the line's words
       // are still counted by their spans).
       const emoji = emojiFor(piece.text, look?.safe ?? false);
-      if (emoji) {
-        const mark = document.createElement("i");
-        mark.className = "emoji";
-        mark.textContent = emoji;
-        span.append(mark);
-      }
+      if (emoji) span.append(emojiMark(emoji));
       // Its place in the line, so moving words ripple along it, and so it
       // comes in when its turn is sung.
       span.style.setProperty("--i", String(at));

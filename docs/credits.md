@@ -44,5 +44,5 @@ The pages are built with [Vite](https://vite.dev) and
 
 ## Fonts
 
-The pages use Windows' own fonts (Bahnschrift, Segoe UI and Segoe UI Emoji),
-which come with Windows; iMusela ships no fonts of its own.
+The pages use Windows' own fonts (Bahnschrift, Segoe UI, Segoe UI Emoji and
+Segoe UI Symbol), which come with Windows; iMusela ships no fonts of its own.

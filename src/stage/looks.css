@@ -196,19 +196,33 @@
   font-size: 22px;
   color: var(--quiet);
 }
-/* A word's emoji, beside it: in its own colours, whatever the word's look
-   paints its letters with. */
+/* A word's emoji, beside it: an outline in the lyrics' second colour (see
+   lib/outline.ts), whatever the word's look paints its letters with. */
+/* For the whole page, so the filter that traces some of them has it too. */
+:root {
+  --emoji-ink: var(--lyric-2, var(--lyric, #fff));
+}
 .words i.emoji {
   display: inline-block;
   margin-left: 0.16em;
   font-style: normal;
-  font-family: "Segoe UI Emoji", "Apple Color Emoji", "Noto Color Emoji", sans-serif;
-  color: initial;
-  -webkit-text-fill-color: initial;
-  -webkit-text-stroke: 0;
   background: none;
   text-shadow: none;
   filter: none;
+}
+.words i.emoji.drawn {
+  font-family: "Segoe UI Symbol", sans-serif;
+  font-variant-emoji: text;
+  color: transparent;
+  -webkit-text-fill-color: transparent;
+  -webkit-text-stroke: 0.035em var(--emoji-ink);
+}
+.words i.emoji.traced {
+  font-family: "Segoe UI Emoji", sans-serif;
+  color: initial;
+  -webkit-text-fill-color: initial;
+  -webkit-text-stroke: 0;
+  filter: url(#emoji-trace);
 }
 
 /* Spotify's DJ talking between songs: said as big as a line. */

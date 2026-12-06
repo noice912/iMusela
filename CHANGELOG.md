@@ -7,6 +7,16 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.6.0 (2026-12-05)
+
+### Changed
+
+- The emojis beside the lyrics are drawn as outlines in the song's colour:
+  the album's on the desktop, the lyrics' second colour on the big screen.
+  Most are Windows' own line art (Segoe UI Symbol), stroked in that colour;
+  the newer ones it has none for are traced from the colour emoji, inside
+  lines and all, in the same colour.
+
 ## 3.5.0 (2026-12-05)
 
 ### Added

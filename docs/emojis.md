@@ -4,6 +4,11 @@ In the lyrics on the big screen, on a TV and on the desktop, a word that has
 an emoji gets it beside it as it is sung: "fire" 🔥, "roses" 🌹, "dancing"
 💃. There is nothing to switch on: they are always there.
 
+They are drawn as outlines in the song's colour: the album's on the
+desktop, the lyrics' second colour on the big screen. Most are Windows' own
+line art; the newer ones it has none for are traced from the colour emoji,
+inside lines and all.
+
 ## Which words have one
 
 Over 1,300 words, in groups: feelings, the body, money, nature and the
