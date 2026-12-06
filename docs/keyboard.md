@@ -7,7 +7,7 @@
 | Space | Play or pause |
 | N | Next song |
 | P | Previous song |
-| L | Show or hide the lyrics |
+| L | Show or hide the lyrics, for this song (they come by themselves when a song has them) |
 | C | Calm on or off |
 | T | The song's length, or the time left (as clicking it does) |
 | G | The light around the screen on or off |

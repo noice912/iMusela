@@ -7,6 +7,17 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.3.0 (2026-12-05)
+
+### Changed
+
+- The big screen shows the lyrics by itself whenever the song has them, with
+  no button to press, and goes back to the cover flow a few seconds into a
+  song that has none. The lyrics button (or L) still swaps them, for that
+  song only: the next one shows its own lyrics again. The big screen no
+  longer remembers the lyrics view between openings; it still remembers
+  whether the clock beside them is hidden.
+
 ## 3.2.0 (2026-12-05)
 
 ### Added

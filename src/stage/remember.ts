@@ -1,7 +1,7 @@
 // What the big screen keeps between openings, in the page's own storage:
-// whether the lyrics were shown, and whether the clock beside them was hidden.
+// whether the clock beside the lyrics was hidden. (Whether the lyrics are
+// shown is not kept: they come by themselves with a song that has them.)
 
-export const LYRICS_VIEW_KEY = "stage.lyrics";
 export const CLOCK_HIDDEN_KEY = "stage.clockHidden";
 
 /** Whether `key` was last kept on. Off when it never was. */

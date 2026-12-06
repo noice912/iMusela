@@ -31,12 +31,13 @@ screen to a TV...** in the settings.
 
 ## The lyrics
 
-The lyrics button (or L) swaps the cover flow for the lyrics, set big, word by
-word with the song, and an emoji beside the words that have one
-([which words](emojis.md)). ↑ ↓ look
-back or ahead; Escape comes back to the line being sung. The eye button hides
-or shows the clock beside them. The big screen opens again the way you left
-it: with the lyrics or the cover flow, and the clock shown or hidden.
+When a song has lyrics, the big screen shows them by itself in place of the
+cover flow: set big, word by word with the song, and an emoji beside the
+words that have one ([which words](emojis.md)). A song without lyrics brings
+the cover flow back after a few seconds. The lyrics button (or L) swaps them
+for this song; the next song shows its own lyrics again. ↑ ↓ look back or
+ahead; Escape comes back to the line being sung. The eye button hides or
+shows the clock beside them, and the big screen remembers it.
 
 Lyrics that run early or late can be nudged with [ and ], a quarter second a
 press; the nudge is remembered for the song, and `\` puts them back.

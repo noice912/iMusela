@@ -6,7 +6,7 @@ address into File Explorer's address bar to open it.
 | Folder | What is in it |
 | --- | --- |
 | `%APPDATA%\dev.appname.desktop` | `settings.json` (your choices in the settings and the player), `history.json` (Continue Playing) and the `covers` folder beside it (Continue Playing's covers). |
-| `%LOCALAPPDATA%\dev.appname.desktop` | The `cache` folder: lyrics, covers and video ids already found, and how far you nudged songs' lyrics; also what the big screen and the player remember of their own (the lyrics view, length or time left). |
+| `%LOCALAPPDATA%\dev.appname.desktop` | The `cache` folder: lyrics, covers and video ids already found, and how far you nudged songs' lyrics; also what the big screen and the player remember of their own (the clock beside the lyrics hidden or not, length or time left). |
 
 ## Moving to another computer
 

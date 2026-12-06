@@ -81,7 +81,8 @@ import { KEY_HELP, SHORTCUTS } from "./keys";
 import { NUDGE_RESET_KEY, nudgeFor, nudgeText } from "./nudge";
 import { sleepText } from "./sleep";
 import { settingsRows } from "./settings";
-import { CLOCK_HIDDEN_KEY, keep, LYRICS_VIEW_KEY, recall } from "./remember";
+import { CLOCK_HIDDEN_KEY, keep, recall } from "./remember";
+import { LYRICS_WAIT_MS, showsLyrics } from "./view";
 import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
 import { emojiFor } from "../lib/emoji";
@@ -115,9 +116,14 @@ let lyricsClock: SongClock = { position: 0, at: performance.now(), playing: fals
 let calm = false;
 /** The cover's colours, for when there is no video to follow. */
 let coverColours: Palette | null = null;
-/** On a TV, always the lyrics, with the clock slid away; on a monitor, as
- *  they were left last time. */
-let lyricsView = onTv || recall(localStorage, LYRICS_VIEW_KEY);
+/** On a TV, always the lyrics, with the clock slid away; on a monitor, the
+ *  lyrics whenever the song has them (see view.ts). */
+let lyricsView = onTv;
+/** What L chose for this song; null follows the song's lyrics. */
+let lyricsChoice: boolean | null = null;
+/** The song has been on long enough for its lyrics to have come. */
+let lyricsSettled = true;
+let settleTimer = 0;
 let coverHidden = onTv || recall(localStorage, CLOCK_HIDDEN_KEY);
 
 // ---- Fitting the stage to the monitor ------------------------------------
@@ -1417,14 +1423,27 @@ byId("seek").addEventListener("keydown", (event) => {
   event.stopPropagation();
   void playerCommand("seek", at);
 });
-byId("lyrics-button").addEventListener("click", () => {
-  lyricsView = !lyricsView;
-  if (!onTv) keep(localStorage, LYRICS_VIEW_KEY, lyricsView);
+/** Shows the lyrics or the covers, as the song and L have it. */
+function showView() {
+  const wanted = showsLyrics({
+    onTv,
+    chosen: lyricsChoice,
+    lyrics: lines.length > 0 || (song?.dj ?? false),
+    settled: lyricsSettled,
+    showing: lyricsView,
+  });
+  if (wanted === lyricsView) return;
+  lyricsView = wanted;
   shownLine = -2;
   peek = null;
   showLook();
   showFlow();
   showLyrics();
+}
+byId("lyrics-button").addEventListener("click", () => {
+  // Chosen for this song; the next one follows its own lyrics again.
+  lyricsChoice = !lyricsView;
+  showView();
 });
 byId("eye").addEventListener("click", () => {
   coverHidden = !coverHidden;
@@ -1600,6 +1619,7 @@ void playerHistory().then((rows) => {
 void lyricsState().then((state) => {
   lines = state.lines;
   lyricsClock = { position: state.position_ms, at: performance.now(), playing: state.playing };
+  showView();
   showLyrics();
 });
 
@@ -1608,8 +1628,17 @@ void onPlayerSong((next) => {
   browsing = null;
   shownLine = -2;
   peek = null;
+  // A new song: its lyrics are waited for a moment before the covers come.
+  lyricsChoice = null;
+  lyricsSettled = false;
+  clearTimeout(settleTimer);
+  settleTimer = window.setTimeout(() => {
+    lyricsSettled = true;
+    showView();
+  }, LYRICS_WAIT_MS);
   showSong();
   showClock();
+  showView();
 });
 void onPlayerClock((next) => {
   songClock = { position: next.position_ms, at: performance.now(), playing: next.playing };
@@ -1644,6 +1673,7 @@ void onLyricsLines((next) => {
   lines = next;
   shownLine = -2;
   peek = null;
+  showView();
   showLyrics();
 });
 void onLyricsClock((next) => {
