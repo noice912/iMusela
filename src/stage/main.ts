@@ -84,6 +84,7 @@ import { settingsRows } from "./settings";
 import { CLOCK_HIDDEN_KEY, keep, recall } from "./remember";
 import { LYRICS_WAIT_MS, showsLyrics } from "./view";
 import { Arranger } from "../lib/arrange";
+import { addGlass } from "../lib/glass";
 import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
 import { emojiFor } from "../lib/emoji";
@@ -1834,3 +1835,11 @@ addEventListener("keydown", (event) => {
     byId(button).click();
   }
 });
+
+// Every pane of glass bends the light at its edges with a lens of its own. A
+// TV's browser has too little to draw with for that.
+if (!onTv) {
+  for (const pane of Array.from(document.querySelectorAll<HTMLElement>(".rail, .bar, .queue, .search, .keys, .settings, .peek, .round"))) {
+    addGlass(pane);
+  }
+}

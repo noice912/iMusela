@@ -1,7 +1,9 @@
 # The player
 
 The player is a small glass window on the desktop for the music playing:
-the song, its controls, search, and Continue Playing. Switch it on or off in
+the song, its controls, search, and Continue Playing. Windows blurs what is
+behind it; its rim catches the light from the top left, and the glass has a
+fine grain. Switch it on or off in
 the [settings](settings.md): **Player on the desktop**.
 
 When the mouse is away it rests as a slim handle; move the mouse over it and

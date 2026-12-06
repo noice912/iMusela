@@ -4,6 +4,12 @@ The big screen fills a monitor with the music: the song's music video or
 cover, its lyrics set big and moving with the song, the clock, the artist's
 albums, and the controls.
 
+The clock, the bar, the list, the buttons and the sheets sit on panes of
+glass. What is behind them blurs, and their rounded edges bend it in
+towards the middle and split it into colours a little, as thick glass does;
+their rims catch the light from the top left, and the glass has a fine
+grain. (In a TV's browser the panes are simpler, so it keeps up.)
+
 ## Turning it on
 
 In the [settings](settings.md):

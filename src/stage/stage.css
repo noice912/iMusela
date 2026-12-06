@@ -1085,12 +1085,18 @@ body.searching .dots {
 
 /* ---- Glass ----------------------------------------------------------------------
    The clock's pane, the bar, the list, the search sheet, the tools and the
-   note are thick,
-   clear glass: what is behind them bends a little (the #liquid filter in
-   index.html), blurs and grows richer; their edges catch the light, a sheen
-   crosses now and then, and they are tinted with the video's colour. Without
-   the bending (where the filter is not understood) the first backdrop-filter
-   stays. */
+   note are thick, clear glass: what is behind them blurs and grows richer,
+   and their rounded edges bend it in towards the middle, splitting it into
+   colours a little, as real glass does (each pane's own lens, cut to its
+   size by lib/glass.ts, comes in as --lens; until then the #liquid filter in
+   index.html bends it). Their rims catch the light from above left, a sheen
+   crosses now and then, the glass has a fine grain, and it is tinted with the
+   video's colour. Without the bending (where the filter is not understood)
+   the first backdrop-filter stays. */
+:root {
+  /* A fine grain, as in poured glass. */
+  --grain: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='180' height='180'%3E%3Cfilter id='g'%3E%3CfeTurbulence type='fractalNoise' baseFrequency='0.9' numOctaves='2' stitchTiles='stitch'/%3E%3CfeColorMatrix values='0 0 0 0 1 0 0 0 0 1 0 0 0 0 1 0.22 0 0 0 -0.08'/%3E%3C/filter%3E%3Crect width='100%25' height='100%25' filter='url(%23g)'/%3E%3C/svg%3E");
+}
 .glass-lens {
   position: absolute;
   pointer-events: none;
@@ -1104,6 +1110,7 @@ body.searching .dots {
 .round,
 .peek {
   background:
+    var(--grain),
     linear-gradient(150deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.02) 38%, rgba(255, 255, 255, 0.05)),
     var(--ink);
   border: 1px solid rgba(255, 255, 255, 0.18);
@@ -1112,7 +1119,38 @@ body.searching .dots {
     inset 0 -1px 1px rgba(255, 255, 255, 0.12),
     0 22px 50px rgba(0, 0, 0, 0.4);
   backdrop-filter: blur(22px) saturate(1.7) brightness(0.95);
-  backdrop-filter: url(#liquid) blur(20px) saturate(1.7) brightness(0.95);
+  backdrop-filter: blur(16px) saturate(1.7) brightness(0.95) var(--lens, url(#liquid));
+}
+/* The rim: the rounded edge catches the light, brightest at the top left and
+   again, faintly, at the bottom right. */
+.rail::before,
+.bar::before,
+.queue::before,
+.search::before,
+.keys::before,
+.settings::before,
+.peek::before {
+  content: "";
+  position: absolute;
+  inset: 0;
+  padding: 1.5px;
+  border-radius: inherit;
+  pointer-events: none;
+  background: conic-gradient(
+    from 315deg,
+    rgb(255 255 255 / 0.9),
+    rgb(255 255 255 / 0.16) 16%,
+    rgb(255 255 255 / 0.03) 34%,
+    rgb(255 255 255 / 0.4) 50%,
+    rgb(255 255 255 / 0.03) 66%,
+    rgb(255 255 255 / 0.16) 84%,
+    rgb(255 255 255 / 0.9)
+  );
+  mask:
+    linear-gradient(#000 0 0) content-box exclude,
+    linear-gradient(#000 0 0);
+  mix-blend-mode: plus-lighter;
+  opacity: 0.75;
 }
 /* A TV's browser has far less to draw with: blurring what is behind the one
    button there, on every frame, would make it stutter. */

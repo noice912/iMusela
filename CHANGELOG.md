@@ -7,6 +7,18 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.10.0 (2026-12-05)
+
+### Changed
+
+- Glass that bends the light on the big screen: each pane (the clock, the
+  bar, the list, the buttons, the sheets) has a lens cut to its own size and
+  corners, so its rounded edge bends what is behind it in towards the middle
+  and splits it into colours a little, as thick glass does. Their rims catch
+  the light from the top left, and the glass has a fine grain. A TV's
+  browser keeps the simpler panes.
+- The player's glass has the same lit rim and grain.
+
 ## 3.9.0 (2026-12-05)
 
 ### Added
