@@ -111,6 +111,25 @@
         </section>
 
         <div id="keys" class="keys" role="dialog" aria-label="Keyboard shortcuts" hidden></div>
+        <!-- The middle album's songs, to play one or the whole album. -->
+        <div id="album" class="album" role="dialog" aria-labelledby="album-name" hidden>
+          <div class="album-head">
+            <div id="album-art" class="album-art"></div>
+            <div class="album-text">
+              <div id="album-name" class="album-name"></div>
+              <div id="album-kind" class="album-kind"></div>
+              <div id="album-said" class="album-said" role="status"></div>
+            </div>
+            <button type="button" id="album-play" class="album-play" disabled>
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M8 5.5v13l10.5-6.5z" /></svg>
+              Play album
+            </button>
+            <button type="button" id="album-close" class="album-close" title="Close (Esc)" aria-label="Close">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11m0-11-11 11" /></svg>
+            </button>
+          </div>
+          <div id="album-songs" class="album-songs" role="list"></div>
+        </div>
         <!-- A song picked: its card, and a pill saying where it is starting. -->
         <div id="starting" class="starting" role="status" hidden>
           <div id="starting-art" class="starting-art"></div>

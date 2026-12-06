@@ -372,6 +372,16 @@ export function playerSearch(text: string, on: string | null = null): Promise<Se
   return invoke<SearchAnswer>("player_search", { text, on });
 }
 
+/** The songs of the album called `title` by `artist`, in the album's order. */
+export function playerAlbum(title: string, artist: string): Promise<SearchAnswer> {
+  return invoke<SearchAnswer>("player_album", { title, artist });
+}
+
+/** Plays song `index` of the album last asked for, in the app `on`, or the one listened on. */
+export function playerAlbumOpen(index: number, on: string | null = null): Promise<OpenAnswer> {
+  return invoke<OpenAnswer>("player_album_open", { index, on });
+}
+
 /** Opens the search result at `index` in the app `on`, or the one listened on. */
 export function playerOpen(index: number, on: string | null = null): Promise<OpenAnswer> {
   return invoke<OpenAnswer>("player_open", { index, on });

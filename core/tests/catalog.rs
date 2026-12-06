@@ -1,5 +1,6 @@
 use app_core::catalog::{
-    albums_from_json, arrange, bigger_cover, lead_artist, songs_from_json, Album, FoundSong,
+    album_id_from_json, album_songs_from_json, albums_from_json, arrange, bigger_cover, lead_artist, songs_from_json,
+    Album, FoundSong,
 };
 
 const ART: &str = "https://is1-ssl.mzstatic.com/image/thumb/Music115/v4/e8/43/5f/cover.jpg/100x100bb.jpg";
@@ -284,4 +285,69 @@ fn a_song_marked_explicit_is_read_as_explicit() {
     let cleaned = song_entry("Clean", PAGE, ART).replacen('{', r#"{"trackExplicitness":"cleaned","#, 1);
     assert!(songs_from_json(&answer(&[marked]))[0].explicit);
     assert!(!songs_from_json(&answer(&[cleaned]))[0].explicit);
+}
+
+fn album_entry(artist: &str, title: &str, id: u64) -> String {
+    format!(
+        r#"{{"wrapperType":"collection","collectionType":"Album","artistName":"{artist}",
+            "collectionName":"{title}","collectionId":{id},"artworkUrl100":"{ART}"}}"#
+    )
+}
+
+#[test]
+fn an_album_is_found_by_its_artist_and_title() {
+    let body = answer(&[
+        album_entry("Daft Punk Tribute Band", "Discovery", 1),
+        album_entry("Daft Punk", "Homework", 2),
+        album_entry("Daft Punk", "Discovery", 3),
+    ]);
+    assert_eq!(album_id_from_json(&body, "Daft Punk", "Discovery"), Some(3));
+    assert_eq!(album_id_from_json(&body, "daft punk", "DISCOVERY"), Some(3));
+}
+
+#[test]
+fn the_album_named_exactly_wins_over_an_edition_of_it() {
+    let body = answer(&[
+        album_entry("Daft Punk", "Discovery (Deluxe Edition)", 4),
+        album_entry("Daft Punk", "Discovery", 3),
+    ]);
+    assert_eq!(album_id_from_json(&body, "Daft Punk", "Discovery"), Some(3));
+    let only_deluxe = answer(&[album_entry("Daft Punk", "Discovery (Deluxe Edition)", 4)]);
+    assert_eq!(album_id_from_json(&only_deluxe, "Daft Punk", "Discovery"), Some(4));
+}
+
+#[test]
+fn an_album_not_in_the_answer_is_not_found() {
+    let body = answer(&[album_entry("Daft Punk", "Homework", 2)]);
+    assert_eq!(album_id_from_json(&body, "Daft Punk", "Discovery"), None);
+    assert_eq!(album_id_from_json("not json", "Daft Punk", "Discovery"), None);
+    assert_eq!(album_id_from_json(&body, "", "Homework"), None);
+}
+
+fn track(title: &str, disc: u32, number: u32) -> String {
+    format!(
+        r#"{{"wrapperType":"track","kind":"song","artistName":"Daft Punk","trackName":"{title}",
+            "collectionName":"Discovery","trackViewUrl":"{PAGE}","artworkUrl100":"{ART}",
+            "discNumber":{disc},"trackNumber":{number}}}"#
+    )
+}
+
+#[test]
+fn an_albums_songs_come_in_its_own_order_by_disc_then_track() {
+    let body = answer(&[
+        album_entry("Daft Punk", "Discovery", 3),
+        track("Digital Love", 1, 3),
+        track("Too Long", 2, 1),
+        track("One More Time", 1, 1),
+        track("Aerodynamic", 1, 2),
+    ]);
+    let titles: Vec<String> = album_songs_from_json(&body).into_iter().map(|song| song.title).collect();
+    assert_eq!(titles, ["One More Time", "Aerodynamic", "Digital Love", "Too Long"]);
+}
+
+#[test]
+fn a_long_album_keeps_more_songs_than_a_search() {
+    let tracks: Vec<String> = (1..=40).map(|number| track(&format!("Song {number}"), 1, number)).collect();
+    assert_eq!(album_songs_from_json(&answer(&tracks)).len(), 40);
+    assert_eq!(songs_from_json(&answer(&tracks)).len(), 25);
 }

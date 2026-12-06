@@ -38,6 +38,7 @@ export const KEY_HELP: [string, string][] = [
   ["/ or Ctrl+F", "Search"],
   ["PgUp PgDn in the search", "The first or the last song found"],
   ["Shift+Del in the search", "Forget a song played before"],
+  ["↑ ↓ in an album's songs", "Move between the songs (click the middle album for them)"],
   ["Ctrl+C", "Copy the song's name"],
   ["Esc", "Close, or go back to the line being sung"],
   ["Tab", "Move between the buttons and the seek line"],

@@ -7,6 +7,12 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.21.0 (2026-12-06)
+
+### Added
+- An album's songs on the big screen. Click the middle album on the shelf for its songs, in the album's order: click one to play it, or **Play album** to play from the first, in the app chosen to play on. A card at the side still turns the shelf to it. ↑ ↓ move between the songs and Esc closes them.
+- Spotify plays a song found in Apple's catalogue itself, found again in Spotify's own, rather than opening a search for it.
+
 ## 3.20.1 (2026-12-06)
 
 ### Fixed

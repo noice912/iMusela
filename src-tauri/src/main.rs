@@ -110,6 +110,8 @@ fn main() {
             player::player_setting,
             search::player_search,
             search::player_open,
+            search::player_album,
+            search::player_album_open,
             search::player_history,
             search::player_resume,
             search::player_forget,

@@ -45,6 +45,8 @@ import {
   stageVideoTimeline,
   playerVolume,
   playerSetVolume,
+  playerAlbum,
+  playerAlbumOpen,
   type AppVolume,
   type StageCast,
   type SettingsEntry,
@@ -98,6 +100,7 @@ import { dragScroll, restart } from "./motion";
 import { tintAt, tintCss } from "./tint";
 import { pieces, progress, revealed, sungBefore } from "./words";
 import { starting } from "./starting";
+import { albumSaid, stepRow } from "./album";
 import { paced, speakerGlyph, VOLUME_ASK_MS, VOLUME_SEND_MS, volumeText, wheelVolume } from "./volume";
 import { loadPlayOn, onPlayOnChanged, PLAY_ON, playOnName, savePlayOn, searchHint } from "../lib/playon";
 
@@ -689,7 +692,114 @@ interface Shown {
   /** What the card says under its cover: the album, and its year and kind. */
   name: string;
   kind: string;
+  /** The album's title as the catalogue has it, to ask for its songs; empty when not known. */
+  title: string;
 }
+
+// ---- An album's songs: the middle card, clicked ---------------------------------
+// Opens over the shelf: the album's songs in its order, each played with a
+// click in the app chosen to play on, and Play album to start from the first.
+
+const albumSheet = byId("album");
+const albumPlay = byId<HTMLButtonElement>("album-play");
+/** Counts the albums opened, so the songs of one opened before are let be. */
+let albumAsking = 0;
+let albumShown: Shown | null = null;
+let albumSongs: FoundSong[] = [];
+
+function playingOn(): string {
+  return playOnName(playOn, sources?.following ?? "");
+}
+
+function openAlbum(card: Shown) {
+  if (!song || !card.title) return;
+  const artist = song.artist;
+  const mine = ++albumAsking;
+  albumShown = card;
+  albumSongs = [];
+  picture(byId("album-art"), card.cover);
+  byId("album-name").textContent = card.name;
+  byId("album-kind").textContent = card.kind === artist ? artist : `${artist} · ${card.kind}`;
+  byId("album-said").textContent = albumSaid(null, playingOn());
+  byId("album-songs").replaceChildren();
+  albumPlay.disabled = true;
+  albumSheet.hidden = false;
+  // The shelf stays on this album while its songs are open.
+  clearTimeout(browseTimer);
+  void playerAlbum(card.title, artist)
+    .then((answer) => {
+      if (mine !== albumAsking || albumSheet.hidden) return;
+      albumSongs = answer.songs;
+      byId("album-said").textContent = albumSaid(
+        { songs: answer.songs.length, failed: answer.failed, hidden: answer.hidden },
+        playingOn(),
+      );
+      const playing = (song?.title ?? "").trim().toLowerCase();
+      const rows = answer.songs.map((found, index) => {
+        const row = document.createElement("button");
+        row.type = "button";
+        row.className = "album-song";
+        row.setAttribute("role", "listitem");
+        row.classList.toggle("now", found.title.trim().toLowerCase() === playing);
+        const number = document.createElement("span");
+        number.className = "number";
+        number.textContent = String(index + 1);
+        const name = document.createElement("span");
+        name.className = "name";
+        name.textContent = found.title;
+        row.append(number, name);
+        if (found.explicit) {
+          const mark = document.createElement("span");
+          mark.className = "explicit";
+          mark.textContent = "E";
+          mark.title = "Explicit";
+          row.append(mark);
+        }
+        row.insertAdjacentHTML("beforeend", '<svg class="go" viewBox="0 0 24 24" aria-hidden="true"><path class="fill" d="M8 5.5v13l10.5-6.5z" /></svg>');
+        row.title = `Play in ${playingOn()}`;
+        row.addEventListener("click", () => playAlbumSong(index, false));
+        return row;
+      });
+      byId("album-songs").replaceChildren(...rows);
+      albumPlay.disabled = rows.length === 0;
+      if (rows.length > 0) albumPlay.focus();
+    })
+    .catch(() => {
+      if (mine === albumAsking) byId("album-said").textContent = albumSaid({ songs: 0, failed: true, hidden: 0 }, playingOn());
+    });
+}
+
+function closeAlbum() {
+  if (albumSheet.hidden) return;
+  albumAsking++;
+  albumSheet.hidden = true;
+  browse(browsing ?? cards().current);
+}
+
+/** Plays song `index` of the album open, or the album from it (`whole`). */
+function playAlbumSong(index: number, whole: boolean) {
+  const found = albumSongs[index];
+  if (!found) return;
+  const picked = {
+    title: whole && albumShown ? albumShown.name : found.title,
+    artist: found.artist,
+    cover: found.cover || albumShown?.cover || null,
+    app: playingOn(),
+  };
+  byId("album-said").textContent = "Opening…";
+  startSong(picked, () => playerAlbumOpen(index, playOn), (answer) => {
+    if (answer.opened) closeAlbum();
+    else byId("album-said").textContent = answer.said;
+  });
+}
+
+albumPlay.addEventListener("click", () => playAlbumSong(0, true));
+byId("album-close").addEventListener("click", closeAlbum);
+// A press anywhere else closes it (the middle card opens it again).
+addEventListener("pointerdown", (event) => {
+  const target = event.target as Element;
+  if (!albumSheet.hidden && !albumSheet.contains(target) && !target.closest?.(".card.middle")) closeAlbum();
+});
 
 /** The cards: the artist's albums, with the song standing in for its own album;
  * or the song alone when the albums are not known. */
@@ -700,11 +810,12 @@ function cards(): { list: Shown[]; current: number } {
   const large = albums.current !== null ? albums.albums[albums.current]?.cover : null;
   if (albums.albums.length === 0 || albums.current === null) {
     // The album unknown, the card says what the player says of it.
-    return { list: [{ cover: song.cover, name: song.album || song.title, kind: song.artist }], current: 0 };
+    return { list: [{ cover: song.cover, name: song.album || song.title, kind: song.artist, title: song.album }], current: 0 };
   }
   const list = albums.albums.map((album, index) => ({
     cover: index === albums.current ? large || song!.cover : album.cover,
     ...shelfLabel(album.title, album.year),
+    title: album.title,
   }));
   return { list, current: albums.current };
 }
@@ -733,7 +844,13 @@ function showFlow() {
       kind.className = "a";
       kind.textContent = card.kind;
       element.append(art, name, kind);
-      element.addEventListener("click", () => browse(index));
+      // A card at the side turns the shelf to it; the middle one opens its songs.
+      element.addEventListener("click", () => {
+        const now = cards();
+        const middle = Math.min(now.list.length - 1, Math.max(0, browsing ?? now.current));
+        if (index === middle && now.list[index]) openAlbum(now.list[index]);
+        else browse(index);
+      });
       flow.append(element);
     });
   }
@@ -2128,6 +2245,18 @@ addEventListener("keydown", (event) => {
     showKeys(false);
     return;
   }
+  // The album's songs: Esc closes them, ↑ ↓ move between them.
+  if (!albumSheet.hidden && event.key === "Escape") {
+    event.preventDefault();
+    closeAlbum();
+    return;
+  }
+  if (!albumSheet.hidden && (event.key === "ArrowUp" || event.key === "ArrowDown")) {
+    event.preventDefault();
+    const rows = Array.from(albumSheet.querySelectorAll<HTMLElement>(".album-song"));
+    rows[stepRow(rows.indexOf(document.activeElement as HTMLElement), event.key === "ArrowDown", rows.length)]?.focus();
+    return;
+  }
   if (event.key === "Escape" && !settingsPanel.hidden) {
     showSettings(false);
     return;
@@ -2183,7 +2312,7 @@ addEventListener("keydown", (event) => {
 // Every pane of glass bends the light at its edges with a lens of its own. A
 // TV's browser has too little to draw with for that.
 if (!onTv) {
-  for (const pane of Array.from(document.querySelectorAll<HTMLElement>(".rail, .bar, .queue, .search, .keys, .settings, .peek, .round, .starting"))) {
+  for (const pane of Array.from(document.querySelectorAll<HTMLElement>(".rail, .bar, .queue, .search, .keys, .settings, .peek, .round, .starting, .album"))) {
     addGlass(pane);
   }
 }

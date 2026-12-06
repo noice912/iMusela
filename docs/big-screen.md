@@ -27,7 +27,12 @@ screen to a TV...** in the settings.
   Otherwise the cover, large and softly lit.
 - **The cover flow:** the artist's albums, each on a card of glass with its
   name under the cover and its year and what it is (album, single or EP).
-  The cards beside the middle one turn a little to face it. ← → turn them.
+  The cards beside the middle one turn a little to face it. ← → turn them,
+  and so does a click on a card at the side. Click the middle card for the
+  album's songs, in its order: click one to play it, or **Play album** to play
+  from the first, in the app chosen to play on (as search does; see
+  [players](players.md)). ↑ ↓ move between the songs and Esc closes them. Only
+  the artist's and the album's names are sent, to Apple's public catalogue.
 - **Continue Playing:** the song playing, on a pill of glass in its colours
   with its bars moving and a light passing over it now and then; under it the
   songs played before, fading a little further down.

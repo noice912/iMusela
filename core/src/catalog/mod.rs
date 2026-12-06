@@ -28,7 +28,7 @@ pub struct Album {
 }
 
 /// A song found by searching.
-#[derive(Clone, Debug, PartialEq, Serialize)]
+#[derive(Clone, Debug, PartialEq, Serialize, Deserialize)]
 pub struct FoundSong {
     pub title: String,
     pub artist: String,
@@ -46,37 +46,82 @@ pub struct FoundSong {
 /// The most songs taken from one answer.
 pub const MOST_SONGS: usize = 25;
 
+/// The most songs taken from an album: enough for a long deluxe edition.
+pub const MOST_ALBUM_SONGS: usize = 100;
+
+/// The entries of a catalogue answer; none for an answer that makes no sense.
+fn results(body: &str) -> Vec<Value> {
+    serde_json::from_str::<Value>(body)
+        .ok()
+        .and_then(|mut answer| answer.get_mut("results").map(Value::take))
+        .and_then(|results| match results {
+            Value::Array(entries) => Some(entries),
+            _ => None,
+        })
+        .unwrap_or_default()
+}
+
+/// One entry of an answer as a song, if it is one with a page to open.
+fn found_song(entry: &Value) -> Option<FoundSong> {
+    let text = |name: &str| entry.get(name).and_then(Value::as_str).unwrap_or("").trim();
+    let short = |name: &str| text(name).chars().take(MOST_TITLE_CHARS).collect::<String>();
+    let page = text("trackViewUrl");
+    if text("kind") != "song" || text("trackName").is_empty() || !is_apple_music_page(page) {
+        return None;
+    }
+    let cover = text("artworkUrl100");
+    Some(FoundSong {
+        title: short("trackName"),
+        artist: short("artistName"),
+        album: short("collectionName"),
+        page: page.to_string(),
+        cover_url: if is_apple_picture(cover) { cover.to_string() } else { String::new() },
+        spotify_id: None,
+        explicit: text("trackExplicitness") == "explicit",
+    })
+}
+
 /// The songs in a catalogue answer, in the order they came.
 pub fn songs_from_json(body: &str) -> Vec<FoundSong> {
-    let Ok(answer) = serde_json::from_str::<Value>(body) else {
-        return Vec::new();
-    };
-    let Some(results) = answer.get("results").and_then(Value::as_array) else {
-        return Vec::new();
-    };
-    let mut songs = Vec::new();
-    for entry in results {
-        let text = |name: &str| entry.get(name).and_then(Value::as_str).unwrap_or("").trim();
-        let short = |name: &str| text(name).chars().take(MOST_TITLE_CHARS).collect::<String>();
-        let page = text("trackViewUrl");
-        if text("kind") != "song" || text("trackName").is_empty() || !is_apple_music_page(page) {
-            continue;
-        }
-        let cover = text("artworkUrl100");
-        songs.push(FoundSong {
-            title: short("trackName"),
-            artist: short("artistName"),
-            album: short("collectionName"),
-            page: page.to_string(),
-            cover_url: if is_apple_picture(cover) { cover.to_string() } else { String::new() },
-            spotify_id: None,
-            explicit: text("trackExplicitness") == "explicit",
-        });
-        if songs.len() == MOST_SONGS {
-            break;
-        }
+    results(body).iter().filter_map(found_song).take(MOST_SONGS).collect()
+}
+
+/// The catalogue's number for the album called `title` by `artist`, in an
+/// answer of albums: the one named exactly so if there is one, else an edition
+/// of it ("Deluxe", "Remastered").
+pub fn album_id_from_json(body: &str, artist: &str, title: &str) -> Option<u64> {
+    let wanted_artist = letters_and_digits(&artist.to_lowercase());
+    let wanted = same_album_key(title);
+    if wanted_artist.is_empty() || wanted.is_empty() {
+        return None;
     }
-    songs
+    let albums: Vec<(String, u64)> = results(body)
+        .iter()
+        .filter(|entry| {
+            let artist = entry.get("artistName").and_then(Value::as_str).unwrap_or("");
+            letters_and_digits(&artist.to_lowercase()) == wanted_artist
+        })
+        .filter_map(|entry| {
+            let name = entry.get("collectionName").and_then(Value::as_str)?.trim().to_string();
+            let id = entry.get("collectionId").and_then(Value::as_u64)?;
+            (same_album_key(&name) == wanted).then_some((name, id))
+        })
+        .collect();
+    let exact = albums.iter().find(|(name, _)| name.to_lowercase() == title.trim().to_lowercase());
+    exact.or(albums.first()).map(|(_, id)| *id)
+}
+
+/// The songs of an album, from the catalogue's answer for it, in the album's
+/// order: by disc, then by track.
+pub fn album_songs_from_json(body: &str) -> Vec<FoundSong> {
+    let number = |entry: &Value, name: &str| entry.get(name).and_then(Value::as_u64).unwrap_or(u64::MAX);
+    let mut songs: Vec<((u64, u64), FoundSong)> = results(body)
+        .iter()
+        .filter_map(|entry| Some(((number(entry, "discNumber"), number(entry, "trackNumber")), found_song(entry)?)))
+        .take(MOST_ALBUM_SONGS)
+        .collect();
+    songs.sort_by_key(|(place, _)| *place);
+    songs.into_iter().map(|(_, song)| song).collect()
 }
 
 /// Whether `url` is a secure address of a page in Apple Music, made of plain

@@ -34,6 +34,8 @@ In the search: ↑ ↓ choose a song, a row of tiles at a time among the songs
 found (Page Up and Page Down the first and the last), Enter plays it, Shift+Delete forgets a song played before, Escape
 clears what was typed, and a second Escape closes it.
 
+Click the middle album on the shelf for its songs: ↑ ↓ move between them, Enter plays one, and Escape closes them.
+
 On a TV (the TV link), the keys belong to the TV's browser and its remote, so
 the page answers none of them.
 

@@ -910,7 +910,6 @@ body.playing .bars i {
   filter: brightness(0.95);
 }
 .card.middle {
-  cursor: default;
   border-color: rgba(255, 255, 255, 0.26);
 }
 .card.gone {
@@ -1274,6 +1273,186 @@ body.on-tv .settings {
   }
 }
 
+/* An album's songs: the middle card, clicked, opens them over the shelf. */
+.album {
+  position: absolute;
+  left: calc(var(--mid) - 400px);
+  top: 150px;
+  width: 800px;
+  max-height: 730px;
+  box-sizing: border-box;
+  padding: 22px 22px 14px;
+  border-radius: 26px;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  color: var(--text);
+  animation: album-in 0.4s cubic-bezier(0.2, 1.1, 0.3, 1);
+}
+@keyframes album-in {
+  from {
+    opacity: 0;
+    scale: 0.94;
+    translate: 0 24px;
+  }
+}
+.album-head {
+  display: flex;
+  align-items: center;
+  gap: 18px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+}
+.album-art {
+  width: 112px;
+  height: 112px;
+  flex: none;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.08) center / cover;
+  box-shadow:
+    0 14px 30px rgba(0, 0, 0, 0.45),
+    0 0 0 1px rgba(255, 255, 255, 0.12);
+}
+.album-text {
+  flex: 1;
+  min-width: 0;
+}
+.album-name {
+  font: 700 34px/1.1 var(--display);
+  font-stretch: 75%;
+  color: #fff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.album-kind {
+  margin-top: 4px;
+  font-size: 16px;
+  color: var(--quiet);
+}
+.album-said {
+  margin-top: 8px;
+  font: 600 13px/1.2 var(--ui);
+  letter-spacing: 0.04em;
+  color: color-mix(in srgb, var(--lyric) 80%, white);
+}
+.album-play {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  height: 48px;
+  padding: 0 20px 0 14px;
+  border-radius: 999px;
+  font: 700 16px/1 var(--ui);
+  color: #0b0b0d;
+  background: var(--lyric);
+  box-shadow: 0 10px 26px color-mix(in srgb, var(--copper) 40%, transparent);
+}
+.album-play svg {
+  width: 22px;
+  height: 22px;
+}
+.album-play:hover {
+  background: var(--lyric-pale);
+}
+.album-play:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.album-close {
+  flex: none;
+  align-self: flex-start;
+  width: 40px;
+  height: 40px;
+  display: grid;
+  place-items: center;
+  border-radius: 12px;
+  color: var(--quiet);
+}
+.album-close:hover {
+  color: #fff;
+  background: rgba(255, 255, 255, 0.1);
+}
+.album-close svg {
+  width: 20px;
+  height: 20px;
+  stroke-width: 2;
+}
+.album-songs {
+  margin-top: 8px;
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  min-height: 0;
+}
+.album-song {
+  display: flex;
+  align-items: center;
+  gap: 16px;
+  width: 100%;
+  height: 52px;
+  padding: 0 14px;
+  border-radius: 12px;
+  text-align: left;
+  font: 500 19px/1.2 var(--ui);
+  color: var(--text);
+}
+.album-song .number {
+  width: 26px;
+  flex: none;
+  text-align: right;
+  font-variant-numeric: tabular-nums;
+  color: var(--quiet);
+}
+.album-song .name {
+  flex: 1;
+  min-width: 0;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.album-song .explicit {
+  flex: none;
+  padding: 2px 5px;
+  border-radius: 4px;
+  font: 700 11px/1 var(--ui);
+  color: #0b0b0d;
+  background: rgba(255, 255, 255, 0.6);
+}
+.album-song .go {
+  width: 20px;
+  height: 20px;
+  flex: none;
+  opacity: 0;
+  color: var(--lyric);
+  transition: opacity 0.15s;
+}
+.album-song:hover,
+.album-song:focus-visible {
+  background: color-mix(in srgb, var(--copper) 16%, transparent);
+  outline: none;
+}
+.album-song:hover .go,
+.album-song:focus-visible .go {
+  opacity: 1;
+}
+.album-song.now .name {
+  color: var(--lyric);
+  font-weight: 700;
+}
+/* The middle card opens the album's songs. */
+.card.middle {
+  cursor: pointer;
+}
+body.on-tv .album {
+  display: none;
+}
+@media (prefers-reduced-motion: reduce) {
+  .album {
+    animation: none;
+  }
+}
+
 /* Search sits just over the bar, its field at the foot next to it, and what
    it finds grows up above the field (the page's order is field, words,
    results; seen the other way up). */
@@ -1496,7 +1675,8 @@ body.searching .dots {
 .settings,
 .round,
 .peek,
-.starting {
+.starting,
+.album {
   background:
     var(--grain),
     linear-gradient(150deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.02) 38%, rgba(255, 255, 255, 0.05)),
@@ -1518,7 +1698,8 @@ body.searching .dots {
 .keys::before,
 .settings::before,
 .peek::before,
-.starting::before {
+.starting::before,
+.album::before {
   content: "";
   position: absolute;
   inset: 0;

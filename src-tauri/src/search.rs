@@ -37,6 +37,9 @@ pub struct Search {
     /// The songs last found, so a pick names one of them by its place and the
     /// page never hands a link back.
     found: Mutex<Vec<FoundSong>>,
+    /// The songs of the album last opened on the big screen's shelf, kept
+    /// apart from the songs found, so a search does not move them.
+    album: Mutex<Vec<FoundSong>>,
     /// Made at the first search, so an app that never searches holds nothing.
     catalog: OnceLock<Itunes>,
     /// Spotify's own search, through the app's search server; `None` in a
@@ -77,6 +80,7 @@ impl Search {
             file,
             covers,
             found: Mutex::default(),
+            album: Mutex::default(),
             catalog: OnceLock::new(),
             spotify: OnceLock::new(),
         }
@@ -297,8 +301,16 @@ pub fn player_search(app: AppHandle, search: tauri::State<'_, Search>, text: Str
         songs.retain(|song| !song.explicit);
     }
     let hidden = before - songs.len();
-    let safe = crate::safe_mode(&app);
-    let rows = songs
+    let rows = song_rows(&songs, crate::safe_mode(&app));
+    if let Ok(mut found) = search.found.lock() {
+        *found = songs;
+    }
+    SearchAnswer { songs: rows, failed, hidden }
+}
+
+/// The rows the page shows for `songs`; in safe mode, with swearing masked.
+fn song_rows(songs: &[FoundSong], safe: bool) -> Vec<SongRow> {
+    songs
         .iter()
         .map(|song| SongRow {
             title: shown_name(&song.title, safe),
@@ -307,11 +319,51 @@ pub fn player_search(app: AppHandle, search: tauri::State<'_, Search>, text: Str
             cover: song.cover_url.clone(),
             explicit: song.explicit,
         })
-        .collect();
-    if let Ok(mut found) = search.found.lock() {
-        *found = songs;
+        .collect()
+}
+
+/// The songs of the album called `title` by `artist`, for the big screen's
+/// shelf, in the album's order. Only the two names are sent, to Apple's public
+/// catalogue; an album's songs are kept on disk for two weeks.
+#[tauri::command(async)]
+pub fn player_album(app: AppHandle, search: tauri::State<'_, Search>, title: String, artist: String) -> SearchAnswer {
+    // The albums on the shelf are the lead artist's: "A feat. B" is A's.
+    let artist = app_core::catalog::lead_artist(&artist);
+    let key = format!("{}|{}", artist.trim().to_lowercase(), title.trim().to_lowercase());
+    let kept = crate::cache::get::<Vec<FoundSong>>("album-songs", &key, 14 * crate::cache::DAY).filter(|songs| !songs.is_empty());
+    let answer = match kept {
+        Some(songs) => Ok(songs),
+        None => search.catalog.get_or_init(Itunes::new).album_songs(&artist, &title).inspect(|songs| {
+            if !songs.is_empty() {
+                crate::cache::put("album-songs", &key, songs);
+            }
+        }),
+    };
+    let failed = answer.is_err();
+    let mut songs = answer.unwrap_or_else(|error| {
+        eprintln!("could not get the album's songs: {error}");
+        Vec::new()
+    });
+    let before = songs.len();
+    if crate::safe_mode(&app) {
+        songs.retain(|song| !song.explicit);
+    }
+    let hidden = before - songs.len();
+    let rows = song_rows(&songs, crate::safe_mode(&app));
+    if let Ok(mut album) = search.album.lock() {
+        *album = songs;
     }
     SearchAnswer { songs: rows, failed, hidden }
+}
+
+/// The user picked the song at `index` of the album opened on the shelf: it is
+/// played as a song found by searching is.
+#[tauri::command(async)]
+pub fn player_album_open(app: AppHandle, search: tauri::State<'_, Search>, index: usize, on: Option<String>) -> OpenAnswer {
+    let Some(song) = search.album.lock().ok().and_then(|album| album.get(index).cloned()) else {
+        return OpenAnswer { opened: false, said: "That album is gone; open it again.".into() };
+    };
+    open_song(&app, &search, song, on.as_deref())
 }
 
 /// The user picked the search result at `index`: it is opened in the app they
@@ -321,9 +373,32 @@ pub fn player_open(app: AppHandle, search: tauri::State<'_, Search>, index: usiz
     let Some(song) = search.found.lock().ok().and_then(|found| found.get(index).cloned()) else {
         return OpenAnswer { opened: false, said: "That song is gone; search again.".into() };
     };
-    let Some(listening_on) = play_target(&app, on.as_deref()) else {
+    open_song(&app, &search, song, on.as_deref())
+}
+
+/// The same song in Spotify's own catalogue, for a song found in Apple's: by
+/// its name and its artist, so that Spotify plays it rather than showing a search.
+fn on_spotify(search: &Search, song: &FoundSong) -> Option<String> {
+    let spotify = search.spotify.get_or_init(|| search_server().map(|server| SpotifySearch::new(&server))).as_ref()?;
+    let found = spotify
+        .songs(&format!("{} {}", song.title, song.artist))
+        .map_err(|error| eprintln!("could not find the song in Spotify: {error}"))
+        .ok()?;
+    found
+        .into_iter()
+        .find(|candidate| is_the_song(&song.title, &candidate.title) && is_the_song(&song.artist, &candidate.artist))
+        .and_then(|candidate| candidate.spotify_id)
+}
+
+/// Plays `song` in the app chosen to play on (`on`), else the one listened on.
+fn open_song(app: &AppHandle, search: &Search, mut song: FoundSong, on: Option<&str>) -> OpenAnswer {
+    let app = app.clone();
+    let Some(listening_on) = play_target(&app, on) else {
         return OpenAnswer { opened: false, said: "Nothing is playing. Pick an app to play on.".into() };
     };
+    if listening_on == SourceApp::Spotify && song.spotify_id.is_none() {
+        song.spotify_id = on_spotify(search, &song);
+    }
     if let (SourceApp::Spotify, Some(id)) = (&listening_on, &song.spotify_id) {
         return play_on_spotify(&app, id, &song.title, &song.artist);
     }
