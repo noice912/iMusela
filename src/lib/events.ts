@@ -137,6 +137,8 @@ export interface LyricsLook {
   lines: 1 | 2 | 3;
   /** They go while the music is paused (otherwise they dim). */
   hide_paused: boolean;
+  /** Safe mode is on, so grown-up words get no emoji. */
+  safe: boolean;
 }
 
 /** A new size or side chosen in the tray. */

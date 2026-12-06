@@ -244,6 +244,8 @@ fn choose(app: &AppHandle, id: &str) {
         reset_settings(app);
     } else if id == SAFE_ID {
         change_settings(app, |s| s.safe_mode = !s.safe_mode);
+        // The desktop lyrics' emojis, with grown-up words left out or not.
+        crate::lyrics::tell_look(app);
         // Continue Playing's names, masked or not.
         let app = app.clone();
         std::thread::spawn(move || crate::search::tell_history(&app));

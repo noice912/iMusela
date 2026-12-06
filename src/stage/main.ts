@@ -84,7 +84,7 @@ import { settingsRows } from "./settings";
 import { CLOCK_HIDDEN_KEY, keep, LYRICS_VIEW_KEY, recall } from "./remember";
 import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
-import { emojiFor } from "./emoji";
+import { emojiFor } from "../lib/emoji";
 import { songName } from "../lib/name";
 import { dragScroll, restart } from "./motion";
 import { tintAt, tintCss } from "./tint";

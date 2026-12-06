@@ -9,6 +9,7 @@ import {
   type LyricsLook,
   type Palette,
 } from "../lib/events";
+import { withEmojis } from "../lib/emoji";
 import { lineAt, positionAt, showing, untilNext, type Line, type SongClock } from "./lines";
 
 /** How long a line takes to rise into place. */
@@ -26,6 +27,22 @@ let clock: SongClock = { position: 0, at: performance.now(), playing: false };
 /** The line on screen as "being sung"; -2 means nothing has been drawn yet. */
 let current = -2;
 let timer: number | undefined;
+/** Safe mode is on: grown-up words get no emoji. */
+let safe = true;
+
+/** A line's words, each with its emoji beside it when it has one. */
+function fill(element: HTMLElement, text: string): void {
+  // Lyrics come from the internet: they are only ever set as plain text.
+  for (const piece of withEmojis(text, safe)) {
+    element.append(piece.text);
+    if (piece.emoji) {
+      const mark = document.createElement("i");
+      mark.className = "emoji";
+      mark.textContent = piece.emoji;
+      element.append(mark);
+    }
+  }
+}
 
 /** Puts line `index` on screen. `rise` moves the lines up smoothly; without it they are simply there. */
 function show(index: number, rise: boolean): void {
@@ -44,8 +61,7 @@ function show(index: number, rise: boolean): void {
     let element = onScreen.get(line.index);
     if (!element) {
       element = document.createElement("div");
-      // Lyrics come from the internet: they are only ever set as plain text.
-      element.textContent = line.text;
+      fill(element, line.text);
       onScreen.set(line.index, element);
     }
     element.className = `line age-${line.age}`;
@@ -79,10 +95,19 @@ function update(): void {
   if (wait !== null) timer = window.setTimeout(update, Math.max(0, wait));
 }
 
-function setLines(next: Line[]): void {
-  lines = next;
+/** Draws the lines on screen afresh, as they are now. */
+function redraw(): void {
+  for (const element of onScreen.values()) element.remove();
+  onScreen.clear();
   current = -2;
   update();
+}
+
+function setLines(next: Line[]): void {
+  // The same song's lines come again when safe mode is switched, masked or
+  // not: the ones on screen are drawn again too.
+  lines = next;
+  redraw();
 }
 
 function setClock(next: LyricsClock): void {
@@ -103,6 +128,10 @@ function setLook(look: LyricsLook): void {
   document.documentElement.dataset.side = look.side;
   document.documentElement.dataset.lines = String(look.lines);
   document.documentElement.toggleAttribute("data-hide-paused", look.hide_paused);
+  if (look.safe !== safe) {
+    safe = look.safe;
+    redraw();
+  }
 }
 
 async function start(): Promise<void> {
@@ -111,7 +140,6 @@ async function start(): Promise<void> {
   const state = await lyricsState();
   setLook(state.look);
   lines = state.lines;
-  current = -2;
   setClock(state);
   setPalette((await lightState()).palette);
 }

@@ -141,6 +141,8 @@ pub struct LyricsLook {
     lines: u8,
     /// They go while the music is paused (otherwise they dim).
     hide_paused: bool,
+    /// Safe mode is on, so grown-up words get no emoji.
+    safe: bool,
 }
 
 fn lyrics_look(app: &AppHandle) -> LyricsLook {
@@ -150,10 +152,11 @@ fn lyrics_look(app: &AppHandle) -> LyricsLook {
         .lock()
         .map(|s| (s.lyrics_size, s.lyrics_side, s.lyrics_lines, s.lyrics_hide_paused))
         .unwrap_or_default();
-    LyricsLook { scale: size.scale(), side, lines: lines.count(), hide_paused }
+    let safe = crate::safe_mode(app);
+    LyricsLook { scale: size.scale(), side, lines: lines.count(), hide_paused, safe }
 }
 
-/// Tells the lyrics window how to look, after a choice in the tray.
+/// Tells the lyrics window how to look, after a choice in the settings.
 pub fn tell_look(app: &AppHandle) {
     let _ = app.emit(LOOK_EVENT, lyrics_look(app));
 }

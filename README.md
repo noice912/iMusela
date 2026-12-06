@@ -12,7 +12,7 @@ iMusela gives it a stage:
   lyrics that run early or late can be nudged with [ and ]), the clock, and
   the cover flow of the artist's albums.
 - **The light:** a glow around the app's windows in the song's colours.
-- **Lyrics on the desktop,** in step with the song.
+- **Lyrics on the desktop,** in step with the song, with their emojis too.
 - **The player:** a small glass window with the song, its controls, search
   and Continue Playing (the songs you heard, and how long ago). A song you pick plays right away in the app you
   listen on, which stays minimised, and a game keeps the focus.

@@ -7,6 +7,20 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.2.0 (2026-12-05)
+
+### Added
+
+- The lyrics on the desktop have emojis too: a word that has one gets it
+  beside it, as on the big screen, with nothing to switch on. In safe mode
+  the grown-up words get none, and switching safe mode redraws the lines
+  on screen at once.
+
+### Changed
+
+- The emoji list moved from the big screen's code to the code both lyrics
+  share (src/lib/emoji.ts).
+
 ## 3.1.0 (2026-12-05)
 
 ### Changed

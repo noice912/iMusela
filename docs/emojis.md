@@ -1,8 +1,8 @@
 # The emojis beside the lyrics
 
-With the lyrics shown on the big screen (and on a TV), a word that has an
-emoji gets it beside it as it is sung: "fire" 🔥, "roses" 🌹, "dancing" 💃.
-The lyrics on the desktop have none, to keep them light.
+In the lyrics on the big screen, on a TV and on the desktop, a word that has
+an emoji gets it beside it as it is sung: "fire" 🔥, "roses" 🌹, "dancing"
+💃. There is nothing to switch on: they are always there.
 
 ## Which words have one
 

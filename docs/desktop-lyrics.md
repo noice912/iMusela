@@ -2,7 +2,8 @@
 
 While a song plays, its lyrics are drawn on the desktop, in step with the
 song: the line being sung in big white capitals with a bar of the album's
-colour beside it, and the lines before it smaller and fading. Clicks go
+colour beside it, and the lines before it smaller and fading. A word that
+has an emoji gets it beside it ([which words](emojis.md)). Clicks go
 straight through them to whatever is underneath.
 
 Switch them on or off in the settings: **Lyrics**. With more than one

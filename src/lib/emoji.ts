@@ -465,3 +465,20 @@ export function emojiFor(word: string, safe = false): string | null {
     (plain.endsWith("es") ? own(plain.slice(0, -2)) : null)
   );
 }
+
+/** One piece of a line: a word with its emoji (or none), or the spaces between words. */
+export interface LinePiece {
+  text: string;
+  emoji: string | null;
+}
+
+/**
+ * A line cut into its words and the spaces between them, each word with
+ * its emoji. Joined back together, the pieces are the line as it was.
+ */
+export function withEmojis(line: string, safe = false): LinePiece[] {
+  return (line.match(/\s+|\S+/g) ?? []).map((text) => ({
+    text,
+    emoji: /\s/.test(text[0]) ? null : emojiFor(text, safe),
+  }));
+}

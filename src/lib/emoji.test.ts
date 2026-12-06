@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { emojiFor } from "./emoji";
+import { emojiFor, withEmojis } from "./emoji";
 
 describe("emojiFor", () => {
   it("gives a word its emoji, whatever its case and the marks around it", () => {
@@ -894,5 +894,34 @@ describe("emojiFor", () => {
     expect(emojiFor("anđeo")).toBe("😇");
     expect(emojiFor("ANĐEO")).toBe("😇");
     expect(emojiFor("andjeo")).toBe("😇");
+  });
+});
+
+describe("a line's words with their emojis", () => {
+  it("gives each word its emoji, and keeps the spaces as they were", () => {
+    expect(withEmojis("Set the  world on fire!", false)).toEqual([
+      { text: "Set", emoji: null },
+      { text: " ", emoji: null },
+      { text: "the", emoji: null },
+      { text: "  ", emoji: null },
+      { text: "world", emoji: "🌍" },
+      { text: " ", emoji: null },
+      { text: "on", emoji: null },
+      { text: " ", emoji: null },
+      { text: "fire!", emoji: "🔥" },
+    ]);
+  });
+
+  it("puts the words back together as the line was", () => {
+    const line = "  Kiss me, (kiss me) under the rain ";
+    expect(withEmojis(line, false).map((piece) => piece.text).join("")).toBe(line);
+  });
+
+  it("leaves grown-up words without one in safe mode", () => {
+    expect(withEmojis("kiss the fire", true).map((piece) => piece.emoji)).toEqual([null, null, null, null, "🔥"]);
+  });
+
+  it("has nothing for an empty line", () => {
+    expect(withEmojis("", false)).toEqual([]);
   });
 });
