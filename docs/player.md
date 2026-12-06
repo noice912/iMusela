@@ -37,4 +37,15 @@ big screen's [settings](settings.md).
 While the [sleep timer](sleep-timer.md) runs, its countdown is under them;
 **Turn off** stops it.
 
+## Arranging it
+
+**Arrange**, under the settings' switches, puts a frame around every part:
+the panel above the bar, Listen to, the cover, the song, the controls, the
+seek line, Search and Settings. Drag a frame to move the part, and its round
+corner to make it bigger or smaller; a double click puts it back. With a
+frame chosen, the arrows move it (ten at a time with Shift) and + and -
+resize it. **Done** (or Enter) keeps the layout for next time, **Cancel**
+(or Esc) goes back to how it was, and **Reset all** puts everything where
+it started. The player stays open while you arrange it.
+
 All of the player's keys are in [keyboard shortcuts](keyboard.md#the-player).

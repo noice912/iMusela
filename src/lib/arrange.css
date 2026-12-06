@@ -43,6 +43,21 @@
   background: rgb(255 255 255 / 0.16);
 }
 
+/* A small part's name sits above it, and only while it is pointed at or chosen. */
+.arrange-frame.small .arrange-label {
+  top: auto;
+  bottom: calc(100% + 6px);
+  left: 50%;
+  translate: -50% 0;
+  opacity: 0;
+  transition: opacity 0.15s;
+}
+.arrange-frame.small:is(:hover, :focus-visible, .held) .arrange-label {
+  opacity: 1;
+}
+.arrange-frame:is(:hover, :focus-visible, .held) {
+  z-index: 1;
+}
 .arrange-label {
   position: absolute;
   left: 8px;
@@ -71,7 +86,6 @@
 .arrange-bar {
   position: fixed;
   left: 50%;
-  bottom: 24px;
   translate: -50% 0;
   display: flex;
   align-items: center;
@@ -84,6 +98,12 @@
     0 12px 40px rgb(0 0 0 / 0.5),
     inset 0 1px 0 rgb(255 255 255 / 0.12);
   white-space: nowrap;
+}
+.arrange-bar.bottom {
+  bottom: 24px;
+}
+.arrange-bar.top {
+  top: 24px;
 }
 .arrange-said {
   margin-right: 8px;
@@ -109,12 +129,17 @@
   color: #111;
 }
 
-/* A small window (the player): the bar along the bottom, smaller. */
+/* A small window (the player): the bar smaller, without the words. */
 @media (max-width: 520px) {
   .arrange-bar {
-    bottom: 8px;
     gap: 4px;
     padding: 4px;
+  }
+  .arrange-bar.bottom {
+    bottom: 8px;
+  }
+  .arrange-bar.top {
+    top: 8px;
   }
   .arrange-said {
     display: none;

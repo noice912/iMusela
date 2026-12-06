@@ -116,6 +116,8 @@ export interface ArrangeOptions {
   unit?: () => number;
   /** Called when arranging ends, saved or not. */
   onEnd?: (saved: boolean) => void;
+  /** Where the bar with Done sits: at the bottom, unless the page's own parts are there. */
+  barAt?: "top" | "bottom";
 }
 
 /** Puts a part where `place` says. */
@@ -225,6 +227,8 @@ export class Arranger {
         const box = part.element.getBoundingClientRect();
         const shown = box.width > 0 && box.height > 0 && getComputedStyle(part.element).visibility !== "hidden";
         frame.hidden = !shown;
+        // A small part shows its name only when pointed at or chosen.
+        frame.classList.toggle("small", box.width < 140 || box.height < 48);
         Object.assign(frame.style, {
           left: `${box.left}px`,
           top: `${box.top}px`,
@@ -294,7 +298,7 @@ export class Arranger {
 
   private toolbar(): HTMLElement {
     const bar = document.createElement("div");
-    bar.className = "arrange-bar";
+    bar.className = `arrange-bar ${this.options.barAt ?? "bottom"}`;
     const said = document.createElement("span");
     said.className = "arrange-said";
     said.textContent = "Drag to move · corner to resize · double-click to put back";

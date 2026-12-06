@@ -374,6 +374,7 @@ svg {
   margin-top: 6px;
   color: rgb(255 255 255 / 0.7);
 }
+#arrange-button b,
 #sleep-note b {
   font-weight: 600;
   color: var(--bright);

@@ -7,6 +7,18 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.8.0 (2026-12-05)
+
+### Added
+
+- Arranging the player: **Arrange**, under the player's settings switches,
+  puts a frame around every part (the panel, Listen to, the cover, the song,
+  the controls, the seek line, Search and Settings). Drag, resize, Done,
+  Cancel and Reset all work as on the big screen, and the player stays open
+  while you arrange it.
+- In a small window the arrange bar sits out of the way, and a small part
+  shows its name only when pointed at or chosen.
+
 ## 3.7.0 (2026-12-05)
 
 ### Added

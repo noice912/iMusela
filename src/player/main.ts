@@ -40,6 +40,7 @@ import { songName } from "../lib/name";
 import { matchPlayed } from "../stage/find";
 import { sleepText } from "../stage/sleep";
 import { layout, nearest } from "./flow";
+import { Arranger } from "../lib/arrange";
 import { clock, fraction, fromFraction, lengthOrLeft, seekDigit, seekKey, seekTip, seekWheel, SHOW_LEFT_KEY, untilNextSecond, WHEEL_NOTCH } from "./time";
 
 type Panel = "flow" | "settings" | "sources" | "search";
@@ -124,8 +125,9 @@ document.documentElement.addEventListener("mouseenter", () => {
 document.documentElement.addEventListener("mouseleave", () => {
   window.clearTimeout(restTimer);
   // Someone typing a search is not done because the mouse moved away; the
-  // search closes when they click somewhere else instead.
-  if (searching()) return;
+  // search closes when they click somewhere else instead. Nor is someone
+  // arranging the player.
+  if (searching() || arranger.arranging) return;
   restTimer = window.setTimeout(() => setShape("handle", "flow"), REST_MS);
 });
 window.addEventListener("blur", () => {
@@ -155,7 +157,8 @@ const COMMAND_KEYS: Record<string, string> = { " ": "toggle", n: "next", p: "pre
 const SETTING_KEYS: Record<string, string> = { l: "lyrics", g: "light" };
 addEventListener("keydown", (event) => {
   const ctrlF = event.key.toLowerCase() === "f" && event.ctrlKey && !event.altKey && !event.metaKey;
-  if (event.defaultPrevented) return;
+  // While arranging, the keys move the parts instead (lib/arrange.ts).
+  if (event.defaultPrevented || arranger.arranging) return;
   if (copySongKey(event)) return;
   if (!ctrlF && (event.target instanceof HTMLInputElement || event.ctrlKey || event.altKey || event.metaKey)) return;
   if (event.key === "Escape" && shape === "card") {
@@ -730,3 +733,23 @@ async function start(): Promise<void> {
 }
 
 void start();
+
+// ---- Arranging: every part of the player moved and resized, kept ------------
+
+const arranger = new Arranger({
+  parts: [
+    { name: "panel", label: "Panel", element: find("top") },
+    { name: "source", label: "Listen to", element: find("source") },
+    { name: "cover", label: "Cover", element: find("cover-button") },
+    { name: "titles", label: "Song", element: find("titles") },
+    { name: "transport", label: "Controls", element: find("transport") },
+    { name: "seek", label: "Seek line", element: find("seek") },
+    { name: "search", label: "Search", element: find("search-button") },
+    { name: "settings", label: "Settings", element: find("settings-button") },
+  ],
+  storage: localStorage,
+  key: "player.arrange",
+  // The player's own bar is along the bottom.
+  barAt: "top",
+});
+find("arrange-button").addEventListener("click", () => arranger.start());
