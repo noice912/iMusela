@@ -100,22 +100,6 @@ pub fn player_display(
     chosen_display(displays, settings, main)
 }
 
-/// Where the lyrics window goes: the lower right of `free`, the part of a
-/// display that the taskbar leaves free. The window is see-through, so it only
-/// needs to be as large as the lines can get.
-pub fn lyrics_region(free: &Display) -> Display {
-    let width = (u64::from(free.width) * 62 / 100) as u32;
-    let height = (u64::from(free.height) * 46 / 100) as u32;
-    Display {
-        id: free.id.clone(),
-        x: free.x + (free.width - width) as i32,
-        y: free.y + (free.height - height) as i32,
-        width,
-        height,
-        scale: free.scale,
-    }
-}
-
 /// Whether any display should have a light right now. When none should, there
 /// is nobody to show the music to, so nothing needs to listen to it either.
 pub fn any_light_wanted(displays: &[Display], settings: &Settings, active: bool) -> bool {

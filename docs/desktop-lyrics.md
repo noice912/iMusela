@@ -18,6 +18,15 @@ In the settings, **Lyrics size, side and lines**:
 - **Only the line being sung, Two lines or Three lines.**
 - **Hide while paused:** the lines go while the music is paused. Without it,
   they dim.
+- **Arrange the lyrics:** puts a frame around them, anywhere on the screen
+  they are on. Drag it to move them, and its round corner to make them bigger
+  or smaller; a double click puts them back. With the frame chosen, the
+  arrows move them (ten at a time with Shift) and + and - resize them.
+  **Done** (or Enter) keeps the place for next time, **Cancel** (or Esc)
+  goes back, and **Reset all** puts them where they started. Only while they
+  are arranged do they take the mouse; afterwards clicks go through them
+  again. (While the big screen shows, it has the lyrics itself: arrange them
+  there.)
 
 ## When they are not right
 

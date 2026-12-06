@@ -26,19 +26,32 @@ body {
   background: transparent;
 }
 
-/* The lines sit at the lower right of the window, newest at the bottom.
+/* The window covers the free part of the display, so the lines can be
+   arranged anywhere on it; where they start is its lower right, a region 62%
+   wide and 46% high, and their sizes are parts of that region. */
+#region {
+  position: fixed;
+  right: 0;
+  bottom: 0;
+  width: 62vw;
+  height: 46vh;
+  container-type: size;
+  pointer-events: none;
+}
+
+/* The lines sit at the lower right of the region, newest at the bottom.
    Nothing here moves by itself: the page only changes it when a line starts. */
 #lyrics {
-  position: fixed;
-  right: 7vw;
-  bottom: 9vh;
-  width: 82vw;
+  position: absolute;
+  right: 7cqw;
+  bottom: 9cqh;
+  width: 82cqw;
   display: flex;
   flex-direction: column;
   align-items: flex-end;
   gap: 0.22em;
   font:
-    700 clamp(calc(22px * var(--scale)), calc(3.9vw * var(--scale)), calc(88px * var(--scale))) / 0.98 "Bahnschrift",
+    700 clamp(calc(22px * var(--scale)), calc(3.9cqw * var(--scale)), calc(88px * var(--scale))) / 0.98 "Bahnschrift",
     "Segoe UI",
     system-ui,
     sans-serif;
@@ -52,6 +65,12 @@ body {
 }
 #lyrics.paused {
   opacity: 0.4;
+}
+/* While they are arranged, the lines show whatever the music does, and take
+   up a line's room even before the first one. */
+body.arranging #lyrics {
+  min-height: 1.2em;
+  opacity: 1 !important;
 }
 /* Chosen in the tray: gone while paused, not dimmed. */
 :root[data-hide-paused] #lyrics.paused {
@@ -129,7 +148,7 @@ body {
 /* The side chosen in the tray (the right is the default above). */
 :root[data-side="left"] #lyrics {
   right: auto;
-  left: 7vw;
+  left: 7cqw;
   align-items: flex-start;
   text-align: left;
 }
@@ -139,7 +158,7 @@ body {
   box-shadow: inset 0.1em 0 0 var(--bright);
 }
 :root[data-side="middle"] #lyrics {
-  right: 9vw;
+  right: 9cqw;
   align-items: center;
   text-align: center;
 }

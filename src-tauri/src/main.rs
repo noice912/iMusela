@@ -100,6 +100,7 @@ fn main() {
             feed::light_state,
             lyrics::lyrics_state,
             lyrics::nudge_lyrics,
+            lyrics::lyrics_arranged,
             player::player_state,
             player::player_command,
             player::player_shape,

@@ -130,6 +130,12 @@ pub fn nudge_lyrics(
     Some(offset_ms)
 }
 
+/// The lyrics page is done arranging: its window lets every click through again.
+#[tauri::command]
+pub fn lyrics_arranged(app: AppHandle) {
+    crate::overlays::arrange_lyrics(&app, false);
+}
+
 /// How the lyrics on the desktop look, as chosen in the tray.
 #[derive(Clone, Serialize)]
 pub struct LyricsLook {

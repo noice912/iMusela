@@ -1,5 +1,5 @@
 use app_core::displays::{
-    any_light_wanted, lyrics_display, lyrics_region, player_display, reconcile,
+    any_light_wanted, lyrics_display, player_display, reconcile,
     reconcile_wanted, Display,
     WindowAction,
 };
@@ -210,31 +210,6 @@ fn the_light_being_off_does_not_take_the_lyrics_away() {
     let displays = [display("A", 0)];
     let settings = Settings { light_on: false, displays_off: vec!["A".into()], ..Settings::default() };
     assert_eq!(lyrics_display(&displays, &settings, Some("A"), true, true), Some(displays[0].clone()));
-}
-
-#[test]
-fn the_lyrics_take_the_lower_right_of_the_free_part_of_the_display() {
-    // A 1920 x 1080 display with a 48 pixel taskbar at the bottom.
-    let free = Display { id: "A".into(), x: 0, y: 0, width: 1920, height: 1032, scale: 1.0 };
-    let region = lyrics_region(&free);
-    assert_eq!(region.id, "A");
-    assert_eq!(region.scale, 1.0);
-    // It ends exactly at the right and bottom edges of the free part.
-    assert_eq!(region.x + region.width as i32, 1920);
-    assert_eq!(region.y + region.height as i32, 1032);
-    // It is a good part of the display, but far from all of it.
-    assert!(region.width >= 1920 / 2 && region.width <= 1920 * 3 / 4, "{}", region.width);
-    assert!(region.height >= 1032 / 3 && region.height <= 1032 * 2 / 3, "{}", region.height);
-}
-
-#[test]
-fn the_lyrics_region_follows_a_display_that_is_not_at_the_origin() {
-    let free = Display { id: "B".into(), x: -2560, y: 200, width: 2560, height: 1400, scale: 1.25 };
-    let region = lyrics_region(&free);
-    assert_eq!(region.x + region.width as i32, 0);
-    assert_eq!(region.y + region.height as i32, 1600);
-    assert!(region.x >= -2560 && region.y >= 200);
-    assert_eq!(region.scale, 1.25);
 }
 
 fn player_on(chosen: Option<&str>) -> Settings {

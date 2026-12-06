@@ -1,6 +1,9 @@
+import { Arranger } from "../lib/arrange";
 import {
   lightState,
+  lyricsArranged,
   lyricsState,
+  onLyricsArrange,
   onLyricsClock,
   onLyricsLines,
   onLyricsLook,
@@ -130,9 +133,26 @@ function setLook(look: LyricsLook): void {
   }
 }
 
+/** The lines can be moved anywhere on the screen and made bigger or smaller;
+ *  the tray's "Arrange the lyrics" shows their frame. */
+const arranger = new Arranger({
+  parts: [{ name: "lyrics", label: "Lyrics", element: stack }],
+  storage: localStorage,
+  key: "lyrics.arrange",
+  // The lines start along the bottom.
+  barAt: "top",
+  onEnd: () => void lyricsArranged(),
+});
+
 async function start(): Promise<void> {
   // Listen first, then ask, so nothing that happens in between is missed.
-  await Promise.all([onLyricsLines(setLines), onLyricsClock(setClock), onPalette(setPalette), onLyricsLook(setLook)]);
+  await Promise.all([
+    onLyricsLines(setLines),
+    onLyricsClock(setClock),
+    onPalette(setPalette),
+    onLyricsLook(setLook),
+    onLyricsArrange(() => arranger.start()),
+  ]);
   const state = await lyricsState();
   setLook(state.look);
   lines = state.lines;

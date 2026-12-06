@@ -160,6 +160,16 @@ export function nudgeLyrics(byMs: number, reset = false): Promise<number | null>
   return invoke<number | null>("nudge_lyrics", { byMs, reset });
 }
 
+/** Asked from the tray: show the lyrics' frame, to move and resize them. */
+export function onLyricsArrange(handler: () => void): Promise<UnlistenFn> {
+  return listen<null>("lyrics:arrange", () => handler());
+}
+
+/** Done arranging the lyrics: their window lets every click through again. */
+export function lyricsArranged(): Promise<void> {
+  return invoke<void>("lyrics_arranged");
+}
+
 /** The lyrics changed (another song, usually). An empty list means there are none. */
 export function onLyricsLines(handler: (lines: LyricLine[]) => void): Promise<UnlistenFn> {
   return listen<LyricLine[]>("lyrics:lines", (event) => handler(event.payload));

@@ -7,12 +7,12 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use app_core::displays::{
-    lyrics_display, lyrics_region, player_display, reconcile_wanted, stage_display,
+    lyrics_display, player_display, reconcile_wanted, stage_display,
     Display, WindowAction,
 };
 use app_core::power::showing;
 use tauri::{
-    AppHandle, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow,
+    AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow,
     WebviewWindowBuilder,
 };
 
@@ -42,7 +42,9 @@ const LYRICS: Kind = Kind {
     name: "lyrics",
     page: "lyrics/index.html",
     label_prefix: "lyrics-",
-    one_short: false,
+    // It covers the free part of the display, so the lines can be put
+    // anywhere on it; with the taskbar hidden that is the whole display.
+    one_short: true,
     takes_clicks: false,
     behind_icons: false,
     full: false,
@@ -183,7 +185,7 @@ fn sync_now(app: &AppHandle) {
         lyrics_display(&connected, &settings, main.as_deref(), has_lyrics, active)
             .filter(|chosen| displays.iter().any(|display| display.id == chosen.id))
             .filter(no_stage)
-            .map(|chosen| lyrics_region(&free_part(app, chosen)))
+            .map(|chosen| free_part(app, chosen))
             .into_iter()
             .collect();
     let lyrics = reconcile_wanted(&wanted, &open.lyrics);
@@ -227,6 +229,41 @@ pub fn set_typing(app: &AppHandle, on: bool) {
         }
     });
 }
+
+/// Lets the lyrics window take the mouse and the keyboard and asks it to show
+/// its parts for arranging (`on`), or makes it let every click through again.
+/// Safe to call from any thread. Nothing happens without a lyrics window.
+pub fn arrange_lyrics(app: &AppHandle, on: bool) {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        let labels: Vec<String> = handle
+            .state::<Overlays>()
+            .0
+            .try_lock()
+            .map(|open| open.lyrics.iter().map(|at| label_for(&LYRICS, &at.id)).collect())
+            .unwrap_or_default();
+        for window in labels.iter().filter_map(|label| handle.get_webview_window(label)) {
+            if let Err(error) = window.set_ignore_cursor_events(!on) {
+                eprintln!("could not arrange the lyrics: {error}");
+                continue;
+            }
+            // A debug build can be told to leave the keyboard alone.
+            #[cfg(debug_assertions)]
+            let keyboard = std::env::var_os("APP_NO_KEYBOARD").is_none();
+            #[cfg(not(debug_assertions))]
+            let keyboard = true;
+            if keyboard {
+                typing(&window, on);
+            }
+            if on {
+                let _ = window.emit(ARRANGE_EVENT, ());
+            }
+        }
+    });
+}
+
+/// Asks the lyrics page to show its parts for arranging.
+const ARRANGE_EVENT: &str = "lyrics:arrange";
 
 /// Makes the player's window glass, or plain in calm, and tells the page which.
 fn dress_player(app: &AppHandle, settings: &app_core::settings::Settings, open: &mut Open) {

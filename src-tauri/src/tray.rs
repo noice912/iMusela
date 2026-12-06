@@ -56,6 +56,8 @@ const RESET_ID: &str = "reset-settings";
 const SLEEP_PREFIX: &str = "sleep-";
 /// The lyrics on the desktop go while the music is paused.
 const LYRICS_HIDE_PAUSED_ID: &str = "lyrics-hide-paused";
+/// Move and resize the lyrics on the desktop.
+const LYRICS_ARRANGE_ID: &str = "lyrics-arrange";
 /// "15 more minutes", while minutes run.
 const SLEEP_MORE_ID: &str = "sleep-more";
 /// The lyrics size choices: (id, label, size).
@@ -230,6 +232,8 @@ fn choose(app: &AppHandle, id: &str) {
     } else if id == CLEAR_HISTORY_ID {
         let app = app.clone();
         std::thread::spawn(move || crate::search::clear_history(&app));
+    } else if id == LYRICS_ARRANGE_ID {
+        crate::overlays::arrange_lyrics(app, true);
     } else if id == LYRICS_HIDE_PAUSED_ID {
         change_settings(app, |s| s.lyrics_hide_paused = !s.lyrics_hide_paused);
         crate::lyrics::tell_look(app);
@@ -400,6 +404,9 @@ fn lyrics_size_menu(settings: &Settings) -> Entry {
     items.extend(LYRICS_LINES.iter().map(|(id, label, lines)| check(*id, *label, true, settings.lyrics_lines == *lines)));
     items.push(Entry::Gap);
     items.push(check(LYRICS_HIDE_PAUSED_ID, "Hide while paused", true, settings.lyrics_hide_paused));
+    items.push(Entry::Gap);
+    // The big screen has the lyrics itself while it shows, and its own arranging.
+    items.push(action(LYRICS_ARRANGE_ID, "Arrange the lyrics", !crate::overlays::stage_showing()));
     group("Lyrics size, side and lines", settings.lyrics_on, items)
 }
 

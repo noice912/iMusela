@@ -7,6 +7,22 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.9.0 (2026-12-05)
+
+### Added
+
+- Arranging the lyrics on the desktop: **Arrange the lyrics**, in the
+  settings under **Lyrics size, side and lines**, puts a frame around them.
+  Drag it anywhere on their screen, pull its corner to resize them, and
+  Done keeps the place for next time. They take the mouse only while they
+  are arranged; afterwards clicks go through them again.
+
+### Changed
+
+- The lyrics window now covers the part of the screen the taskbar leaves
+  free (it was the lower right only), so the lines can go anywhere. Where
+  they start and how big they are is unchanged.
+
 ## 3.8.0 (2026-12-05)
 
 ### Added
