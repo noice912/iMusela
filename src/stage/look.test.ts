@@ -34,6 +34,8 @@ describe("lookFor", () => {
     expect(LOOK_COUNT).toBe(84);
     expect(PAINTS).toEqual(expect.arrayContaining(["gold", "aurora"]));
     expect(MOTIONS.length).toBeGreaterThanOrEqual(25);
+    expect(MOTIONS).toEqual(expect.arrayContaining(["streak", "punch"]));
+    expect(EXITS).toEqual(expect.arrayContaining(["smear", "swipe"]));
     expect(LIVES).toEqual(expect.arrayContaining(["sway", "pulse", "hop"]));
     expect(EXITS).toEqual(expect.arrayContaining(["rise", "fall", "zoom", "flip", "twist", "fade", "slam", "swirl", "dim", "skid"]));
     expect(GLASSES.length).toBe(12);

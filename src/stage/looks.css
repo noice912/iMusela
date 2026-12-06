@@ -571,6 +571,12 @@ body.still .words:not(.leaving) {
 .words.motion-swirl { --arrive: in-swirl; --arrive-time: 0.7s; }
 .words.motion-rubber { --arrive: in-rubber; --arrive-time: 0.7s; --arrive-ease: linear; }
 .words.motion-fly { --arrive: in-fly; --arrive-time: 0.6s; }
+/* Fast enough to smear: a word blurred and then stretched blurs along its way
+   only, as a quick thing does in a photo. */
+.words.motion-streak { --arrive: in-streak; --arrive-time: 0.5s; --arrive-ease: cubic-bezier(0.16, 1, 0.3, 1); }
+.words.motion-punch { --arrive: in-punch; --arrive-time: 0.55s; --arrive-ease: linear; }
+.words.motion-streak span:not(.script),
+.words.motion-punch span:not(.script) { transform-origin: 0 60%; }
 .words.motion-unfold span:not(.script) { transform-origin: 50% 0; }
 .words.motion-stretch span:not(.script) { transform-origin: 50% 100%; }
 .words.motion-rubber span:not(.script) { transform-origin: 0 50%; }
@@ -703,6 +709,20 @@ body.still .words:not(.leaving) {
   from { opacity: 0; transform: perspective(600px) translateZ(520px); filter: blur(8px); }
   to { opacity: 1; transform: none; filter: none; }
 }
+@keyframes in-streak {
+  from { opacity: 0; transform: translateX(-2.6em) scaleX(3.2) skewX(-22deg); filter: blur(4px); }
+  45% { opacity: 1; transform: translateX(0.14em) scaleX(0.92) skewX(5deg); filter: blur(0); }
+  to { opacity: 1; transform: none; filter: none; }
+}
+/* In from the other side, smeared, and stopped dead with a jolt. */
+@keyframes in-punch {
+  from { opacity: 0; transform: translateX(2.2em) scaleX(2.6); filter: blur(5px) brightness(1.8); }
+  32% { opacity: 1; transform: translateX(-0.08em) scaleX(0.9) scaleY(1.08); filter: blur(0) brightness(1.5); }
+  44% { transform: translate(0.05em, -0.03em) scale(1.04); }
+  58% { transform: translate(-0.03em, 0.02em); }
+  72% { transform: translate(0.015em, 0); filter: none; }
+  to { opacity: 1; transform: none; filter: none; }
+}
 
 /* Moving while sung: the whole line, or each word. */
 .words.life-float:not(.leaving) { animation: life-float 3.2s ease-in-out infinite alternate; }
@@ -808,6 +828,8 @@ body.still .words:not(.leaving) {
 .words.leaving.ahead.exit-swirl { animation-name: leave-swirl; }
 .words.leaving.ahead.exit-dim { animation-name: leave-dim; }
 .words.leaving.ahead.exit-skid { animation-name: leave-skid; }
+.words.leaving.ahead.exit-smear { animation-name: leave-smear; animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4); }
+.words.leaving.ahead.exit-swipe { animation-name: leave-swipe; animation-timing-function: cubic-bezier(0.6, 0, 0.9, 0.4); }
 @keyframes leave-left {
   to { opacity: 0; translate: -260px 0; filter: blur(8px); }
 }
@@ -875,6 +897,16 @@ body.still .words:not(.leaving) {
 }
 @keyframes leave-skid {
   to { opacity: 0; translate: -220px 10px; rotate: -6deg; scale: 1.1 1; }
+}
+/* Gone sideways too fast to see: drawn back a touch, then smeared off, the
+   blur stretched with the words so it runs only along the way they go. */
+@keyframes leave-smear {
+  18% { opacity: 1; translate: -18px 0; scale: 0.97 1; filter: blur(0); }
+  to { opacity: 0; translate: 760px -6px; scale: 3.4 0.86; filter: blur(5px); }
+}
+@keyframes leave-swipe {
+  18% { opacity: 1; translate: 18px 0; scale: 0.97 1; filter: blur(0); }
+  to { opacity: 0; translate: -1500px 6px; scale: 3.4 0.86; filter: blur(5px); }
 }
 
 /* ---- Glass behind the line, light over it, how its letters are set --------

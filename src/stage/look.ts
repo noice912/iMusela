@@ -22,7 +22,7 @@ export const MOTIONS = [
   "own", "rise", "pop", "swing", "slide",
   "drop", "zoom", "spin", "flip", "unfold", "stretch", "squash", "glitch",
   "flicker", "bounce", "tumble", "whip", "shake", "jelly", "focus", "smash",
-  "rollup", "wipe", "split", "swirl", "rubber", "fly",
+  "rollup", "wipe", "split", "swirl", "rubber", "fly", "streak", "punch",
 ] as const;
 /** The ways in that are played through as a whole, not eased in. */
 export const KEYED: ReadonlySet<string> = new Set(MOTIONS.slice(5));
@@ -35,6 +35,7 @@ export const EXITS = [
   "up", "grow", "drop", "left", "right", "shrink", "spin", "blur",
   "smash", "tilt", "squeeze", "stretch", "burn", "sink", "float",
   "rise", "fall", "zoom", "flip", "twist", "fade", "slam", "swirl", "dim", "skid",
+  "smear", "swipe",
 ] as const;
 /** The liquid glass behind the line, if any (glass-...). */
 export const GLASSES = [

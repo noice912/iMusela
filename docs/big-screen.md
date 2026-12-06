@@ -49,7 +49,9 @@ Every line is set its own way. Every other line's words come in a way made
 for that line alone: from somewhere of their own, along a curve, turning,
 flipping, growing or shrinking, blurred or glowing, quick or slow, so no two
 lines come in alike; the same song comes in the same way each time it plays.
-The lines between have one of the big screen's own ways in. With animations
+The lines between have one of the big screen's own ways in, among them words
+that streak in from the side or punch in and stop dead with a jolt, and each
+line leaves its own way, some smeared off sideways too fast to see. With animations
 off in Windows, or while paused, the words simply appear.
 
 The lyrics build up as the song goes: the lines already sung stay stacked

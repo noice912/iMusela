@@ -7,6 +7,11 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.13.0 (2026-12-06)
+
+- Two new ways in for the big screen's lyrics: words that streak in from the side, smeared with speed, and words that punch in and stop dead with a jolt.
+- Two new ways out: the line is drawn back a touch, then smeared off to the right or the left, the blur running only along the way it goes.
+
 ## 3.12.0 (2026-12-06)
 
 - The big screen's lyrics now build up as the song goes: the lines already sung stay stacked above the one being sung, smaller and fainter the further back, and the stack glides up as each line ends.
