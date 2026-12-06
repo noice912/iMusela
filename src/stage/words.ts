@@ -52,3 +52,14 @@ export function progress(lines: Line[], index: number, position: number): number
 export function revealed(count: number, part: number): number {
   return Math.min(count, 1 + Math.floor(part * 1.5 * count));
 }
+
+/** The lines sung before line `index` that stay stacked above it, at most
+ * `count`, oldest first; the pauses between verses (empty lines) are skipped. */
+export function sungBefore(lines: Line[], index: number, count: number): string[] {
+  const sung: string[] = [];
+  for (let at = Math.min(index, lines.length) - 1; at >= 0 && sung.length < count; at--) {
+    const text = lines[at].text.trim();
+    if (text) sung.unshift(text);
+  }
+  return sung;
+}

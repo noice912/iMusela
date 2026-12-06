@@ -93,7 +93,7 @@ import { emojiMark } from "../lib/outline";
 import { songName } from "../lib/name";
 import { dragScroll, restart } from "./motion";
 import { tintAt, tintCss } from "./tint";
-import { pieces, progress, revealed } from "./words";
+import { pieces, progress, revealed, sungBefore } from "./words";
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 /** The light around the big screen, in the clock's colours. */
@@ -873,6 +873,9 @@ function showLyrics() {
   const words = byId("words");
   if (index !== shownLine) {
     const forward = index >= shownLine;
+    // Sung on to the next line or two: the stack above glides up to take the
+    // last one in. Scrolled or jumped, it is set again where it is.
+    const onward = peek === null && shownLine >= 0 && index > shownLine && index - shownLine <= 2;
     if (shownLine >= -1 && words.childElementCount > 0) leave(words, forward);
     shownLine = index;
     words.replaceChildren();
@@ -934,6 +937,7 @@ function showLyrics() {
       scribble.style.setProperty("--turn", `${((index * 37) % 9) - 4}deg`);
     }
     fitWords();
+    showSung(index, onward);
     scribble.classList.remove("drawn");
     void scribble.getBoundingClientRect();
     if (set.length > 0) scribble.classList.add("drawn");
@@ -945,21 +949,63 @@ function showLyrics() {
   // A line with a way in made for it plays it on each word as it comes;
   // words that come together follow one another closely.
   const moving = madeEntrance && !stillPlease.matches && !document.body.classList.contains("still");
+  // Each word lights up as it is sung, once it is in, then settles.
+  const lighting = peek === null && !stillPlease.matches && !document.body.classList.contains("still");
   let arriving = 0;
   for (const span of spans) {
     const on = Number(span.dataset.at) < count;
     const was = span.classList.contains("on");
     span.classList.toggle("on", on);
-    if (moving && madeEntrance && on && !was && !span.classList.contains("script")) {
+    if (!on || was) continue;
+    const after = arriving * 70;
+    if (moving && madeEntrance && !span.classList.contains("script")) {
       span.animate(wordKeyframes(madeEntrance, Number(span.dataset.at)), {
         duration: madeEntrance.time,
         easing: madeEntrance.ease,
-        delay: arriving++ * 70,
+        delay: after,
         fill: "backwards",
       });
     }
+    if (lighting) lightUp(span, after + (moving && madeEntrance ? madeEntrance.time * 0.6 : 220));
+    arriving += 1;
   }
   if (lyricsClock.playing) lyricsTimer = window.setTimeout(showLyrics, 120);
+}
+
+/** How many sung lines stay stacked above the one being sung. */
+const SUNG_LINES = 4;
+
+/** Sets the stack of lines sung before line `index`; `glide`, it slides up
+ * from where it was, the newest line growing out of the words below. */
+function showSung(index: number, glide: boolean) {
+  const stack = byId("sung");
+  const texts = sungBefore(lines, index, SUNG_LINES);
+  const said = texts.join(" / ");
+  if (stack.dataset.said === said) return;
+  stack.dataset.said = said;
+  stack.replaceChildren(
+    ...texts.map((text) => {
+      const line = document.createElement("p");
+      line.textContent = text;
+      return line;
+    }),
+  );
+  const newest = stack.lastElementChild as HTMLElement | null;
+  if (!glide || !newest || stillPlease.matches || document.body.classList.contains("still")) return;
+  const ease = "cubic-bezier(0.2, 0.8, 0.2, 1)";
+  stack.animate([{ translate: `0 ${newest.offsetHeight + 6}px` }, { translate: "0 0" }], { duration: 700, easing: ease });
+  newest.animate([{ opacity: 0, scale: 1.4, filter: "blur(8px)" }, {}], { duration: 700, easing: ease });
+}
+
+/** A word lights up, `after` milliseconds from now, and settles back. */
+function lightUp(word: HTMLElement, after: number) {
+  const base = getComputedStyle(word).textShadow;
+  const settled = base === "none" ? "0 0 0 transparent" : base;
+  const lit = `0 0 0.25em currentColor, 0 0 0.7em currentColor, ${settled}`;
+  word.animate(
+    [{ textShadow: settled }, { textShadow: lit, offset: 0.25 }, { textShadow: settled }],
+    { duration: 900, delay: after, easing: "ease-out" },
+  );
 }
 
 /** The line going: a copy of it drifts away (up as the song goes on, down

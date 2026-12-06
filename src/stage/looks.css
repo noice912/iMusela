@@ -171,6 +171,58 @@
   overflow: hidden;
   transition: opacity 0.6s;
 }
+/* The lines already sung stay stacked above the one being sung, smaller and
+   fainter the further back they are, and the stack glides up as each line
+   ends (main.ts). Its foot is just above the words; it reaches up as far as
+   there is room, the oldest line fading out at its top: two lines under the
+   clock's pane (which ends at 282), more with the clock slid away. */
+.sung {
+  position: absolute;
+  left: 40px;
+  bottom: calc(100% - 22px);
+  display: flex;
+  flex-direction: column;
+  justify-content: flex-end;
+  align-items: flex-start;
+  gap: 6px;
+  max-height: var(--above, 76px);
+  overflow: hidden;
+  mask-image: linear-gradient(to top, #000 55%, transparent);
+  pointer-events: none;
+  transition: opacity 0.4s ease;
+}
+body.cover-hidden .sung {
+  --above: 210px;
+}
+.sung p {
+  flex: none;
+  margin: 0;
+  max-width: var(--room, 900px);
+  font: 600 22px/1.2 var(--ui);
+  color: var(--lyric);
+  opacity: 0.22;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-shadow: 0 2px 10px rgba(0, 0, 0, 0.5);
+  transform-origin: 0 100%;
+}
+.sung p:nth-last-child(1) {
+  font-size: 30px;
+  opacity: 0.58;
+}
+.sung p:nth-last-child(2) {
+  font-size: 26px;
+  opacity: 0.4;
+}
+.sung p:nth-last-child(3) {
+  font-size: 24px;
+  opacity: 0.3;
+}
+/* Scrolled to another line, the stack is the lines before that one, dimmer. */
+body.peeking .sung {
+  opacity: 0.6;
+}
 .scribble {
   position: absolute;
   left: 0;

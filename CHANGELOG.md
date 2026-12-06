@@ -7,6 +7,12 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.12.0 (2026-12-06)
+
+- The big screen's lyrics now build up as the song goes: the lines already sung stay stacked above the one being sung, smaller and fainter the further back, and the stack glides up as each line ends.
+- Each word lights up for a moment as it is sung, then settles.
+- With the clock showing, the stack keeps two lines, clear of the clock; with the clock hidden, four.
+
 ## 3.11.1 (2026-12-05)
 
 ### Fixed

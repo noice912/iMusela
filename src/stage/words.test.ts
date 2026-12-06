@@ -1,5 +1,5 @@
 import { describe, expect, it } from "vitest";
-import { pieces, progress, revealed } from "./words";
+import { pieces, progress, revealed, sungBefore } from "./words";
 
 describe("pieces", () => {
   it("makes the longest word the big one, with the words around it small", () => {
@@ -51,5 +51,22 @@ describe("revealed", () => {
     expect(revealed(3, 0.34)).toBe(2);
     expect(revealed(3, 0.67)).toBe(3);
     expect(revealed(3, 1)).toBe(3);
+  });
+});
+
+describe("sungBefore", () => {
+  const sung = ["One", "", "Two", "Three", "Four", "Five"].map((text, at) => ({ at_ms: at * 1000, text }));
+  it("keeps the lines before, oldest first, at most so many", () => {
+    expect(sungBefore(sung, 5, 3)).toEqual(["Two", "Three", "Four"]);
+  });
+  it("skips the pauses between verses", () => {
+    expect(sungBefore(sung, 3, 3)).toEqual(["One", "Two"]);
+  });
+  it("has nothing before the first line, or before the song starts", () => {
+    expect(sungBefore(sung, 0, 3)).toEqual([]);
+    expect(sungBefore(sung, -1, 3)).toEqual([]);
+  });
+  it("takes a line past the end as after the last", () => {
+    expect(sungBefore(sung, 99, 2)).toEqual(["Four", "Five"]);
   });
 });

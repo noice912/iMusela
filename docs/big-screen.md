@@ -52,6 +52,15 @@ lines come in alike; the same song comes in the same way each time it plays.
 The lines between have one of the big screen's own ways in. With animations
 off in Windows, or while paused, the words simply appear.
 
+The lyrics build up as the song goes: the lines already sung stay stacked
+above the one being sung, smaller and fainter the further back they are, and
+when a line ends the stack glides up to take it in. Each word lights up for a
+moment as it is sung, then settles. With the clock showing, the stack keeps
+the last two lines, clear of the clock; with the clock hidden, the last four.
+Looking back or ahead with ↑ ↓, the stack shows the lines before that one.
+With animations off in Windows, or while paused, the stack simply changes
+and the words do not light.
+
 Lyrics that run early or late can be nudged with [ and ], a quarter second a
 press; the nudge is remembered for the song, and `\` puts them back.
 
