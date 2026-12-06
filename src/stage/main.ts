@@ -83,6 +83,7 @@ import { sleepText } from "./sleep";
 import { settingsRows } from "./settings";
 import { CLOCK_HIDDEN_KEY, keep, recall } from "./remember";
 import { LYRICS_WAIT_MS, showsLyrics } from "./view";
+import { Arranger } from "../lib/arrange";
 import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
 import { emojiFor } from "../lib/emoji";
@@ -130,8 +131,11 @@ let coverHidden = onTv || recall(localStorage, CLOCK_HIDDEN_KEY);
 // ---- Fitting the stage to the monitor ------------------------------------
 
 const stage = byId("stage");
+/** Screen pixels to one of the stage's own, drawn at 1920 x 1080. */
+let stageScale = 1;
 function fit() {
   const scale = Math.min(innerWidth / 1920, innerHeight / 1080);
+  stageScale = scale;
   stage.style.setProperty("--fit", String(scale));
   embers.resize();
   video.size();
@@ -1434,6 +1438,30 @@ byId("lyrics-button").addEventListener("click", () => {
   lyricsChoice = !lyricsView;
   showView();
 });
+// ---- Arranging: every part moved and resized where you like, kept ---------
+
+const arranger = new Arranger({
+  parts: [
+    { name: "clock", label: "Clock", element: document.querySelector<HTMLElement>(".rail")! },
+    { name: "tools", label: "Buttons", element: document.querySelector<HTMLElement>(".tools")! },
+    { name: "queue", label: "Continue Playing", element: byId("queue") },
+    { name: "albums", label: "Albums", element: byId("flow") },
+    { name: "dots", label: "Album dots", element: byId("dots") },
+    { name: "lyrics", label: "Lyrics", element: byId("lyrics") },
+    { name: "bar", label: "Media bar", element: document.querySelector<HTMLElement>(".bar")! },
+  ],
+  storage: localStorage,
+  key: "stage.arrange",
+  unit: () => stageScale,
+  onEnd: () => byId("arrange-button").classList.remove("on"),
+});
+byId("arrange-button").addEventListener("click", () => {
+  if (arranger.arranging) return;
+  showSettings(false);
+  byId("arrange-button").classList.add("on");
+  arranger.start();
+});
+
 byId("eye").addEventListener("click", () => {
   coverHidden = !coverHidden;
   if (!onTv) keep(localStorage, CLOCK_HIDDEN_KEY, coverHidden);
@@ -1734,7 +1762,8 @@ function showKeys(on: boolean) {
 addEventListener("pointerdown", () => showKeys(false));
 addEventListener("keydown", (event) => {
   // A TV's remote is for its own browser: nothing on the page answers keys.
-  if (onTv) return;
+  // While arranging, the keys move the parts instead (lib/arrange.ts).
+  if (onTv || arranger.arranging) return;
   if (document.body.classList.contains("searching") || event.target instanceof HTMLInputElement) return;
   // Ctrl+C with nothing selected copies the song's name, "Title - Artist".
   if (event.key.toLowerCase() === "c" && event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {

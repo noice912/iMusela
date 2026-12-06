@@ -852,7 +852,8 @@ body.playing .bars i {
    list were ------------------------------------------------------------------- */
 body.lyrics-view .queue {
   opacity: 0;
-  translate: 40px 0;
+  /* Slid aside, from wherever it was arranged to. */
+  translate: calc(var(--at-x, 0px) + 40px) var(--at-y, 0px);
   pointer-events: none;
 }
 body.lyrics-view .dots {

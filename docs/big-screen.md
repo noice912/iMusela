@@ -42,6 +42,17 @@ shows the clock beside them, and the big screen remembers it.
 Lyrics that run early or late can be nudged with [ and ], a quarter second a
 press; the nudge is remembered for the song, and `\` puts them back.
 
+## Arranging it
+
+The arrange button at the top right (or A) puts a frame around every part:
+the clock, the buttons, Continue Playing, the albums and their dots, the
+lyrics and the media bar. Drag a frame to move the part, and its round
+corner to make it bigger or smaller; a double click puts it back. With a
+frame chosen, the arrows move it (ten at a time with Shift) and + and -
+resize it. **Done** (or Enter) keeps the layout for next time, **Cancel**
+(or Esc) goes back to how it was, and **Reset all** puts everything where
+it started.
+
 ## The other buttons
 
 - **Search** (/ or Ctrl+F): find a song and play it in the app you listen on.

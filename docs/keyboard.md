@@ -12,6 +12,7 @@
 | T | The song's length, or the time left (as clicking it does) |
 | G | The light around the screen on or off |
 | S | The [settings](settings.md); again to close them (↑ ↓ move between their lines) |
+| A | [Arrange](big-screen.md#arranging-it): move and resize every part, kept for next time |
 | ← → | Turn the album covers (when the lyrics are hidden) |
 | Home End | The first or the last album (when the lyrics are hidden) |
 | ↑ ↓ | Look back or ahead in the lyrics (when they are shown) |

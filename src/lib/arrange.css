@@ -1,0 +1,131 @@
+/* Arranging a page (lib/arrange.ts). A part's place comes in by `translate`
+   and `scale`, which add to whatever `transform` the page gives it; zero
+   specificity, so a page's own rule that moves a part adds the place itself
+   (see the big screen's list in the lyrics view). */
+:where(.arrangeable) {
+  translate: var(--at-x, 0px) var(--at-y, 0px);
+  scale: var(--at-size, 1);
+}
+
+.arrange-layer {
+  position: fixed;
+  inset: 0;
+  z-index: 2147483000;
+  background: rgb(8 10 16 / 0.28);
+  cursor: default;
+  font: 600 13px/1.2 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  color: #fff;
+}
+
+.arrange-frame {
+  position: fixed;
+  box-sizing: border-box;
+  border: 1.5px dashed rgb(255 255 255 / 0.75);
+  border-radius: 12px;
+  background: rgb(255 255 255 / 0.06);
+  box-shadow:
+    0 0 0 1px rgb(0 0 0 / 0.35),
+    inset 0 0 0 1px rgb(0 0 0 / 0.25);
+  cursor: grab;
+  outline: none;
+  transition:
+    background 0.15s,
+    border-color 0.15s;
+}
+.arrange-frame:hover,
+.arrange-frame:focus-visible {
+  border-style: solid;
+  border-color: #fff;
+  background: rgb(255 255 255 / 0.12);
+}
+.arrange-frame.held {
+  cursor: grabbing;
+  background: rgb(255 255 255 / 0.16);
+}
+
+.arrange-label {
+  position: absolute;
+  left: 8px;
+  top: 8px;
+  padding: 5px 10px;
+  border-radius: 999px;
+  background: rgb(10 12 18 / 0.72);
+  backdrop-filter: blur(10px);
+  white-space: nowrap;
+  pointer-events: none;
+}
+
+/* Pull it to resize: away from the middle grows, towards it shrinks. */
+.arrange-corner {
+  position: absolute;
+  right: -9px;
+  bottom: -9px;
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 8px rgb(0 0 0 / 0.5);
+  cursor: nwse-resize;
+}
+
+.arrange-bar {
+  position: fixed;
+  left: 50%;
+  bottom: 24px;
+  translate: -50% 0;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 8px 8px 8px 18px;
+  border-radius: 999px;
+  background: rgb(14 16 24 / 0.78);
+  backdrop-filter: blur(18px) saturate(1.4);
+  box-shadow:
+    0 12px 40px rgb(0 0 0 / 0.5),
+    inset 0 1px 0 rgb(255 255 255 / 0.12);
+  white-space: nowrap;
+}
+.arrange-said {
+  margin-right: 8px;
+  color: rgb(255 255 255 / 0.72);
+  font-weight: 500;
+}
+.arrange-bar button {
+  padding: 8px 16px;
+  border: 0;
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.1);
+  color: #fff;
+  font: inherit;
+  cursor: pointer;
+}
+.arrange-bar button:hover,
+.arrange-bar button:focus-visible {
+  background: rgb(255 255 255 / 0.2);
+  outline: none;
+}
+.arrange-bar button.main {
+  background: #fff;
+  color: #111;
+}
+
+/* A small window (the player): the bar along the bottom, smaller. */
+@media (max-width: 520px) {
+  .arrange-bar {
+    bottom: 8px;
+    gap: 4px;
+    padding: 4px;
+  }
+  .arrange-said {
+    display: none;
+  }
+  .arrange-bar button {
+    padding: 6px 10px;
+  }
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .arrange-frame {
+    transition: none;
+  }
+}

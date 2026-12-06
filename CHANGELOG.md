@@ -7,6 +7,18 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.7.0 (2026-12-05)
+
+### Added
+
+- Arranging the big screen: the new arrange button at the top right (or A)
+  puts a frame around every part (the clock, the buttons, Continue Playing,
+  the albums and their dots, the lyrics and the media bar). Drag a frame to
+  move its part and its corner to resize it; a double click puts it back,
+  and with a frame chosen the arrows move it and + and - resize it. Done
+  (or Enter) keeps the layout for next time, Cancel (or Esc) goes back, and
+  Reset all puts everything where it started.
+
 ## 3.6.0 (2026-12-05)
 
 ### Changed
