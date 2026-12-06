@@ -71,3 +71,13 @@ describe("animations", () => {
     expect(twice).toEqual([]);
   });
 });
+
+describe("the svgs that only hold filters", () => {
+  it("take no room and no clicks, over the rule that makes every svg fill its box", () => {
+    const loose = rules().find((rule) => rule.selector === "body > svg");
+    expect(loose).toBeDefined();
+    expect(loose!.body).toMatch(/pointer-events:\s*none/);
+    expect(loose!.body).toMatch(/width:\s*0/);
+    expect(loose!.body).toMatch(/height:\s*0/);
+  });
+});

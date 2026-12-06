@@ -7,6 +7,11 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.20.1 (2026-12-06)
+
+### Fixed
+- The big screen's buttons stopped working after a while, until the page was reloaded. An invisible holder for the emojis' outlines, added once a line with a traced emoji came up, was stretched over the whole screen and took every click. It now takes no room and no clicks, and neither do the glass's own holders.
+
 ## 3.20.0 (2026-12-06)
 
 ### Added

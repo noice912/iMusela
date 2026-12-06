@@ -90,6 +90,10 @@ function lensHolder(): SVGSVGElement {
   lenses.setAttribute("height", "0");
   lenses.setAttribute("aria-hidden", "true");
   lenses.style.position = "absolute";
+  // No room on the page, whatever size a page's own styles give an svg.
+  lenses.style.width = "0";
+  lenses.style.height = "0";
+  lenses.style.overflow = "hidden";
   lenses.style.pointerEvents = "none";
   document.body.append(lenses);
   return lenses;

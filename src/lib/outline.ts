@@ -59,6 +59,12 @@ function addTrace(): void {
   svg.setAttribute("width", "0");
   svg.setAttribute("height", "0");
   svg.style.position = "absolute";
+  // It only holds the filter: no room on the page and never in the way of a
+  // click, whatever size a page's own styles give an svg.
+  svg.style.width = "0";
+  svg.style.height = "0";
+  svg.style.overflow = "hidden";
+  svg.style.pointerEvents = "none";
   // Colour edges inside the emoji (eyes, a mouth, petals) and its outer edge,
   // made solid, a little thicker, and filled with the ink.
   svg.innerHTML = `<filter id="${TRACE_ID}" x="-10%" y="-10%" width="120%" height="120%" color-interpolation-filters="sRGB">

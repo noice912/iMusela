@@ -89,6 +89,16 @@ svg {
   stroke-linecap: round;
   stroke-linejoin: round;
 }
+/* The hidden svgs that only hold filters (the glass's lenses, the emojis'
+   outlines) sit loose in the page: they take no room and no clicks. Sized
+   100% by the rule above, one once lay over every button. */
+body > svg {
+  position: absolute;
+  width: 0;
+  height: 0;
+  overflow: hidden;
+  pointer-events: none;
+}
 svg .fill {
   fill: currentColor;
   stroke: none;
