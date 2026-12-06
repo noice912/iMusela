@@ -346,6 +346,62 @@ pub fn player_command(app: AppHandle, name: String, position_ms: Option<u64>) {
     });
 }
 
+/// The exe of the app being followed, for its volume.
+#[cfg(windows)]
+fn followed_exe(app: &AppHandle) -> Option<String> {
+    let state = app.state::<MediaState>();
+    let state = state.0.lock().ok()?;
+    let session = state.current()?;
+    app_core::audio::exe_name_for(&session.app, &session.id)
+}
+
+/// How loud the followed app is in the Windows mixer; none when it has no
+/// sound there to change (it has not played yet, or it is not on Windows).
+#[tauri::command(async)]
+pub fn player_volume(app: AppHandle) -> Option<app_core::audio::volume::AppVolume> {
+    #[cfg(windows)]
+    {
+        let exe = followed_exe(&app)?;
+        app_core::audio::volume::app_volume(&exe).unwrap_or_else(|error| {
+            eprintln!("could not read the volume: {error}");
+            None
+        })
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = app;
+        None
+    }
+}
+
+/// Sets how loud the followed app is, and whether it is muted, in the Windows
+/// mixer; answers how it is now. Only the app's own volume changes, never the
+/// whole computer's.
+#[tauri::command(async)]
+pub fn player_set_volume(app: AppHandle, level: f64, muted: bool) -> Option<app_core::audio::volume::AppVolume> {
+    let level = app_core::audio::volume::level(level)?;
+    // A test copy changes nothing in the real players.
+    #[cfg(debug_assertions)]
+    if std::env::var_os("APP_OPEN_LOG").is_some() {
+        eprintln!("volume asked: {level} muted {muted}");
+        return Some(app_core::audio::volume::AppVolume { level, muted });
+    }
+    #[cfg(windows)]
+    {
+        let exe = followed_exe(&app)?;
+        let wanted = app_core::audio::volume::AppVolume { level, muted };
+        app_core::audio::volume::set_app_volume(&exe, wanted).unwrap_or_else(|error| {
+            eprintln!("could not set the volume: {error}");
+            None
+        })
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = (app, muted);
+        None
+    }
+}
+
 /// The page asks for the window to become this shape.
 #[tauri::command(async)]
 pub fn player_shape(app: AppHandle, shape: String) {

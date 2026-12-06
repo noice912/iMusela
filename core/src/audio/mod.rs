@@ -8,6 +8,7 @@ use serde::Serialize;
 use crate::media::{Session, SourceApp};
 
 pub mod beat;
+pub mod volume;
 #[cfg(windows)]
 pub mod windows;
 /// This system's tap; a Mac build adds `macos.rs` with the same name.

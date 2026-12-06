@@ -43,6 +43,9 @@ import {
   stageClose,
   stageVideo,
   stageVideoTimeline,
+  playerVolume,
+  playerSetVolume,
+  type AppVolume,
   type StageCast,
   type SettingsEntry,
   type FoundSong,
@@ -95,6 +98,7 @@ import { dragScroll, restart } from "./motion";
 import { tintAt, tintCss } from "./tint";
 import { pieces, progress, revealed, sungBefore } from "./words";
 import { starting } from "./starting";
+import { paced, speakerGlyph, VOLUME_ASK_MS, VOLUME_SEND_MS, volumeText, wheelVolume } from "./volume";
 import { loadPlayOn, onPlayOnChanged, PLAY_ON, playOnName, savePlayOn, searchHint } from "../lib/playon";
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -488,6 +492,8 @@ function showSources() {
   // The badge is only a colour: read aloud, it says where the song plays.
   byId("badge").setAttribute("aria-label", name ? `Playing on ${name}` : "Nothing playing");
   byId("queue-sub").textContent = name ? `Playing on ${name}` : "Recently played";
+  // The volume says whose it is.
+  if (volume) showVolume(volume);
 }
 
 /** The light around the screen shows while a song plays, if it is switched on. */
@@ -1632,6 +1638,109 @@ byId("seek").addEventListener("keydown", (event) => {
   event.stopPropagation();
   void playerCommand("seek", at);
 });
+// ---- The volume ---------------------------------------------------------------
+// How loud the app playing is in the Windows mixer, and only that app. It is
+// asked for now and then (it may be changed in the mixer) and whenever the song
+// or the app changes; null means the app has no sound to change yet, and the
+// slider goes away. A TV's page has none: it is the computer's to change.
+let volume: AppVolume | null = null;
+// While the slider is being moved, and a moment after, what it is asked
+// answers late: the slider is not put back by an answer from before.
+let volumeTouched = 0;
+let volumeAsking = 0;
+const volumeBox = byId("volume");
+const volumeLevel = byId("volume-level") as HTMLInputElement;
+const muteButton = byId("mute");
+
+function showVolume(next: AppVolume | null) {
+  volume = next;
+  volumeBox.hidden = next === null;
+  if (!next) return;
+  const glyph = speakerGlyph(next);
+  volumeBox.classList.toggle("muted", glyph === "muted");
+  volumeBox.classList.toggle("low", glyph === "low");
+  const percent = Math.round(next.level * 100);
+  if (document.activeElement !== volumeLevel || performance.now() - volumeTouched > 1000) {
+    volumeLevel.value = String(percent);
+  }
+  volumeLevel.style.setProperty("--level", `${volumeLevel.value}%`);
+  const said = volumeText(next, sources?.following ?? null);
+  volumeLevel.title = said;
+  volumeLevel.setAttribute("aria-valuetext", said);
+  muteButton.setAttribute("aria-pressed", String(next.muted));
+  muteButton.setAttribute("aria-label", next.muted ? "Unmute" : "Mute");
+  muteButton.title = next.muted ? "Unmute (M)" : "Mute (M)";
+}
+
+function askVolume() {
+  if (onTv) return;
+  const asked = ++volumeAsking;
+  const sentAt = performance.now();
+  void playerVolume()
+    .then((answer) => {
+      // A newer question, or the slider moved since: this answer is old.
+      if (asked !== volumeAsking || volumeTouched > sentAt) return;
+      showVolume(answer);
+    })
+    .catch(() => showVolume(null));
+}
+
+const sendVolume = paced((wanted: AppVolume) => {
+  void playerSetVolume(wanted.level, wanted.muted).then((answer) => {
+    // Shown only once the slider has rested, so a drag is not pulled back.
+    if (answer && performance.now() - volumeTouched > 300) showVolume(answer);
+  });
+}, VOLUME_SEND_MS);
+
+function setVolume(level: number, muted: boolean) {
+  if (!volume) return;
+  volumeTouched = performance.now();
+  volumeAsking++;
+  showVolume({ level, muted });
+  sendVolume({ level, muted });
+}
+
+volumeLevel.addEventListener("input", () => {
+  // Turning it up from muted unmutes, as the mixer does.
+  setVolume(Number(volumeLevel.value) / 100, false);
+});
+volumeLevel.addEventListener(
+  "wheel",
+  (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!volume) return;
+    setVolume(wheelVolume(volume.level, event.deltaY), false);
+  },
+  { passive: false },
+);
+// The wheel over the speaker turns it too.
+muteButton.addEventListener(
+  "wheel",
+  (event) => {
+    event.preventDefault();
+    event.stopPropagation();
+    if (!volume) return;
+    setVolume(wheelVolume(volume.level, event.deltaY), false);
+  },
+  { passive: false },
+);
+muteButton.addEventListener("click", () => {
+  if (!volume) return;
+  // Unmuting at nothing would still be silent: it comes back a little.
+  const level = volume.muted && volume.level <= 0 ? 0.25 : volume.level;
+  setVolume(level, !volume.muted);
+});
+if (!onTv) {
+  askVolume();
+  window.setInterval(() => {
+    if (!document.hidden) askVolume();
+  }, VOLUME_ASK_MS);
+  document.addEventListener("visibilitychange", () => {
+    if (!document.hidden) askVolume();
+  });
+}
+
 /** Shows the lyrics or the covers, as the song and L have it. */
 function showView() {
   const wanted = showsLyrics({
@@ -1886,6 +1995,7 @@ void onPlayerSong((next) => {
   showSong();
   showClock();
   showView();
+  askVolume();
 });
 void onPlayerClock((next) => {
   songClock = { position: next.position_ms, at: performance.now(), playing: next.playing };
@@ -1900,6 +2010,7 @@ void onPlayerSources((next) => {
   sources = next;
   showSources();
   showPlayOn();
+  askVolume();
 });
 void onPlayerSettings((next) => {
   const safeChanged = (next.safe ?? false) !== (look?.safe ?? false);

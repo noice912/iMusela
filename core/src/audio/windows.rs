@@ -180,9 +180,21 @@ fn start_stream(mut client: AudioClient) -> Result<Stream, String> {
 /// not another copy of itself. Its children (where browsers and Spotify play
 /// audio) are captured along with it.
 fn find_root_process(exe: &str) -> Option<u32> {
-    let mut matches: Vec<(u32, u32)> = Vec::new(); // (process id, parent id)
+    let matches = processes_named(exe);
+    matches
+        .iter()
+        .find(|(_, parent)| !matches.iter().any(|(pid, _)| pid == parent))
+        .or(matches.first())
+        .map(|(pid, _)| *pid)
+}
+
+/// Every running copy of the program `exe`, as (process id, parent's id).
+pub(crate) fn processes_named(exe: &str) -> Vec<(u32, u32)> {
+    let mut matches: Vec<(u32, u32)> = Vec::new();
     unsafe {
-        let snapshot = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0).ok()?;
+        let Ok(snapshot) = CreateToolhelp32Snapshot(TH32CS_SNAPPROCESS, 0) else {
+            return matches;
+        };
         let mut entry = PROCESSENTRY32W {
             dwSize: std::mem::size_of::<PROCESSENTRY32W>() as u32,
             ..Default::default()
@@ -199,8 +211,4 @@ fn find_root_process(exe: &str) -> Option<u32> {
         let _ = CloseHandle(snapshot);
     }
     matches
-        .iter()
-        .find(|(_, parent)| !matches.iter().any(|(pid, _)| pid == parent))
-        .or(matches.first())
-        .map(|(pid, _)| *pid)
 }

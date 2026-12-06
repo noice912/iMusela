@@ -103,6 +103,8 @@ fn main() {
             lyrics::lyrics_arranged,
             player::player_state,
             player::player_command,
+            player::player_volume,
+            player::player_set_volume,
             player::player_shape,
             player::player_source,
             player::player_setting,

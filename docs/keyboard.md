@@ -13,6 +13,7 @@
 | G | The light around the screen on or off |
 | S | The [settings](settings.md); again to close them (↑ ↓ move between their lines) |
 | A | [Arrange](big-screen.md#arranging-it): move and resize every part, kept for next time |
+| M | Mute or unmute the app playing: its own volume, not the computer's |
 | ← → | Turn the album covers (when the lyrics are hidden) |
 | Home End | The first or the last album (when the lyrics are hidden) |
 | ↑ ↓ | Look back or ahead in the lyrics (when they are shown) |

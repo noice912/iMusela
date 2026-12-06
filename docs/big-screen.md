@@ -38,6 +38,14 @@ screen to a TV...** in the settings.
   is, and the song's length. Click the length (or press T) for the time left.
   Click the line to go there; the mouse wheel over it moves five seconds a
   notch (up on, down back).
+- **The volume:** beside the time, a speaker and a slider for how loud the
+  app playing is. It is that app's own volume, the one it has in the Windows
+  volume mixer, so the computer's volume and every other app stay as they
+  are. Drag the slider, or turn the mouse wheel over it or the speaker (five
+  in a hundred a notch). Click the speaker, or press M, to mute the app and
+  again to bring it back. A change made in the mixer shows here within a
+  couple of seconds. It appears once the app has played a sound, since
+  Windows has nothing to change before then.
 
 ## The lyrics
 

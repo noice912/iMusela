@@ -160,6 +160,19 @@
           <div id="seek" class="seek" role="slider" tabindex="0" aria-label="Where in the song" aria-valuemin="0"><div id="seek-done" class="seek-done"></div></div>
         </div>
         <button type="button" id="bar-time" class="bar-time" title="Length or time left (T)" aria-label="Length or time left" aria-keyshortcuts="T"></button>
+        <!-- How loud the app playing is, in the Windows mixer: only that app.
+             Not there until the app has a sound to change. -->
+        <div id="volume" class="volume" hidden>
+          <button type="button" id="mute" class="key small" title="Mute (M)" aria-label="Mute" aria-pressed="false" aria-keyshortcuts="M">
+            <svg viewBox="0 0 24 24">
+              <path class="fill" d="M3.5 9.2h3.4L11.6 5v14l-4.7-4.2H3.5z" />
+              <path class="wave-near" d="M14.8 9.3a3.8 3.8 0 0 1 0 5.4" />
+              <path class="wave-far" d="M17.4 6.6a7.6 7.6 0 0 1 0 10.8" />
+              <path class="cross" d="m15.2 9.6 4.8 4.8m0-4.8-4.8 4.8" />
+            </svg>
+          </button>
+          <input type="range" id="volume-level" class="volume-level" min="0" max="100" step="1" value="0" aria-label="Volume" />
+        </div>
         <button type="button" id="lyrics-button" class="key small" title="Lyrics (L)" aria-label="Lyrics" aria-keyshortcuts="L">
           <svg viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" /><path class="fill" d="M8.2 9.2h2.4v2.4l-1.2 2H8.3l.9-2h-1zm5 0h2.4v2.4l-1.2 2h-1.1l.9-2h-1z" /></svg>
         </button>

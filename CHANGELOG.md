@@ -7,6 +7,11 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.19.0 (2026-12-06)
+
+### Added
+- A volume slider on the big screen's bar, beside the time. It sets how loud the app playing is, as that app's own slider in the Windows volume mixer does: the computer's volume and other apps stay as they are. Drag it or turn the mouse wheel over it; click the speaker, or press M, to mute and unmute the app. A change made in the mixer shows on the slider within a couple of seconds.
+
 ## 3.18.0 (2026-12-06)
 
 - In the big screen's Continue Playing, the song playing is now a pill of glass in its own colours, standing a little out of the list, with its bars moving and a light passing over it now and then.

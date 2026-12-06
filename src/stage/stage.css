@@ -449,6 +449,74 @@ body.on-tv .safe.sleep {
   color: var(--quiet);
 }
 
+/* The volume: the speaker mutes, the line beside it sets how loud the app
+   playing is. The line fills in the video's colour up to where it is. */
+.volume {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 2px;
+  margin-right: 6px;
+}
+.volume[hidden] {
+  display: none;
+}
+#mute .wave-near,
+#mute .wave-far,
+#mute .cross {
+  transition: opacity 0.18s;
+}
+#mute .cross,
+.volume.low #mute .wave-far,
+.volume.muted #mute .wave-near,
+.volume.muted #mute .wave-far {
+  opacity: 0;
+}
+.volume.muted #mute .cross {
+  opacity: 1;
+}
+.volume.muted #mute {
+  color: var(--quiet);
+}
+.volume-level {
+  --level: 0%;
+  width: 118px;
+  height: 22px;
+  margin: 0;
+  background: transparent;
+  cursor: pointer;
+  appearance: none;
+}
+.volume-level::-webkit-slider-runnable-track {
+  height: 4px;
+  border-radius: 2px;
+  background: linear-gradient(to right, var(--lyric) var(--level), rgba(255, 255, 255, 0.16) var(--level));
+  box-shadow: 0 0 12px color-mix(in srgb, var(--copper) 45%, transparent);
+}
+.volume-level::-webkit-slider-thumb {
+  width: 12px;
+  height: 12px;
+  margin-top: -4px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 0 0 4px color-mix(in srgb, var(--copper) 35%, transparent);
+  appearance: none;
+  transition: scale 0.15s;
+}
+.volume-level:hover::-webkit-slider-thumb,
+.volume-level:focus-visible::-webkit-slider-thumb {
+  scale: 1.25;
+}
+.volume.muted .volume-level::-webkit-slider-runnable-track {
+  background: linear-gradient(to right, rgba(255, 255, 255, 0.34) var(--level), rgba(255, 255, 255, 0.16) var(--level));
+  box-shadow: none;
+}
+.volume-level:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--lyric) 70%, transparent);
+  outline-offset: 4px;
+  border-radius: 6px;
+}
+
 /* ---- The tools, at the top right --------------------------------------------- */
 /* In a TV's browser the big screen is only the video (or the cover) and the
    lyrics: the clock, the bar, the list, the covers, search, the buttons and

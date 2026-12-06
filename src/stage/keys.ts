@@ -12,6 +12,7 @@ export const SHORTCUTS: Record<string, string> = {
   g: "light-button",
   s: "settings-button",
   a: "arrange-button",
+  m: "mute",
 };
 
 /** Every key, as "?" lists it: what to press, and what it does. */
@@ -25,6 +26,7 @@ export const KEY_HELP: [string, string][] = [
   ["G", "The light around the screen on or off"],
   ["S", "The settings; again to close them"],
   ["A", "Arrange: move and resize every part, kept for next time"],
+  ["M", "Mute or unmute the app playing (its own volume, not the computer's)"],
   ["← →", "Turn the album covers"],
   ["Home End", "The first or the last album"],
   ["↑ ↓", "Look back or ahead in the lyrics"],

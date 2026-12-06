@@ -268,6 +268,22 @@ export function playerState(): Promise<PlayerState> {
 }
 
 /** Presses a button of the followed player. `positionMs` is only for "seek". */
+/** How loud the followed app plays in the Windows mixer, 0 to 1, and whether it is muted. */
+export interface AppVolume {
+  level: number;
+  muted: boolean;
+}
+
+/** How loud the followed app plays; null while it has no sound to change. */
+export function playerVolume(): Promise<AppVolume | null> {
+  return invoke<AppVolume | null>("player_volume");
+}
+
+/** Sets how loud the followed app plays (only that app); answers how it is now. */
+export function playerSetVolume(level: number, muted: boolean): Promise<AppVolume | null> {
+  return invoke<AppVolume | null>("player_set_volume", { level, muted });
+}
+
 export function playerCommand(
   name: "play" | "pause" | "toggle" | "next" | "previous" | "seek",
   positionMs?: number,
