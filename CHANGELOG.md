@@ -7,6 +7,17 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.11.0 (2026-12-05)
+
+### Added
+
+- Ways in that never run out: every other line of the lyrics, on the big
+  screen and on the desktop, comes in a way made for that line alone, from
+  where its words start and the curve they take to how they turn, flip,
+  grow, lean, blur and glow, how long they take and how they ease. No two
+  lines come in alike, and a song comes in the same way each time it plays.
+  With animations off in Windows, or while paused, the words simply appear.
+
 ## 3.10.0 (2026-12-05)
 
 ### Changed

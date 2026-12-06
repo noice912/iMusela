@@ -69,6 +69,9 @@ export interface Look {
   ink: (typeof INKS)[number];
   aura: (typeof AURAS)[number];
   mark: (typeof MARKS)[number];
+  /** The words come in a way made for this line alone (lib/entrance.ts),
+   *  in place of `motion`: every other line. */
+  made: boolean;
 }
 
 /** How many typeface-colour-angle looks there are. */
@@ -175,6 +178,7 @@ export function lookFor(seed: number, index: number): Look {
     ink: cycled(INKS, seed, 7, line),
     aura: cycled(AURAS, seed, 8, line),
     mark: cycled(MARKS, seed, 9, line),
+    made: line % 2 === 1,
   };
 }
 
@@ -185,9 +189,10 @@ export function stageClasses(chosen: Look): string {
 
 /** The look as classes for the words. */
 export function lookClasses(chosen: Look): string {
-  const keyed = KEYED.has(chosen.motion) ? " keyed" : "";
+  const motion = chosen.made ? "made" : chosen.motion;
+  const keyed = chosen.made || KEYED.has(chosen.motion) ? " keyed" : "";
   return (
-    `style-${chosen.type} paint-${chosen.paint} angle-${chosen.angle} motion-${chosen.motion}` +
+    `style-${chosen.type} paint-${chosen.paint} angle-${chosen.angle} motion-${motion}` +
     ` life-${chosen.life} exit-${chosen.exit} glass-${chosen.glass} glint-${chosen.glint} set-${chosen.set}${keyed}`
   );
 }

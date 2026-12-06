@@ -157,8 +157,14 @@ describe("lookFor", () => {
   it("marks the ways in that are played through", () => {
     const look = lookFor(song, 0);
     expect(lookClasses({ ...look, motion: "spin" })).toMatch(/ keyed$/);
-    expect(lookClasses({ ...look, motion: "rise" })).not.toMatch(/keyed/);
+    expect(lookClasses({ ...look, motion: "rise", made: false })).not.toMatch(/keyed/);
+    expect(lookClasses({ ...look, motion: "rise", made: true })).toMatch(/ motion-made .* keyed$/);
     expect(KEYED.has("own")).toBe(false);
+  });
+
+  it("gives every other line a way in made for it alone", () => {
+    const made = Array.from({ length: 8 }, (_, index) => lookFor(songSeed("a", "b"), index).made);
+    expect(made).toEqual([false, true, false, true, false, true, false, true]);
   });
 });
 

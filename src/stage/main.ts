@@ -85,6 +85,7 @@ import { CLOCK_HIDDEN_KEY, keep, recall } from "./remember";
 import { LYRICS_WAIT_MS, showsLyrics } from "./view";
 import { Arranger } from "../lib/arrange";
 import { addGlass } from "../lib/glass";
+import { entranceFor, wordKeyframes, type Entrance } from "../lib/entrance";
 import { agoText } from "../lib/ago";
 import { nothingFound } from "../lib/found";
 import { emojiFor } from "../lib/emoji";
@@ -849,6 +850,9 @@ byId("stage").addEventListener(
 
 let lyricsTimer = 0;
 let shownLine = -2;
+/** The way in made for the line on screen, when it has one. */
+let madeEntrance: Entrance | null = null;
+
 function showLyrics() {
   clearTimeout(lyricsTimer);
   document.body.classList.toggle("lyrics-view", lyricsView);
@@ -910,6 +914,7 @@ function showLyrics() {
     const seed = songSeed(song.title, song.artist);
     const chosen = lookFor(seed, index);
     words.className = `words ${lookClasses(chosen)}`;
+    madeEntrance = chosen.made ? entranceFor(seed, index) : null;
     // And around it: the squiggle's ink, the light behind, what marks it.
     const area = byId("lyrics");
     for (const name of Array.from(area.classList)) {
@@ -937,7 +942,23 @@ function showLyrics() {
   // (not their text, which for a word with an emoji has the emoji in it too).
   const spans = Array.from(words.querySelectorAll<HTMLElement>("span[data-at]"));
   const count = peek !== null ? spans.length : revealed(spans.length, progress(lines, index, position));
-  for (const span of spans) span.classList.toggle("on", Number(span.dataset.at) < count);
+  // A line with a way in made for it plays it on each word as it comes;
+  // words that come together follow one another closely.
+  const moving = madeEntrance && !stillPlease.matches && !document.body.classList.contains("still");
+  let arriving = 0;
+  for (const span of spans) {
+    const on = Number(span.dataset.at) < count;
+    const was = span.classList.contains("on");
+    span.classList.toggle("on", on);
+    if (moving && madeEntrance && on && !was && !span.classList.contains("script")) {
+      span.animate(wordKeyframes(madeEntrance, Number(span.dataset.at)), {
+        duration: madeEntrance.time,
+        easing: madeEntrance.ease,
+        delay: arriving++ * 70,
+        fill: "backwards",
+      });
+    }
+  }
   if (lyricsClock.playing) lyricsTimer = window.setTimeout(showLyrics, 120);
 }
 

@@ -45,6 +45,13 @@ for this song; the next song shows its own lyrics again. ↑ ↓ look back or
 ahead; Escape comes back to the line being sung. The eye button hides or
 shows the clock beside them, and the big screen remembers it.
 
+Every line is set its own way. Every other line's words come in a way made
+for that line alone: from somewhere of their own, along a curve, turning,
+flipping, growing or shrinking, blurred or glowing, quick or slow, so no two
+lines come in alike; the same song comes in the same way each time it plays.
+The lines between have one of the big screen's own ways in. With animations
+off in Windows, or while paused, the words simply appear.
+
 Lyrics that run early or late can be nudged with [ and ], a quarter second a
 press; the nudge is remembered for the song, and `\` puts them back.
 

@@ -13,6 +13,8 @@ import {
   type Palette,
 } from "../lib/events";
 import { withEmojis } from "../lib/emoji";
+import { entranceFor, wordKeyframes } from "../lib/entrance";
+import { songSeed } from "../stage/look";
 import { emojiMark } from "../lib/outline";
 import { lineAt, positionAt, showing, untilNext, type Line, type SongClock } from "./lines";
 
@@ -33,6 +35,8 @@ let current = -2;
 let timer: number | undefined;
 /** Safe mode is on: grown-up words get no emoji. */
 let safe = true;
+/** A number for the song, for the ways in made for its lines. */
+let seed = 0;
 
 /** A line's words, each with its emoji beside it when it has one. */
 function fill(element: HTMLElement, text: string): void {
@@ -68,8 +72,14 @@ function show(index: number, rise: boolean): void {
   }
   if (!rise || stillPlease.matches) return;
 
-  for (const element of onScreen.values()) {
+  for (const [at, element] of onScreen) {
     const was = before.get(element);
+    // Every other line comes in a way made for it alone (lib/entrance.ts).
+    if (was === undefined && at % 2 === 1) {
+      const way = entranceFor(seed, at);
+      element.animate(wordKeyframes(way, 0), { duration: way.time, easing: way.ease });
+      continue;
+    }
     const now = element.getBoundingClientRect().top;
     const from =
       was === undefined
@@ -106,6 +116,7 @@ function setLines(next: Line[]): void {
   // The same song's lines come again when safe mode is switched, masked or
   // not: the ones on screen are drawn again too.
   lines = next;
+  seed = songSeed(next.map((line) => line.text).join(" / "), String(next.length));
   redraw();
 }
 
@@ -156,6 +167,7 @@ async function start(): Promise<void> {
   const state = await lyricsState();
   setLook(state.look);
   lines = state.lines;
+  seed = songSeed(lines.map((line) => line.text).join(" / "), String(lines.length));
   setClock(state);
   setPalette((await lightState()).palette);
 }
