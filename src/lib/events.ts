@@ -348,14 +348,15 @@ export interface OpenAnswer {
   said: string;
 }
 
-/** Searches for songs. Only `text` leaves the computer, and only when this is called. */
-export function playerSearch(text: string): Promise<SearchAnswer> {
-  return invoke<SearchAnswer>("player_search", { text });
+/** Searches for songs, to play on the app `on` (see playon.ts), or the one
+ *  listened on. Only `text` leaves the computer, and only when this is called. */
+export function playerSearch(text: string, on: string | null = null): Promise<SearchAnswer> {
+  return invoke<SearchAnswer>("player_search", { text, on });
 }
 
-/** Opens the search result at `index` in the app being listened on. */
-export function playerOpen(index: number): Promise<OpenAnswer> {
-  return invoke<OpenAnswer>("player_open", { index });
+/** Opens the search result at `index` in the app `on`, or the one listened on. */
+export function playerOpen(index: number, on: string | null = null): Promise<OpenAnswer> {
+  return invoke<OpenAnswer>("player_open", { index, on });
 }
 
 /** Starts Spotify's DJ in Spotify. */

@@ -511,8 +511,8 @@ fn call(app: &AppHandle, name: &str, args: &Value) -> Option<Value> {
             crate::player::player_setting(app.clone(), text("name")?, on);
             Value::Null
         }
-        "player_search" => to_json(crate::search::player_search(app.clone(), app.state(), text("text")?)),
-        "player_open" => to_json(crate::search::player_open(app.clone(), app.state(), index("index")?)),
+        "player_search" => to_json(crate::search::player_search(app.clone(), app.state(), text("text")?, text("on"))),
+        "player_open" => to_json(crate::search::player_open(app.clone(), app.state(), index("index")?, text("on"))),
         "player_history" => to_json(crate::search::player_history(app.clone(), app.state())),
         "player_resume" => to_json(crate::search::player_resume(app.clone(), app.state(), index("index")?)),
         "stage_video" => to_json(crate::stage::stage_video(app.clone(), text("title")?, text("artist")?)),

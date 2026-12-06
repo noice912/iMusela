@@ -7,6 +7,13 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.17.0 (2026-12-06)
+
+- Search can now play the songs it finds on an app you choose: Auto (the app you listen on, as before), Spotify, Apple Music, YouTube Music, SoundCloud, Amazon Music or Bandcamp (the sites through the browser companion).
+- On the big screen the choice is a row of chips over the results; in the player, a menu beside the field. The field says what it searches ("Search Spotify"), and the choice is kept, shared by both.
+- Songs to play on Spotify are looked for in Spotify's catalogue, so each one found is one Spotify can play; for the others, Apple's.
+- Changing the app looks again for what was typed.
+
 ## 3.16.0 (2026-12-06)
 
 - The big screen's search now opens just above the media bar, what it finds growing up above the field.

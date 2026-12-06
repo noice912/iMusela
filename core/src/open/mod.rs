@@ -3,6 +3,7 @@
 
 use crate::catalog::spotify::is_spotify_id;
 use crate::catalog::{is_apple_music_page, is_plain_in_a_page};
+use crate::companion::Site;
 use crate::media::SourceApp;
 use crate::words::{letters_and_digits, without_brackets};
 
@@ -41,6 +42,20 @@ pub const HELP_PAGE: &str = "https://github.com/noice912/iMusela/blob/main/docs/
 /// The keys of the big screen and the player.
 pub const KEYS_PAGE: &str = "https://github.com/noice912/iMusela/blob/main/docs/keyboard.md";
 const PROJECT_PAGES: [&str; 7] = [PROJECT_PAGE, HELP_PAGE, KEYS_PAGE, CHANGES_PAGE, PRIVACY_PAGE, TERMS_PAGE, PROBLEM_PAGE];
+
+/// The apps a song can be searched for and played on, by the word the pages
+/// use for each: Spotify, Apple Music, and the music sites the browser
+/// extension reaches. Not choosing one means the app being listened on.
+pub const PLAY_ON: [&str; 6] = ["spotify", "apple-music", "youtube-music", "soundcloud", "amazon-music", "bandcamp"];
+
+/// The app the word `key` names (one of [`PLAY_ON`]); `None` for any other.
+pub fn play_on(key: &str) -> Option<SourceApp> {
+    match key {
+        "spotify" => Some(SourceApp::Spotify),
+        "apple-music" => Some(SourceApp::AppleMusic),
+        _ => Site::from_key(key).map(|site| SourceApp::Browser(site.name().to_string())),
+    }
+}
 
 const MOST_LINK_CHARS: usize = 600;
 /// The longest the words searched for may be once written into a link.

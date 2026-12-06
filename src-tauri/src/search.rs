@@ -262,13 +262,19 @@ fn listening_on(app: &AppHandle) -> Option<SourceApp> {
     Some(stand_in(&app_now))
 }
 
-/// The user pressed Enter in the search field. Only what they typed is sent:
-/// to Spotify's search (through the app's search server) when Spotify is
-/// playing, so every song found is one Spotify can play; else, or when that
-/// fails, to Apple's public catalogue.
+/// The app to search for songs and play them on: the one the user chose
+/// (`on`, one of [`app_core::open::PLAY_ON`]), else the one listened on now.
+fn play_target(app: &AppHandle, on: Option<&str>) -> Option<SourceApp> {
+    on.and_then(app_core::open::play_on).or_else(|| listening_on(app))
+}
+
+/// The user typed in the search field. Only what they typed is sent: to
+/// Spotify's search (through the app's search server) when the songs are to
+/// play on Spotify (chosen as `on`, or playing there), so every song found is
+/// one Spotify can play; else, or when that fails, to Apple's public catalogue.
 #[tauri::command(async)]
-pub fn player_search(app: AppHandle, search: tauri::State<'_, Search>, text: String) -> SearchAnswer {
-    let spotify = (listening_on(&app) == Some(SourceApp::Spotify))
+pub fn player_search(app: AppHandle, search: tauri::State<'_, Search>, text: String, on: Option<String>) -> SearchAnswer {
+    let spotify = (play_target(&app, on.as_deref()) == Some(SourceApp::Spotify))
         .then(|| search.spotify.get_or_init(|| search_server().map(|server| SpotifySearch::new(&server))).as_ref())
         .flatten();
     let from_spotify = spotify.map(|spotify| spotify.songs(&text));
@@ -309,14 +315,14 @@ pub fn player_search(app: AppHandle, search: tauri::State<'_, Search>, text: Str
 }
 
 /// The user picked the search result at `index`: it is opened in the app they
-/// are listening on.
+/// chose to play on (`on`), else the one they are listening on.
 #[tauri::command(async)]
-pub fn player_open(app: AppHandle, search: tauri::State<'_, Search>, index: usize) -> OpenAnswer {
+pub fn player_open(app: AppHandle, search: tauri::State<'_, Search>, index: usize, on: Option<String>) -> OpenAnswer {
     let Some(song) = search.found.lock().ok().and_then(|found| found.get(index).cloned()) else {
         return OpenAnswer { opened: false, said: "That song is gone; search again.".into() };
     };
-    let Some(listening_on) = listening_on(&app) else {
-        return OpenAnswer { opened: false, said: "Nothing is playing.".into() };
+    let Some(listening_on) = play_target(&app, on.as_deref()) else {
+        return OpenAnswer { opened: false, said: "Nothing is playing. Pick an app to play on.".into() };
     };
     if let (SourceApp::Spotify, Some(id)) = (&listening_on, &song.spotify_id) {
         return play_on_spotify(&app, id, &song.title, &song.artist);

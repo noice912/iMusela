@@ -1,5 +1,5 @@
 use app_core::media::SourceApp;
-use app_core::open::{link_for, may_open};
+use app_core::open::{link_for, may_open, play_on, PLAY_ON};
 
 const PAGE: &str = "https://music.apple.com/us/album/one-more-time/697194953?i=697195462&uo=4";
 
@@ -116,5 +116,23 @@ fn imusela_s_own_pages_open_and_no_other_web_page_does() {
         "https://example.com",
     ] {
         assert!(!may_open(page), "{page}");
+    }
+}
+
+#[test]
+fn every_app_to_play_on_is_known_by_its_word() {
+    assert_eq!(play_on("spotify"), Some(SourceApp::Spotify));
+    assert_eq!(play_on("apple-music"), Some(SourceApp::AppleMusic));
+    assert_eq!(play_on("youtube-music"), Some(SourceApp::Browser("YouTube Music".into())));
+    assert_eq!(play_on("bandcamp"), Some(SourceApp::Browser("Bandcamp".into())));
+    for key in PLAY_ON {
+        assert!(play_on(key).is_some(), "{key}");
+    }
+}
+
+#[test]
+fn no_other_word_names_an_app_to_play_on() {
+    for key in ["", "auto", "Spotify", "tidal", "youtube", "spotify "] {
+        assert_eq!(play_on(key), None, "{key:?}");
     }
 }

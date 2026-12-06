@@ -468,10 +468,37 @@ svg {
   padding: 14px 20px 8px;
   gap: 6px;
 }
+/* The field, and beside it the app the songs found play on. */
+#search-top {
+  flex: none;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+}
+#play-on {
+  flex: none;
+  max-width: 132px;
+  padding: 4px 8px;
+  border: 1px solid rgb(255 255 255 / 0.18);
+  border-radius: 999px;
+  background: rgb(255 255 255 / 0.08);
+  color: inherit;
+  font: 600 11.5px / 1.2 "Segoe UI Variable Text", "Segoe UI", system-ui, sans-serif;
+  cursor: pointer;
+}
+#play-on:focus-visible {
+  outline: 2px solid var(--bright);
+  outline-offset: 1px;
+}
+#play-on option {
+  background: #1b1d24;
+  color: #fff;
+}
 #search-field {
   all: unset;
   box-sizing: border-box;
-  flex: none;
+  flex: 1 1 auto;
+  min-width: 0;
   width: 100%;
   padding: 4px 2px 8px;
   border-bottom: 2px solid rgb(255 255 255 / 0.18);

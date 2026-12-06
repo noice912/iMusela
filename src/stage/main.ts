@@ -95,6 +95,7 @@ import { dragScroll, restart } from "./motion";
 import { tintAt, tintCss } from "./tint";
 import { pieces, progress, revealed, sungBefore } from "./words";
 import { starting } from "./starting";
+import { loadPlayOn, onPlayOnChanged, PLAY_ON, playOnName, savePlayOn, searchHint } from "../lib/playon";
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
 /** The light around the big screen, in the clock's colours. */
@@ -1113,6 +1114,7 @@ function openSearch(open: boolean) {
   void playerTyping(open);
   clearTimeout(typingTimer);
   if (open) {
+    showPlayOn();
     const field = byId<HTMLInputElement>("search-field");
     field.value = "";
     found = [];
@@ -1138,8 +1140,16 @@ function searchFor(text: string) {
   }
   searchBusy = true;
   byId("search").classList.add("busy");
-  void playerSearch(text).then((answer) => {
+  const on = playOn;
+  void playerSearch(text, on).then((answer) => {
     searchBusy = false;
+    // Another app was chosen meanwhile: these songs are not for it.
+    if (on !== playOn) {
+      searchWaiting = null;
+      if (typed().length >= 2) searchFor(typed());
+      else byId("search").classList.remove("busy");
+      return;
+    }
     // Always shown, even if typing has gone on: these are what the app holds.
     found = answer.songs;
     foundHidden = answer.hidden;
@@ -1160,6 +1170,62 @@ function searchFor(text: string) {
     }
   });
 }
+
+// ---- The app the songs found play on ------------------------------------------------
+
+/** The app chosen to search and play on; null for the one listened on. */
+let playOn: string | null = loadPlayOn();
+
+/** The choices over the results: the app listened on, or one of the others. */
+function showPlayOn() {
+  const following = sources?.following ?? "";
+  const field = byId<HTMLInputElement>("search-field");
+  field.placeholder = searchHint(playOn, following);
+  field.setAttribute("aria-label", field.placeholder);
+  const holder = byId("play-on");
+  const choices: { key: string | null; name: string; title: string }[] = [
+    {
+      key: null,
+      name: following ? `Auto · ${following}` : "Auto",
+      title: "The app you are listening on",
+    },
+    ...PLAY_ON.map((app) => ({ key: app.key as string, name: app.name as string, title: `Search and play on ${app.name}` })),
+  ];
+  const key = choices.map((choice) => `${choice.key}|${choice.name}`).join(",") + `|${playOn}`;
+  if (holder.dataset.key === key) return;
+  holder.dataset.key = key;
+  holder.replaceChildren(
+    ...choices.map((choice) => {
+      const button = document.createElement("button");
+      button.type = "button";
+      button.className = "chip";
+      button.textContent = choice.name;
+      button.title = choice.title;
+      button.setAttribute("role", "radio");
+      button.setAttribute("aria-checked", String(choice.key === playOn));
+      button.classList.toggle("on", choice.key === playOn);
+      button.addEventListener("click", () => {
+        choosePlayOn(choice.key);
+        byId<HTMLInputElement>("search-field").focus();
+      });
+      return button;
+    }),
+  );
+}
+
+/** Another app chosen: what was found for the last is let go, and looked for again. */
+function choosePlayOn(key: string | null, keep = true) {
+  if (key === playOn) return;
+  playOn = key;
+  if (keep) savePlayOn(key);
+  found = [];
+  foundFor = "";
+  showPlayOn();
+  const text = typed();
+  if (!byId("search").hidden && text.length >= 2) searchFor(text);
+  showResults();
+}
+onPlayOnChanged((key) => choosePlayOn(key, false));
 
 /** What was typed when Enter was pressed before its results had come. */
 let enterFor: string | null = null;
@@ -1257,8 +1323,9 @@ function showResults(failed = false) {
         text.firstElementChild?.prepend(mark);
       }
       row.append(thumb, text);
-      const song = { title: item.title, artist: item.artist, cover: item.cover || null, app: sources?.following ?? "" };
-      add(row, song, false, () => playerOpen(index), undefined, tiles);
+      const on = playOn;
+      const song = { title: item.title, artist: item.artist, cover: item.cover || null, app: playOnName(on, sources?.following ?? "") };
+      add(row, song, false, () => playerOpen(index, on), undefined, tiles);
     });
     list.scrollTop = 0;
     picked = results.length > 0 && text ? 0 : -1;
@@ -1831,6 +1898,7 @@ void onPlayerAlbums((next) => {
 void onPlayerSources((next) => {
   sources = next;
   showSources();
+  showPlayOn();
 });
 void onPlayerSettings((next) => {
   const safeChanged = (next.safe ?? false) !== (look?.safe ?? false);

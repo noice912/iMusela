@@ -41,6 +41,7 @@ import { matchPlayed } from "../stage/find";
 import { sleepText } from "../stage/sleep";
 import { layout, nearest } from "./flow";
 import { Arranger } from "../lib/arrange";
+import { loadPlayOn, onPlayOnChanged, PLAY_ON, savePlayOn, searchHint } from "../lib/playon";
 import { clock, fraction, fromFraction, lengthOrLeft, seekDigit, seekKey, seekTip, seekWheel, SHOW_LEFT_KEY, untilNextSecond, WHEEL_NOTCH } from "./time";
 
 type Panel = "flow" | "settings" | "sources" | "search";
@@ -160,7 +161,7 @@ addEventListener("keydown", (event) => {
   // While arranging, the keys move the parts instead (lib/arrange.ts).
   if (event.defaultPrevented || arranger.arranging) return;
   if (copySongKey(event)) return;
-  if (!ctrlF && (event.target instanceof HTMLInputElement || event.ctrlKey || event.altKey || event.metaKey)) return;
+  if (!ctrlF && (event.target instanceof HTMLInputElement || event.target instanceof HTMLSelectElement || event.ctrlKey || event.altKey || event.metaKey)) return;
   if (event.key === "Escape" && shape === "card") {
     // Closes the panel open, and rings its button again for the keyboard.
     event.preventDefault();
@@ -470,7 +471,42 @@ setInterval(() => {
   if (settings?.sleep_until_ms) showSleep();
 }, 15_000);
 
+// ---- The app the songs found play on ----
+
+/** The app chosen to search and play on; null for the one listened on. */
+let playOn: string | null = loadPlayOn();
+let following = "";
+const playOnMenu = find<HTMLSelectElement>("play-on");
+
+function showPlayOn(): void {
+  const choices: [string, string][] = [["", following ? `Auto · ${following}` : "Auto"], ...PLAY_ON.map((app): [string, string] => [app.key, app.name])];
+  playOnMenu.replaceChildren(
+    ...choices.map(([key, name]) => {
+      const option = document.createElement("option");
+      option.value = key;
+      option.textContent = name;
+      return option;
+    }),
+  );
+  playOnMenu.value = playOn ?? "";
+  searchField.placeholder = `${searchHint(playOn, following)}, then press Enter`;
+  searchField.setAttribute("aria-label", searchHint(playOn, following));
+}
+
+function choosePlayOn(key: string | null, keep = true): void {
+  if (key === playOn) return;
+  playOn = key;
+  if (keep) savePlayOn(key);
+  showPlayOn();
+  // What was found was for the app before: it is looked for again.
+  if (showingFound && searchField.value.trim() !== "") void search();
+}
+playOnMenu.addEventListener("change", () => choosePlayOn(playOnMenu.value || null));
+onPlayOnChanged((key) => choosePlayOn(key, false));
+
 function setSources(next: PlayerSources): void {
+  following = next.following;
+  showPlayOn();
   sourceButton.textContent = next.following || "Listen to";
   // Read aloud, the button says what it opens as well as the app it shows.
   const said = next.following ? `Listen to (now ${next.following})` : "Listen to";
@@ -623,9 +659,10 @@ async function search(): Promise<void> {
     return;
   }
   searchHeading.textContent = "Searching\u2026";
-  const answer = await playerSearch(text);
-  // The field may have changed while the answer was on its way.
-  if (searchField.value.trim() !== text) return;
+  const on = playOn;
+  const answer = await playerSearch(text, on);
+  // The field, or the app chosen, may have changed while the answer was on its way.
+  if (searchField.value.trim() !== text || on !== playOn) return;
   showingFound = true;
   searchHeading.textContent = answer.failed
     ? "Could not search. Is the internet there?"
@@ -638,7 +675,7 @@ async function search(): Promise<void> {
         song.cover,
         song.title,
         [song.artist, song.album].filter(Boolean).join(" \u00b7 "),
-        () => playerOpen(index),
+        () => playerOpen(index, on),
         "",
         song.explicit,
       ),
