@@ -7,6 +7,24 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.5.0 (2026-12-05)
+
+### Added
+
+- **Keep lyrics in step**, in the settings and on unless switched off: while
+  a song with lyrics plays, the lyrics on the desktop and the big screen
+  are told where it is every second and put themselves right. Before, they
+  were told only when the player reported, and could fall further behind
+  as the song went on.
+
+### Fixed
+
+- Windows slows the timers of a page it thinks is out of sight, and after
+  five minutes wakes them only once a minute, which could leave the lyrics
+  behind the song. Every window now runs without that slowdown.
+- The big screen no longer sets the line again each time it is told where
+  the song is; only a new line (or a jump to one) does.
+
 ## 3.4.0 (2026-12-05)
 
 ### Fixed

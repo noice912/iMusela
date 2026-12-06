@@ -1670,8 +1670,10 @@ void onLyricsLines((next) => {
   showLyrics();
 });
 void onLyricsClock((next) => {
+  // Told where the song is (every second while it plays, to keep in step):
+  // the line is set again only when that is another line, so a jump in the
+  // song moves it at once and keeping in step costs nothing on screen.
   lyricsClock = { position: next.position_ms, at: performance.now(), playing: next.playing };
-  shownLine = -2;
   showLyrics();
 });
 void lightState().then((state) => {

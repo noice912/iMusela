@@ -31,6 +31,7 @@ pub fn open_if_first_run(app: &AppHandle) {
         .center()
         // A test build that must leave the keyboard alone shows it without taking focus.
         .focused(!(cfg!(debug_assertions) && std::env::var_os("APP_NO_KEYBOARD").is_some()))
+        .additional_browser_args(crate::BROWSER_ARGS)
         .build();
     if let Err(error) = built {
         eprintln!("could not show the welcome: {error}");

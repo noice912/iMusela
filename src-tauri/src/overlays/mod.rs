@@ -319,6 +319,7 @@ fn open_window(app: &AppHandle, kind: &Kind, area: &Display) -> tauri::Result<()
             .focused(false)
             .resizable(false)
             .visible(false)
+            .additional_browser_args(crate::BROWSER_ARGS)
             .build()?;
     if kind.behind_icons {
         if let Err(error) = behind_icons(&window, area) {

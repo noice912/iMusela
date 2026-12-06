@@ -303,6 +303,34 @@ fn ask(app: &AppHandle, song: Song, ticket: u64) {
     });
 }
 
+/// How often the pages are told where the song is, while it plays with lines
+/// to show and lyrics in step is on.
+const STEP_EVERY: Duration = Duration::from_secs(1);
+
+/// Keeps the lyrics in step: while a song with lyrics plays, tells the pages
+/// where it is every second, so a page whose timers Windows slowed (it does,
+/// for windows it thinks are out of sight) puts itself right within a second.
+/// Between songs and with the music paused it only looks, once a second.
+pub fn keep_in_step(app: &AppHandle) {
+    let app = app.clone();
+    std::thread::spawn(move || loop {
+        std::thread::sleep(STEP_EVERY);
+        let on = app.state::<SettingsState>().0.lock().map(|s| s.lyrics_sync).unwrap_or(true);
+        if !on {
+            continue;
+        }
+        let lyrics = app.state::<Lyrics>();
+        let tick = {
+            let now = lyrics.now.lock().unwrap_or_else(|e| e.into_inner());
+            (now.clock.playing() && !now.shelf.lines().is_empty())
+                .then(|| ClockState { position_ms: now.clock.position(now_ms(&app)), playing: true })
+        };
+        if let Some(tick) = tick {
+            let _ = app.emit(CLOCK_EVENT, tick);
+        }
+    });
+}
+
 /// Whether a debug build is reading lyrics from a file (and so not from the cache).
 fn from_file() -> bool {
     cfg!(debug_assertions) && std::env::var_os("APP_LYRICS_FILE").is_some()

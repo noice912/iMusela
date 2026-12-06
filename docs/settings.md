@@ -23,6 +23,7 @@ Here is every line, from the top.
 | Lyrics | The [lyrics on the desktop](desktop-lyrics.md) on or off; with several screens, also which screen. |
 | Lyrics size, side and lines | How big the lyrics on the desktop are, where they sit, and how many lines they show. |
 | Deeper lyrics search | When the exact lyrics are not found, look more ways, from the next song. |
+| Keep lyrics in step | On by itself: while a song plays, the lyrics on the desktop and the big screen are told where it is every second and put themselves right, so they do not fall further behind as the song goes on. |
 | Big screen | **Big screen on the second monitor** (with one monitor, **Big screen on this monitor**): the [big screen](big-screen.md) itself, so switching it off closes the settings too. **Cast big screen to a TV...**: Windows' own Cast, for a TV that takes it. **Big screen in a TV's browser (not encrypted)**: the [TV link](tv-link.md); while on, the lines under it say what to open on the TV. |
 | Player on the desktop | The [player](player.md). |
 | Moving wallpaper | The cover, moving slowly, behind the desktop icons while music plays. |

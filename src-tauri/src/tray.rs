@@ -37,6 +37,7 @@ const TV_LINK_LABEL: &str = "Big screen in a TV's browser (not encrypted)";
 /// The TV link is not encrypted yet: what that means, shown while it is on.
 const TV_LINK_WARNING: &str = "Not encrypted: others on your Wi-Fi could see what plays";
 const DEEPER_ID: &str = "lyrics-deeper";
+const SYNC_ID: &str = "lyrics-sync";
 const SAFE_ID: &str = "safe-mode";
 /// The About menu's pages, each opened in the browser: (id, label, page).
 const ABOUT_PAGES: [(&str, &str, &str); 7] = [
@@ -251,6 +252,8 @@ fn choose(app: &AppHandle, id: &str) {
         std::thread::spawn(move || crate::search::tell_history(&app));
     } else if id == DEEPER_ID {
         change_settings(app, |s| s.lyrics_deeper = !s.lyrics_deeper);
+    } else if id == SYNC_ID {
+        change_settings(app, |s| s.lyrics_sync = !s.lyrics_sync);
     } else if id == STARTUP_ID {
         welcome::set_start_with_windows(!welcome::starts_with_windows());
         refresh(app);
@@ -356,6 +359,7 @@ fn menu(app: &AppHandle) -> Vec<Entry> {
     items.push(lyrics_size_menu(&settings));
     // Takes effect from the next song.
     items.push(check(DEEPER_ID, "Deeper lyrics search", settings.lyrics_on || settings.stage_on, settings.lyrics_deeper));
+    items.push(check(SYNC_ID, "Keep lyrics in step", settings.lyrics_on || settings.stage_on, settings.lyrics_sync));
     items.push(group("Big screen", true, screens));
     items.extend([
         check(PLAYER_ID, "Player on the desktop", true, settings.player_on),

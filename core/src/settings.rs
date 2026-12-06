@@ -55,6 +55,10 @@ pub struct Settings {
     /// The lyrics on the desktop go while the music is paused (otherwise
     /// they dim).
     pub lyrics_hide_paused: bool,
+    /// Lyrics in step with the song: while it plays, the lyrics on the desktop
+    /// and the big screen are told where it is every second and put
+    /// themselves right, so they never fall behind.
+    pub lyrics_sync: bool,
 }
 
 /// How many lines the lyrics on the desktop show.
@@ -151,6 +155,7 @@ impl Default for Settings {
             lyrics_lines: LyricsLines::Three,
             calm_before: CalmMode::Auto,
             lyrics_hide_paused: false,
+            lyrics_sync: true,
         }
     }
 }

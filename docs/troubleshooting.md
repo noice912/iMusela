@@ -18,6 +18,10 @@ title, artist, album and length.
 
 ## The lyrics run early or late
 
+If they fall further behind as the song goes on, check that **Keep lyrics in
+step** is on in the settings (it is unless switched off): the lyrics are
+then put right every second.
+
 Lyrics are timed for one recording of the song; another (a radio edit, a
 video's version) can be a little ahead or behind. On the big screen, with the
 lyrics shown, press **]** to move them later or **[** to move them earlier, a

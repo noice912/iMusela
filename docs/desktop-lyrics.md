@@ -24,9 +24,11 @@ In the settings, **Lyrics size, side and lines**:
 - **No lyrics for a song:** see
   [troubleshooting](troubleshooting.md#no-lyrics-for-this-song). **Deeper
   lyrics search** in the settings looks more ways, from the next song.
-- **Running early or late:** nudge them with [ and ] on the big screen
-  ([keyboard shortcuts](keyboard.md)); the lyrics on the desktop move with
-  them, and the nudge is remembered for the song. `\` puts them back.
+- **Falling behind as the song goes on:** **Keep lyrics in step** in the
+  settings (on unless switched off) puts them right every second.
+- **Running early or late all along:** nudge them with [ and ] on the big
+  screen ([keyboard shortcuts](keyboard.md)); the lyrics on the desktop move
+  with them, and the nudge is remembered for the song. `\` puts them back.
 - **In the way of a game or a film:** with **Step aside for full screen** on,
   they hide while something is in full screen.
 

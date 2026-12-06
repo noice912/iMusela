@@ -38,6 +38,7 @@ fn save_then_load_round_trips() {
         lyrics_lines: app_core::settings::LyricsLines::One,
         calm_before: CalmMode::Never,
         lyrics_hide_paused: true,
+        lyrics_sync: false,
     };
     save(&path, &s).unwrap();
     assert_eq!(load(&path), s);
@@ -204,6 +205,15 @@ fn the_deeper_lyrics_search_is_on_unless_switched_off() {
     assert!(load(&path).lyrics_deeper);
     std::fs::write(&path, r#"{ "lyrics_deeper": false }"#).unwrap();
     assert!(!load(&path).lyrics_deeper);
+}
+
+#[test]
+fn lyrics_are_kept_in_step_unless_switched_off() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    assert!(load(&path).lyrics_sync);
+    std::fs::write(&path, r#"{ "lyrics_sync": false }"#).unwrap();
+    assert!(!load(&path).lyrics_sync);
 }
 
 #[test]

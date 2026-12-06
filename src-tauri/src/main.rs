@@ -54,6 +54,15 @@ pub fn safe_mode(app: &AppHandle) -> bool {
 /// When the app started; the state's clock counts from here.
 struct Clock(Instant);
 
+/// How every window's page runs. Windows slows the timers of a page it thinks
+/// is out of sight, and after five minutes wakes them only once a minute,
+/// which can leave the lyrics behind the song; these keep them on time. The first three features are what Tauri turns off by itself. Every
+/// window must be given the same, or the second one does not open.
+pub const BROWSER_ARGS: &str = concat!(
+    "--disable-features=msWebOOUI,msPdfOOUI,msSmartScreenProtection,IntensiveWakeUpThrottling",
+    " --disable-background-timer-throttling",
+);
+
 /// Milliseconds since the app started.
 pub fn now_ms(app: &AppHandle) -> u64 {
     app.state::<Clock>().0.elapsed().as_millis() as u64
@@ -132,6 +141,7 @@ fn main() {
             app.manage(overlays::Overlays::default());
             app.manage(icon::Icon::default());
             app.manage(lyrics::Lyrics::default());
+            lyrics::keep_in_step(app.handle());
             app.manage(player::Player::default());
             app.manage(dj::Dj::default());
             app.manage(search::Search::load(app.handle()));
