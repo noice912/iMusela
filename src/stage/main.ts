@@ -549,6 +549,7 @@ function showQueue() {
       row.title = onTv ? `Play in ${played.app}` : `Play in ${played.app} · Delete forgets it`;
       row.classList.add("enter");
       row.style.animationDelay = `${Math.min(at, 8) * 45}ms`;
+      row.style.setProperty("--at", String(at));
       const picked = { title: played.title, artist: played.artist, cover: played.cover, app: played.app };
       row.addEventListener("click", () => startSong(picked, () => playerResume(index)));
       // Reached with Tab, and played with Enter or Space, as a button is;

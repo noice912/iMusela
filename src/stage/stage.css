@@ -668,31 +668,76 @@ body.cover-hidden .eye .slash {
 .search-results .row {
   user-select: none;
 }
-/* The song playing now, at the head of the list: a bar of its colour. */
+/* The song playing now, at the head of the list: a pill of glass in its
+   colours, standing a little out of the list, with a light passing over it
+   now and then. */
 .row.now {
   position: relative;
   height: 70px;
-  margin: 2px 0 6px;
-  background: color-mix(in srgb, var(--copper) 13%, transparent);
+  margin: 2px -8px 8px;
+  padding: 0 10px 0 6px;
+  border-radius: 16px;
+  overflow: hidden;
+  background:
+    linear-gradient(180deg, rgba(255, 255, 255, 0.16), rgba(255, 255, 255, 0.02) 55%),
+    linear-gradient(120deg, color-mix(in srgb, var(--copper) 46%, transparent), color-mix(in srgb, var(--copper-2, var(--copper)) 30%, transparent));
+  border: 1px solid color-mix(in srgb, var(--lyric) 55%, rgba(255, 255, 255, 0.2));
+  box-shadow:
+    inset 0 1px 0 rgba(255, 255, 255, 0.35),
+    0 10px 26px color-mix(in srgb, var(--copper) 32%, rgba(0, 0, 0, 0.35)),
+    0 0 34px color-mix(in srgb, var(--copper) 18%, transparent);
   cursor: default;
 }
 .row.now::before {
   content: "";
   position: absolute;
-  left: 0;
-  top: 12px;
-  bottom: 12px;
-  width: 3px;
-  border-radius: 2px;
-  background: var(--lyric);
+  inset: 0;
+  pointer-events: none;
+  background: linear-gradient(105deg, transparent 35%, rgba(255, 255, 255, 0.22) 47%, rgba(255, 255, 255, 0.05) 53%, transparent 62%) 0 0 / 300% 100%;
+  background-position: 130% 0;
+  mix-blend-mode: screen;
+}
+body.playing:not(.still) .row.now::before {
+  animation: now-light 7s ease-in-out infinite;
+}
+@keyframes now-light {
+  0%,
+  62% {
+    background-position: 130% 0;
+  }
+  100% {
+    background-position: -30% 0;
+  }
 }
 .row.now .thumb {
-  width: 48px;
-  height: 48px;
-  margin-left: 6px;
+  width: 50px;
+  height: 50px;
+  margin-left: 4px;
+  border-radius: 9px;
+  box-shadow: 0 6px 16px rgba(0, 0, 0, 0.4);
 }
 .row.now .row-title {
   color: var(--lyric);
+  font-weight: 700;
+}
+.row.now .row-artist {
+  color: rgba(255, 255, 255, 0.78);
+}
+/* The songs before it fade a little the further down the list they are. */
+.rows .row {
+  opacity: calc(1 - min(var(--at, 0), 6) * 0.075);
+  transition:
+    background 0.2s,
+    opacity 0.2s;
+}
+.rows .row:hover,
+.rows .row:focus-visible {
+  opacity: 1;
+}
+@media (prefers-reduced-motion: reduce) {
+  .row.now::before {
+    animation: none !important;
+  }
 }
 .bars {
   display: flex;

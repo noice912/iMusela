@@ -7,6 +7,11 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.18.0 (2026-12-06)
+
+- In the big screen's Continue Playing, the song playing is now a pill of glass in its own colours, standing a little out of the list, with its bars moving and a light passing over it now and then.
+- The songs played before fade a little the further down the list they are, and come up full when pointed at.
+
 ## 3.17.1 (2026-12-06)
 
 - Fixed: since 3.15.0 the moving bars by the playing song in the big screen's Continue Playing stood at a third of their height. The new card shown while a song starts had redefined their animation; its bars have their own now.

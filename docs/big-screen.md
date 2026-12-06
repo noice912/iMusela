@@ -28,7 +28,9 @@ screen to a TV...** in the settings.
 - **The cover flow:** the artist's albums, each on a card of glass with its
   name under the cover and its year and what it is (album, single or EP).
   The cards beside the middle one turn a little to face it. ← → turn them.
-- **Recently played,** or what the player you listen on has lined up.
+- **Continue Playing:** the song playing, on a pill of glass in its colours
+  with its bars moving and a light passing over it now and then; under it the
+  songs played before, fading a little further down.
 - **The clock and the date,** on a 12- or 24-hour clock as Windows has it.
   Under them: "Safe mode" while [safe mode](safe-mode.md) is on, and the
   [sleep timer](sleep-timer.md)'s countdown.
