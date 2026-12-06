@@ -7,6 +7,10 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.14.1 (2026-12-06)
+
+- A test of the big screen's shelf still expected flat cards while dragging; it now expects them to turn part way, as they do.
+
 ## 3.14.0 (2026-12-06)
 
 - Every album on the big screen's shelf is now a card of glass: the cover, its name under it, and its year and what it is (album, single or EP).
