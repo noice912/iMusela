@@ -216,6 +216,8 @@ export interface PlayerAlbums {
 /** The switches the player shows, and whether its window is real glass. */
 export interface PlayerSettings {
   light: boolean;
+  /** The light around the big screen as a ragged edge with sparks; missing in older answers. */
+  sparks?: boolean;
   lyrics: boolean;
   icon: boolean;
   fullscreen: boolean;

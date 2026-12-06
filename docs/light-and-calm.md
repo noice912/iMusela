@@ -9,6 +9,16 @@ music video is playing it follows the cover's colours.
 Switch it on or off in the settings (**Light**, then **On**), with the light
 button on the big screen, or with G there.
 
+### Sparks
+
+With **Light**, then **Sparks**, ticked in the settings, the light is drawn
+another way: a ragged edge that licks in and out along the screen's sides,
+never still, with sparks rising off it and drifting in, flickering, until they
+go out. It is the same light in the same colours: it reaches further on each
+beat, a beat throws off a burst of sparks, and louder music makes more of them.
+In calm mode there are a third as many sparks and no bursts. With Windows'
+animation effects switched off, the light stays the smooth glow.
+
 ## Calm mode
 
 Calm mode is a quieter, cheaper way to run: the light stops swelling with the

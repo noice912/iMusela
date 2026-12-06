@@ -39,6 +39,7 @@ fn save_then_load_round_trips() {
         calm_before: CalmMode::Never,
         lyrics_hide_paused: true,
         lyrics_sync: false,
+        light_sparks: true,
     };
     save(&path, &s).unwrap();
     assert_eq!(load(&path), s);
@@ -214,6 +215,15 @@ fn lyrics_are_kept_in_step_unless_switched_off() {
     assert!(load(&path).lyrics_sync);
     std::fs::write(&path, r#"{ "lyrics_sync": false }"#).unwrap();
     assert!(!load(&path).lyrics_sync);
+}
+
+#[test]
+fn the_light_is_a_smooth_glow_until_sparks_are_chosen() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    assert!(!load(&path).light_sparks);
+    std::fs::write(&path, r#"{ "light_sparks": true }"#).unwrap();
+    assert!(load(&path).light_sparks);
 }
 
 #[test]

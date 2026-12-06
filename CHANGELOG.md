@@ -7,6 +7,11 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.20.0 (2026-12-06)
+
+### Added
+- Sparks: another way to draw the light around the big screen. Tick **Light**, then **Sparks**, in the settings and the glow becomes a ragged edge that licks in and out along the sides, with sparks rising off it and drifting in until they go out. It keeps the song's colours and moves with the music: it reaches further on each beat, a beat throws off a burst of sparks, and louder music makes more. Calm mode makes a third as many; with Windows' animation effects off the light stays the smooth glow.
+
 ## 3.19.0 (2026-12-06)
 
 ### Added

@@ -22,6 +22,7 @@ const LIGHT_ID: &str = "light";
 const CALM_AUTO_ID: &str = "calm:auto";
 const CALM_ALWAYS_ID: &str = "calm:always";
 const CALM_NEVER_ID: &str = "calm:never";
+const SPARKS_ID: &str = "light:sparks";
 const STEP_ASIDE_ID: &str = "step-aside";
 const COVER_ICON_ID: &str = "cover-icon";
 const LYRICS_ID: &str = "lyrics";
@@ -196,6 +197,8 @@ fn choose(app: &AppHandle, id: &str) {
         change_settings(app, |s| s.calm = CalmMode::Auto);
     } else if id == CALM_ALWAYS_ID {
         change_settings(app, |s| s.calm = CalmMode::Always);
+    } else if id == SPARKS_ID {
+        change_settings(app, |s| s.light_sparks = !s.light_sparks);
     } else if id == CALM_NEVER_ID {
         change_settings(app, |s| s.calm = CalmMode::Never);
     } else if id == STEP_ASIDE_ID {
@@ -484,6 +487,7 @@ fn light_menu(settings: &Settings) -> Entry {
         true,
         vec![
             check(LIGHT_ID, "On", true, settings.light_on),
+            check(SPARKS_ID, "Sparks", settings.light_on, settings.light_sparks),
             Entry::Gap,
             text("Calm mode"),
             calm(CALM_AUTO_ID, "On battery or in Energy Saver", CalmMode::Auto),

@@ -19,7 +19,7 @@ Here is every line, from the top.
 | --- | --- |
 | Following: … | The app and song iMusela follows now ("Not playing" when nothing does). Not a button. |
 | Listen to | Which app to follow when more than one plays music. |
-| Light | The glow around the big screen in the song's colours, and **Calm mode**: on battery or in Energy Saver, always, or never. |
+| Light | The glow around the big screen in the song's colours; **Sparks**, to draw it as a ragged edge with sparks drifting off it; and **Calm mode**: on battery or in Energy Saver, always, or never. |
 | Lyrics | The [lyrics on the desktop](desktop-lyrics.md) on or off; with several screens, also which screen. |
 | Lyrics size, side and lines | How big the lyrics on the desktop are, where they sit, and how many lines they show; **Arrange the lyrics** moves and resizes them anywhere on their screen. |
 | Deeper lyrics search | When the exact lyrics are not found, look more ways, from the next song. |

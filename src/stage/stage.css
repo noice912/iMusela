@@ -1796,6 +1796,25 @@ body.still .card.middle {
   background: linear-gradient(to left, var(--glow));
 }
 
+/* Sparks: a ragged edge, softened, and the sparks off it, sharp. One or the
+   other is drawn: the smooth strips or the two canvases (edge.ts). */
+.edge-light canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: none;
+}
+.edge-light.sparking canvas {
+  display: block;
+}
+.edge-light.sparking .edge {
+  display: none;
+}
+.edge-light .flame {
+  filter: blur(5px) saturate(1.15);
+}
+
 /* Windows' "Animation effects" switched off: everything arrives at once, with
    no moving words, rows or covers (the embers stop too, in main.ts). */
 @media (prefers-reduced-motion: reduce) {

@@ -59,6 +59,9 @@ pub struct Settings {
     /// and the big screen are told where it is every second and put
     /// themselves right, so they never fall behind.
     pub lyrics_sync: bool,
+    /// The light around the big screen as a ragged edge with sparks drifting
+    /// off it, rather than a smooth glow.
+    pub light_sparks: bool,
 }
 
 /// How many lines the lyrics on the desktop show.
@@ -156,6 +159,7 @@ impl Default for Settings {
             calm_before: CalmMode::Auto,
             lyrics_hide_paused: false,
             lyrics_sync: true,
+            light_sparks: false,
         }
     }
 }

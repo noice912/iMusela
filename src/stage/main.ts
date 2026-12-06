@@ -499,6 +499,8 @@ function showSources() {
 /** The light around the screen shows while a song plays, if it is switched on. */
 function showEdge() {
   edge.calm(calm);
+  // Sparks move all the time: not while Windows' animation effects are off.
+  edge.sparks((look?.sparks ?? false) && !stillPlease.matches);
   edge.show(!onTv && songClock.playing && (look?.light ?? false));
 }
 
@@ -1948,6 +1950,7 @@ if (!onTv) {
 /** Windows' "Animation effects" switched off: nothing moves that need not. */
 const stillPlease = matchMedia("(prefers-reduced-motion: reduce)");
 stillPlease.addEventListener("change", showClock);
+stillPlease.addEventListener("change", showEdge);
 
 // ---- Listening ------------------------------------------------------------------------
 

@@ -115,6 +115,8 @@ pub struct AlbumsState {
 #[derive(Clone, PartialEq, Serialize)]
 pub struct LookState {
     light: bool,
+    /// The light as a ragged edge with sparks, rather than a smooth glow.
+    sparks: bool,
     lyrics: bool,
     icon: bool,
     fullscreen: bool,
@@ -240,6 +242,7 @@ fn settings_state(app: &AppHandle, settings: &Settings, glass: bool) -> LookStat
     let (sleep_until_ms, sleep_end_of_song, sleep_done) = crate::sleep::shown(app);
     LookState {
         light: settings.light_on,
+        sparks: settings.light_sparks,
         lyrics: settings.lyrics_on,
         icon: settings.icon_on,
         fullscreen: settings.hide_for_fullscreen,
