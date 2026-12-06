@@ -7,6 +7,15 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.4.0 (2026-12-05)
+
+### Fixed
+
+- On the big screen, a word with an emoji never came in as its line was
+  sung, so those words (and their emojis) were missing from the lyrics. The
+  words now come in by their place in the line. The fault had been there
+  since emojis were added in 0.27.0.
+
 ## 3.3.0 (2026-12-05)
 
 ### Changed

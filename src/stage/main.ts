@@ -882,8 +882,10 @@ function showLyrics() {
         mark.textContent = emoji;
         span.append(mark);
       }
-      // Its place in the line, so moving words ripple along it.
+      // Its place in the line, so moving words ripple along it, and so it
+      // comes in when its turn is sung.
       span.style.setProperty("--i", String(at));
+      span.dataset.at = String(at);
       if (piece.role === "hero") {
         words.append(span);
       } else if (piece.role === "lead") {
@@ -930,20 +932,11 @@ function showLyrics() {
     void scribble.getBoundingClientRect();
     if (set.length > 0) scribble.classList.add("drawn");
   }
-  // The words come in one by one as the line is sung.
-  const spans = Array.from(words.querySelectorAll("span"));
-  const order = pieces(lines[index]?.text ?? "").map((piece) => piece.text);
-  const count = peek !== null ? order.length : revealed(order.length, progress(lines, index, position));
-  let seen = 0;
-  for (const text of order) {
-    const span = spans.find((element) => element.textContent === text && !element.dataset.counted);
-    if (span) {
-      span.dataset.counted = "1";
-      span.classList.toggle("on", seen < count);
-    }
-    seen += 1;
-  }
-  spans.forEach((span) => delete span.dataset.counted);
+  // The words come in one by one as the line is sung, by their place in it
+  // (not their text, which for a word with an emoji has the emoji in it too).
+  const spans = Array.from(words.querySelectorAll<HTMLElement>("span[data-at]"));
+  const count = peek !== null ? spans.length : revealed(spans.length, progress(lines, index, position));
+  for (const span of spans) span.classList.toggle("on", Number(span.dataset.at) < count);
   if (lyricsClock.playing) lyricsTimer = window.setTimeout(showLyrics, 120);
 }
 
