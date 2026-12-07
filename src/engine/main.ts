@@ -3,7 +3,7 @@
 // says what to play and which button was pressed; the page says where the
 // song is.
 
-import { engineReady, engineReport, onEngineCommand, onEnginePlay, type EngineCommand, type EngineSong } from "../lib/events";
+import { engineReady, engineReport, engineSkipped, onEngineCommand, onEnginePlay, type EngineCommand, type EngineSong } from "../lib/events";
 import { embedAddress, hear, HOME, START, worthTelling, type Heard, type Now } from "./now";
 
 const place = document.getElementById("player")!;
@@ -11,6 +11,8 @@ let song: EngineSong | null = null;
 /** The videos still to try, should the one playing refuse. */
 let ids: string[] = [];
 let frame: HTMLIFrameElement | null = null;
+/** The video in the frame. */
+let playingId = "";
 let now: Now = START;
 let told: Now = START;
 let toldAt = 0;
@@ -41,6 +43,7 @@ function tryNext() {
   frame = null;
   now = START;
   const id = ids.shift();
+  playingId = id ?? "";
   if (!song || !id) {
     song = null;
     void engineReport(null);
@@ -94,6 +97,7 @@ addEventListener("message", (event) => {
     send("playVideo");
   } else if (data.event === "onError") {
     // Not allowed outside YouTube, or gone: the next one.
+    void engineSkipped(playingId);
     tryNext();
   } else if (data.event === "infoDelivery" || data.event === "onStateChange") {
     const info = (data.event === "onStateChange" ? { playerState: data.info } : data.info) as Heard | undefined;

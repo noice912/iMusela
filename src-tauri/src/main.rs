@@ -11,6 +11,7 @@ mod link;
 mod lyrics;
 mod overlays;
 mod player;
+mod pool;
 mod search;
 mod sleep;
 mod sound;
@@ -137,7 +138,8 @@ fn main() {
             sound::sound_state,
             sound::sound_change,
             engine::engine_ready,
-            engine::engine_report
+            engine::engine_report,
+            engine::engine_skipped
         ])
         .setup(|app| {
             let path = app.path().app_config_dir()?.join("settings.json");
@@ -160,6 +162,13 @@ fn main() {
             app.manage(sleep::Sleep::default());
             app.manage(companion::Companion::default());
             app.manage(engine::Engine::default());
+            app.manage(pool::PoolState::default());
+            // Whether the friend is signed in to the pool, once the windows are there.
+            let handle = app.handle().clone();
+            std::thread::spawn(move || {
+                std::thread::sleep(std::time::Duration::from_secs(5));
+                pool::check(&handle);
+            });
             app.manage(wallpaper::Wallpaper::default());
             app.manage(feed::Feed::new(Box::new(SystemAudioTap::new())));
             tray::install(app)?;

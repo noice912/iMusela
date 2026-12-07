@@ -411,7 +411,7 @@ fn open_song(app: &AppHandle, search: &Search, mut song: FoundSong, on: Option<&
         return play_on_apple_music(&app, &song.title, &song.artist, &song.page);
     }
     if is_in_app(&listening_on) {
-        return play_in_app(&app, &song.title, &song.artist, &song.album);
+        return play_in_app(&app, search, &song);
     }
     open_in(&app, &listening_on, &song.title, &song.artist, Some(&song.page))
 }
@@ -421,9 +421,12 @@ fn is_in_app(app: &SourceApp) -> bool {
     *app == SourceApp::Other(app_core::inapp::NAME.to_string())
 }
 
-/// Plays the song in iMusela's own player (see [`crate::engine`]).
-fn play_in_app(app: &AppHandle, title: &str, artist: &str, album: &str) -> OpenAnswer {
-    match crate::engine::play(app, title, artist, album) {
+/// Plays the song in iMusela's own player (see [`crate::engine`]). Signed in
+/// to the pool, the song's Spotify id is looked for, which the pool asks for.
+fn play_in_app(app: &AppHandle, search: &Search, song: &FoundSong) -> OpenAnswer {
+    let signed_in = matches!(crate::pool::status(app), crate::pool::Status::SignedIn(_));
+    let spotify_id = song.spotify_id.clone().or_else(|| signed_in.then(|| on_spotify(search, song)).flatten());
+    match crate::engine::play(app, &song.title, &song.artist, &song.album, spotify_id.as_deref()) {
         Ok(()) => OpenAnswer { opened: true, said: "Playing in iMusela.".into() },
         Err(said) => OpenAnswer { opened: false, said },
     }
@@ -736,7 +739,17 @@ pub fn player_resume(app: AppHandle, search: tauri::State<'_, Search>, index: us
     };
     let played_in = stand_in(&source_app_from_id(&song.app));
     if app_core::inapp::is_engine(&song.app) {
-        return play_in_app(&app, &song.title, &song.artist, &song.album);
+        let (artist, album) = (song.artist.clone(), song.album.clone());
+        let found = FoundSong {
+            title: song.title.clone(),
+            artist,
+            album,
+            page: String::new(),
+            cover_url: String::new(),
+            spotify_id: None,
+            explicit: false,
+        };
+        return play_in_app(&app, &search, &found);
     }
     if played_in == SourceApp::Spotify {
         // Found again in Spotify's own catalogue, so the song itself is played.

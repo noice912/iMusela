@@ -6,6 +6,7 @@
 use std::sync::Mutex;
 
 use app_core::inapp::{self, InAppReport};
+use app_core::pool::PoolError;
 use app_core::media::{Command, Session};
 use app_core::net::Web;
 use app_core::video::song_videos;
@@ -29,6 +30,9 @@ struct Inner {
     ready: bool,
     /// What the page last said about its song.
     report: Option<InAppReport>,
+    /// The song's Spotify id and the videos the pool gave for it, to tell
+    /// the pool of one that would not play.
+    from_pool: Option<(String, Vec<String>)>,
 }
 
 /// A song for the page to play: its videos on YouTube, best first.
@@ -51,13 +55,39 @@ struct EngineCommand {
     position_ms: Option<u64>,
 }
 
-/// Plays the song in iMusela. Looks for its videos first, so not for the
-/// main thread. An error says, in a few words, why it cannot play.
-pub fn play(app: &AppHandle, title: &str, artist: &str, album: &str) -> Result<(), String> {
-    let ids = song_videos(&Web::new(), title, artist, MOST_VIDEOS).map_err(|error| {
-        eprintln!("could not find the song's videos: {error}");
-        "YouTube could not be reached.".to_string()
-    })?;
+/// The song's videos from the pool, when signed in to it and the song's
+/// Spotify id is known; empty otherwise.
+fn pool_videos(app: &AppHandle, spotify_id: Option<&str>, title: &str, artist: &str) -> Vec<String> {
+    let (Some(id), Some(pool)) = (spotify_id, crate::pool::client(app)) else {
+        return Vec::new();
+    };
+    match pool.videos(id, title, artist, None) {
+        Ok(ids) => ids,
+        Err(PoolError::SignedOut) => {
+            crate::pool::signed_out(app);
+            Vec::new()
+        }
+        Err(PoolError::Failed(error)) => {
+            eprintln!("could not ask the pool for the song's video: {error}");
+            Vec::new()
+        }
+    }
+}
+
+/// Plays the song in iMusela: the pool's videos for it when signed in to the
+/// pool (`spotify_id` is the song's id there), else the first found on
+/// YouTube. Looks for them first, so not for the main thread. An error says,
+/// in a few words, why it cannot play.
+pub fn play(app: &AppHandle, title: &str, artist: &str, album: &str, spotify_id: Option<&str>) -> Result<(), String> {
+    let from_pool = pool_videos(app, spotify_id, title, artist);
+    let ids = if from_pool.is_empty() {
+        song_videos(&Web::new(), title, artist, MOST_VIDEOS).map_err(|error| {
+            eprintln!("could not find the song's videos: {error}");
+            "YouTube could not be reached.".to_string()
+        })?
+    } else {
+        from_pool.clone()
+    };
     if ids.is_empty() {
         return Err("No video of that song was found.".into());
     }
@@ -72,6 +102,7 @@ pub fn play(app: &AppHandle, title: &str, artist: &str, album: &str) -> Result<(
     let ready = {
         let engine = app.state::<Engine>();
         let mut inner = engine.0.lock().map_err(|_| "The player is not ready.".to_string())?;
+        inner.from_pool = spotify_id.filter(|_| !from_pool.is_empty()).map(|id| (id.to_string(), from_pool));
         if !inner.ready {
             inner.waiting = Some(song.clone());
         }
@@ -137,6 +168,23 @@ pub fn engine_ready(engine: tauri::State<'_, Engine>) -> Option<EngineSong> {
     let mut inner = engine.0.lock().ok()?;
     inner.ready = true;
     inner.waiting.take()
+}
+
+/// The page skipped video `id`, which would not play outside YouTube: the
+/// pool, if it gave it, is told, so it gives a backup next time.
+#[tauri::command]
+pub fn engine_skipped(app: AppHandle, engine: tauri::State<'_, Engine>, id: String) {
+    let song = engine.0.lock().ok().and_then(|inner| inner.from_pool.clone());
+    let Some((song, _)) = song.filter(|(_, videos)| videos.contains(&id)) else {
+        return;
+    };
+    std::thread::spawn(move || {
+        if let Some(pool) = crate::pool::client(&app) {
+            if let Err(error) = pool.report_bad(&song, &id) {
+                eprintln!("could not tell the pool of a video that would not play: {error:?}");
+            }
+        }
+    });
 }
 
 /// The page says where its song is; nothing when none of its videos would play.

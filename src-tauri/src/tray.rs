@@ -29,6 +29,9 @@ const LYRICS_ID: &str = "lyrics";
 const LYRICS_DISPLAY_PREFIX: &str = "lyr:";
 const PLAYER_ID: &str = "player";
 const COMPANION_ID: &str = "companion";
+/// Signing in to the owner's pool site, and out again.
+const POOL_SIGN_IN_ID: &str = "pool:sign-in";
+const POOL_SIGN_OUT_ID: &str = "pool:sign-out";
 const WALLPAPER_ID: &str = "wallpaper";
 const STARTUP_ID: &str = "startup";
 const STAGE_ID: &str = "stage";
@@ -213,6 +216,11 @@ fn choose(app: &AppHandle, id: &str) {
         change_settings(app, |s| s.wallpaper_on = !s.wallpaper_on);
     } else if id == COMPANION_ID {
         change_settings(app, |s| s.companion_on = !s.companion_on);
+    } else if id == POOL_SIGN_IN_ID {
+        crate::pool::sign_in(app);
+    } else if id == POOL_SIGN_OUT_ID {
+        let app = app.clone();
+        std::thread::spawn(move || crate::pool::sign_out(&app));
     } else if id == STAGE_ID {
         stage::flip(app);
     } else if id == SOUND_ID {
@@ -384,6 +392,11 @@ fn menu(app: &AppHandle) -> Vec<Entry> {
         check(COVER_ICON_ID, "Cover as icon", true, settings.icon_on),
         // Needs the browser extension; off until asked for.
         check(COMPANION_ID, "Music sites in the browser", true, settings.companion_on),
+    ]);
+    if let Some(pool) = pool_menu(app) {
+        items.push(pool);
+    }
+    items.extend([
         // The light, the lyrics and the player all step aside.
         check(
             STEP_ASIDE_ID,
@@ -405,6 +418,24 @@ fn menu(app: &AppHandle) -> Vec<Entry> {
         action(QUIT_ID, "Quit", true),
     ]);
     items
+}
+
+/// The pool site, when the app was built with its address: who is signed
+/// in, and the way in or out.
+fn pool_menu(app: &AppHandle) -> Option<Entry> {
+    crate::pool::site()?;
+    let items = match crate::pool::status(app) {
+        crate::pool::Status::SignedIn(name) => vec![
+            text(match name {
+                Some(name) => format!("Signed in as {name}"),
+                None => "Signed in".to_string(),
+            }),
+            text("Songs played in iMusela use its videos"),
+            action(POOL_SIGN_OUT_ID, "Sign out", true),
+        ],
+        _ => vec![text("Not signed in"), action(POOL_SIGN_IN_ID, "Sign in...", true)],
+    };
+    Some(group("Music pool", true, items))
 }
 
 /// How big the lyrics on the desktop are, which side they sit on, and how many lines they show.

@@ -18,6 +18,7 @@ pub mod open;
 pub mod palette;
 pub mod picture;
 pub mod player;
+pub mod pool;
 pub mod power;
 pub mod settings;
 pub mod sleep;

@@ -731,6 +731,11 @@ export function engineReport(report: EngineReport | null): Promise<void> {
   return invoke<void>("engine_report", { report });
 }
 
+/** Video `id` would not play outside YouTube and was skipped. */
+export function engineSkipped(id: string): Promise<void> {
+  return invoke<void>("engine_skipped", { id });
+}
+
 export function onEnginePlay(handler: (song: EngineSong) => void): Promise<UnlistenFn> {
   return listen<EngineSong>("engine:play", (event) => handler(event.payload));
 }
