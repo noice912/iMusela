@@ -387,3 +387,117 @@ fn the_ambience_tail_carries_the_wet_energy() {
     let dry = ambience::impulse(0, 48000);
     assert!(dry[0][1..].iter().all(|v| *v == 0.0));
 }
+
+// ---------------------------------------------------------------- files
+
+mod files {
+    use app_core::sound::files::{apply, write_if_changed, Applied};
+    use app_core::sound::{is_virtual_name, Effects, Output, Sound};
+    use std::fs;
+
+    const ID: &str = "{0.0.0.00000000}.{9a828b4a-e626-46d3-b084-908d7994216b}";
+
+    fn headphones() -> Output {
+        Output { id: ID.into(), name: "Headphones".into(), channels: 2, rate: 48000, virtual_device: false }
+    }
+
+    fn on(ambience: u8) -> Sound {
+        let mut sound = Sound { eq_on: true, device: Some(ID.into()), ..Sound::default() };
+        sound.bands[5].db = 3.0;
+        sound.effects = Effects { ambience, ..Effects::default() };
+        sound
+    }
+
+    #[test]
+    fn a_file_is_written_only_when_it_changes() {
+        let dir = tempfile::tempdir().unwrap();
+        let path = dir.path().join("a.txt");
+        assert!(write_if_changed(&path, b"one").unwrap());
+        assert!(!write_if_changed(&path, b"one").unwrap());
+        assert!(write_if_changed(&path, b"two").unwrap());
+        assert_eq!(fs::read(&path).unwrap(), b"two");
+        let left: Vec<_> = fs::read_dir(dir.path()).unwrap().map(|e| e.unwrap().file_name()).collect();
+        assert_eq!(left.len(), 1, "{left:?}");
+    }
+
+    #[test]
+    fn switched_on_it_writes_its_file_and_the_include() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("config.txt"), "Preamp: 0 dB\r\nInclude: AudioController.txt\r\n").unwrap();
+        let applied = apply(dir.path(), &on(0), Some(&headphones()), true).unwrap();
+        assert_eq!(applied, Applied::Equalised);
+        let ours = fs::read_to_string(dir.path().join("iMusela.txt")).unwrap();
+        assert!(ours.contains("Device: {9a828b4a-e626-46d3-b084-908d7994216b}\r\n"));
+        assert!(ours.contains("Filter 1: ON PK Fc 1000 Hz Gain 3 dB Q 1\r\n"));
+        assert_eq!(
+            fs::read_to_string(dir.path().join("config.txt")).unwrap(),
+            "Preamp: 0 dB\r\nInclude: AudioController.txt\r\nInclude: iMusela.txt\r\n"
+        );
+        assert!(!dir.path().join("iMusela-ambience.wav").exists());
+    }
+
+    #[test]
+    fn ambience_writes_its_impulse_at_the_device_s_rate() {
+        let dir = tempfile::tempdir().unwrap();
+        let mut output = headphones();
+        output.rate = 44100;
+        apply(dir.path(), &on(40), Some(&output), true).unwrap();
+        let wav = fs::read(dir.path().join("iMusela-ambience.wav")).unwrap();
+        assert_eq!(wav, app_core::sound::ambience::wav(40, 44100));
+        assert!(fs::read_to_string(dir.path().join("iMusela.txt")).unwrap().contains("Convolution: iMusela-ambience.wav"));
+    }
+
+    #[test]
+    fn off_and_never_written_touches_nothing() {
+        let dir = tempfile::tempdir().unwrap();
+        fs::write(dir.path().join("config.txt"), "Preamp: 0 dB\r\n").unwrap();
+        let applied = apply(dir.path(), &Sound::default(), Some(&headphones()), true).unwrap();
+        assert_eq!(applied, Applied::Nothing);
+        assert!(!dir.path().join("iMusela.txt").exists());
+        assert_eq!(fs::read_to_string(dir.path().join("config.txt")).unwrap(), "Preamp: 0 dB\r\n");
+    }
+
+    #[test]
+    fn off_after_being_on_leaves_the_file_neutral() {
+        let dir = tempfile::tempdir().unwrap();
+        apply(dir.path(), &on(0), Some(&headphones()), true).unwrap();
+        let mut off = on(0);
+        off.eq_on = false;
+        assert_eq!(apply(dir.path(), &off, Some(&headphones()), true).unwrap(), Applied::Neutral);
+        let ours = fs::read_to_string(dir.path().join("iMusela.txt")).unwrap();
+        assert!(!ours.contains("Filter"), "{ours}");
+    }
+
+    #[test]
+    fn a_device_without_equalizer_apo_or_gone_leaves_it_neutral() {
+        let dir = tempfile::tempdir().unwrap();
+        apply(dir.path(), &on(0), Some(&headphones()), true).unwrap();
+        assert_eq!(apply(dir.path(), &on(0), Some(&headphones()), false).unwrap(), Applied::Neutral);
+        assert_eq!(apply(dir.path(), &on(0), None, true).unwrap(), Applied::Neutral);
+        assert!(!fs::read_to_string(dir.path().join("iMusela.txt")).unwrap().contains("Filter"));
+    }
+
+    #[test]
+    fn virtual_devices_are_known_by_name() {
+        for name in ["CABLE Input (VB-Audio Virtual Cable)", "CABLE In 16ch (VB-Audio Virtual Cable)", "Voicemod Virtual Audio Device", "VoiceMeeter Input", "Speakers (Steam Streaming Speakers)"] {
+            assert!(is_virtual_name(name), "{name}");
+        }
+        for name in ["Headphones (Crusher ANC 2)", "Speakers (Realtek(R) Audio)", "LG TV (NVIDIA High Definition Audio)"] {
+            assert!(!is_virtual_name(name), "{name}");
+        }
+    }
+}
+
+#[cfg(windows)]
+#[test]
+fn listing_outputs_reads_without_changing_anything() {
+    let outputs = app_core::sound::windows::outputs();
+    for output in &outputs {
+        assert!(apo::device_selector(&output.id).is_some(), "{}", output.id);
+        assert!(output.channels > 0 && output.rate > 0);
+    }
+    if let Some(default) = app_core::sound::windows::default_output() {
+        assert!(outputs.iter().any(|output| output.id == default));
+    }
+    let _ = app_core::sound::windows::find_apo();
+}

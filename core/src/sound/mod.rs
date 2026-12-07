@@ -5,7 +5,10 @@
 
 pub mod ambience;
 pub mod apo;
+pub mod files;
 pub mod presets;
+#[cfg(windows)]
+pub mod windows;
 
 use serde::{Deserialize, Serialize};
 
@@ -34,6 +37,27 @@ const BAND_SPACING_HZ: f64 = 1.0;
 const FLAT_DB: f64 = 0.01;
 /// An effect slider's top.
 pub const MAX_LEVEL: u8 = 100;
+
+/// A playback device that is on.
+#[derive(Serialize, Clone, Debug, PartialEq)]
+pub struct Output {
+    /// Windows' endpoint id, lower case.
+    pub id: String,
+    pub name: String,
+    pub channels: u16,
+    /// Its sample rate, in hertz.
+    pub rate: u32,
+    /// A virtual cable or other software device: never a copy's output.
+    pub virtual_device: bool,
+}
+
+/// Whether a playback device's name is a virtual one's: VB-Audio's cables
+/// and the other virtual devices RigControl knows by name.
+pub fn is_virtual_name(name: &str) -> bool {
+    const PRODUCTS: [&str; 6] = ["vb-audio", "hi-fi cable", "voicemod", "voicemeeter", "steam streaming", "dummy output"];
+    let name = name.trim().to_ascii_lowercase();
+    name.starts_with("cable") || PRODUCTS.iter().any(|product| name.contains(product))
+}
 
 /// One band of the equaliser.
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
