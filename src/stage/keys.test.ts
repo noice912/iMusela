@@ -18,6 +18,12 @@ describe("the big screen's keys", () => {
     for (const key of ["/ or Ctrl+F", "Ctrl+C", "Esc", "?", "[ ]", "\\", "0–9"]) expect(listed).toContain(key);
   });
 
+  it("has E open the Sound sheet, and lists the curve's keys", () => {
+    expect(SHORTCUTS.e).toBe("sound-button");
+    const listed = KEY_HELP.map(([key]) => key);
+    expect(listed).toContain("← → ↑ ↓ on the Sound curve");
+  });
+
   it("lists the search's own keys", () => {
     const listed = KEY_HELP.map(([key]) => key);
     expect(listed).toContain("PgUp PgDn in the search");

@@ -357,7 +357,8 @@ body.on-tv .safe.sleep {
   width: 30px;
   height: 30px;
 }
-#dj-button[hidden] {
+#dj-button[hidden],
+#sound-button[hidden] {
   display: none;
 }
 #dj-button svg {
@@ -1448,9 +1449,229 @@ body.on-tv .album {
   display: none;
 }
 @media (prefers-reduced-motion: reduce) {
-  .album {
+  .album,
+  .sound {
     animation: none;
   }
+}
+
+/* ---- Sound: the equaliser and effects, over the shelf ------------------------- */
+.sound {
+  position: absolute;
+  left: calc(var(--mid) - 470px);
+  top: 120px;
+  width: 940px;
+  max-height: calc(100vh - 290px);
+  overflow-y: auto;
+  overscroll-behavior: contain;
+  box-sizing: border-box;
+  padding: 20px 24px 20px;
+  border-radius: 26px;
+  z-index: 7;
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+  color: var(--text);
+  font: 500 17px/1.3 var(--ui);
+  animation: album-in 0.4s cubic-bezier(0.2, 1.1, 0.3, 1);
+}
+.sound[hidden] {
+  display: none;
+}
+.sound-head {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+}
+.sound-title {
+  margin: 0;
+  font: 700 34px/1.1 var(--display);
+  font-stretch: 75%;
+  color: #fff;
+}
+.sound-select {
+  height: 40px;
+  min-width: 0;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  font: 600 15px/1 var(--ui);
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.07);
+  color-scheme: dark;
+}
+.sound-select:focus-visible,
+.sound-name:focus-visible {
+  outline: 2px solid var(--lyric);
+  outline-offset: 1px;
+}
+.sound-device {
+  flex: 1;
+}
+/* The switch: a pill with a knob that slides over when it is on. */
+.sound-switch {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  height: 40px;
+  padding: 0 16px 0 6px;
+  border-radius: 999px;
+  font: 700 15px/1 var(--ui);
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.08);
+}
+.sound-knob {
+  position: relative;
+  width: 44px;
+  height: 28px;
+  border-radius: 999px;
+  background: rgba(255, 255, 255, 0.18);
+  transition: background 0.2s;
+}
+.sound-knob::after {
+  content: "";
+  position: absolute;
+  top: 3px;
+  left: 3px;
+  width: 22px;
+  height: 22px;
+  border-radius: 50%;
+  background: #fff;
+  box-shadow: 0 2px 6px rgba(0, 0, 0, 0.35);
+  transition: translate 0.2s cubic-bezier(0.2, 1.1, 0.3, 1);
+}
+.sound-switch[aria-checked="true"] .sound-knob {
+  background: var(--lyric);
+}
+.sound-switch[aria-checked="true"] .sound-knob::after {
+  translate: 16px 0;
+}
+.sound-switch:hover,
+.sound-pill:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.14);
+}
+.sound-note {
+  display: flex;
+  align-items: center;
+  gap: 14px;
+  min-height: 24px;
+}
+.sound-said {
+  flex: 1;
+  font: 600 14px/1.35 var(--ui);
+  letter-spacing: 0.02em;
+  color: color-mix(in srgb, var(--lyric) 80%, white);
+}
+.sound-row {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+}
+.sound-row .sound-select {
+  width: 220px;
+}
+.sound-pill {
+  flex: none;
+  height: 40px;
+  padding: 0 16px;
+  border-radius: 12px;
+  font: 600 15px/1 var(--ui);
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.07);
+}
+.sound-pill:disabled {
+  opacity: 0.4;
+  cursor: default;
+}
+.sound-pill[hidden],
+.sound-naming[hidden] {
+  display: none;
+}
+.sound-naming {
+  display: flex;
+  gap: 8px;
+}
+.sound-name {
+  width: 180px;
+  height: 40px;
+  box-sizing: border-box;
+  padding: 0 12px;
+  border: 1px solid rgba(255, 255, 255, 0.18);
+  border-radius: 12px;
+  font: 600 15px/1 var(--ui);
+  color: var(--text);
+  background: rgba(255, 255, 255, 0.07);
+}
+.sound-modes {
+  margin-left: auto;
+  display: flex;
+  padding: 3px;
+  border-radius: 12px;
+  background: rgba(255, 255, 255, 0.07);
+}
+.sound-modes button {
+  height: 34px;
+  padding: 0 14px;
+  border-radius: 9px;
+  font: 600 14px/1 var(--ui);
+  color: var(--quiet);
+}
+.sound-modes button[aria-checked="true"] {
+  color: #0b0b0d;
+  background: var(--lyric);
+}
+/* The curve: drawn in the song's colour (read from here by the page). */
+.curve {
+  width: 100%;
+  height: 260px;
+  flex: none;
+  border-radius: 16px;
+  color: var(--lyric);
+  background: rgba(0, 0, 0, 0.22);
+  box-shadow: inset 0 0 0 1px rgba(255, 255, 255, 0.08);
+  cursor: crosshair;
+  touch-action: none;
+}
+.curve:focus-visible {
+  outline: 2px solid var(--lyric);
+  outline-offset: 2px;
+}
+.sound-band {
+  margin-top: -6px;
+  font: 600 14px/1 var(--ui);
+  font-variant-numeric: tabular-nums;
+  color: var(--quiet);
+  text-align: right;
+}
+.sound-effects {
+  display: grid;
+  grid-template-columns: repeat(5, 1fr);
+  gap: 10px;
+}
+.sound-effect {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+  padding: 12px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  font: 600 14px/1.2 var(--ui);
+}
+.sound-effect input {
+  width: 100%;
+  accent-color: var(--lyric);
+}
+.sound-value {
+  font-variant-numeric: tabular-nums;
+  color: var(--quiet);
+}
+/* While the switch is off, what it would do stays but quietens. */
+.sound.off .sound-row,
+.sound.off .sound-effects {
+  opacity: 0.55;
+}
+body.on-tv .sound {
+  display: none;
 }
 
 /* Search sits just over the bar, its field at the foot next to it, and what
@@ -1676,7 +1897,8 @@ body.searching .dots {
 .round,
 .peek,
 .starting,
-.album {
+.album,
+.sound {
   background:
     var(--grain),
     linear-gradient(150deg, rgba(255, 255, 255, 0.13), rgba(255, 255, 255, 0.02) 38%, rgba(255, 255, 255, 0.05)),
@@ -1699,7 +1921,8 @@ body.searching .dots {
 .settings::before,
 .peek::before,
 .starting::before,
-.album::before {
+.album::before,
+.sound::before {
   content: "";
   position: absolute;
   inset: 0;

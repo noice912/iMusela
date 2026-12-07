@@ -557,3 +557,108 @@ export function onSettingsMenu(handler: (menu: SettingsEntry[]) => void): Promis
 export function onSettingsOpen(handler: () => void): Promise<UnlistenFn> {
   return listen<null>("settings-open", () => handler());
 }
+
+// ---- The Sound sheet, on the big screen ------------------------------------------
+// The equaliser and effects, which Equalizer APO applies (src-tauri/src/sound.rs).
+
+export type EqMode = "ten" | "thirty-one";
+
+/** One of the 10 bands: its centre and its gain. */
+export interface SoundBand {
+  hz: number;
+  db: number;
+}
+
+/** One filter, as Equalizer APO takes it. */
+export interface SoundFilter {
+  kind: "peaking" | "low-shelf" | "high-shelf";
+  hz: number;
+  db: number;
+  q: number;
+}
+
+/** The five effects, each 0 to 100 (0 is off). */
+export interface SoundEffects {
+  bass: number;
+  fidelity: number;
+  ambience: number;
+  surround: number;
+  dynamic: number;
+}
+
+export interface SoundPreset {
+  name: string;
+  mode: EqMode;
+  bands: SoundBand[];
+  third_octave: number[];
+  effects: SoundEffects;
+}
+
+/** Everything the sheet keeps (`Sound` in core/src/sound/mod.rs). */
+export interface Sound {
+  device: string | null;
+  eq_on: boolean;
+  mode: EqMode;
+  bands: SoundBand[];
+  third_octave: number[];
+  effects: SoundEffects;
+  /** The preset loaded last, while nothing has changed since. */
+  preset: string | null;
+  own_presets: SoundPreset[];
+}
+
+/** A playback device that is on. */
+export interface SoundOutput {
+  id: string;
+  name: string;
+  channels: number;
+  rate: number;
+  virtual_device: boolean;
+}
+
+export interface SoundView {
+  sound: Sound;
+  outputs: SoundOutput[];
+  /** Equalizer APO: not installed, not on the chosen device, or ready. */
+  apo: "missing" | "not-attached" | "ready";
+  /** RigControl's own equaliser: on, and whether it can be started from. */
+  rigcontrol: { on: boolean; importable: boolean };
+  /** The built-in presets' names. */
+  presets: string[];
+  /** Why the last change or write failed, while it still does. */
+  problem: string | null;
+  /** The effects as filters, for the curve. */
+  fx: { effects: SoundFilter[] };
+}
+
+export type SoundChange =
+  | { kind: "device"; id: string }
+  | { kind: "eq-on"; on: boolean }
+  | { kind: "mode"; mode: EqMode }
+  | { kind: "band"; index: number; hz?: number; db: number }
+  | { kind: "third-octave"; index: number; db: number }
+  | { kind: "effect"; name: keyof SoundEffects; level: number }
+  | { kind: "preset"; name: string }
+  | { kind: "save-preset"; name: string }
+  | { kind: "delete-preset"; name: string }
+  | { kind: "import-rig-control" };
+
+/** The sheet as it is now, the devices looked up again. */
+export function soundState(): Promise<SoundView> {
+  return invoke("sound_state");
+}
+
+/** One change from the sheet; the answer is the sheet after it. */
+export function soundChange(change: SoundChange): Promise<SoundView> {
+  return invoke("sound_change", { change });
+}
+
+/** The sheet changed (here, or by a reset of the settings). */
+export function onSoundChanged(handler: (view: SoundView) => void): Promise<UnlistenFn> {
+  return listen<SoundView>("sound-changed", (event) => handler(event.payload));
+}
+
+/** The settings' "Sound..." line was clicked: show the sheet. */
+export function onSoundOpen(handler: () => void): Promise<UnlistenFn> {
+  return listen<null>("sound-open", () => handler());
+}

@@ -130,6 +130,40 @@
           </div>
           <div id="album-songs" class="album-songs" role="list"></div>
         </div>
+        <!-- Sound: the equaliser and effects, which Equalizer APO applies. Not on a TV. -->
+        <div id="sound" class="sound" role="dialog" aria-labelledby="sound-title" hidden>
+          <div class="sound-head">
+            <h2 id="sound-title" class="sound-title">Sound</h2>
+            <select id="sound-device" class="sound-select sound-device" aria-label="Speakers or headphones"></select>
+            <button type="button" id="sound-on" class="sound-switch" role="switch" aria-checked="false">
+              <span class="sound-knob" aria-hidden="true"></span>
+              Equaliser
+            </button>
+            <button type="button" id="sound-close" class="album-close" title="Close (Esc)" aria-label="Close">
+              <svg viewBox="0 0 24 24" aria-hidden="true"><path d="m6.5 6.5 11 11m0-11-11 11" /></svg>
+            </button>
+          </div>
+          <div class="sound-note">
+            <div id="sound-said" class="sound-said" role="status"></div>
+            <button type="button" id="sound-import" class="sound-pill" hidden>Start from RigControl's equaliser</button>
+          </div>
+          <div class="sound-row">
+            <select id="sound-preset" class="sound-select" aria-label="Preset"></select>
+            <button type="button" id="sound-save" class="sound-pill">Save as...</button>
+            <span id="sound-naming" class="sound-naming" hidden>
+              <input id="sound-name" class="sound-name" maxlength="40" aria-label="Preset name" placeholder="Name" autocomplete="off" spellcheck="false" />
+              <button type="button" id="sound-keep" class="sound-pill">Save</button>
+            </span>
+            <button type="button" id="sound-delete" class="sound-pill">Delete</button>
+            <div class="sound-modes" role="radiogroup" aria-label="Bands">
+              <button type="button" id="sound-ten" role="radio" aria-checked="true">10 bands</button>
+              <button type="button" id="sound-31" role="radio" aria-checked="false">31 bands</button>
+            </div>
+          </div>
+          <canvas id="sound-curve" class="curve" tabindex="0" role="slider" aria-label="Equaliser band" aria-valuemin="-24" aria-valuemax="24"></canvas>
+          <div id="sound-band" class="sound-band" aria-hidden="true"></div>
+          <div id="sound-effects" class="sound-effects" role="group" aria-label="Effects"></div>
+        </div>
         <!-- A song picked: its card, and a pill saying where it is starting. -->
         <div id="starting" class="starting" role="status" hidden>
           <div id="starting-art" class="starting-art"></div>
@@ -192,6 +226,10 @@
           </button>
           <input type="range" id="volume-level" class="volume-level" min="0" max="100" step="1" value="0" aria-label="Volume" />
         </div>
+        <!-- The equaliser and effects; not on a TV. -->
+        <button type="button" id="sound-button" class="key small" title="Sound (E)" aria-label="Sound" aria-keyshortcuts="E" aria-haspopup="dialog" aria-expanded="false" aria-controls="sound">
+          <svg viewBox="0 0 24 24"><path d="M6 4v5M6 13v7M12 4v10M12 18v2M18 4v2M18 10v10" /><circle cx="6" cy="11" r="2" /><circle cx="12" cy="16" r="2" /><circle cx="18" cy="8" r="2" /></svg>
+        </button>
         <button type="button" id="lyrics-button" class="key small" title="Lyrics (L)" aria-label="Lyrics" aria-keyshortcuts="L">
           <svg viewBox="0 0 24 24"><path d="M5 5h14a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2h-7l-4 3.5V17H5a2 2 0 0 1-2-2V7a2 2 0 0 1 2-2z" /><path class="fill" d="M8.2 9.2h2.4v2.4l-1.2 2H8.3l.9-2h-1zm5 0h2.4v2.4l-1.2 2h-1.1l.9-2h-1z" /></svg>
         </button>

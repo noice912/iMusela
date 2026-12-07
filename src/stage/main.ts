@@ -102,6 +102,7 @@ import { pieces, progress, revealed, sungBefore } from "./words";
 import { starting } from "./starting";
 import { albumSaid, stepRow } from "./album";
 import { paced, speakerGlyph, VOLUME_ASK_MS, VOLUME_SEND_MS, volumeText, wheelVolume } from "./volume";
+import { soundSheet } from "./sound-sheet";
 import { loadPlayOn, onPlayOnChanged, PLAY_ON, playOnName, savePlayOn, searchHint } from "../lib/playon";
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -2049,6 +2050,13 @@ function showSettings(on: boolean): void {
     settingsButton.focus();
   }
 }
+// Sound: the equaliser and effects. Opening it closes what else is open
+// over the shelf (its "Sound..." line in the settings opens it too).
+soundSheet(() => {
+  closeAlbum();
+  showSettings(false);
+  showKeys(false);
+});
 if (!onTv) {
   settingsButton.addEventListener("click", () => showSettings(settingsPanel.hidden));
   // A click anywhere else closes them.
@@ -2312,7 +2320,7 @@ addEventListener("keydown", (event) => {
 // Every pane of glass bends the light at its edges with a lens of its own. A
 // TV's browser has too little to draw with for that.
 if (!onTv) {
-  for (const pane of Array.from(document.querySelectorAll<HTMLElement>(".rail, .bar, .queue, .search, .keys, .settings, .peek, .round, .starting, .album"))) {
+  for (const pane of Array.from(document.querySelectorAll<HTMLElement>(".rail, .bar, .queue, .search, .keys, .settings, .peek, .round, .starting, .album, .sound"))) {
     addGlass(pane);
   }
 }

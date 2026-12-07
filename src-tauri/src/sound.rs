@@ -7,7 +7,7 @@ use std::sync::{Condvar, Mutex};
 use std::time::Duration;
 
 use app_core::settings;
-use app_core::sound::{self, apo, presets, Output, Sound, SoundChange};
+use app_core::sound::{self, apo, presets, Fx, Output, Sound, SoundChange};
 use serde::{Deserialize, Serialize};
 use tauri::{AppHandle, Emitter, Manager};
 
@@ -33,6 +33,8 @@ pub struct SoundView {
     pub presets: Vec<String>,
     /// Why the last write failed, while it still does.
     pub problem: Option<String>,
+    /// The sheet as filters, for its curve.
+    pub fx: Fx,
 }
 
 /// RigControl's own equaliser, in the same folder.
@@ -174,6 +176,7 @@ fn view(app: &AppHandle) -> SoundView {
         rigcontrol: rigcontrol(),
         presets: presets::built_in().into_iter().map(|preset| preset.name).collect(),
         outputs: found.outputs,
+        fx: Fx::from(&sound),
         sound,
         problem,
     }
