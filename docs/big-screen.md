@@ -57,7 +57,8 @@ screen to a TV...** in the settings.
   Windows has nothing to change before then.
 - **Sound:** the three sliders beside the volume (or E) open the
   [Sound](sound.md) sheet: an equaliser, five effects and presets, through
-  Equalizer APO. Not on a TV.
+  Equalizer APO, and Also play on, the same sound on more outputs at once.
+  Not on a TV.
 
 ## The lyrics
 

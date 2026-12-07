@@ -1,5 +1,6 @@
 import { describe, expect, it } from "vitest";
-import { bandHz, dbOf, dragBand, eqFilters, hzLabel, hzOf, response, xOf, yOf } from "./sound";
+import type { AlsoOutput, RouteStatus, SoundOutput } from "../lib/events";
+import { alsoRows, bandHz, dbOf, dragBand, eqFilters, hzLabel, hzOf, response, sameChange, xOf, yOf } from "./sound";
 
 const tenBands = [32, 64, 125, 250, 500, 1000, 2000, 4000, 8000, 16000].map((hz) => ({ hz, db: 0 }));
 
@@ -100,5 +101,90 @@ describe("the bands as filters", () => {
     const gains = new Array(31).fill(0);
     gains[17] = -2;
     expect(eqFilters("thirty-one", tenBands, gains)).toEqual([{ kind: "peaking", hz: 1000, db: -2, q: 4.32 }]);
+  });
+});
+
+describe("Also play on's list", () => {
+  const output = (id: string, name: string): SoundOutput => ({ id, name, channels: 2, rate: 48000, virtual_device: false });
+  const kept = (id: string, name: string, more: Partial<AlsoOutput> = {}): AlsoOutput => ({
+    id,
+    name,
+    ticked: true,
+    delay_ms: 0,
+    volume: 100,
+    ...more,
+  });
+  const status = (id: string, name: string, state: RouteStatus["state"], reason: string | null = null): RouteStatus => ({
+    id,
+    name,
+    state,
+    reason,
+  });
+
+  it("offers every other output, each with its tick, delay, volume and how it is doing", () => {
+    const rows = alsoRows({
+      sound: { also_on: true, also_outputs: [kept("tv", "TV", { delay_ms: 120, volume: 80 }), kept("desk", "Desk", { ticked: false })] },
+      also: {
+        choices: [output("desk", "Desk speakers"), output("tv", "TV")],
+        statuses: [status("tv", "TV", "playing")],
+        why_not: null,
+        notes: [],
+      },
+    });
+    expect(rows).toEqual([
+      { id: "desk", name: "Desk speakers", ticked: false, delay_ms: 0, volume: 100, said: "" },
+      { id: "tv", name: "TV", ticked: true, delay_ms: 120, volume: 80, said: "Playing" },
+    ]);
+  });
+
+  it("keeps a ticked output that is away, under the name it had", () => {
+    const rows = alsoRows({
+      sound: { also_on: true, also_outputs: [kept("bt", "Bluetooth Speaker"), kept("gone", "Old", { ticked: false })] },
+      also: { choices: [], statuses: [status("bt", "Bluetooth Speaker", "not-connected")], why_not: null, notes: [] },
+    });
+    expect(rows.map((row) => [row.id, row.name, row.said])).toEqual([["bt", "Bluetooth Speaker", "Not connected"]]);
+  });
+
+  it("says each state in words, and why an output can't have the copy", () => {
+    const rows = alsoRows({
+      sound: { also_on: true, also_outputs: ["a", "b", "c", "d"].map((id) => kept(id, id.toUpperCase())) },
+      also: {
+        choices: [output("a", "A"), output("b", "B"), output("c", "C")],
+        statuses: [
+          status("a", "A", "starting"),
+          status("b", "B", "trying-again"),
+          status("c", "C", "not-connected"),
+          status("d", "D", "cant-play", "that's where the music comes from"),
+        ],
+        why_not: null,
+        notes: [],
+      },
+    });
+    expect(rows.map((row) => row.said)).toEqual(["Starting...", "Trying again...", "Not connected", "That's where the music comes from"]);
+  });
+
+  it("says nothing about the outputs while the switch is off", () => {
+    const rows = alsoRows({
+      sound: { also_on: false, also_outputs: [kept("tv", "TV")] },
+      also: { choices: [output("tv", "TV")], statuses: [status("tv", "TV", "playing")], why_not: null, notes: [] },
+    });
+    expect(rows[0].said).toBe("");
+  });
+});
+
+describe("the changes waiting to be asked", () => {
+  it("lets a newer move of the same slider replace the older", () => {
+    expect(sameChange({ kind: "band", index: 2, db: 1 }, { kind: "band", index: 2, db: 3 })).toBe(true);
+    expect(sameChange({ kind: "band", index: 2, db: 1 }, { kind: "band", index: 3, db: 1 })).toBe(false);
+    expect(sameChange({ kind: "effect", name: "bass", level: 1 }, { kind: "effect", name: "bass", level: 9 })).toBe(true);
+    expect(sameChange({ kind: "also-on", on: true }, { kind: "also-on", on: false })).toBe(true);
+  });
+
+  it("never lets one output's change replace another's, or a tick replace a slider", () => {
+    const delay = (id: string, delay_ms: number) => ({ kind: "also-output" as const, id, delay_ms });
+    expect(sameChange(delay("tv", 10), delay("tv", 20))).toBe(true);
+    expect(sameChange(delay("tv", 10), delay("desk", 20))).toBe(false);
+    expect(sameChange(delay("tv", 10), { kind: "also-output", id: "tv", volume: 50 })).toBe(false);
+    expect(sameChange(delay("tv", 10), { kind: "also-output", id: "tv", name: "TV", ticked: false })).toBe(false);
   });
 });

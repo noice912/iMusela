@@ -16,7 +16,7 @@
 - [Continue Playing](continue-playing.md)
 - [The light and calm mode](light-and-calm.md)
 - [The moving wallpaper](wallpaper.md)
-- [Sound: the equaliser and effects](sound.md)
+- [Sound: the equaliser, effects and Also play on](sound.md)
 - [The big screen on a TV](tv-link.md): not encrypted yet; read its warning first
 
 ## Using it

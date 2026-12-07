@@ -714,3 +714,36 @@ with a mouse and keys?
   stand-in), and its look on a monitor smaller than 1920 x 1080.
 - Memory and CPU: nothing new runs while the sheet is closed but one thread
   that waits for a change.
+
+
+## 2026-12-06: Also play on
+
+**Question:** do Also play on's rules match RigControl's, and does its part
+of the sheet work with a mouse and keys?
+
+**How:**
+
+- The rules by unit tests: where the copy may play (never the source, never
+  a virtual cable, a ticked output that is away named as it was), the delay
+  line (exact at 0 ms, whole frames, a 10 ms fade when moved), the volume
+  (exact at 100%, ramped across a block), the drift buffer (filling to its
+  cushion, silence while nothing plays, a frame dropped or repeated when
+  the clocks drift, cut back past 150 ms; a simulated 3 hours at four
+  clock rates stays near the cushion), and the retry waits (1, 2, 5, 10,
+  then 30 s, at once when the devices change). RigControl's tests were
+  ported among them.
+- The sheet in a browser with a stand-in for the app: the switch, ticking
+  an output, a delay drag merged into fewer changes with the slider keeping
+  its focus, the volume, each state line, the why-not line, the Equalizer
+  APO note, the source chosen as one of the copies, Esc from a slider.
+
+### Not covered
+
+- **Not tried on a real output.** No test opened a stream on any device on
+  the user's PC, by the rule that tests never play sound on real outputs,
+  and a debug build only plays with APP_PLAY_ON set. The capture, the
+  output streams and the timing between two real devices are compiled and
+  checked by clippy only.
+- The section inside the app, and on a monitor smaller than 1920 x 1080.
+- Memory and CPU while it plays: at most about a second and a half of
+  sound held per output (its buffer and its delay), and one thread for the capture plus one per output.

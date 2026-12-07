@@ -3,7 +3,7 @@
 // (core/src/sound/mod.rs), so the curve moves at once under the finger and
 // the app agrees with it when the change arrives.
 
-import type { SoundBand, SoundFilter, EqMode } from "../lib/events";
+import type { EqMode, RouteStatus, Sound, SoundBand, SoundChange, SoundFilter, SoundView } from "../lib/events";
 
 export const MIN_HZ = 20;
 export const MAX_HZ = 20000;
@@ -128,4 +128,65 @@ export function eqFilters(mode: EqMode, bands: SoundBand[], thirdOctave: number[
   return gains
     .filter((gain) => Math.abs(gain.db) >= FLAT_DB)
     .map((gain) => ({ kind: "peaking" as const, hz: gain.hz, db: Math.min(MAX_DB, Math.max(-MAX_DB, gain.db)), q: gain.q }));
+}
+
+/** One output on Also play on's list. */
+export interface AlsoRow {
+  id: string;
+  name: string;
+  ticked: boolean;
+  delay_ms: number;
+  volume: number;
+  /** How it is doing, in words; nothing while unticked or switched off. */
+  said: string;
+}
+
+const STATE_WORDS: Record<RouteStatus["state"], string> = {
+  playing: "Playing",
+  starting: "Starting...",
+  "trying-again": "Trying again...",
+  "not-connected": "Not connected",
+  "cant-play": "",
+};
+
+function words(status: RouteStatus | undefined): string {
+  if (!status) return "";
+  if (status.state === "cant-play" && status.reason) return status.reason[0].toUpperCase() + status.reason.slice(1);
+  return STATE_WORDS[status.state];
+}
+
+/** Also play on's list: every output it can copy to, then the ticked ones
+ * that are away or can't have it now, under the name they had. */
+export function alsoRows(view: { sound: Pick<Sound, "also_on" | "also_outputs">; also: SoundView["also"] }): AlsoRow[] {
+  const { sound, also } = view;
+  const same = (a: string, b: string) => a.toLowerCase() === b.toLowerCase();
+  const keptFor = (id: string) => sound.also_outputs.find((kept) => same(kept.id, id));
+  const statusFor = (id: string) => also.statuses.find((status) => same(status.id, id));
+  const row = (id: string, name: string): AlsoRow => {
+    const kept = keptFor(id);
+    const ticked = kept?.ticked ?? false;
+    return {
+      id,
+      name,
+      ticked,
+      delay_ms: kept?.delay_ms ?? 0,
+      volume: kept?.volume ?? 100,
+      said: sound.also_on && ticked ? words(statusFor(id)) : "",
+    };
+  };
+  const offered = also.choices.map((output) => row(output.id, output.name));
+  const away = sound.also_outputs
+    .filter((kept) => kept.ticked && !also.choices.some((output) => same(output.id, kept.id)))
+    .map((kept) => row(kept.id, kept.name || statusFor(kept.id)?.name || "An output from before"));
+  return [...offered, ...away];
+}
+
+/** Whether `b` makes the waiting change `a` pointless: the same slider or
+ * switch, on the same band, effect, preset or output. */
+export function sameChange(a: SoundChange, b: SoundChange): boolean {
+  const key = (change: SoundChange) => {
+    if (change.kind === "also-output") return `${change.id}|${Object.keys(change).sort().join()}`;
+    return "index" in change ? String(change.index) : "name" in change ? change.name : "";
+  };
+  return a.kind === b.kind && key(a) === key(b);
 }

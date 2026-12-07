@@ -1670,6 +1670,77 @@ body.on-tv .album {
 .sound.off .sound-effects {
   opacity: 0.55;
 }
+/* Also play on: its switch, then a line for each other output. */
+.sound-also {
+  display: flex;
+  flex-direction: column;
+  gap: 10px;
+  padding-top: 14px;
+  border-top: 1px solid rgba(255, 255, 255, 0.08);
+}
+.sound-also-list {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+.sound-also-list.off {
+  opacity: 0.55;
+}
+.sound-also-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto 220px 220px;
+  align-items: center;
+  gap: 16px;
+  min-height: 48px;
+  padding: 6px 14px;
+  border-radius: 14px;
+  background: rgba(255, 255, 255, 0.05);
+  font: 600 15px/1.2 var(--ui);
+}
+.sound-also-tick {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+  cursor: pointer;
+}
+.sound-also-tick input {
+  flex: none;
+  width: 18px;
+  height: 18px;
+  accent-color: var(--lyric);
+}
+.sound-also-name {
+  overflow: hidden;
+  white-space: nowrap;
+  text-overflow: ellipsis;
+}
+.sound-also-row:not(.ticked) .sound-also-name {
+  color: var(--quiet);
+}
+.sound-also-state {
+  font: 600 14px/1.2 var(--ui);
+  color: var(--quiet);
+  text-align: right;
+}
+.sound-also-row.playing .sound-also-state {
+  color: color-mix(in srgb, var(--lyric) 80%, white);
+}
+.sound-also-slider {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font: 600 14px/1 var(--ui);
+}
+.sound-also-slider input {
+  flex: 1;
+  min-width: 0;
+  accent-color: var(--lyric);
+}
+.sound-also-slider .sound-value {
+  width: 52px;
+  text-align: right;
+}
 body.on-tv .sound {
   display: none;
 }

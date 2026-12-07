@@ -163,6 +163,16 @@
           <canvas id="sound-curve" class="curve" tabindex="0" role="slider" aria-label="Equaliser band" aria-valuemin="-24" aria-valuemax="24"></canvas>
           <div id="sound-band" class="sound-band" aria-hidden="true"></div>
           <div id="sound-effects" class="sound-effects" role="group" aria-label="Effects"></div>
+          <section class="sound-also" aria-label="Also play on">
+            <div class="sound-note">
+              <button type="button" id="sound-also-on" class="sound-switch" role="switch" aria-checked="false">
+                <span class="sound-knob" aria-hidden="true"></span>
+                Also play on
+              </button>
+              <div id="sound-also-said" class="sound-said" role="status"></div>
+            </div>
+            <div id="sound-also-list" class="sound-also-list"></div>
+          </section>
         </div>
         <!-- A song picked: its card, and a pill saying where it is starting. -->
         <div id="starting" class="starting" role="status" hidden>

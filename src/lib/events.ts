@@ -605,6 +605,31 @@ export interface Sound {
   /** The preset loaded last, while nothing has changed since. */
   preset: string | null;
   own_presets: SoundPreset[];
+  /** Also play on's switch. */
+  also_on: boolean;
+  /** The outputs Also play on has been told about, in the order ticked. */
+  also_outputs: AlsoOutput[];
+}
+
+/** An output Also play on copies to, kept while unticked or away. */
+export interface AlsoOutput {
+  id: string;
+  /** Its name when last seen. */
+  name: string;
+  ticked: boolean;
+  /** 0 to 500. */
+  delay_ms: number;
+  /** 0 to 100. */
+  volume: number;
+}
+
+/** How a ticked output is doing. */
+export interface RouteStatus {
+  id: string;
+  name: string;
+  state: "playing" | "starting" | "trying-again" | "not-connected" | "cant-play";
+  /** Why it can't have the copy, for "cant-play". */
+  reason: string | null;
 }
 
 /** A playback device that is on. */
@@ -629,6 +654,14 @@ export interface SoundView {
   problem: string | null;
   /** The effects as filters, for the curve. */
   fx: { effects: SoundFilter[] };
+  also: {
+    /** The outputs it can copy to: every real one but the source, by name. */
+    choices: SoundOutput[];
+    statuses: RouteStatus[];
+    /** While switched on but not playing: why. */
+    why_not: string | null;
+    notes: string[];
+  };
 }
 
 export type SoundChange =
@@ -641,7 +674,9 @@ export type SoundChange =
   | { kind: "preset"; name: string }
   | { kind: "save-preset"; name: string }
   | { kind: "delete-preset"; name: string }
-  | { kind: "import-rig-control" };
+  | { kind: "import-rig-control" }
+  | { kind: "also-on"; on: boolean }
+  | { kind: "also-output"; id: string; name?: string; ticked?: boolean; delay_ms?: number; volume?: number };
 
 /** The sheet as it is now, the devices looked up again. */
 export function soundState(): Promise<SoundView> {

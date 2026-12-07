@@ -7,6 +7,11 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.23.0 (2026-12-06)
+
+### Added
+- Also play on: everything your speakers or headphones play also plays on the other outputs you tick, such as a TV or a second pair of speakers, each with its own delay (0 to 500 ms, to line them up) and volume. It is the last part of the Sound sheet and works with or without Equalizer APO. Each output says whether it is playing, not connected or trying again; one that fails or is unplugged is tried again by itself, and the copies never drift apart over a long evening. It never plays on the output it copies from or on a virtual cable.
+
 ## 3.22.0 (2026-12-06)
 
 ### Added

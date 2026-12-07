@@ -1,7 +1,8 @@
 // The Sound sheet: the speakers it is for, the equaliser's switch, presets,
-// 10 or 31 bands on a curve to drag, and the five effects. Equalizer APO
-// applies it (src-tauri/src/sound.rs). Only on the computer: not on a TV,
-// and not on a Mac.
+// 10 or 31 bands on a curve to drag, the five effects, and Also play on.
+// Equalizer APO applies the equaliser; the app plays the copies
+// (src-tauri/src/sound.rs). Only on the computer: not on a TV, and not on a
+// Mac.
 
 import {
   onSoundChanged,
@@ -14,7 +15,22 @@ import {
   type SoundEffects,
   type SoundView,
 } from "../lib/events";
-import { bandHz, dbOf, dragBand, eqFilters, hzLabel, hzOf, MAX_DB, response, THIRD_OCTAVE, xOf, yOf } from "./sound";
+import {
+  alsoRows,
+  bandHz,
+  dbOf,
+  dragBand,
+  eqFilters,
+  hzLabel,
+  hzOf,
+  MAX_DB,
+  response,
+  sameChange,
+  THIRD_OCTAVE,
+  xOf,
+  yOf,
+  type AlsoRow,
+} from "./sound";
 
 /** The effects, in the order the sheet shows them. */
 const EFFECTS: [keyof SoundEffects, string][] = [
@@ -33,6 +49,9 @@ const SEMITONE = 2 ** (1 / 12);
 const GRAB_PX = 36;
 const GRID_DB = [-18, -12, -6, 0, 6, 12, 18];
 const GRID_HZ = [50, 100, 200, 500, 1000, 2000, 5000, 10000];
+/** Also play on's delay slider: 0 to 500 ms, in steps of 5. */
+const MAX_DELAY_MS = 500;
+const DELAY_STEP_MS = 5;
 
 export interface SoundSheet {
   open(): void;
@@ -60,6 +79,9 @@ export function soundSheet(beforeOpen: () => void): SoundSheet {
   const curve = byId<HTMLCanvasElement>("sound-curve");
   const bandSaid = byId("sound-band");
   const effectsBox = byId("sound-effects");
+  const alsoPower = byId<HTMLButtonElement>("sound-also-on");
+  const alsoSaid = byId("sound-also-said");
+  const alsoList = byId("sound-also-list");
 
   const away = onTv || /Macintosh|Mac OS/.test(navigator.userAgent);
   button.hidden = away;
@@ -77,15 +99,10 @@ export function soundSheet(beforeOpen: () => void): SoundSheet {
 
   // ---- Asking the app --------------------------------------------------------
 
-  /** Which earlier change `change` makes pointless. */
-  const sameAs = (a: SoundChange, b: SoundChange) =>
-    a.kind === b.kind &&
-    ("index" in a ? a.index : "name" in a ? a.name : "") === ("index" in b ? b.index : "name" in b ? b.name : "");
-
   function ask(change: SoundChange) {
     note = "";
     const last = waiting[waiting.length - 1];
-    if (last && sameAs(last, change) && change.kind !== "save-preset") waiting[waiting.length - 1] = change;
+    if (last && sameChange(last, change) && change.kind !== "save-preset") waiting[waiting.length - 1] = change;
     else waiting.push(change);
     if (!asking) void next();
   }
@@ -115,7 +132,8 @@ export function soundSheet(beforeOpen: () => void): SoundSheet {
   function change(local: (sound: Sound) => void, asked: SoundChange) {
     if (view) {
       local(view.sound);
-      if (asked.kind !== "device" && asked.kind !== "eq-on") view.sound.preset = null;
+      const equaliser = !["device", "eq-on", "also-on", "also-output"].includes(asked.kind);
+      if (equaliser) view.sound.preset = null;
     }
     ask(asked);
     draw();
@@ -193,6 +211,137 @@ export function soundSheet(beforeOpen: () => void): SoundSheet {
       if (value) value.textContent = String(sound.effects[name]);
     }
     drawCurve();
+    drawAlso();
+  }
+
+  // ---- Also play on -------------------------------------------------------------
+
+  interface AlsoLine {
+    row: HTMLElement;
+    tick: HTMLInputElement;
+    name: HTMLElement;
+    said: HTMLElement;
+    sliders: HTMLElement[];
+    delay: HTMLInputElement;
+    delayValue: HTMLElement;
+    volume: HTMLInputElement;
+    volumeValue: HTMLElement;
+  }
+  const alsoLines = new Map<string, AlsoLine>();
+
+  /** An output kept for Also play on, added the first time it is touched. */
+  function kept(sound: Sound, id: string, name: string) {
+    let found = sound.also_outputs.find((output) => output.id.toLowerCase() === id.toLowerCase());
+    if (!found) {
+      found = { id, name, ticked: true, delay_ms: 0, volume: 100 };
+      sound.also_outputs.push(found);
+    }
+    return found;
+  }
+
+  function slider(label: string, max: number, step: number): { box: HTMLElement; input: HTMLInputElement; value: HTMLElement } {
+    const box = document.createElement("label");
+    box.className = "sound-also-slider";
+    const words = document.createElement("span");
+    words.textContent = label;
+    const input = document.createElement("input");
+    input.type = "range";
+    input.min = "0";
+    input.max = String(max);
+    input.step = String(step);
+    const value = document.createElement("span");
+    value.className = "sound-value";
+    box.append(words, input, value);
+    return { box, input, value };
+  }
+
+  function alsoLine(id: string): AlsoLine {
+    const row = document.createElement("div");
+    row.className = "sound-also-row";
+    const tickBox = document.createElement("label");
+    tickBox.className = "sound-also-tick";
+    const tick = document.createElement("input");
+    tick.type = "checkbox";
+    const name = document.createElement("span");
+    name.className = "sound-also-name";
+    tickBox.append(tick, name);
+    const said = document.createElement("span");
+    said.className = "sound-also-state";
+    const delay = slider("Delay", MAX_DELAY_MS, DELAY_STEP_MS);
+    const volume = slider("Volume", 100, 1);
+    row.append(tickBox, said, delay.box, volume.box);
+    const line: AlsoLine = {
+      row,
+      tick,
+      name,
+      said,
+      sliders: [delay.box, volume.box],
+      delay: delay.input,
+      delayValue: delay.value,
+      volume: volume.input,
+      volumeValue: volume.value,
+    };
+    const nameOf = () => name.textContent ?? "";
+    tick.addEventListener("change", () => {
+      const ticked = tick.checked;
+      change((sound) => (kept(sound, id, nameOf()).ticked = ticked), { kind: "also-output", id, name: nameOf(), ticked });
+    });
+    delay.input.addEventListener("input", () => {
+      const delay_ms = Number(line.delay.value);
+      change((sound) => (kept(sound, id, nameOf()).delay_ms = delay_ms), { kind: "also-output", id, delay_ms });
+    });
+    volume.input.addEventListener("input", () => {
+      const level = Number(line.volume.value);
+      change((sound) => (kept(sound, id, nameOf()).volume = level), { kind: "also-output", id, volume: level });
+    });
+    return line;
+  }
+
+  function fill(line: AlsoLine, row: AlsoRow) {
+    line.row.classList.toggle("ticked", row.ticked);
+    line.row.classList.toggle("playing", row.said === "Playing");
+    line.tick.checked = row.ticked;
+    line.name.textContent = row.name;
+    line.said.textContent = row.said;
+    for (const box of line.sliders) box.hidden = !row.ticked;
+    if (document.activeElement !== line.delay) line.delay.value = String(row.delay_ms);
+    if (document.activeElement !== line.volume) line.volume.value = String(row.volume);
+    line.delayValue.textContent = `${row.delay_ms} ms`;
+    line.volumeValue.textContent = `${row.volume}%`;
+    line.delay.setAttribute("aria-label", `Delay for ${row.name}`);
+    line.volume.setAttribute("aria-label", `Volume for ${row.name}`);
+  }
+
+  function drawAlso() {
+    if (!view) return;
+    const sound = view.sound;
+    alsoPower.setAttribute("aria-checked", String(sound.also_on));
+    alsoList.classList.toggle("off", !sound.also_on);
+    const rows = alsoRows(view);
+    const why = [view.also.why_not, ...view.also.notes].filter((line): line is string => Boolean(line));
+    if (!sound.also_on) alsoSaid.textContent = `A copy of ${deviceName()} on the outputs ticked below`;
+    else if (rows.length === 0) alsoSaid.textContent = "There's no other output to play on.";
+    else alsoSaid.textContent = why.join(" ");
+
+    const ids = rows.map((row) => row.id);
+    for (const [id, line] of alsoLines) {
+      if (!ids.includes(id)) {
+        line.row.remove();
+        alsoLines.delete(id);
+      }
+    }
+    const lines = rows.map((row) => {
+      let line = alsoLines.get(row.id);
+      if (!line) {
+        line = alsoLine(row.id);
+        alsoLines.set(row.id, line);
+      }
+      fill(line, row);
+      return line.row;
+    });
+    // Moved only when the order changed, so a slider being dragged keeps its place.
+    const shown = Array.from(alsoList.children);
+    if (shown.length !== lines.length || lines.some((row, at) => shown[at] !== row)) alsoList.replaceChildren(...lines);
   }
 
   /** The bands as the curve shows them: centre and gain. */
@@ -432,6 +581,10 @@ export function soundSheet(beforeOpen: () => void): SoundSheet {
   power.addEventListener("click", () => {
     const on = !(view?.sound.eq_on ?? false);
     change((sound) => (sound.eq_on = on), { kind: "eq-on", on });
+  });
+  alsoPower.addEventListener("click", () => {
+    const on = !(view?.sound.also_on ?? false);
+    change((sound) => (sound.also_on = on), { kind: "also-on", on });
   });
   ten.addEventListener("click", () => {
     chosen = 0;
