@@ -1,6 +1,6 @@
 # iMusela Privacy Policy
 
-Last updated: 5 December 2026
+Last updated: 7 December 2026
 
 iMusela is a desktop app for Windows that shows what is playing on your
 computer: its cover, its lyrics, its music video, and a light around the
@@ -38,7 +38,7 @@ Each of these happens only when it is needed, and only with what is listed.
 | Apple's catalogue | A song starts | The song's artist, to show the artist's albums |
 | Apple's catalogue | You pick a song from Continue Playing that played in Apple Music | The song's artist and title, to find it again |
 | iMusela's search server (see below) | You search for a song while listening on Spotify, or pick a Spotify song from Continue Playing | The words you typed, or the song's artist and title |
-| YouTube | The big screen shows a song's music video | The song's title and artist, to find its video; then the video's id, to play it |
+| YouTube | The big screen shows a song's music video, or a song is played in iMusela itself | The song's title and artist, to find its video; then the video's id, to play it |
 | Picture servers (Apple, Spotify, YouTube) | Covers and album art are shown | The address of the picture |
 | GitHub (in your browser) | You pick a page from the tray's About menu | Your browser opens that page of iMusela's repository, as any visit to GitHub does. iMusela itself sends nothing. |
 | nip.io | Only when a TV opens the TV link | The TV's browser asks nip.io to turn a name such as `10-0-0-20.nip.io` into the address written in it. Your computer sends nothing to nip.io. |

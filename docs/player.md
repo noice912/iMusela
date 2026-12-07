@@ -28,8 +28,8 @@ Search opens with Continue Playing: the songs you heard, and how long ago.
 As you type, it narrows to the songs heard that match. Press Enter to search; pick a song and it plays right
 away, and the app stays minimised. The menu beside the field says which app
 the songs found play on: **Auto** (the app you listen on), or one you choose
-of Spotify, Apple Music, YouTube Music, SoundCloud, Amazon Music and
-Bandcamp. The field says what it searches ("Search Spotify"), and the choice
+of Spotify, Apple Music, YouTube Music, SoundCloud, Amazon Music, Bandcamp
+and iMusela itself ([more](players.md#playing-in-imusela)). The field says what it searches ("Search Spotify"), and the choice
 is kept, shared with the big screen's search. In Continue Playing, Delete forgets the song ringed; the settings'
 **Clear Continue Playing** forgets them all ([more](continue-playing.md)).
 

@@ -111,7 +111,7 @@ is always over a bigger one's, so every part can be picked up.
   a row. While it looks, blank tiles stand in for them.
   Over the results, choose the app the songs found play on: **Auto** (the
   app you listen on) or Spotify, Apple Music, YouTube Music, SoundCloud,
-  Amazon Music or Bandcamp. The field says what it searches, and the choice
+  Amazon Music, Bandcamp or iMusela itself ([more](players.md#playing-in-imusela)). The field says what it searches, and the choice
   is kept, shared with the player's search.
   A song picked here, or from Continue Playing, comes up in the middle of the
   screen on a card of glass while it starts, with a pill saying which app it

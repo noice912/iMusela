@@ -747,3 +747,32 @@ of the sheet work with a mouse and keys?
 - The section inside the app, and on a monitor smaller than 1920 x 1080.
 - Memory and CPU while it plays: at most about a second and a half of
   sound held per output (its buffer and its delay), and one thread for the capture plus one per output.
+
+## 2026-12-07: Playing in iMusela
+
+**Question:** does a song picked with iMusela chosen play inside the app, in
+a window that never shows, and do the player's buttons reach it?
+
+### Covered
+
+- In a test copy (its own settings, a debug build, so the video plays
+  muted): "One More Time" searched and picked with iMusela chosen answered
+  "Playing in iMusela."; the hidden window opened and the video played
+  (its time went 31 s to 34 s in 3 s while the window stayed hidden).
+- A second session, "iMusela - One More Time", showed beside the player
+  already open, and no other new one.
+- Followed, its pause paused the video, seek went to 2:00 and play went on
+  from there; the app's clock said 2:03 when the video did.
+- A second song picked while the first played replaced it ("Dreams").
+- By unit tests: the session it makes, YouTube's player states (playing
+  while filling its buffer, ended), when the app is told (start, stop, the
+  length learnt, a jump of over 1.5 s), and the embedded player's address.
+
+### Not covered
+
+- **Not heard.** By the rule that tests never play sound, the test copy
+  played muted. Whether Windows then shows the app itself as one more
+  player in its volume flyout (and so in iMusela's list) is not known.
+- A video YouTube refuses outside its site was not met; the next is tried.
+- The installed app's origin (`tauri.localhost`) with YouTube's player
+  playing with sound; the big screen already uses the same player muted.

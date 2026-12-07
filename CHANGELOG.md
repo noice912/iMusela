@@ -7,6 +7,11 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.24.0 (2026-12-07)
+
+### Added
+- **Play in iMusela.** A new choice over the search results, beside Spotify, Apple Music and the music sites: the song you pick plays inside iMusela itself, with no other app and no account. Its video from YouTube plays with its sound in a window of iMusela's own that never shows, and the big screen, the player, the lyrics and Continue Playing follow it like any player. A video YouTube will not play outside its site is skipped for the next.
+
 ## 3.23.1 (2026-12-06)
 
 ### Fixed

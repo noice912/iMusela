@@ -10,7 +10,7 @@ iMusela stands on other people's work. Thank you to all of them.
   albums on the big screen.
 - **Spotify's catalogue,** through iMusela's own search server: search while
   you listen on Spotify.
-- **YouTube:** the music videos on the big screen.
+- **YouTube:** the music videos on the big screen, and the songs played in iMusela itself.
 - **[nip.io](https://nip.io):** the names that let a TV's browser open the TV
   link.
 
