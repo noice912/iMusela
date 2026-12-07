@@ -413,6 +413,13 @@ pub fn player_pool(app: AppHandle) -> bool {
 fn library(app: &AppHandle) -> Result<(app_core::pool::Pool, Library), PoolError> {
     let pool = crate::pool::client(app).ok_or(PoolError::SignedOut)?;
     let token = pool.token()?;
+    // A debug build may ask a stand-in for Spotify on this computer, for tests.
+    #[cfg(debug_assertions)]
+    if let Ok(base) = std::env::var("APP_SPOTIFY_API") {
+        if base.starts_with("http://127.0.0.1:") {
+            return Ok((pool, Library::at(&base, &token)));
+        }
+    }
     Ok((pool, Library::new(&token)))
 }
 

@@ -47,6 +47,12 @@ import {
   playerSetVolume,
   playerAlbum,
   playerAlbumOpen,
+  playerPlaylist,
+  playerPlaylistOpen,
+  playerPlaylists,
+  playerPool,
+  type PlaylistRow,
+  type SearchAnswer,
   type AppVolume,
   type StageCast,
   type SettingsEntry,
@@ -495,7 +501,8 @@ function showSources() {
   byId("badge").title = name;
   // The badge is only a colour: read aloud, it says where the song plays.
   byId("badge").setAttribute("aria-label", name ? `Playing on ${name}` : "Nothing playing");
-  byId("queue-sub").textContent = name ? `Playing on ${name}` : "Recently played";
+  byId("queue-sub").textContent =
+    listView === "playlists" ? "Your Spotify playlists, played in iMusela" : name ? `Playing on ${name}` : "Recently played";
   // The volume says whose it is.
   if (volume) showVolume(volume);
 }
@@ -540,6 +547,12 @@ let refocusRow: number | null = null;
 
 function showQueue() {
   const now = byId("now-row");
+  if (listView === "playlists") {
+    now.hidden = true;
+    showPlaylists();
+    showCollage();
+    return;
+  }
   now.hidden = song === null;
   if (song) {
     picture(byId("now-thumb"), song.cover);
@@ -592,6 +605,120 @@ function showQueue() {
     }
   }
   showCollage();
+}
+
+// ---- Playlists: the music pool's, in Continue Playing's place -------------------
+// Signed in to the music pool, the header switches the list down the right
+// between Continue Playing and the friend's playlists (Liked Songs first).
+// A playlist opens in the album sheet, and plays in iMusela, the rest of it
+// following.
+
+let listView: "played" | "playlists" = "played";
+let poolOn = false;
+let playlists: PlaylistRow[] = [];
+/** The playlists could not be listed; null while they are asked for. */
+let playlistsFailed: boolean | null = null;
+const queueTitle = byId("queue-title");
+
+function showListHead() {
+  byId("queue-name").textContent = listView === "playlists" ? "Playlists" : "Continue Playing";
+  queueTitle.classList.toggle("switch", poolOn);
+  queueTitle.classList.toggle("other", listView === "playlists");
+  if (poolOn) {
+    queueTitle.setAttribute("role", "button");
+    queueTitle.tabIndex = 0;
+    queueTitle.title = listView === "playlists" ? "Show Continue Playing" : "Show your playlists";
+  } else {
+    queueTitle.removeAttribute("role");
+    queueTitle.removeAttribute("tabindex");
+    queueTitle.removeAttribute("title");
+  }
+  showSources();
+}
+
+/** Finds out whether the friend is signed in to the pool, and so whether the header switches. */
+function checkPool() {
+  void playerPool().then((on) => {
+    if (on === poolOn) return;
+    poolOn = on;
+    if (!on) listView = "played";
+    showListHead();
+    showQueue();
+  });
+}
+
+function switchList() {
+  if (!poolOn) return;
+  listView = listView === "played" ? "playlists" : "played";
+  showListHead();
+  if (listView === "playlists") {
+    playlistsFailed = null;
+    void playerPlaylists()
+      .then((answer) => {
+        playlists = answer.playlists;
+        playlistsFailed = answer.failed;
+      })
+      .catch(() => {
+        playlists = [];
+        playlistsFailed = true;
+      })
+      .finally(() => {
+        if (listView === "playlists") showQueue();
+      });
+  }
+  showQueue();
+}
+
+queueTitle.addEventListener("click", switchList);
+queueTitle.addEventListener("keydown", (event) => {
+  if (event.key !== "Enter" && event.key !== " ") return;
+  event.preventDefault();
+  switchList();
+});
+
+function showPlaylists() {
+  const rows = byId("rows");
+  const key = `playlists|${playlistsFailed}|${playlists.map((list) => `${list.name}|${list.under}`).join("\n")}`;
+  if (rows.dataset.key === key) return;
+  rows.dataset.key = key;
+  rows.replaceChildren();
+  if (playlistsFailed !== false || playlists.length === 0) {
+    const row = document.createElement("div");
+    row.className = "row quiet";
+    row.append(
+      rowText(
+        playlistsFailed === null ? "Finding your playlists…" : playlistsFailed ? "Your playlists could not be got just now" : "No playlists yet",
+        playlistsFailed === null ? "From Spotify, through the music pool" : "",
+      ),
+    );
+    rows.append(row);
+    return;
+  }
+  playlists.forEach((list, index) => {
+    const row = document.createElement("div");
+    row.className = "row enter";
+    row.style.animationDelay = `${Math.min(index, 8) * 45}ms`;
+    const thumb = document.createElement("div");
+    thumb.className = "thumb";
+    if (list.cover) picture(thumb, list.cover);
+    else {
+      thumb.textContent = index === 0 ? "♥" : (list.name.trim()[0] ?? "♪").toUpperCase();
+      thumb.style.background = tint(list.name);
+      thumb.setAttribute("aria-hidden", "true");
+    }
+    row.append(thumb, rowText(list.name, list.under));
+    row.title = "Open it · plays in iMusela";
+    row.tabIndex = 0;
+    row.setAttribute("role", "button");
+    row.addEventListener("click", () => openPlaylist(index, list));
+    row.addEventListener("keydown", (event) => {
+      if (event.key !== "Enter" && event.key !== " ") return;
+      event.preventDefault();
+      event.stopPropagation();
+      openPlaylist(index, list);
+    });
+    rows.append(row);
+  });
 }
 
 /** How many songs Continue Playing lists; it scrolls. */
@@ -707,33 +834,38 @@ const albumPlay = byId<HTMLButtonElement>("album-play");
 let albumAsking = 0;
 let albumShown: Shown | null = null;
 let albumSongs: FoundSong[] = [];
+/** What the sheet holds: an album of the shelf, or one of the pool's playlists. */
+let sheetKind: "album" | "playlist" = "album";
 
 function playingOn(): string {
+  // A playlist from the pool always plays in iMusela.
+  if (sheetKind === "playlist") return "iMusela";
   return playOnName(playOn, sources?.following ?? "");
 }
 
-function openAlbum(card: Shown) {
-  if (!song || !card.title) return;
-  const artist = song.artist;
+/** Opens the sheet on the songs `asking` finds; `kind` says under the name what they are. */
+function openSheet(card: Shown, kind: string, asking: Promise<SearchAnswer>) {
   const mine = ++albumAsking;
   albumShown = card;
   albumSongs = [];
   picture(byId("album-art"), card.cover);
   byId("album-name").textContent = card.name;
-  byId("album-kind").textContent = card.kind === artist ? artist : `${artist} · ${card.kind}`;
+  byId("album-kind").textContent = kind;
+  byId("album-play-label").textContent = sheetKind === "playlist" ? "Play playlist" : "Play album";
   byId("album-said").textContent = albumSaid(null, playingOn());
   byId("album-songs").replaceChildren();
   albumPlay.disabled = true;
   albumSheet.hidden = false;
   // The shelf stays on this album while its songs are open.
   clearTimeout(browseTimer);
-  void playerAlbum(card.title, artist)
+  void asking
     .then((answer) => {
       if (mine !== albumAsking || albumSheet.hidden) return;
       albumSongs = answer.songs;
       byId("album-said").textContent = albumSaid(
         { songs: answer.songs.length, failed: answer.failed, hidden: answer.hidden },
         playingOn(),
+        sheetKind,
       );
       const playing = (song?.title ?? "").trim().toLowerCase();
       const rows = answer.songs.map((found, index) => {
@@ -766,8 +898,21 @@ function openAlbum(card: Shown) {
       if (rows.length > 0) albumPlay.focus();
     })
     .catch(() => {
-      if (mine === albumAsking) byId("album-said").textContent = albumSaid({ songs: 0, failed: true, hidden: 0 }, playingOn());
+      if (mine === albumAsking) byId("album-said").textContent = albumSaid({ songs: 0, failed: true, hidden: 0 }, playingOn(), sheetKind);
     });
+}
+
+function openAlbum(card: Shown) {
+  if (!song || !card.title) return;
+  const artist = song.artist;
+  sheetKind = "album";
+  openSheet(card, card.kind === artist ? artist : `${artist} · ${card.kind}`, playerAlbum(card.title, artist));
+}
+
+/** The playlist at `index` of the pool's list, in the sheet. */
+function openPlaylist(index: number, list: PlaylistRow) {
+  sheetKind = "playlist";
+  openSheet({ cover: list.cover || null, name: list.name, kind: list.under, title: list.name }, list.under, playerPlaylist(index));
 }
 
 function closeAlbum() {
@@ -788,7 +933,8 @@ function playAlbumSong(index: number, whole: boolean) {
     app: playingOn(),
   };
   byId("album-said").textContent = "Opening…";
-  startSong(picked, () => playerAlbumOpen(index, playOn), (answer) => {
+  const open = sheetKind === "playlist" ? () => playerPlaylistOpen(index) : () => playerAlbumOpen(index, playOn);
+  startSong(picked, open, (answer) => {
     if (answer.opened) closeAlbum();
     else byId("album-said").textContent = answer.said;
   });
@@ -2066,7 +2212,10 @@ if (!onTv) {
   });
   void onSettingsMenu((menu) => {
     if (!settingsPanel.hidden) drawSettings(menu);
+    // Signing in to the music pool, or out, changes the settings too.
+    checkPool();
   });
+  checkPool();
   void onSettingsOpen(() => showSettings(true));
   // Asked for from the tray icon while this page was still opening.
   void settingsWanted().then((wanted) => wanted && showSettings(true));

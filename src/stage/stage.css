@@ -656,6 +656,26 @@ body.cover-hidden .eye .slash {
   stroke-width: 2.6;
   opacity: 0.7;
 }
+/* Signed in to the music pool, the title switches between Continue Playing and the playlists. */
+.queue-title.switch {
+  cursor: pointer;
+  border-radius: 6px;
+}
+.queue-title.switch:hover .chev,
+.queue-title.switch:focus-visible .chev {
+  opacity: 1;
+}
+.queue-title.switch:focus-visible {
+  outline: 2px solid color-mix(in srgb, var(--lyric) 70%, transparent);
+  outline-offset: 4px;
+}
+.queue-title.other .chev {
+  transform: rotate(180deg);
+}
+.row.quiet {
+  cursor: default;
+  opacity: 0.7;
+}
 .queue-sub {
   margin-top: 4px;
   font-size: 13px;

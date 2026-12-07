@@ -16,6 +16,8 @@ export const onTv = !isTauri();
 /** What only the computer's big screen does; on the TV, answered here. */
 const ANSWERED_HERE: Record<string, unknown> = {
   player_typing: null,
+  // The pool's playlists are the computer's own: not on a TV.
+  player_pool: false,
   stage_cast: null,
   stage_cast_state: { state: "off" },
   stage_close: null,
@@ -346,6 +348,41 @@ export interface SearchAnswer {
   failed: boolean;
   /** How many songs found Safe mode left out, as explicit. */
   hidden: number;
+}
+
+/** One of the friend's playlists from the music pool. */
+export interface PlaylistRow {
+  name: string;
+  /** How many songs, and whose. */
+  under: string;
+  /** Its picture; empty when there is none. */
+  cover: string;
+}
+
+export interface PlaylistsAnswer {
+  playlists: PlaylistRow[];
+  /** True when the pool or Spotify could not be asked. */
+  failed: boolean;
+}
+
+/** Whether the friend is signed in to the music pool. */
+export function playerPool(): Promise<boolean> {
+  return invoke<boolean>("player_pool");
+}
+
+/** The friend's playlists, Liked Songs first. */
+export function playerPlaylists(): Promise<PlaylistsAnswer> {
+  return invoke<PlaylistsAnswer>("player_playlists");
+}
+
+/** The songs of the playlist at `index` of the list. */
+export function playerPlaylist(index: number): Promise<SearchAnswer> {
+  return invoke<SearchAnswer>("player_playlist", { index });
+}
+
+/** Plays the playlist opened in iMusela, from its song at `index`. */
+export function playerPlaylistOpen(index: number): Promise<OpenAnswer> {
+  return invoke<OpenAnswer>("player_playlist_open", { index });
 }
 
 /** A song that was listened to, for Continue Playing. */

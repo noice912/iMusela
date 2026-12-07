@@ -6,12 +6,13 @@
 export function albumSaid(
   answer: { songs: number; failed: boolean; hidden: number } | null,
   app: string,
+  what: "album" | "playlist" = "album",
 ): string {
   if (answer === null) return "Finding the songs…";
   if (answer.failed) return "Could not get the songs just now.";
   const left = answer.hidden > 0 ? ` · ${answer.hidden} explicit left out` : "";
-  if (answer.songs === 0) return answer.hidden > 0 ? `Every song is explicit${left}` : "No songs found for this album.";
-  return `${answer.songs} ${answer.songs === 1 ? "song" : "songs"} · plays on ${app}${left}`;
+  if (answer.songs === 0) return answer.hidden > 0 ? `Every song is explicit${left}` : `No songs found for this ${what}.`;
+  return `${answer.songs} ${answer.songs === 1 ? "song" : "songs"} · plays ${app === "iMusela" ? "in" : "on"} ${app}${left}`;
 }
 
 /** The row ↑ or ↓ moves to from `at` (-1: none yet), among `count`; it stops at the ends. */

@@ -26,4 +26,8 @@ describe("the album's songs", () => {
     expect(stepRow(0, false, 5)).toBe(0);
     expect(stepRow(-1, true, 0)).toBe(-1);
   });
+  it("says playlist for a playlist", () => {
+    expect(albumSaid({ songs: 0, failed: false, hidden: 0 }, "iMusela", "playlist")).toBe("No songs found for this playlist.");
+    expect(albumSaid({ songs: 3, failed: false, hidden: 1 }, "iMusela", "playlist")).toBe("3 songs · plays in iMusela · 1 explicit left out");
+  });
 });
