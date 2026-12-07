@@ -684,3 +684,33 @@ not touched.
   keyboard.
 - That it leaves the taskbar free on the only monitor: the test copy opens
   off every monitor, so its size there was not seen.
+
+## 2026-12-06: Sound, the equaliser and effects
+
+**Question:** do the Sound sheet's rules match RigControl's, does iMusela
+find Equalizer APO and the outputs on a real PC, and does the sheet work
+with a mouse and keys?
+
+**How:**
+
+- The rules (bands and their limits, presets, the Equalizer APO text, the
+  RigControl reader, the ambience impulse, the file writer) by unit tests,
+  RigControl's exact-text tests ported among them. The writer only ever
+  wrote to temporary folders.
+- Equalizer APO and the outputs found on the user's PC by a test that only
+  reads: its config folder from the registry, the outputs it is set up on
+  (8, the default headphones among them), and the virtual cables told apart.
+- The sheet in a browser with a stand-in for the app: a real drag of the
+  1 kHz point to 1497 Hz and +9 dB (the moves merged into 3 changes, sent
+  one at a time), the curve's keys, the effect sliders by keys, the switch,
+  31 bands, presets, Save as, Esc, E, a click outside, and the settings'
+  **Sound...** line.
+
+### Not covered
+
+- Hearing it: no test wrote to the real Equalizer APO folder, so the
+  equaliser changing the sound on the user's headphones is not yet heard.
+- The sheet inside the app on the big screen (only in a browser with the
+  stand-in), and its look on a monitor smaller than 1920 x 1080.
+- Memory and CPU: nothing new runs while the sheet is closed but one thread
+  that waits for a change.

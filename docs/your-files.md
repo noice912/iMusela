@@ -8,6 +8,11 @@ address into File Explorer's address bar to open it.
 | `%APPDATA%\dev.appname.desktop` | `settings.json` (your choices in the settings and the player), `history.json` (Continue Playing) and the `covers` folder beside it (Continue Playing's covers). |
 | `%LOCALAPPDATA%\dev.appname.desktop` | The `cache` folder: lyrics, covers and video ids already found, and how far you nudged songs' lyrics; also what the big screen and the player remember of their own (the clock beside the lyrics hidden or not, length or time left). |
 
+Once you use the [Sound](sound.md) sheet, iMusela also writes two files of
+its own into Equalizer APO's `config` folder (`iMusela.txt` and, while
+Ambience is on, `iMusela-ambience.wav`) and one `Include: iMusela.txt` line
+into its `config.txt`, so that Equalizer APO hears the equaliser.
+
 ## Moving to another computer
 
 Install iMusela there, quit it (settings, **Quit**), copy `settings.json`,

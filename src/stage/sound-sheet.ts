@@ -69,6 +69,8 @@ export function soundSheet(beforeOpen: () => void): SoundSheet {
   let chosen = 0;
   /** The band being dragged, and how far from its handle it was taken. */
   let dragging: { index: number; dx: number; dy: number } | null = null;
+  /** Said once after something the sheet did, until the next change. */
+  let note = "";
   /** Changes not yet made, one asked at a time, in order. */
   const waiting: SoundChange[] = [];
   let asking = false;
@@ -81,6 +83,7 @@ export function soundSheet(beforeOpen: () => void): SoundSheet {
     ("index" in a ? a.index : "name" in a ? a.name : "") === ("index" in b ? b.index : "name" in b ? b.name : "");
 
   function ask(change: SoundChange) {
+    note = "";
     const last = waiting[waiting.length - 1];
     if (last && sameAs(last, change) && change.kind !== "save-preset") waiting[waiting.length - 1] = change;
     else waiting.push(change);
@@ -128,13 +131,12 @@ export function soundSheet(beforeOpen: () => void): SoundSheet {
   function statusText(): string {
     if (!view) return "";
     if (view.problem) return view.problem;
-    if (view.apo === "missing") {
-      return "Equalizer APO isn't installed, so nothing here changes the sound yet. Install it, choose your speakers in its Configurator, then restart.";
-    }
+    if (view.apo === "missing") return "Equalizer APO isn't installed. It's free: equalizerapo.com.";
     if (view.apo === "not-attached") {
-      return `Equalizer APO isn't set up for ${deviceName()}. Choose them in its Configurator, then restart.`;
+      return `Equalizer APO isn't set up for ${deviceName()}. Open its Device Selector and tick them.`;
     }
-    if (view.rigcontrol.on) return "RigControl's equaliser is on too, so both change the sound.";
+    if (note) return note;
+    if (view.rigcontrol.on) return "RigControl's equaliser is on too, so the two add up. Turn Effects off in RigControl.";
     return view.sound.eq_on ? `On ${deviceName()}` : "The equaliser is off";
   }
 
@@ -392,6 +394,8 @@ export function soundSheet(beforeOpen: () => void): SoundSheet {
       draw();
     } else if (event.key === "ArrowUp" || event.key === "ArrowDown") {
       setBand(chosen, { hz: band.hz, db: gain(event.key === "ArrowUp" ? STEP_DB : -STEP_DB) });
+    } else if (event.key === "Home") {
+      setBand(chosen, { hz: band.hz, db: 0 });
     } else if (event.key === "PageUp" || event.key === "PageDown") {
       setBand(chosen, { hz: band.hz, db: gain(event.key === "PageUp" ? PAGE_DB : -PAGE_DB) });
     } else {
@@ -441,7 +445,10 @@ export function soundSheet(beforeOpen: () => void): SoundSheet {
     if (preset.value) ask({ kind: "preset", name: preset.value });
     preset.blur();
   });
-  importButton.addEventListener("click", () => ask({ kind: "import-rig-control" }));
+  importButton.addEventListener("click", () => {
+    ask({ kind: "import-rig-control" });
+    note = "Started from RigControl's equaliser. Its effects can't be read back, so they stay as they were.";
+  });
 
   function showNaming(on: boolean) {
     naming.hidden = !on;

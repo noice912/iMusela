@@ -14,7 +14,14 @@ iMusela stands on other people's work. Thank you to all of them.
 - **[nip.io](https://nip.io):** the names that let a TV's browser open the TV
   link.
 
-What each one is sent is in the [Privacy Policy](../legal/PRIVACY_POLICY.md).
+## Programs it works with
+
+- **[Equalizer APO](https://equalizerapo.com):** does the sound for the
+  [Sound](sound.md) sheet's equaliser and effects. It is not part of
+  iMusela and is installed separately; iMusela only writes its own file
+  into Equalizer APO's settings folder.
+
+What each service is sent is in the [Privacy Policy](../legal/PRIVACY_POLICY.md).
 
 ## Open-source software
 

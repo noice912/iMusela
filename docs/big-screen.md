@@ -55,6 +55,9 @@ screen to a TV...** in the settings.
   again to bring it back. A change made in the mixer shows here within a
   couple of seconds. It appears once the app has played a sound, since
   Windows has nothing to change before then.
+- **Sound:** the three sliders beside the volume (or E) open the
+  [Sound](sound.md) sheet: an equaliser, five effects and presets, through
+  Equalizer APO. Not on a TV.
 
 ## The lyrics
 

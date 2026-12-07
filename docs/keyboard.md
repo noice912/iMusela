@@ -14,6 +14,7 @@
 | S | The [settings](settings.md); again to close them (↑ ↓ move between their lines) |
 | A | [Arrange](big-screen.md#arranging-it): move and resize every part, kept for next time |
 | M | Mute or unmute the app playing: its own volume, not the computer's |
+| E | The [Sound](sound.md) sheet: the equaliser and effects; Esc closes it |
 | ← → | Turn the album covers (when the lyrics are hidden) |
 | Home End | The first or the last album (when the lyrics are hidden) |
 | ↑ ↓ | Look back or ahead in the lyrics (when they are shown) |
@@ -33,6 +34,10 @@
 In the search: ↑ ↓ choose a song, a row of tiles at a time among the songs
 found (Page Up and Page Down the first and the last), Enter plays it, Shift+Delete forgets a song played before, Escape
 clears what was typed, and a second Escape closes it.
+
+On the Sound sheet's curve: ← → choose a band, ↑ ↓ move it half a decibel
+(Page Up and Page Down three), Shift with ← → moves its centre a semitone
+(10 bands), and Home puts it back at 0 dB.
 
 Click the middle album on the shelf for its songs: ↑ ↓ move between them, Enter plays one, and Escape closes them.
 

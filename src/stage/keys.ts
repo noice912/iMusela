@@ -29,7 +29,7 @@ export const KEY_HELP: [string, string][] = [
   ["A", "Arrange: move and resize every part, kept for next time"],
   ["M", "Mute or unmute the app playing (its own volume, not the computer's)"],
   ["E", "The Sound sheet: the equaliser and effects"],
-  ["← → ↑ ↓ on the Sound curve", "Choose a band, and raise or lower it (Shift moves its centre)"],
+  ["← → ↑ ↓ on the Sound curve", "Choose a band, and raise or lower it (Shift moves its centre; Home puts it back at 0 dB)"],
   ["← →", "Turn the album covers"],
   ["Home End", "The first or the last album"],
   ["↑ ↓", "Look back or ahead in the lyrics"],

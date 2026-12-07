@@ -7,6 +7,11 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.22.0 (2026-12-06)
+
+### Added
+- Sound: an equaliser and five effects for your speakers or headphones, on a new sheet on the big screen (the sliders button beside the volume, E, or Sound... in the settings). Choose 10 bands you can move or 31 fixed ones and drag them on a curve drawn in the song's colours; add Bass Boost, Fidelity, Ambience, Surround and Dynamic Boost; start from ten presets or save your own. It works through Equalizer APO, which is free and installed separately; the sheet says when it is missing or not set up for the output chosen. If RigControl's equaliser is on too, the sheet says so and can start from it.
+
 ## 3.21.1 (2026-12-06)
 
 ### Fixed
