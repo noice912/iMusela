@@ -207,6 +207,94 @@ pub fn clamp_frequency(bands: &[Band], index: usize, hz: f64) -> f64 {
     hz.round().clamp(low, high)
 }
 
+/// One change from the Sound sheet.
+#[derive(Deserialize, Clone, Debug, PartialEq)]
+#[serde(tag = "kind", rename_all = "kebab-case")]
+pub enum SoundChange {
+    /// The speakers or headphones it is for.
+    Device { id: String },
+    /// The sheet's switch.
+    EqOn { on: bool },
+    Mode { mode: EqMode },
+    /// One of the 10 bands: its gain, and its centre when it was moved.
+    Band {
+        index: usize,
+        #[serde(default)]
+        hz: Option<f64>,
+        db: f32,
+    },
+    /// One of the 31 third-octave bands.
+    ThirdOctave { index: usize, db: f32 },
+    /// An effect by name (bass, fidelity, ambience, surround, dynamic).
+    Effect { name: String, level: u8 },
+    Preset { name: String },
+    SavePreset { name: String },
+    DeletePreset { name: String },
+}
+
+/// Makes `change` to `sound`, or says why it can't. A change to a band, the
+/// mode or an effect means the loaded preset no longer holds.
+pub fn change(sound: &mut Sound, change: SoundChange) -> Result<(), &'static str> {
+    match change {
+        SoundChange::Device { id } => sound.device = Some(id.trim().to_ascii_lowercase()),
+        SoundChange::EqOn { on } => sound.eq_on = on,
+        SoundChange::Mode { mode } => {
+            if sound.mode != mode {
+                sound.mode = mode;
+                sound.preset = None;
+            }
+        }
+        SoundChange::Band { index, hz, db } => {
+            if index >= sound.bands.len() {
+                return Err("No such band.");
+            }
+            if let Some(hz) = hz {
+                sound.bands[index].hz = clamp_frequency(&sound.bands, index, hz);
+            }
+            sound.bands[index].db = clamp_gain(db);
+            sound.preset = None;
+        }
+        SoundChange::ThirdOctave { index, db } => {
+            let gain = sound.third_octave.get_mut(index).ok_or("No such band.")?;
+            *gain = clamp_gain(db);
+            sound.preset = None;
+        }
+        SoundChange::Effect { name, level } => {
+            let effects = &mut sound.effects;
+            let slot = match name.as_str() {
+                "bass" => &mut effects.bass,
+                "fidelity" => &mut effects.fidelity,
+                "ambience" => &mut effects.ambience,
+                "surround" => &mut effects.surround,
+                "dynamic" => &mut effects.dynamic,
+                _ => return Err("No such effect."),
+            };
+            *slot = level.min(MAX_LEVEL);
+            sound.preset = None;
+        }
+        SoundChange::Preset { name } => {
+            let preset = presets::find(sound, &name).ok_or("No such preset.")?;
+            presets::apply(sound, &preset);
+        }
+        SoundChange::SavePreset { name } => presets::save(sound, &name)?,
+        SoundChange::DeletePreset { name } => presets::delete(sound, &name),
+    }
+    Ok(())
+}
+
+/// Takes RigControl's equaliser as the sheet's own and switches it on. Its
+/// effects stay as they are: RigControl's cannot be read back.
+pub fn import(sound: &mut Sound, imported: &apo::Imported) {
+    sound.mode = imported.mode;
+    match imported.mode {
+        EqMode::Ten => sound.bands = imported.bands.clone(),
+        EqMode::ThirtyOne => sound.third_octave = imported.third_octave.clone(),
+    }
+    sound.eq_on = true;
+    sound.preset = None;
+    *sound = std::mem::take(sound).normalized();
+}
+
 /// What kind of filter.
 #[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq)]
 #[serde(rename_all = "kebab-case")]

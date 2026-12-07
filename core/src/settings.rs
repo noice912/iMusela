@@ -62,6 +62,8 @@ pub struct Settings {
     /// The light around the big screen as a ragged edge with sparks drifting
     /// off it, rather than a smooth glow.
     pub light_sparks: bool,
+    /// The Sound sheet: the equaliser, the effects and the user's presets.
+    pub sound: crate::sound::Sound,
 }
 
 /// How many lines the lyrics on the desktop show.
@@ -160,6 +162,7 @@ impl Default for Settings {
             lyrics_hide_paused: false,
             lyrics_sync: true,
             light_sparks: false,
+            sound: crate::sound::Sound::default(),
         }
     }
 }
@@ -176,10 +179,12 @@ impl Settings {
     }
 
     /// The settings as they were at install, for "Reset all settings": all
-    /// but two. The welcome is not shown again, and Safe mode stays as it is,
-    /// so a reset does not switch it off for a child.
+    /// but three. The welcome is not shown again, Safe mode stays as it is,
+    /// so a reset does not switch it off for a child, and the presets the
+    /// user saved in the Sound sheet are kept.
     pub fn reset(&self) -> Settings {
-        Settings { welcomed: self.welcomed, safe_mode: self.safe_mode, ..Settings::default() }
+        let sound = crate::sound::Sound { own_presets: self.sound.own_presets.clone(), ..Default::default() };
+        Settings { welcomed: self.welcomed, safe_mode: self.safe_mode, sound, ..Settings::default() }
     }
 }
 
@@ -192,10 +197,12 @@ pub fn load(path: &Path) -> Settings {
         }
         return Settings::default();
     };
-    serde_json::from_str(&text).unwrap_or_else(|_| {
+    let mut settings: Settings = serde_json::from_str(&text).unwrap_or_else(|_| {
         quarantine(path);
         Settings::default()
-    })
+    });
+    settings.sound = std::mem::take(&mut settings.sound).normalized();
+    settings
 }
 
 /// Writes atomically: to a temporary file beside the target, then renamed over it,

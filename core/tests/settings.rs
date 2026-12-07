@@ -40,6 +40,14 @@ fn save_then_load_round_trips() {
         lyrics_hide_paused: true,
         lyrics_sync: false,
         light_sparks: true,
+        sound: app_core::sound::Sound {
+            device: Some("{0.0.0.00000000}.{ab}".into()),
+            eq_on: true,
+            mode: app_core::sound::EqMode::ThirtyOne,
+            effects: app_core::sound::Effects { bass: 40, ambience: 20, ..Default::default() },
+            preset: Some("Rock".into()),
+            ..Default::default()
+        },
     };
     save(&path, &s).unwrap();
     assert_eq!(load(&path), s);
@@ -297,3 +305,33 @@ fn a_reset_goes_back_to_how_it_was_at_install_but_keeps_safe_mode_and_the_welcom
     assert!(!plain.reset().safe_mode);
 }
 
+
+#[test]
+fn the_sound_sheet_is_off_until_switched_on_and_is_brought_into_range_on_load() {
+    assert!(!Settings::default().sound.eq_on);
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    std::fs::write(
+        &path,
+        r#"{"sound":{"eq_on":true,"effects":{"bass":250},"third_octave":[99],"bands":[{"hz":5,"db":-80}]}}"#,
+    )
+    .unwrap();
+    let sound = load(&path).sound;
+    assert!(sound.eq_on);
+    assert_eq!(sound.effects.bass, 100);
+    assert_eq!(sound.third_octave.len(), 31);
+    assert_eq!(sound.third_octave[0], 24.0);
+    assert_eq!(sound.bands.len(), 10);
+    assert_eq!(sound.bands[0].db, -24.0);
+}
+
+#[test]
+fn a_reset_switches_the_equaliser_off_but_keeps_the_user_s_presets() {
+    let mut changed = Settings::default();
+    changed.sound.eq_on = true;
+    app_core::sound::presets::save(&mut changed.sound, "Mine").unwrap();
+    let reset = changed.reset();
+    assert!(!reset.sound.eq_on);
+    assert_eq!(reset.sound.own_presets.len(), 1);
+    assert_eq!(reset.sound.preset, None);
+}

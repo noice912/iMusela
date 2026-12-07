@@ -12,6 +12,7 @@ mod overlays;
 mod player;
 mod search;
 mod sleep;
+mod sound;
 mod stage;
 mod tray;
 mod update;
@@ -131,7 +132,9 @@ fn main() {
             cast::stage_cast_state,
             tray::settings_menu,
             tray::settings_wanted,
-            tray::settings_choose
+            tray::settings_choose,
+            sound::sound_state,
+            sound::sound_change
         ])
         .setup(|app| {
             let path = app.path().app_config_dir()?.join("settings.json");
@@ -142,6 +145,7 @@ fn main() {
             app.manage(Clock(Instant::now()));
             app.manage(MediaState(Mutex::new(State::new(settings.followed_source.clone()))));
             app.manage(SettingsState(Mutex::new(settings)));
+            sound::start(app.handle());
             app.manage(PowerState(Mutex::new(PowerFacts::default())));
             app.manage(overlays::Overlays::default());
             app.manage(icon::Icon::default());

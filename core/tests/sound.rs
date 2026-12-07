@@ -501,3 +501,74 @@ fn listing_outputs_reads_without_changing_anything() {
     }
     let _ = app_core::sound::windows::find_apo();
 }
+
+// ---------------------------------------------------------------- changes
+
+mod changes {
+    use app_core::sound::{apo, change, import, EqMode, Sound, SoundChange};
+
+    fn from_json(json: &str) -> SoundChange {
+        serde_json::from_str(json).unwrap()
+    }
+
+    #[test]
+    fn the_page_s_changes_are_read_from_json() {
+        assert!(matches!(from_json(r#"{"kind":"eq-on","on":true}"#), SoundChange::EqOn { on: true }));
+        assert!(matches!(from_json(r#"{"kind":"band","index":2,"db":1.5}"#), SoundChange::Band { index: 2, hz: None, .. }));
+        assert!(matches!(from_json(r#"{"kind":"mode","mode":"thirty-one"}"#), SoundChange::Mode { mode: EqMode::ThirtyOne }));
+    }
+
+    #[test]
+    fn a_band_moves_within_its_limits_and_the_preset_no_longer_holds() {
+        let mut s = Sound { preset: Some("Rock".into()), ..Sound::default() };
+        change(&mut s, SoundChange::Band { index: 1, hz: Some(10.0), db: 40.0 }).unwrap();
+        assert_eq!(s.bands[1].hz, 33.0);
+        assert_eq!(s.bands[1].db, 24.0);
+        assert_eq!(s.preset, None);
+        assert_eq!(change(&mut s, SoundChange::Band { index: 10, hz: None, db: 0.0 }), Err("No such band."));
+    }
+
+    #[test]
+    fn a_third_octave_band_and_an_effect_change() {
+        let mut s = Sound::default();
+        change(&mut s, SoundChange::ThirdOctave { index: 30, db: -30.0 }).unwrap();
+        assert_eq!(s.third_octave[30], -24.0);
+        change(&mut s, SoundChange::Effect { name: "surround".into(), level: 140 }).unwrap();
+        assert_eq!(s.effects.surround, 100);
+        assert_eq!(change(&mut s, SoundChange::Effect { name: "echo".into(), level: 1 }), Err("No such effect."));
+    }
+
+    #[test]
+    fn presets_load_save_and_delete_by_change() {
+        let mut s = Sound::default();
+        change(&mut s, SoundChange::Preset { name: "pop".into() }).unwrap();
+        assert_eq!(s.preset.as_deref(), Some("Pop"));
+        assert!(s.eq_on);
+        assert_eq!(change(&mut s, SoundChange::Preset { name: "nope".into() }), Err("No such preset."));
+        change(&mut s, SoundChange::SavePreset { name: "Mine".into() }).unwrap();
+        change(&mut s, SoundChange::DeletePreset { name: "Mine".into() }).unwrap();
+        assert!(s.own_presets.is_empty());
+    }
+
+    #[test]
+    fn the_switch_the_mode_and_the_device() {
+        let mut s = Sound::default();
+        change(&mut s, SoundChange::EqOn { on: true }).unwrap();
+        change(&mut s, SoundChange::Mode { mode: EqMode::ThirtyOne }).unwrap();
+        change(&mut s, SoundChange::Device { id: "{0.0.0.00000000}.{AB}".into() }).unwrap();
+        assert!(s.eq_on);
+        assert_eq!(s.mode, EqMode::ThirtyOne);
+        assert_eq!(s.device.as_deref(), Some("{0.0.0.00000000}.{ab}"));
+    }
+
+    #[test]
+    fn importing_rigcontrol_s_equaliser_switches_it_on() {
+        let text = "Filter 1: ON PK Fc 64 Hz Gain 5 dB Q 1\r\n";
+        let mut s = Sound { preset: Some("Rock".into()), ..Sound::default() };
+        import(&mut s, &apo::read_rigcontrol(text).unwrap());
+        assert!(s.eq_on);
+        assert_eq!(s.mode, EqMode::Ten);
+        assert_eq!(s.bands[1].db, 5.0);
+        assert_eq!(s.preset, None);
+    }
+}

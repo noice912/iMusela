@@ -40,6 +40,8 @@ const TV_LINK_WARNING: &str = "Not encrypted: others on your Wi-Fi could see wha
 const DEEPER_ID: &str = "lyrics-deeper";
 const SYNC_ID: &str = "lyrics-sync";
 const SAFE_ID: &str = "safe-mode";
+/// Opens the Sound sheet on the big screen.
+const SOUND_ID: &str = "sound";
 /// The About menu's pages, each opened in the browser: (id, label, page).
 const ABOUT_PAGES: [(&str, &str, &str); 7] = [
     ("about-help", "Help", app_core::open::HELP_PAGE),
@@ -213,6 +215,8 @@ fn choose(app: &AppHandle, id: &str) {
         change_settings(app, |s| s.companion_on = !s.companion_on);
     } else if id == STAGE_ID {
         stage::flip(app);
+    } else if id == SOUND_ID {
+        let _ = app.emit(crate::sound::OPEN_EVENT, ());
     } else if id == CAST_ID {
         crate::cast::start(app);
     } else if id == TV_LINK_ID {
@@ -297,6 +301,9 @@ fn reset_settings(app: &AppHandle) {
     }
     change_settings(app, |s| *s = s.reset());
     crate::lyrics::tell_look(app);
+    // The equaliser goes off, and Equalizer APO is told.
+    crate::sound::changed(app);
+    crate::sound::tell(app);
 }
 
 /// The user picked a source (`None` is Automatic).
@@ -368,6 +375,9 @@ fn menu(app: &AppHandle) -> Vec<Entry> {
     items.push(check(DEEPER_ID, "Deeper lyrics search", settings.lyrics_on || settings.stage_on, settings.lyrics_deeper));
     items.push(check(SYNC_ID, "Keep lyrics in step", settings.lyrics_on || settings.stage_on, settings.lyrics_sync));
     items.push(group("Big screen", true, screens));
+    // The equaliser and effects, through Equalizer APO.
+    #[cfg(windows)]
+    items.push(action(SOUND_ID, "Sound...", true));
     items.extend([
         check(PLAYER_ID, "Player on the desktop", true, settings.player_on),
         check(WALLPAPER_ID, "Moving wallpaper", true, settings.wallpaper_on),
