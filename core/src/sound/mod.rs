@@ -6,6 +6,7 @@
 pub mod ambience;
 pub mod apo;
 pub mod files;
+pub mod mirror;
 pub mod presets;
 #[cfg(windows)]
 pub mod windows;
@@ -35,8 +36,32 @@ pub const MAX_HZ: f64 = 20000.0;
 const BAND_SPACING_HZ: f64 = 1.0;
 /// A band this close to 0 dB gets no filter.
 const FLAT_DB: f64 = 0.01;
-/// An effect slider's top.
+/// An effect slider's top, and an Also play on volume's.
 pub const MAX_LEVEL: u8 = 100;
+/// The most an Also play on output can be held back, in milliseconds.
+pub const MAX_DELAY_MS: u16 = 500;
+
+/// An output Also play on copies the music to, kept even while it is
+/// unticked or not connected.
+#[derive(Serialize, Deserialize, Clone, Debug, PartialEq, Eq)]
+#[serde(default)]
+pub struct AlsoOutput {
+    /// Windows' endpoint id.
+    pub id: String,
+    /// Its name when it was last seen, for when it is not connected.
+    pub name: String,
+    pub ticked: bool,
+    /// How far it is held back, 0 to 500 ms, to line it up with the others.
+    pub delay_ms: u16,
+    /// 0 to 100 percent.
+    pub volume: u8,
+}
+
+impl Default for AlsoOutput {
+    fn default() -> Self {
+        AlsoOutput { id: String::new(), name: String::new(), ticked: true, delay_ms: 0, volume: MAX_LEVEL }
+    }
+}
 
 /// A playback device that is on.
 #[derive(Serialize, Clone, Debug, PartialEq)]
@@ -105,6 +130,10 @@ pub struct Sound {
     /// The preset loaded last, while nothing has changed since.
     pub preset: Option<String>,
     pub own_presets: Vec<presets::Preset>,
+    /// Also play on's switch.
+    pub also_on: bool,
+    /// The outputs Also play on has been told about, in the order ticked.
+    pub also_outputs: Vec<AlsoOutput>,
 }
 
 impl Default for Sound {
@@ -118,6 +147,8 @@ impl Default for Sound {
             effects: Effects::default(),
             preset: None,
             own_presets: Vec::new(),
+            also_on: false,
+            also_outputs: Vec::new(),
         }
     }
 }
@@ -140,6 +171,7 @@ impl Sound {
             }
             preset.effects = preset.effects.clamped();
         }
+        self.also_outputs = mirror::normal_outputs(&self.also_outputs);
         self
     }
 }
@@ -230,6 +262,20 @@ pub enum SoundChange {
     Preset { name: String },
     SavePreset { name: String },
     DeletePreset { name: String },
+    /// Also play on's switch.
+    AlsoOn { on: bool },
+    /// An output for Also play on, added the first time: what is given is set.
+    AlsoOutput {
+        id: String,
+        #[serde(default)]
+        name: Option<String>,
+        #[serde(default)]
+        ticked: Option<bool>,
+        #[serde(default)]
+        delay_ms: Option<u16>,
+        #[serde(default)]
+        volume: Option<u8>,
+    },
 }
 
 /// Makes `change` to `sound`, or says why it can't. A change to a band, the
@@ -278,6 +324,33 @@ pub fn change(sound: &mut Sound, change: SoundChange) -> Result<(), &'static str
         }
         SoundChange::SavePreset { name } => presets::save(sound, &name)?,
         SoundChange::DeletePreset { name } => presets::delete(sound, &name),
+        SoundChange::AlsoOn { on } => sound.also_on = on,
+        SoundChange::AlsoOutput { id, name, ticked, delay_ms, volume } => {
+            let id = id.trim().to_ascii_lowercase();
+            if id.is_empty() {
+                return Err("No such output.");
+            }
+            let at = match sound.also_outputs.iter().position(|kept| kept.id.eq_ignore_ascii_case(&id)) {
+                Some(at) => at,
+                None => {
+                    sound.also_outputs.push(AlsoOutput { id, ..AlsoOutput::default() });
+                    sound.also_outputs.len() - 1
+                }
+            };
+            let kept = &mut sound.also_outputs[at];
+            if let Some(name) = name {
+                kept.name = name.trim().to_string();
+            }
+            if let Some(ticked) = ticked {
+                kept.ticked = ticked;
+            }
+            if let Some(delay_ms) = delay_ms {
+                kept.delay_ms = delay_ms.min(MAX_DELAY_MS);
+            }
+            if let Some(volume) = volume {
+                kept.volume = volume.min(MAX_LEVEL);
+            }
+        }
     }
     Ok(())
 }

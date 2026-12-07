@@ -572,3 +572,507 @@ mod changes {
         assert_eq!(s.preset, None);
     }
 }
+
+// ---------------------------------------------------------------- Also play on: the signal path
+// Ported from RigControl's MirrorDspTests.
+
+mod mirror_dsp {
+    use app_core::sound::mirror::{
+        decide, frames_for, BufferOptions, BufferStats, DelayLine, DriftAction, DriftController, GainStage, MirrorBuffer,
+    };
+
+    const RATE: u32 = 48_000;
+
+    fn noise(samples: usize, seed: u32) -> Vec<f32> {
+        let mut state = seed.max(1);
+        (0..samples)
+            .map(|_| {
+                state ^= state << 13;
+                state ^= state >> 17;
+                state ^= state << 5;
+                (f64::from(state) / f64::from(u32::MAX) * 1.6 - 0.8) as f32
+            })
+            .collect()
+    }
+
+    fn bit_exact(expected: &[f32], actual: &[f32]) {
+        assert_eq!(expected.len(), actual.len());
+        for (index, (a, b)) in expected.iter().zip(actual).enumerate() {
+            assert_eq!(a.to_bits(), b.to_bits(), "sample {index}: expected {a}, got {b}");
+        }
+    }
+
+    // ---- the delay line
+
+    #[test]
+    fn a_delay_of_nothing_leaves_the_sound_exactly_as_it_was() {
+        let mut input = noise(2 * 5000, 7);
+        input[0] = -0.0;
+        input[1] = f32::from_bits(1);
+        let mut line = DelayLine::new(2, frames_for(500.0, RATE), 0, 0);
+        let mut buffer = input.clone();
+        for block in buffer.chunks_mut(2 * 333) {
+            line.process(block);
+        }
+        bit_exact(&input, &buffer);
+    }
+
+    #[test]
+    fn a_delay_is_exactly_that_many_frames_across_blocks() {
+        for (delay, block) in [(1, 1), (5, 7), (9600, 480), (24000, 441)] {
+            let channels = 2;
+            let frames = delay + 3000;
+            let input = noise(frames * channels, delay as u32);
+            let mut line = DelayLine::new(channels, 24000, 0, delay);
+            let mut output = input.clone();
+            for chunk in output.chunks_mut(block * channels) {
+                line.process(chunk);
+            }
+            assert!(output[..delay * channels].iter().all(|&s| s == 0.0), "silence first ({delay})");
+            bit_exact(&input[..(frames - delay) * channels], &output[delay * channels..]);
+        }
+    }
+
+    #[test]
+    fn milliseconds_become_frames_rounded_and_nonsense_is_nothing() {
+        assert_eq!(frames_for(200.0, 48000), 9600);
+        assert_eq!(frames_for(200.0, 44100), 8820);
+        assert_eq!(frames_for(0.0, 48000), 0);
+        assert_eq!(frames_for(-5.0, 48000), 0);
+        assert_eq!(frames_for(f64::NAN, 48000), 0);
+        assert_eq!(frames_for(0.0105, 48000), 1);
+    }
+
+    #[test]
+    fn a_new_delay_is_kept_in_range_and_faded_to_without_a_jump() {
+        let mut line = DelayLine::new(1, 100, 10, 0);
+        line.set_delay(1000);
+        assert_eq!(line.delay_frames(), 100);
+        line.set_delay(0);
+        let ramp: Vec<f32> = (0..400).map(|i| i as f32 / 400.0).collect();
+        let mut first = ramp[..200].to_vec();
+        line.process(&mut first);
+        bit_exact(&ramp[..200], &first);
+
+        line.set_delay(50);
+        let mut second = ramp[200..].to_vec();
+        line.process(&mut second);
+        let mut previous = first[199];
+        for &sample in &second[..10] {
+            assert!((sample - previous).abs() < 0.02, "jump: {previous} -> {sample}");
+            previous = sample;
+        }
+        for (index, &sample) in second.iter().enumerate().skip(10) {
+            assert_eq!(sample, ramp[200 + index - 50]);
+        }
+    }
+
+    #[test]
+    fn a_trailing_part_of_a_frame_is_left_alone() {
+        let mut line = DelayLine::new(2, 10, 0, 3);
+        let mut data = [1.0, 2.0, 3.0, 4.0, 5.0];
+        line.process(&mut data);
+        assert_eq!(data[4], 5.0);
+    }
+
+    // ---- the volume
+
+    #[test]
+    fn full_volume_leaves_the_sound_exactly_as_it_was() {
+        let input = noise(4096, 7);
+        let mut stage = GainStage::new(2, GainStage::from_percent(100));
+        let mut buffer = input.clone();
+        stage.process(&mut buffer);
+        assert_eq!(GainStage::from_percent(100), 1.0);
+        bit_exact(&input, &buffer);
+    }
+
+    #[test]
+    fn half_volume_halves_exactly() {
+        let input = noise(4096, 7);
+        let mut stage = GainStage::new(2, GainStage::from_percent(50));
+        let mut buffer = input.clone();
+        stage.process(&mut buffer);
+        assert_eq!(GainStage::from_percent(50), 0.5);
+        for (a, b) in input.iter().zip(&buffer) {
+            assert_eq!(a / 2.0, *b);
+        }
+    }
+
+    #[test]
+    fn the_volume_never_boosts_and_nothing_is_silence() {
+        assert_eq!(GainStage::from_percent(250), 1.0);
+        let mut stage = GainStage::new(2, 3.0);
+        assert_eq!(stage.gain(), 1.0);
+        stage.set_gain(f32::NAN);
+        assert_eq!(stage.gain(), 0.0);
+        let mut silent = GainStage::new(2, 0.0);
+        let mut buffer = noise(100, 3);
+        silent.process(&mut buffer);
+        assert!(buffer.iter().all(|&s| s == 0.0));
+    }
+
+    #[test]
+    fn a_volume_change_is_ramped_over_one_block_then_steady() {
+        let mut stage = GainStage::new(1, 1.0);
+        stage.set_gain(0.5);
+        let mut block = vec![1.0_f32; 100];
+        stage.process(&mut block);
+        for pair in block.windows(2) {
+            assert!(pair[1] <= pair[0] + 1e-6, "the ramp only goes down");
+        }
+        assert!(block[0] > 0.99);
+        assert_eq!(block[99], 0.5);
+        let mut next = vec![1.0_f32; 10];
+        stage.process(&mut next);
+        assert!(next.iter().all(|&s| s == 0.5));
+    }
+
+    // ---- the drift rule
+
+    #[test]
+    fn above_the_cushion_drops_below_repeats_inside_does_nothing() {
+        for (smoothed, fill, expected) in [
+            (1920.0, 1920, DriftAction::None),
+            (2300.0, 2300, DriftAction::None),
+            (1500.0, 1500, DriftAction::None),
+            (2401.0, 2401, DriftAction::Drop),
+            (1439.0, 1439, DriftAction::Duplicate),
+        ] {
+            let decision = decide(smoothed, fill, 1920, 480, 7200, DriftAction::None);
+            assert_eq!(decision.action, expected, "{fill}");
+            assert_eq!(decision.frames, usize::from(expected != DriftAction::None));
+        }
+    }
+
+    #[test]
+    fn a_correction_runs_until_the_average_crosses_the_cushion() {
+        assert_eq!(decide(2000.0, 2000, 1920, 480, 7200, DriftAction::Drop).action, DriftAction::Drop);
+        assert_eq!(decide(1920.0, 1920, 1920, 480, 7200, DriftAction::Drop).action, DriftAction::None);
+        assert_eq!(decide(1800.0, 1800, 1920, 480, 7200, DriftAction::Duplicate).action, DriftAction::Duplicate);
+        assert_eq!(decide(1921.0, 1921, 1920, 480, 7200, DriftAction::Duplicate).action, DriftAction::None);
+    }
+
+    #[test]
+    fn far_too_much_is_cut_straight_back_to_the_cushion() {
+        let decision = decide(2000.0, 1920 + 7201, 1920, 480, 7200, DriftAction::None);
+        assert_eq!(decision.action, DriftAction::Trim);
+        assert_eq!(decision.frames, 7201);
+        assert_eq!(decide(1920.0, 1920 + 7200, 1920, 480, 7200, DriftAction::None).action, DriftAction::None);
+    }
+
+    #[test]
+    fn the_controller_is_the_same_every_time_and_ignores_a_packet_sized_sawtooth() {
+        let mut a = DriftController::new(1920, 480, 7200);
+        let mut b = DriftController::new(1920, 480, 7200);
+        for i in 0..10_000_usize {
+            // A ±10 ms sawtooth plus a slow climb.
+            let sawtooth = if i % 2 == 0 { 1920 + 480 } else { 1920 - 480 };
+            let fill = sawtooth + i / 50;
+            assert_eq!(a.update(fill).action, b.update(fill).action);
+        }
+        let mut c = DriftController::new(1920, 480, 7200);
+        for i in 0..1000 {
+            let fill = if i % 2 == 0 { 1920 + 470 } else { 1920 - 470 };
+            assert_eq!(c.update(fill).action, DriftAction::None);
+        }
+    }
+
+    // ---- the buffer
+
+    fn buffer_48k(channels: usize) -> MirrorBuffer {
+        MirrorBuffer::new(channels, BufferOptions::for_ms(RATE, 40.0, 10.0, 150.0, 1000.0, 2.0))
+    }
+
+    #[test]
+    fn the_buffer_s_sizes_in_frames() {
+        let options = BufferOptions::for_ms(RATE, 40.0, 10.0, 150.0, 1000.0, 2.0);
+        assert_eq!(
+            (options.setpoint, options.tolerance, options.hard_limit, options.capacity, options.fade),
+            (1920, 480, 7200, 48000, 96)
+        );
+    }
+
+    #[test]
+    fn it_waits_in_silence_for_its_cushion_then_plays_the_sound_exactly_after_a_short_fade_in() {
+        let channels = 2;
+        let block = 480 * channels;
+        let mut buffer = buffer_48k(channels);
+        let input = noise(block * 40, 3);
+        let mut output = vec![0.0_f32; input.len() + block * 8];
+        let (mut written, mut read) = (0, 0);
+        for _ in 0..3 {
+            buffer.write(&input[written..written + block]);
+            written += block;
+        }
+        let mut probe = vec![1.0_f32; block];
+        buffer.read(&mut probe);
+        assert!(probe.iter().all(|&s| s == 0.0));
+        assert!(buffer.is_priming());
+        while written < input.len() {
+            buffer.write(&input[written..written + block]);
+            written += block;
+            buffer.read(&mut output[read..read + block]);
+            read += block;
+        }
+        assert!(!buffer.is_priming());
+        let fade = buffer.options().fade * channels;
+        assert!(output[0].abs() <= input[0].abs() / 10.0 + 1e-6, "the first frame is faded in");
+        bit_exact(&input[fade..read], &output[fade..read]);
+        assert_eq!(buffer.stats(), BufferStats::default());
+    }
+
+    #[test]
+    fn running_dry_fades_out_pads_silence_and_waits_again() {
+        let channels = 2;
+        let mut buffer = buffer_48k(channels);
+        buffer.write(&vec![0.5_f32; 2400 * channels]);
+        let mut first = vec![0.0_f32; 2000 * channels];
+        buffer.read(&mut first);
+        let mut second = vec![0.0_f32; 1000 * channels];
+        buffer.read(&mut second);
+        assert_eq!(second[0], 0.5);
+        assert!(second[399 * channels] < 0.01, "the last real frame is faded out");
+        for i in 1..400 {
+            assert!(second[i * channels] <= second[(i - 1) * channels] + 1e-6);
+        }
+        assert!(second[400 * channels..].iter().all(|&s| s == 0.0));
+        assert!(buffer.is_priming());
+        assert_eq!(buffer.stats().underruns, 1);
+        let mut idle = vec![1.0_f32; 480 * channels];
+        for _ in 0..100 {
+            buffer.read(&mut idle);
+            assert!(idle.iter().all(|&s| s == 0.0));
+        }
+        assert_eq!(buffer.stats().underruns, 1);
+    }
+
+    #[test]
+    fn too_much_keeps_the_newest_sound_and_is_cut_back() {
+        let options = BufferOptions { setpoint: 10, tolerance: 2, hard_limit: 50, capacity: 100, fade: 0 };
+        let mut buffer = MirrorBuffer::new(1, options);
+        let ramp: Vec<f32> = (0..250).map(|i| i as f32).collect();
+        buffer.write(&ramp);
+        assert_eq!(buffer.buffered_frames(), 100);
+        assert_eq!(buffer.stats().overflow, 150);
+        let mut first = [0.0_f32; 20];
+        buffer.read(&mut first);
+        assert_eq!(first[0], 150.0);
+        let mut second = [0.0_f32; 5];
+        buffer.read(&mut second);
+        assert_eq!(buffer.stats().trimmed, 70);
+        assert_eq!(second[0], 240.0);
+        assert_eq!(buffer.buffered_frames(), 5);
+    }
+
+    #[test]
+    fn two_clocks_apart_for_three_hours_stay_near_the_cushion_and_never_run_dry() {
+        for ppm in [300_i64, -300, 2000, -1500] {
+            let block = 480;
+            let mut buffer = MirrorBuffer::new(1, BufferOptions::for_ms(RATE, 40.0, 10.0, 150.0, 1000.0, 2.0));
+            let packet = vec![0.25_f32; block * 2];
+            let mut output = vec![0.0_f32; block];
+            let mut produced = 0.0_f64;
+            let (mut lowest, mut highest) = (usize::MAX, 0);
+            let blocks = 3 * 3600 * u64::from(RATE) / block as u64;
+            for i in 0..blocks {
+                produced += block as f64 * (1.0 + ppm as f64 / 1_000_000.0);
+                let whole = produced as usize;
+                produced -= whole as f64;
+                buffer.write(&packet[..whole]);
+                buffer.read(&mut output);
+                if i > 100 {
+                    let fill = buffer.buffered_frames();
+                    lowest = lowest.min(fill);
+                    highest = highest.max(fill);
+                }
+            }
+            let stats = buffer.stats();
+            assert_eq!((stats.underruns, stats.trimmed, stats.overflow), (0, 0, 0), "{ppm}");
+            assert!(highest <= 1920 + 480 + 2 * block, "{ppm}: {highest}");
+            assert!(lowest > 0, "{ppm}: never runs dry");
+            let expected = (ppm.abs() as f64 / 1_000_000.0 * blocks as f64 * block as f64) as u64;
+            let corrections = if ppm > 0 { stats.dropped } else { stats.duplicated };
+            assert!(corrections.abs_diff(expected) <= 1000, "{ppm}: {corrections} vs {expected}");
+            assert_eq!(if ppm > 0 { stats.duplicated } else { stats.dropped }, 0);
+        }
+    }
+
+    #[test]
+    fn clearing_waits_again_and_a_trailing_part_of_a_frame_is_silence() {
+        let mut buffer = buffer_48k(2);
+        buffer.write(&vec![0.3_f32; 4000 * 2]);
+        let mut output = vec![1.0_f32; 481 * 2 + 1];
+        buffer.read(&mut output);
+        assert_eq!(output[481 * 2], 0.0);
+        assert!(!buffer.is_priming());
+        buffer.clear();
+        assert!(buffer.is_priming());
+        assert_eq!(buffer.buffered_frames(), 0);
+    }
+}
+
+// ---------------------------------------------------------------- Also play on: where it plays
+// Adapted from RigControl's MirrorPlannerTests to iMusela's settings.
+
+mod mirror_plan {
+    use app_core::sound::mirror::{choices, plan};
+    use app_core::sound::{change, AlsoOutput, Output, Sound, SoundChange};
+
+    const HEADPHONES: &str = "{0.0.0.00000000}.{11111111-0000-0000-0000-000000000001}";
+    const SPEAKERS: &str = "{0.0.0.00000000}.{11111111-0000-0000-0000-000000000002}";
+    const DIGITAL: &str = "{0.0.0.00000000}.{11111111-0000-0000-0000-000000000003}";
+    const CABLE: &str = "{0.0.0.00000000}.{11111111-0000-0000-0000-000000000004}";
+    const GONE: &str = "{0.0.0.00000000}.{11111111-0000-0000-0000-000000000005}";
+
+    fn output(id: &str, name: &str) -> Output {
+        Output {
+            id: id.into(),
+            name: name.into(),
+            channels: 2,
+            rate: 48000,
+            virtual_device: app_core::sound::is_virtual_name(name),
+        }
+    }
+
+    fn machine() -> Vec<Output> {
+        vec![
+            output(HEADPHONES, "Headphones (Crusher)"),
+            output(SPEAKERS, "Speakers (Realtek)"),
+            output(DIGITAL, "Digital Output (Realtek)"),
+            output(CABLE, "CABLE Input (VB-Audio Virtual Cable)"),
+        ]
+    }
+
+    fn ticked(id: &str, delay_ms: u16, volume: u8) -> AlsoOutput {
+        AlsoOutput { id: id.into(), name: String::new(), ticked: true, delay_ms, volume }
+    }
+
+    fn sound(outputs: Vec<AlsoOutput>) -> Sound {
+        Sound { device: Some(HEADPHONES.into()), also_on: true, also_outputs: outputs, ..Sound::default() }
+    }
+
+    #[test]
+    fn the_choices_are_the_real_outputs_other_than_the_source_by_name() {
+        let machine = machine();
+        let ids: Vec<&str> = choices(&machine, Some(HEADPHONES)).iter().map(|o| o.id.as_str()).collect();
+        assert_eq!(ids, [DIGITAL, SPEAKERS]);
+    }
+
+    #[test]
+    fn a_ticked_output_is_copied_from_the_source_with_its_delay_and_volume() {
+        let plan = plan(&sound(vec![ticked(DIGITAL, 180, 80)]), &machine(), &[]);
+        assert!(plan.active());
+        assert_eq!(plan.source.as_deref(), Some(HEADPHONES));
+        assert_eq!(plan.routes.len(), 1);
+        let route = &plan.routes[0];
+        assert_eq!((route.id.as_str(), route.name.as_str(), route.delay_ms, route.volume), (DIGITAL, "Digital Output (Realtek)", 180, 80));
+        assert!(plan.skipped.is_empty());
+        assert_eq!(plan.why_not, None);
+    }
+
+    #[test]
+    fn several_outputs_play_in_the_order_ticked_and_unticked_ones_are_let_be() {
+        let mut off = ticked(DIGITAL, 0, 100);
+        off.ticked = false;
+        let plan = plan(&sound(vec![ticked(SPEAKERS, 0, 100), off]), &machine(), &[]);
+        let ids: Vec<&str> = plan.routes.iter().map(|r| r.id.as_str()).collect();
+        assert_eq!(ids, [SPEAKERS]);
+        assert!(plan.skipped.is_empty());
+    }
+
+    #[test]
+    fn the_source_a_virtual_cable_and_an_unplugged_output_are_never_played_on_and_say_why() {
+        let mut gone = ticked(GONE, 0, 100);
+        gone.name = "Old speaker".into();
+        let plan = plan(&sound(vec![ticked(HEADPHONES, 0, 100), ticked(CABLE, 0, 100), gone]), &machine(), &[]);
+        assert!(!plan.active());
+        assert!(plan.routes.is_empty());
+        let reasons: Vec<&str> = plan.skipped.iter().map(|s| s.reason).collect();
+        assert!(reasons[0].contains("where the music comes from"));
+        assert!(reasons[1].contains("virtual"));
+        assert_eq!(reasons[2], "not connected");
+        assert_eq!(plan.skipped[2].name, "Old speaker");
+        assert!(plan.why_not.as_deref().unwrap().starts_with("Nothing to play on:"));
+    }
+
+    #[test]
+    fn an_output_ticked_twice_plays_once() {
+        let plan = plan(&sound(vec![ticked(DIGITAL, 10, 100), ticked(&DIGITAL.to_uppercase(), 20, 100)]), &machine(), &[]);
+        assert_eq!(plan.routes.len(), 1);
+        assert_eq!(plan.routes[0].delay_ms, 10);
+    }
+
+    #[test]
+    fn why_it_does_not_play() {
+        let off = Sound { also_on: false, ..sound(vec![ticked(DIGITAL, 0, 100)]) };
+        let plan_off = plan(&off, &machine(), &[]);
+        assert!(!plan_off.active());
+        assert_eq!(plan_off.why_not, None);
+        assert_eq!(plan(&sound(vec![]), &machine(), &[]).why_not.as_deref(), Some("Tick an output below."));
+        let no_source = Sound { device: None, ..sound(vec![ticked(DIGITAL, 0, 100)]) };
+        assert!(plan(&no_source, &machine(), &[]).why_not.unwrap().starts_with("Choose the speakers"));
+        let unplugged = Sound { device: Some(GONE.into()), ..sound(vec![ticked(DIGITAL, 0, 100)]) };
+        let missing = plan(&unplugged, &machine(), &[]);
+        assert!(!missing.active());
+        assert_eq!(missing.source, None);
+        assert!(missing.why_not.unwrap().contains("aren't connected"));
+    }
+
+    #[test]
+    fn equalizer_apo_on_an_extra_output_is_noted_as_left_flat() {
+        let plan = plan(&sound(vec![ticked(DIGITAL, 0, 100)]), &machine(), &[DIGITAL.to_string()]);
+        assert_eq!(plan.notes.len(), 1);
+        assert!(plan.notes[0].contains("Digital Output (Realtek)"));
+        assert!(plan.notes[0].contains("flat"));
+    }
+
+    #[test]
+    fn also_play_on_starts_off_and_a_new_output_is_ticked_at_full_volume_and_no_delay() {
+        let fresh = Sound::default();
+        assert!(!fresh.also_on);
+        assert!(fresh.also_outputs.is_empty());
+        let added = AlsoOutput::default();
+        assert!(added.ticked);
+        assert_eq!((added.delay_ms, added.volume), (0, 100));
+    }
+
+    #[test]
+    fn the_kept_outputs_are_repaired_on_load_and_keep_what_is_valid() {
+        let kept = Sound {
+            also_outputs: vec![
+                AlsoOutput { id: format!(" {DIGITAL} "), name: " Digital ".into(), ticked: true, delay_ms: 900, volume: 200 },
+                AlsoOutput { id: "  ".into(), ..AlsoOutput::default() },
+                AlsoOutput { id: DIGITAL.to_uppercase(), ..AlsoOutput::default() },
+                AlsoOutput { id: SPEAKERS.into(), name: String::new(), ticked: false, delay_ms: 0, volume: 0 },
+            ],
+            ..Sound::default()
+        }
+        .normalized();
+        assert_eq!(kept.also_outputs.len(), 2);
+        let first = &kept.also_outputs[0];
+        assert_eq!((first.id.as_str(), first.name.as_str(), first.delay_ms, first.volume), (DIGITAL, "Digital", 500, 100));
+        let second = &kept.also_outputs[1];
+        assert_eq!((second.id.as_str(), second.ticked, second.volume), (SPEAKERS, false, 0));
+    }
+
+    #[test]
+    fn the_sheet_ticks_an_output_once_and_sets_its_delay_and_volume() {
+        let mut s = sound(vec![]);
+        let set = |id: &str, ticked, delay_ms, volume| SoundChange::AlsoOutput {
+            id: id.into(),
+            name: Some("Digital Output (Realtek)".into()),
+            ticked,
+            delay_ms,
+            volume,
+        };
+        change(&mut s, set(DIGITAL, Some(true), None, None)).unwrap();
+        change(&mut s, set(DIGITAL, None, Some(700), Some(60))).unwrap();
+        assert_eq!(s.also_outputs.len(), 1);
+        let kept = &s.also_outputs[0];
+        assert_eq!((kept.ticked, kept.delay_ms, kept.volume), (true, 500, 60));
+        assert_eq!(kept.name, "Digital Output (Realtek)");
+        change(&mut s, SoundChange::AlsoOn { on: false }).unwrap();
+        assert!(!s.also_on);
+    }
+}
