@@ -7,6 +7,15 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.26.0 (2026-12-07)
+
+### Added
+- **Playlists.** While signed in to the music pool, the big screen's Continue Playing heading switches to Playlists: your Spotify playlists, with Liked Songs first. Each opens in the album sheet and plays in iMusela, one song after another; Next, Previous and the end of a song move through the list, and a song with no video is skipped. Safe mode leaves explicit songs out. Big screen only for now.
+- **A queue for the in-app player.** Playing an album in iMusela now queues the whole album, not just its first song.
+
+### Privacy
+- The privacy policy lists Spotify: only while signed in to the music pool, iMusela asks Spotify for your playlists and liked songs with the short-lived key the pool gives.
+
 ## 3.25.0 (2026-12-07)
 
 ### Added

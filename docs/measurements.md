@@ -808,3 +808,33 @@ give the in-app player the pool's videos?
   of those refuse to sign in inside an app's own web view.
 - The length of the song: iMusela's search gives none, so the pool matches
   without it.
+
+## 2026-12-07: Playlists
+
+**Question:** do the pool friend's playlists show on the big screen and play
+in iMusela one after another?
+
+### Covered
+
+- Against stand-ins for the pool and for Spotify on this computer, in a test
+  copy signed in to the stand-in pool: the Continue Playing heading became a
+  switch, and Playlists listed "Liked Songs" then the stand-in's "Road trip".
+- Opening "Road trip" asked the pool for its songs through its Spotify
+  proxy; the stand-in refused `/items`, as Spotify does for some accounts,
+  and iMusela read `/tracks` instead. The sheet showed the three songs, the
+  explicit one marked.
+- Play played the first song in iMusela; Next went to the second; Previous
+  more than 3 seconds in started the song again, and before that went back
+  one; the end of a song played the next.
+- With safe mode on, the sheet said "2 songs · plays in iMusela · 1 explicit
+  left out" and the explicit song did not play.
+- By unit tests against a stand-in server: playlists and their counts,
+  following Spotify's next pages (never to another address), liked songs,
+  local files skipped without reading a page twice, `/items` falling back to
+  `/tracks`, the queue's next, previous and end.
+
+### Not covered
+
+- The real pool and the real Spotify API, with a real account's playlists.
+- Playlists on the small desktop player: they are on the big screen only.
+- Shuffle and repeat for a playlist played in iMusela.

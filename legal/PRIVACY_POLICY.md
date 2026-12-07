@@ -39,14 +39,16 @@ Each of these happens only when it is needed, and only with what is listed.
 | Apple's catalogue | You pick a song from Continue Playing that played in Apple Music | The song's artist and title, to find it again |
 | iMusela's search server (see below) | You search for a song while listening on Spotify, pick a Spotify song from Continue Playing, or play a song in iMusela while signed in to the music pool | The words you typed, or the song's artist and title |
 | YouTube | The big screen shows a song's music video, or a song is played in iMusela itself | The song's title and artist, to find its video; then the video's id, to play it |
-| The music pool (only if you sign in to it) | You sign in from the settings' Music pool menu, a song is played in iMusela while signed in, or you sign out | The pool's own sign-in cookie, which the pool site set when you signed in there; the song's Spotify id, title and artist, to find its video; a video's id when it would not play, so the pool tries another. iMusela never sees your Spotify password: you sign in on the pool's own page. |
+| The music pool (only if you sign in to it) | You sign in from the settings' Music pool menu, a song is played in iMusela while signed in, you open your playlists on the big screen, or you sign out | The pool's own sign-in cookie, which the pool site set when you signed in there; the song's Spotify id, title and artist, to find its video; a video's id when it would not play, so the pool tries another; a playlist's id, to read its songs from Spotify through the pool. The pool gives iMusela a short-lived Spotify key for your account, used only for the row below. iMusela never sees your Spotify password: you sign in on the pool's own page. |
+| Spotify (api.spotify.com, only if you sign in to the music pool) | You switch the big screen to Playlists, or open Liked Songs | The Spotify key the pool gave, to list your playlists and the songs you liked. Nothing is changed in your Spotify account, and the key is not kept on your computer. |
 | Picture servers (Apple, Spotify, YouTube) | Covers and album art are shown | The address of the picture |
 | GitHub (in your browser) | You pick a page from the tray's About menu | Your browser opens that page of iMusela's repository, as any visit to GitHub does. iMusela itself sends nothing. |
 | nip.io | Only when a TV opens the TV link | The TV's browser asks nip.io to turn a name such as `10-0-0-20.nip.io` into the address written in it. Your computer sends nothing to nip.io. |
 
 Every request iMusela makes to these services is encrypted (HTTPS). Each
 names the app as `iMusela/<version>` and carries no cookie, account, device
-identifier or anything else about you. The services above have their own
+identifier or anything else about you, except the music pool's sign-in and
+the Spotify key it gives, sent only as the rows above say. The services above have their own
 privacy policies, and see the internet address your request comes from, as
 any website you visit does.
 

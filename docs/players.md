@@ -42,6 +42,16 @@ where the pool's page put it. **Sign out** in the same menu ends it. When
 the pool cannot help with a song, iMusela finds its video itself, as without
 the pool.
 
+**Playlists.** While signed in, the big screen's **Continue Playing**
+heading becomes a switch: choose it for **Playlists**, your Spotify
+playlists with **Liked Songs** first. Choosing one opens it in the same
+sheet as an album, with its songs; **Play** plays them in iMusela, one after
+another. **Next** goes to the next song in the list, **Previous** starts the
+song again, or goes back one when the song has just begun, and the end of a
+song plays the next. A song with no video is skipped. With
+[safe mode](safe-mode.md) on, explicit songs are left out, and the sheet
+says how many. Playlists are on the big screen only.
+
 **Spotify's DJ** starts from the top of the player's list (DJ X), and its own
 button shows in the player and on the big screen while it plays (more in
 [Spotify's DJ](spotify-dj.md)).

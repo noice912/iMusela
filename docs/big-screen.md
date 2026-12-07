@@ -39,7 +39,10 @@ screen to a TV...** in the settings.
   the artist's and the album's names are sent, to Apple's public catalogue.
 - **Continue Playing:** the song playing, on a pill of glass in its colours
   with its bars moving and a light passing over it now and then; under it the
-  songs played before, fading a little further down.
+  songs played before, fading a little further down. While signed in to the
+  [music pool](players.md#the-music-pool), its heading switches to
+  **Playlists**: your Spotify playlists, each opened in the album sheet and
+  played in iMusela.
 - **The clock and the date,** on a 12- or 24-hour clock as Windows has it.
   Under them: "Safe mode" while [safe mode](safe-mode.md) is on, and the
   [sleep timer](sleep-timer.md)'s countdown.
