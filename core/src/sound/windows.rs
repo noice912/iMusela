@@ -488,10 +488,10 @@ fn capture(
     let mut raw: Vec<u8> = Vec::new();
     let mut samples: Vec<f32> = Vec::new();
     while !stop.load(Ordering::Relaxed) {
-        // A timeout only means nothing is playing right now.
-        if event.wait_for_event(WAIT_MS).is_err() {
-            continue;
-        }
+        // A timeout only means nothing is playing right now, but the stream
+        // is asked anyway: a device that went away sends no more events,
+        // and only the asking finds that out.
+        let _ = event.wait_for_event(WAIT_MS);
         loop {
             match reader.get_next_packet_size() {
                 Ok(Some(0)) | Ok(None) => break,
@@ -566,9 +566,9 @@ fn render(id: &str, channels: u16, rate: u32, buffer: &Mutex<MirrorBuffer>, cont
     let mut samples: Vec<f32> = Vec::new();
     let mut bytes: Vec<u8> = Vec::new();
     while !control.stop.load(Ordering::Relaxed) {
-        if event.wait_for_event(WAIT_MS).is_err() {
-            continue;
-        }
+        // As in the capture: asked after a timeout too, so a stream that
+        // stopped answering is found out rather than shown as playing.
+        let _ = event.wait_for_event(WAIT_MS);
         let space = match client.get_available_space_in_frames() {
             Ok(space) => space as usize,
             Err(error) => {

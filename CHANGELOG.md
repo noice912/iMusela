@@ -7,6 +7,11 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.23.1 (2026-12-06)
+
+### Fixed
+- Also play on notices an output, or the speakers it copies from, that stops answering while nothing plays, and tries it again, rather than going on saying it is playing.
+
 ## 3.23.0 (2026-12-06)
 
 ### Added
