@@ -5,6 +5,10 @@
 //! RigControl's `MirrorPlanner`, `DelayLine`, `GainStage` and `MirrorBuffer`,
 //! with their tests.
 
+use std::time::Duration;
+
+use serde::Serialize;
+
 use super::{AlsoOutput, Output, Sound, MAX_DELAY_MS, MAX_LEVEL};
 
 // ---------------------------------------------------------------- where it plays
@@ -154,6 +158,119 @@ pub(super) fn normal_outputs(outputs: &[AlsoOutput]) -> Vec<AlsoOutput> {
         });
     }
     kept
+}
+
+// ---------------------------------------------------------------- trying again
+
+/// How long an output that failed `attempts` times before waits: 1 s, then
+/// 2, 5, 10, and 30 s from then on.
+pub fn backoff(attempts: u32) -> Duration {
+    Duration::from_secs(match attempts {
+        0 => 1,
+        1 => 2,
+        2 => 5,
+        3 => 10,
+        _ => 30,
+    })
+}
+
+/// The outputs that failed to play, and when each may be tried again.
+/// Times are milliseconds on any clock that only goes forward.
+#[derive(Clone, Debug, Default, PartialEq, Eq)]
+pub struct Retries {
+    /// (id, failures before the last, when it may be tried again)
+    failing: Vec<(String, u32, u64)>,
+}
+
+impl Retries {
+    fn find(&self, id: &str) -> Option<usize> {
+        self.failing.iter().position(|(failed, _, _)| same(failed, id))
+    }
+
+    /// `id` failed at `now`: it waits longer than it did the time before.
+    pub fn failed(&mut self, id: &str, now: u64) {
+        match self.find(id) {
+            Some(at) => {
+                let entry = &mut self.failing[at];
+                entry.1 = entry.1.saturating_add(1);
+                entry.2 = now + backoff(entry.1).as_millis() as u64;
+            }
+            None => self.failing.push((id.to_string(), 0, now + backoff(0).as_millis() as u64)),
+        }
+    }
+
+    /// `id` plays: its failures are forgotten.
+    pub fn succeeded(&mut self, id: &str) {
+        self.failing.retain(|(failed, _, _)| !same(failed, id));
+    }
+
+    pub fn is_failing(&self, id: &str) -> bool {
+        self.find(id).is_some()
+    }
+
+    pub fn may_try(&self, id: &str, now: u64) -> bool {
+        self.find(id).is_none_or(|at| self.failing[at].2 <= now)
+    }
+
+    /// The devices changed: every failed output may be tried at once.
+    pub fn retry_now(&mut self, now: u64) {
+        for entry in &mut self.failing {
+            entry.2 = entry.2.min(now);
+        }
+    }
+
+    /// Forgets the outputs no longer asked for.
+    pub fn keep_only(&mut self, ids: &[String]) {
+        self.failing.retain(|(failed, _, _)| ids.iter().any(|id| same(id, failed)));
+    }
+
+    /// The soonest an output may be tried again.
+    pub fn next_try(&self) -> Option<u64> {
+        self.failing.iter().map(|(_, _, at)| *at).min()
+    }
+}
+
+/// How one ticked output is doing, as the sheet says it.
+#[derive(Serialize, Clone, Copy, Debug, PartialEq, Eq)]
+#[serde(rename_all = "kebab-case")]
+pub enum RouteState {
+    Playing,
+    /// Asked for and about to start.
+    Starting,
+    /// It failed, and is tried again in a moment.
+    TryingAgain,
+    NotConnected,
+    /// It can never have the copy (see `reason`).
+    CantPlay,
+}
+
+#[derive(Serialize, Clone, Debug, PartialEq, Eq)]
+pub struct RouteStatus {
+    pub id: String,
+    pub name: String,
+    pub state: RouteState,
+    pub reason: Option<&'static str>,
+}
+
+/// Each ticked output's state: the ones `plan` plays on, by whether they are
+/// in `playing` or failing in `retries`, then the ones it skips.
+pub fn statuses(plan: &MirrorPlan, playing: &[String], retries: &Retries) -> Vec<RouteStatus> {
+    let routes = plan.routes.iter().map(|route| {
+        let state = if playing.iter().any(|id| same(id, &route.id)) {
+            RouteState::Playing
+        } else if retries.is_failing(&route.id) {
+            RouteState::TryingAgain
+        } else {
+            RouteState::Starting
+        };
+        RouteStatus { id: route.id.clone(), name: route.name.clone(), state, reason: None }
+    });
+    let skipped = plan.skipped.iter().map(|skip| {
+        let state = if skip.reason == NOT_CONNECTED { RouteState::NotConnected } else { RouteState::CantPlay };
+        let reason = (state == RouteState::CantPlay).then_some(skip.reason);
+        RouteStatus { id: skip.id.clone(), name: skip.name.clone(), state, reason }
+    });
+    routes.chain(skipped).collect()
 }
 
 // ---------------------------------------------------------------- the delay

@@ -1076,3 +1076,120 @@ mod mirror_plan {
         assert!(!s.also_on);
     }
 }
+
+mod mirror_retry {
+    use std::time::Duration;
+
+    use app_core::sound::mirror::{backoff, plan, statuses, Retries, RouteState};
+    use app_core::sound::{AlsoOutput, Output, Sound};
+
+    const HEADPHONES: &str = "{0.0.0.00000000}.{22222222-0000-0000-0000-000000000001}";
+    const SPEAKERS: &str = "{0.0.0.00000000}.{22222222-0000-0000-0000-000000000002}";
+    const DIGITAL: &str = "{0.0.0.00000000}.{22222222-0000-0000-0000-000000000003}";
+    const TV: &str = "{0.0.0.00000000}.{22222222-0000-0000-0000-000000000004}";
+    const GONE: &str = "{0.0.0.00000000}.{22222222-0000-0000-0000-000000000005}";
+
+    fn output(id: &str, name: &str) -> Output {
+        Output { id: id.into(), name: name.into(), channels: 2, rate: 48000, virtual_device: false }
+    }
+
+    #[test]
+    fn a_failed_output_is_tried_again_after_1_then_2_5_10_and_at_most_30_seconds() {
+        let waits: Vec<u64> = (0..7).map(|attempt| backoff(attempt).as_secs()).collect();
+        assert_eq!(waits, [1, 2, 5, 10, 30, 30, 30]);
+        assert_eq!(backoff(u32::MAX), Duration::from_secs(30));
+    }
+
+    #[test]
+    fn an_output_that_failed_waits_its_turn_and_each_failure_waits_longer() {
+        let mut retries = Retries::default();
+        assert!(retries.may_try(SPEAKERS, 0));
+        retries.failed(SPEAKERS, 10_000);
+        assert!(retries.is_failing(SPEAKERS));
+        assert!(!retries.may_try(SPEAKERS, 10_999));
+        assert!(retries.may_try(SPEAKERS, 11_000));
+        retries.failed(SPEAKERS, 11_000);
+        assert!(!retries.may_try(SPEAKERS, 12_999));
+        assert!(retries.may_try(SPEAKERS, 13_000));
+        assert!(retries.may_try(DIGITAL, 10_000), "another output is not held back");
+        assert_eq!(retries.next_try(), Some(13_000));
+    }
+
+    #[test]
+    fn success_forgets_the_failures_and_a_device_change_tries_again_at_once() {
+        let mut retries = Retries::default();
+        for at in [0, 1_000, 3_000] {
+            retries.failed(SPEAKERS, at);
+        }
+        retries.failed(DIGITAL.to_uppercase().as_str(), 3_000);
+        retries.retry_now(3_001);
+        assert!(retries.may_try(SPEAKERS, 3_001));
+        assert!(retries.may_try(DIGITAL, 3_001), "ids compare without case");
+        assert!(retries.is_failing(SPEAKERS), "still shown as trying again until it plays");
+        retries.succeeded(SPEAKERS);
+        assert!(!retries.is_failing(SPEAKERS));
+        retries.failed(SPEAKERS, 5_000);
+        assert!(retries.may_try(SPEAKERS, 6_000), "the waits start again from 1 s");
+        retries.keep_only(&[SPEAKERS.to_string()]);
+        assert!(!retries.is_failing(DIGITAL));
+        assert_eq!(retries.next_try(), Some(6_000));
+    }
+
+    #[test]
+    fn each_output_on_the_sheet_says_how_it_is_doing() {
+        let outputs = vec![
+            output(HEADPHONES, "Headphones"),
+            output(SPEAKERS, "Speakers"),
+            output(DIGITAL, "Digital Output"),
+            output(TV, "TV"),
+        ];
+        let tick = |id: &str, name: &str| AlsoOutput { id: id.into(), name: name.into(), ..AlsoOutput::default() };
+        let sound = Sound {
+            device: Some(HEADPHONES.into()),
+            also_on: true,
+            also_outputs: vec![
+                tick(SPEAKERS, ""),
+                tick(DIGITAL, ""),
+                tick(TV, ""),
+                tick(GONE, "Bluetooth Speaker"),
+                tick(HEADPHONES, ""),
+            ],
+            ..Sound::default()
+        };
+        let plan = plan(&sound, &outputs, &[]);
+        let mut retries = Retries::default();
+        retries.failed(DIGITAL, 0);
+        let said = statuses(&plan, &[SPEAKERS.to_uppercase()], &retries);
+        let states: Vec<(&str, RouteState)> = said.iter().map(|status| (status.id.as_str(), status.state)).collect();
+        assert_eq!(
+            states,
+            [
+                (SPEAKERS, RouteState::Playing),
+                (DIGITAL, RouteState::TryingAgain),
+                (TV, RouteState::Starting),
+                (GONE, RouteState::NotConnected),
+                (HEADPHONES, RouteState::CantPlay),
+            ]
+        );
+        assert_eq!(said[3].name, "Bluetooth Speaker");
+        assert!(said[4].reason.is_some_and(|reason| reason.contains("where the music comes from")));
+        assert!(said[0].reason.is_none());
+    }
+
+    #[test]
+    fn with_the_switch_off_nothing_is_said() {
+        let sound = Sound {
+            device: Some(HEADPHONES.into()),
+            also_outputs: vec![AlsoOutput { id: SPEAKERS.into(), ..AlsoOutput::default() }],
+            ..Sound::default()
+        };
+        let plan = plan(&sound, &[output(HEADPHONES, "Headphones"), output(SPEAKERS, "Speakers")], &[]);
+        assert!(statuses(&plan, &[], &Retries::default()).is_empty());
+    }
+
+    #[test]
+    fn the_states_reach_the_pages_in_kebab_case() {
+        assert_eq!(serde_json::to_string(&RouteState::TryingAgain).unwrap(), "\"trying-again\"");
+        assert_eq!(serde_json::to_string(&RouteState::NotConnected).unwrap(), "\"not-connected\"");
+    }
+}
