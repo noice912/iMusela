@@ -90,7 +90,7 @@ pub fn check(app: &AppHandle) {
     match Pool::new(&site().unwrap_or_default(), &session).me() {
         Ok(me) if me.logged_in => set_status(app, Status::SignedIn(me.display_name)),
         Ok(_) | Err(PoolError::SignedOut) => set_status(app, Status::SignedOut),
-        Err(PoolError::Failed(error)) => eprintln!("could not ask the pool who is signed in: {error}"),
+        Err(error) => eprintln!("could not ask the pool who is signed in: {error:?}"),
     }
 }
 

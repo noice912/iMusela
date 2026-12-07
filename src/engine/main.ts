@@ -34,6 +34,7 @@ function tell(force = false) {
     durationMs: now.durationMs ?? song.durationMs,
     positionMs: now.positionMs,
     playing: now.playing,
+    ended: now.ended,
   });
 }
 

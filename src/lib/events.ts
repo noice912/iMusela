@@ -719,6 +719,8 @@ export interface EngineReport {
   durationMs: number | null;
   positionMs: number;
   playing: boolean;
+  /** The song has played to its end, so the next of the list may start. */
+  ended: boolean;
 }
 
 /** The song waiting for the player as its window opens, if any. */

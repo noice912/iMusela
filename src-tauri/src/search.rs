@@ -10,6 +10,8 @@ use std::sync::{Mutex, OnceLock};
 use std::time::{Duration, Instant};
 
 use app_core::{
+    inapp::QueuedSong,
+    pool::{Library, ListSong, Playlist, PoolError},
     catalog::{itunes::Itunes, spotify::SpotifySearch, FoundSong},
     companion::{play_first_message, watch_message, Site},
     history::{self, cover_name, stray_covers, History, Played},
@@ -40,6 +42,10 @@ pub struct Search {
     /// The songs of the album last opened on the big screen's shelf, kept
     /// apart from the songs found, so a search does not move them.
     album: Mutex<Vec<FoundSong>>,
+    /// The friend's playlists from the pool, Liked Songs first, as last listed.
+    playlists: Mutex<Vec<Playlist>>,
+    /// The songs of the playlist last opened.
+    list: Mutex<Vec<ListSong>>,
     /// Made at the first search, so an app that never searches holds nothing.
     catalog: OnceLock<Itunes>,
     /// Spotify's own search, through the app's search server; `None` in a
@@ -81,6 +87,8 @@ impl Search {
             covers,
             found: Mutex::default(),
             album: Mutex::default(),
+            playlists: Mutex::default(),
+            list: Mutex::default(),
             catalog: OnceLock::new(),
             spotify: OnceLock::new(),
         }
@@ -357,13 +365,141 @@ pub fn player_album(app: AppHandle, search: tauri::State<'_, Search>, title: Str
 }
 
 /// The user picked the song at `index` of the album opened on the shelf: it is
-/// played as a song found by searching is.
+/// played as a song found by searching is; in iMusela, with the rest of the
+/// album after it.
 #[tauri::command(async)]
 pub fn player_album_open(app: AppHandle, search: tauri::State<'_, Search>, index: usize, on: Option<String>) -> OpenAnswer {
-    let Some(song) = search.album.lock().ok().and_then(|album| album.get(index).cloned()) else {
+    let album = search.album.lock().map(|album| album.clone()).unwrap_or_default();
+    let Some(song) = album.get(index).cloned() else {
         return OpenAnswer { opened: false, said: "That album is gone; open it again.".into() };
     };
+    if play_target(&app, on.as_deref()).is_some_and(|target| is_in_app(&target)) {
+        let songs = album
+            .into_iter()
+            .map(|song| QueuedSong { title: song.title, artist: song.artist, album: song.album, spotify_id: song.spotify_id, duration_ms: None })
+            .collect();
+        return in_app_answer(crate::engine::play_list(&app, songs, index));
+    }
     open_song(&app, &search, song, on.as_deref())
+}
+
+/// Liked Songs, which is not a playlist at Spotify but is listed as one.
+const LIKED: &str = "liked";
+
+/// One of the friend's playlists, as listed.
+#[derive(Clone, Serialize)]
+pub struct PlaylistRow {
+    name: String,
+    /// What it is: how many songs, and whose.
+    under: String,
+    /// Its picture, on Spotify's picture servers; empty when there is none.
+    cover: String,
+}
+
+#[derive(Clone, Serialize)]
+pub struct PlaylistsAnswer {
+    playlists: Vec<PlaylistRow>,
+    /// True when the pool or Spotify could not be asked.
+    failed: bool,
+}
+
+/// Whether the friend is signed in to the pool, so their playlists can be listed.
+#[tauri::command(async)]
+pub fn player_pool(app: AppHandle) -> bool {
+    matches!(crate::pool::status(&app), crate::pool::Status::SignedIn(_))
+}
+
+/// Spotify's key for the one signed in to the pool, and its library there.
+fn library(app: &AppHandle) -> Result<(app_core::pool::Pool, Library), PoolError> {
+    let pool = crate::pool::client(app).ok_or(PoolError::SignedOut)?;
+    let token = pool.token()?;
+    Ok((pool, Library::new(&token)))
+}
+
+fn noted(app: &AppHandle, error: PoolError, what: &str) {
+    if error == PoolError::SignedOut {
+        crate::pool::signed_out(app);
+    }
+    eprintln!("could not get {what}: {error:?}");
+}
+
+/// The friend's playlists, Liked Songs first, from Spotify with the pool's key.
+#[tauri::command(async)]
+pub fn player_playlists(app: AppHandle, search: tauri::State<'_, Search>) -> PlaylistsAnswer {
+    let safe = crate::safe_mode(&app);
+    let found = library(&app).and_then(|(_, library)| library.playlists());
+    let failed = found.is_err();
+    let mut playlists = vec![Playlist { id: LIKED.into(), name: "Liked Songs".into(), owner: String::new(), count: 0, cover: None }];
+    match found {
+        Ok(found) => playlists.extend(found),
+        Err(error) => {
+            noted(&app, error, "the playlists");
+            playlists.clear();
+        }
+    }
+    let rows = playlists
+        .iter()
+        .map(|playlist| PlaylistRow {
+            name: shown_name(&playlist.name, safe),
+            under: if playlist.id == LIKED {
+                "The songs you liked".to_string()
+            } else {
+                let songs = if playlist.count == 1 { "1 song".to_string() } else { format!("{} songs", playlist.count) };
+                if playlist.owner.is_empty() { songs } else { format!("{songs} · {}", shown_name(&playlist.owner, safe)) }
+            },
+            cover: playlist.cover.clone().unwrap_or_default(),
+        })
+        .collect();
+    if let Ok(mut kept) = search.playlists.lock() {
+        *kept = playlists;
+    }
+    PlaylistsAnswer { playlists: rows, failed }
+}
+
+/// The songs of the playlist at `index` of the list, in its order.
+#[tauri::command(async)]
+pub fn player_playlist(app: AppHandle, search: tauri::State<'_, Search>, index: usize) -> SearchAnswer {
+    let Some(playlist) = search.playlists.lock().ok().and_then(|kept| kept.get(index).cloned()) else {
+        return SearchAnswer { songs: Vec::new(), failed: true, hidden: 0 };
+    };
+    let found = library(&app).and_then(|(pool, library)| {
+        if playlist.id == LIKED { library.liked_songs() } else { pool.playlist_songs(&playlist.id) }
+    });
+    let failed = found.is_err();
+    let mut songs = found.unwrap_or_else(|error| {
+        noted(&app, error, "the playlist's songs");
+        Vec::new()
+    });
+    let safe = crate::safe_mode(&app);
+    let before = songs.len();
+    if safe {
+        songs.retain(|song| !song.explicit);
+    }
+    let hidden = before - songs.len();
+    let rows = songs
+        .iter()
+        .map(|song| SongRow {
+            title: shown_name(&song.song.title, safe),
+            artist: shown_name(&song.song.artist, safe),
+            album: shown_name(&song.song.album, safe),
+            cover: song.cover.clone().unwrap_or_default(),
+            explicit: song.explicit,
+        })
+        .collect();
+    if let Ok(mut list) = search.list.lock() {
+        *list = songs;
+    }
+    SearchAnswer { songs: rows, failed, hidden }
+}
+
+/// Plays the playlist opened in iMusela, from its song at `index`.
+#[tauri::command(async)]
+pub fn player_playlist_open(app: AppHandle, search: tauri::State<'_, Search>, index: usize) -> OpenAnswer {
+    let songs: Vec<QueuedSong> = search.list.lock().map(|list| list.iter().map(|song| song.song.clone()).collect()).unwrap_or_default();
+    if index >= songs.len() {
+        return OpenAnswer { opened: false, said: "That playlist is gone; open it again.".into() };
+    }
+    in_app_answer(crate::engine::play_list(&app, songs, index))
 }
 
 /// The user picked the search result at `index`: it is opened in the app they
@@ -426,7 +562,18 @@ fn is_in_app(app: &SourceApp) -> bool {
 fn play_in_app(app: &AppHandle, search: &Search, song: &FoundSong) -> OpenAnswer {
     let signed_in = matches!(crate::pool::status(app), crate::pool::Status::SignedIn(_));
     let spotify_id = song.spotify_id.clone().or_else(|| signed_in.then(|| on_spotify(search, song)).flatten());
-    match crate::engine::play(app, &song.title, &song.artist, &song.album, spotify_id.as_deref()) {
+    let queued = QueuedSong {
+        title: song.title.clone(),
+        artist: song.artist.clone(),
+        album: song.album.clone(),
+        spotify_id,
+        duration_ms: None,
+    };
+    in_app_answer(crate::engine::play(app, queued))
+}
+
+fn in_app_answer(played: Result<(), String>) -> OpenAnswer {
+    match played {
         Ok(()) => OpenAnswer { opened: true, said: "Playing in iMusela.".into() },
         Err(said) => OpenAnswer { opened: false, said },
     }

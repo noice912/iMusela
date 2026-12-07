@@ -9,6 +9,7 @@ fn report(playing: bool) -> InAppReport {
         duration_ms: Some(320_000),
         position_ms: 61_000,
         playing,
+        ended: false,
         stamp_ms: 5_000,
     }
 }
@@ -65,4 +66,39 @@ fn only_its_own_id_is_the_in_app_player() {
     assert!(is_engine(ENGINE_ID));
     assert!(!is_engine("Spotify.exe"));
     assert!(!is_engine(""));
+}
+
+use app_core::inapp::{Back, Queue, QueuedSong};
+
+fn songs(names: &[&str]) -> Vec<QueuedSong> {
+    names
+        .iter()
+        .map(|name| QueuedSong { title: name.to_string(), artist: "A".into(), album: String::new(), spotify_id: None, duration_ms: None })
+        .collect()
+}
+
+#[test]
+fn a_queue_starts_at_the_song_picked() {
+    let queue = Queue::new(songs(&["one", "two", "three"]), 1);
+    assert_eq!(queue.current().map(|song| song.title.as_str()), Some("two"));
+    assert_eq!(Queue::new(songs(&["one"]), 5).current().map(|song| song.title.as_str()), Some("one"));
+    assert_eq!(Queue::new(Vec::new(), 0).current(), None);
+}
+
+#[test]
+fn next_goes_on_until_the_end() {
+    let mut queue = Queue::new(songs(&["one", "two"]), 0);
+    assert_eq!(queue.advance().map(|song| song.title), Some("two".to_string()));
+    assert_eq!(queue.advance(), None);
+    assert_eq!(queue.current().map(|song| song.title.as_str()), Some("two"));
+}
+
+#[test]
+fn previous_starts_the_song_again_once_it_is_under_way() {
+    let mut queue = Queue::new(songs(&["one", "two"]), 1);
+    assert_eq!(queue.back(3_001), Back::Restart);
+    assert_eq!(queue.back(2_000), Back::Song(songs(&["one"]).remove(0)));
+    assert_eq!(queue.current().map(|song| song.title.as_str()), Some("one"));
+    // The first song has nothing before it.
+    assert_eq!(queue.back(0), Back::Restart);
 }
