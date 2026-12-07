@@ -776,3 +776,35 @@ a window that never shows, and do the player's buttons reach it?
 - A video YouTube refuses outside its site was not met; the next is tried.
 - The installed app's origin (`tauri.localhost`) with YouTube's player
   playing with sound; the big screen already uses the same player muted.
+
+## 2026-12-07: Signing in to the music pool
+
+**Question:** does signing in to the pool from iMusela work, last, and
+give the in-app player the pool's videos?
+
+### Covered
+
+- Against a stand-in for the pool on this computer (the real one was never
+  asked), in a test copy: the menu said "Music pool · Not signed in ·
+  Sign in..."; choosing Sign in opened the stand-in's page, which set its
+  sign-in cookie (30 days, as the pool's); iMusela read it, asked
+  `/api/me`, closed the window and said "Signed in as Stand-in".
+- After the test copy was closed and started again it was still signed in.
+- Playing "One More Time" in iMusela asked the pool for the video by the
+  song's Spotify id, title and artist. The pool's first video was one
+  YouTube refuses: it was skipped, the pool was told
+  (`/api/youtube/bad` with the song's and the video's ids), and the
+  backup played.
+- Sign out told the pool (`/api/logout`), the menu said Sign in again, and
+  the next song played without asking the pool.
+- By unit tests against a stand-in server: the cookie sent, the questions
+  asked, the pool's pick then its backups, "not found" as no videos, a
+  sign-in the pool no longer knows.
+
+### Not covered
+
+- The real pool site, a real invite code and a real Spotify sign-in.
+- Spotify's sign-in with Google, Apple or Facebook inside the window: some
+  of those refuse to sign in inside an app's own web view.
+- The length of the song: iMusela's search gives none, so the pool matches
+  without it.

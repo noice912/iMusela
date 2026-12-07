@@ -28,6 +28,20 @@ follows when it ends. A video YouTube will not play outside its own site is
 skipped for the next one found; when none will play, the song is given up.
 The volume is the computer's own (the player's volume slider does not show).
 
+### The music pool
+
+If you have an invite to the owner's music pool, the settings show **Music
+pool**. Choose **Sign in...** and the pool's own page opens in a window of
+iMusela's: sign in there with your invite code and Spotify account, as on
+the site. The window closes by itself once you are in, and the menu says who
+is signed in. From then on, songs played in iMusela use the pool's videos:
+its matching picks the right version of the song, and when YouTube will not
+play one outside its site, the pool is told and gives a backup next time.
+iMusela keeps no password: the pool's sign-in stays in iMusela's web view,
+where the pool's page put it. **Sign out** in the same menu ends it. When
+the pool cannot help with a song, iMusela finds its video itself, as without
+the pool.
+
 **Spotify's DJ** starts from the top of the player's list (DJ X), and its own
 button shows in the player and on the big screen while it plays (more in
 [Spotify's DJ](spotify-dj.md)).

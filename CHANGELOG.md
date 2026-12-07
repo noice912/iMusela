@@ -7,6 +7,11 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.25.0 (2026-12-07)
+
+### Added
+- **Music pool.** With an invite to the owner's music pool, the settings show Music pool: sign in on the pool's own page, in a window of iMusela's, and songs played in iMusela use the pool's videos, its better match for the song, with backups when YouTube will not play one outside its site. iMusela keeps no password, and Sign out ends it. The menu shows only in builds given the pool's address.
+
 ## 3.24.0 (2026-12-07)
 
 ### Added

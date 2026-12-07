@@ -154,4 +154,5 @@ npm run release
 `npm run release` builds the installer into `installer/`. Spotify search
 needs a search server of your own (see [search-server](search-server/README.md))
 and its address in `APP_SEARCH_SERVER` when building; without one, search
-uses Apple's catalogue.
+uses Apple's catalogue. The Music pool menu shows only in a build given the
+pool site's address in `APP_POOL_SITE`.

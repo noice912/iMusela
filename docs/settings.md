@@ -30,6 +30,7 @@ Here is every line, from the top.
 | Moving wallpaper | The cover, moving slowly, behind the desktop icons while music plays. |
 | Cover as icon | The icon by the clock becomes the song's cover, with a ring that beats with the music; pointed at, it names the song ("Paused" under it while it waits). |
 | Music sites in the browser | Listen for the [browser companion](browser-companion.md). |
+| Music pool | Only with an invite to the owner's pool: who is signed in, and **Sign in...** or **Sign out** ([more](players.md#the-music-pool)). |
 | Step aside for full screen | Hide the light, lyrics, player and wallpaper while a game or film is in full screen. |
 | Safe mode for kids | [Safe mode](safe-mode.md). |
 | Sleep timer | The [sleep timer](sleep-timer.md); its name says what it is set to. |
