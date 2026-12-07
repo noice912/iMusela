@@ -10,6 +10,7 @@ export const PLAY_ON = [
   { key: "soundcloud", name: "SoundCloud" },
   { key: "amazon-music", name: "Amazon Music" },
   { key: "bandcamp", name: "Bandcamp" },
+  { key: "imusela", name: "iMusela" },
 ] as const;
 
 const KEPT = "imusela.playOn";

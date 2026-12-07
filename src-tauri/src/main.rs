@@ -4,6 +4,7 @@ mod cache;
 mod cast;
 mod dj;
 mod companion;
+mod engine;
 mod feed;
 mod icon;
 mod link;
@@ -78,7 +79,7 @@ pub enum Wake {
     Power(PowerFacts),
     /// The state was changed elsewhere (the tray); look at it again.
     Look,
-    /// A browser tab said something new about its song.
+    /// A browser tab, or the in-app player, said something new about its song.
     Companion,
 }
 
@@ -134,7 +135,9 @@ fn main() {
             tray::settings_wanted,
             tray::settings_choose,
             sound::sound_state,
-            sound::sound_change
+            sound::sound_change,
+            engine::engine_ready,
+            engine::engine_report
         ])
         .setup(|app| {
             let path = app.path().app_config_dir()?.join("settings.json");
@@ -156,6 +159,7 @@ fn main() {
             app.manage(search::Search::load(app.handle()));
             app.manage(sleep::Sleep::default());
             app.manage(companion::Companion::default());
+            app.manage(engine::Engine::default());
             app.manage(wallpaper::Wallpaper::default());
             app.manage(feed::Feed::new(Box::new(SystemAudioTap::new())));
             tray::install(app)?;
@@ -245,7 +249,9 @@ fn follow(app: AppHandle, wakes: Receiver<Wake>) {
             }
             Some(Wake::Look) | None => None,
         };
-        let sessions = sessions.or_else(|| companion_changed.then(|| companion::again(&app)));
+        let sessions = sessions
+            .or_else(|| companion_changed.then(|| companion::again(&app)))
+            .map(|sessions| engine::fold(&app, sessions));
         let mut menu_changed = false;
         if let Some(sessions) = sessions {
             let now = now_ms(&app);

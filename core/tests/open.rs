@@ -125,6 +125,7 @@ fn every_app_to_play_on_is_known_by_its_word() {
     assert_eq!(play_on("apple-music"), Some(SourceApp::AppleMusic));
     assert_eq!(play_on("youtube-music"), Some(SourceApp::Browser("YouTube Music".into())));
     assert_eq!(play_on("bandcamp"), Some(SourceApp::Browser("Bandcamp".into())));
+    assert_eq!(play_on("imusela"), Some(SourceApp::Other("iMusela".into())));
     for key in PLAY_ON {
         assert!(play_on(key).is_some(), "{key}");
     }

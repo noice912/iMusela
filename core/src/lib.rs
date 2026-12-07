@@ -8,6 +8,7 @@ pub mod displays;
 pub mod disk_cache;
 pub mod history;
 pub mod icon;
+pub mod inapp;
 pub mod link;
 pub mod lyrics;
 pub mod media;

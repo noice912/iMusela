@@ -16,6 +16,7 @@ export default defineConfig({
         wallpaper: resolve(import.meta.dirname, "src/wallpaper/index.html"),
         welcome: resolve(import.meta.dirname, "src/welcome/index.html"),
         stage: resolve(import.meta.dirname, "src/stage/index.html"),
+        engine: resolve(import.meta.dirname, "src/engine/index.html"),
       },
     },
   },

@@ -44,15 +44,16 @@ pub const KEYS_PAGE: &str = "https://github.com/noice912/iMusela/blob/main/docs/
 const PROJECT_PAGES: [&str; 7] = [PROJECT_PAGE, HELP_PAGE, KEYS_PAGE, CHANGES_PAGE, PRIVACY_PAGE, TERMS_PAGE, PROBLEM_PAGE];
 
 /// The apps a song can be searched for and played on, by the word the pages
-/// use for each: Spotify, Apple Music, and the music sites the browser
-/// extension reaches. Not choosing one means the app being listened on.
-pub const PLAY_ON: [&str; 6] = ["spotify", "apple-music", "youtube-music", "soundcloud", "amazon-music", "bandcamp"];
+/// use for each: Spotify, Apple Music, the music sites the browser
+/// extension reaches, and iMusela itself (see [`crate::inapp`]). Not choosing one means the app being listened on.
+pub const PLAY_ON: [&str; 7] = ["spotify", "apple-music", "youtube-music", "soundcloud", "amazon-music", "bandcamp", "imusela"];
 
 /// The app the word `key` names (one of [`PLAY_ON`]); `None` for any other.
 pub fn play_on(key: &str) -> Option<SourceApp> {
     match key {
         "spotify" => Some(SourceApp::Spotify),
         "apple-music" => Some(SourceApp::AppleMusic),
+        "imusela" => Some(SourceApp::Other(crate::inapp::NAME.to_string())),
         _ => Site::from_key(key).map(|site| SourceApp::Browser(site.name().to_string())),
     }
 }

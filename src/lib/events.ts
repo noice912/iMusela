@@ -697,3 +697,50 @@ export function onSoundChanged(handler: (view: SoundView) => void): Promise<Unli
 export function onSoundOpen(handler: () => void): Promise<UnlistenFn> {
   return listen<null>("sound-open", () => handler());
 }
+
+// ---- The in-app player (src-tauri/src/engine.rs) -----------------------------
+
+/** A song to play in iMusela: its videos on YouTube, best first, to try in turn. */
+export interface EngineSong {
+  ids: string[];
+  title: string;
+  artist: string;
+  album: string;
+  durationMs: number | null;
+  /** A test copy plays without sound. */
+  muted: boolean;
+}
+
+/** What the in-app player says about its song. */
+export interface EngineReport {
+  title: string;
+  artist: string;
+  album: string;
+  durationMs: number | null;
+  positionMs: number;
+  playing: boolean;
+}
+
+/** The song waiting for the player as its window opens, if any. */
+export function engineReady(): Promise<EngineSong | null> {
+  return invoke<EngineSong | null>("engine_ready");
+}
+
+/** Tells the app where the song is; null when none of its videos would play. */
+export function engineReport(report: EngineReport | null): Promise<void> {
+  return invoke<void>("engine_report", { report });
+}
+
+export function onEnginePlay(handler: (song: EngineSong) => void): Promise<UnlistenFn> {
+  return listen<EngineSong>("engine:play", (event) => handler(event.payload));
+}
+
+/** A button pressed for the in-app player: play, pause, toggle, next, previous or seek. */
+export interface EngineCommand {
+  name: string;
+  positionMs: number | null;
+}
+
+export function onEngineCommand(handler: (command: EngineCommand) => void): Promise<UnlistenFn> {
+  return listen<EngineCommand>("engine:command", (event) => handler(event.payload));
+}

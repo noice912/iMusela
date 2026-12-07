@@ -340,6 +340,10 @@ pub fn player_command(app: AppHandle, name: String, position_ms: Option<u64>) {
     let Some(id) = id else {
         return;
     };
+    if crate::engine::is_engine(&id) {
+        crate::engine::command(&app, command);
+        return;
+    }
     // Asking waits for the system's answer; a thread of its own keeps that
     // away from everything else.
     std::thread::spawn(move || {

@@ -146,8 +146,11 @@ pub fn sync(app: &AppHandle) {
         return;
     }
     sleep.slept.store(true, Ordering::Relaxed);
+    if playing.as_deref().is_some_and(crate::engine::is_engine) {
+        crate::engine::command(app, Command::Pause);
+    }
     // Asking waits for the system's answer: on a thread of its own.
-    if let Some(id) = playing {
+    if let Some(id) = playing.filter(|id| !crate::engine::is_engine(id)) {
         std::thread::spawn(move || {
             if let Err(error) = SystemMediaControl.send(&id, Command::Pause) {
                 eprintln!("the sleep timer could not pause: {error}");
