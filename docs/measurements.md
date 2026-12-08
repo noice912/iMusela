@@ -838,3 +838,30 @@ in iMusela one after another?
 - The real pool and the real Spotify API, with a real account's playlists.
 - Playlists on the small desktop player: they are on the big screen only.
 - Shuffle and repeat for a playlist played in iMusela.
+
+## 2026-12-08: Next on a list played in iMusela
+
+**Question:** why did Next do nothing on a playlist played in iMusela, while
+the end of a song still moved on?
+
+### Covered
+
+- Found: playing with sound, the hidden player window shows up among
+  Windows' media sessions as `msedgewebview2.exe` ("Edge"). Browsers rank
+  above other apps when iMusela picks what to follow, so it followed that
+  session, and Next went to Windows, which the page has no answer for.
+  Muted test copies never made that session, which is why 3.26.0's tests
+  missed it.
+- In a test copy (sound cut by the browser's `--mute-audio`): the end of a
+  song moved to the next three times out of three. With the fix, the
+  `msedgewebview2.exe` session left the list once an album played in
+  iMusela, iMusela was followed, and Next went Aerodynamic → Digital Love →
+  Harder Better Faster Stronger.
+- Unit tests: the session goes while iMusela plays, and stays while nothing
+  does.
+
+### Not covered
+
+- The fix in the installed app with real sound and the real pool.
+- Another app built on WebView2 playing at the same time as iMusela: its
+  session is left out too while iMusela plays.

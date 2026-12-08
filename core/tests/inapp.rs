@@ -61,6 +61,37 @@ fn a_paused_song_stays_until_another_is_played() {
     assert!(!sessions[0].playing);
 }
 
+/// What Windows reports for a window of the app's own playing with sound.
+fn own_window() -> Session {
+    Session {
+        id: "msedgewebview2.exe".into(),
+        app: app_core::media::source_app_from_id("msedgewebview2.exe"),
+        track: Some(Track {
+            title: "Daft Punk - One More Time (Official Video)".into(),
+            artist: "Daft Punk".into(),
+            album: String::new(),
+            duration_ms: None,
+            artwork: None,
+        }),
+        playing: true,
+        position_ms: 61_000,
+        position_stamp_ms: None,
+    }
+}
+
+#[test]
+fn its_own_window_is_not_followed_in_place_of_the_in_app_player() {
+    let sessions = fold(vec![spotify(), own_window()], Some(&report(true)));
+    let ids: Vec<&str> = sessions.iter().map(|session| session.id.as_str()).collect();
+    assert_eq!(ids, ["Spotify.exe", ENGINE_ID]);
+    assert_eq!(app_core::media::pick_followed(&sessions, None, None).as_deref(), Some(ENGINE_ID));
+}
+
+#[test]
+fn another_apps_window_stays_while_nothing_plays_in_imusela() {
+    assert_eq!(fold(vec![own_window()], None), vec![own_window()]);
+}
+
 #[test]
 fn only_its_own_id_is_the_in_app_player() {
     assert!(is_engine(ENGINE_ID));

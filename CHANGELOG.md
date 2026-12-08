@@ -7,6 +7,11 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.26.1 (2026-12-08)
+
+### Fixed
+- **Next works on playlists and albums played in iMusela.** With sound on, Windows also lists iMusela's hidden player window as a browser ("Edge"), and iMusela followed that in place of its own player, so Next reached a page that could not skip. While a song plays in iMusela, that entry is now left out. Songs ending on their own already moved on.
+
 ## 3.26.0 (2026-12-07)
 
 ### Added

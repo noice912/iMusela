@@ -37,9 +37,17 @@ pub fn is_engine(id: &str) -> bool {
     id == ENGINE_ID
 }
 
-/// The sessions, with what plays in iMusela (if anything) after them.
+/// The app Windows names for a window of iMusela's own when it plays with
+/// sound: the in-app player, seen a second time, as a browser.
+const OWN_WINDOW: &str = "msedgewebview2.exe";
+
+/// The sessions, with what plays in iMusela (if anything) after them. While
+/// something does, the system's session for the player's window goes: it is
+/// the same song, and followed in its place, its buttons would reach a page
+/// that cannot go to the next song.
 pub fn fold(mut sessions: Vec<Session>, report: Option<&InAppReport>) -> Vec<Session> {
     if let Some(report) = report {
+        sessions.retain(|session| !session.id.eq_ignore_ascii_case(OWN_WINDOW));
         sessions.push(Session {
             id: ENGINE_ID.to_string(),
             app: SourceApp::Other(NAME.to_string()),
