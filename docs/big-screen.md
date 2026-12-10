@@ -1,6 +1,6 @@
 # The big screen
 
-The big screen fills a monitor with the music: the song's music video or
+The big screen fills a monitor, or a window of its own on a laptop, with the music: the song's music video or
 cover, its lyrics set big and moving with the song, the clock, the artist's
 albums, and the controls.
 
@@ -14,13 +14,25 @@ grain. (In a TV's browser the panes are simpler, so it keeps up.)
 
 In the [settings](settings.md):
 
-- With two monitors or more: **Big screen on the second monitor**.
-- With one: **Big screen on this monitor** (only there when asked for). It
-  leaves the taskbar free.
+- With two monitors or more: **Big screen on the second monitor**. It fills
+  that monitor.
+- With one, as on a laptop: **Big screen in a window**, on to begin with. It
+  is a window like any other app's: move it, resize it, maximise or minimise
+  it, and bring it up from the taskbar or with Alt-Tab. It opens where you
+  left it, or in the middle of the screen the first time, and never smaller
+  than 900 by 560. It opens without taking the keyboard from what you are
+  doing. Its close button, like the collapse button at the top right,
+  switches it off; tick it again in the settings, or open the settings from
+  the tray, to have it back.
+- Also with one: **Big screen filling this monitor**, in place of the window.
+  It leaves the taskbar free.
 
-Either way the big screen stays under your other windows, just over the
-desktop: clicking it, or typing in its search, never brings it over the
+Filling a monitor, the big screen stays under your other windows, just over
+the desktop: clicking it, or typing in its search, never brings it over the
 apps you have open. Move or minimise them to see more of it.
+
+While the big screen is open, in a window or not, the small player and the
+desktop lyrics step aside: it has both.
 
 To have it on a TV instead, see [the TV link](tv-link.md), or **Cast big
 screen to a TV...** in the settings.

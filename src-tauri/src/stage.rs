@@ -1,16 +1,21 @@
 //! The big screen: the player, cover flow, clock and lyrics filling the second
-//! monitor. Its window is kept in line by `overlays`; this is what its page asks.
+//! monitor, or in a window of its own over the only one. Its window is kept
+//! in line by `overlays`; this is what its page asks.
 
+use std::sync::atomic::{AtomicU64, Ordering};
 use std::sync::Mutex;
+use std::time::Duration;
 
 use app_core::net::Web;
+use app_core::settings::{Settings, WindowPlace};
 use app_core::video::Video;
-use tauri::AppHandle;
+use tauri::{AppHandle, Manager, WebviewWindow};
 
-use crate::{overlays, tray};
+use crate::{overlays, tray, SettingsState};
 
-/// The collapse button: the big screen goes away. With a second monitor it is
-/// switched off; over the only monitor, it just leaves that monitor.
+/// The collapse button, or the window's own close button: the big screen goes
+/// away. With a second monitor it is switched off; over the only monitor it
+/// leaves it, in a window or filling it.
 #[tauri::command(async)]
 pub fn stage_close(app: AppHandle) {
     // On a TV, it leaves the TV too; the TV stays connected until it is
@@ -22,33 +27,100 @@ pub fn stage_close(app: AppHandle) {
             settings.stage_on = false;
         } else {
             settings.stage_here = false;
+            settings.stage_window = false;
         }
     });
 }
 
-/// The tray's switch: what it says, and whether it is ticked.
-pub fn tray_item(settings: &app_core::settings::Settings, displays: usize) -> (&'static str, bool) {
+/// The tray's switch for the big screen on a second monitor, or filling the only one.
+pub const FILL_ID: &str = "stage";
+/// The tray's switch for the big screen in a window, over the only monitor.
+pub const WINDOW_ID: &str = "stage-window";
+
+/// The tray's switches: their ids, what they say and whether each is ticked.
+/// With one monitor there are two: in a window, and filling the monitor.
+pub fn tray_items(settings: &Settings, displays: usize) -> Vec<(&'static str, &'static str, bool)> {
     if displays > 1 {
-        ("Big screen on the second monitor", settings.stage_on)
-    } else {
-        ("Big screen on this monitor", settings.stage_on && settings.stage_here)
+        return vec![(FILL_ID, "Big screen on the second monitor", settings.stage_on)];
     }
+    vec![
+        (WINDOW_ID, "Big screen in a window", settings.stage_on && settings.stage_window && !settings.stage_here),
+        (FILL_ID, "Big screen filling this monitor", settings.stage_on && settings.stage_here),
+    ]
 }
 
-/// The tray's switch was clicked.
-pub fn flip(app: &AppHandle) {
+/// Whether the big screen is switched on to show, in any form.
+pub fn switched_on(settings: &Settings, displays: usize) -> bool {
+    tray_items(settings, displays).iter().any(|(_, _, ticked)| *ticked)
+}
+
+/// One of the tray's switches (`id`) was clicked.
+pub fn flip(app: &AppHandle, id: &str) {
     let displays = overlays::connected_displays(app).len();
     tray::change_settings(app, |settings| {
-        let (_, ticked) = tray_item(settings, displays);
+        let ticked = tray_items(settings, displays).iter().any(|(item, _, ticked)| *item == id && *ticked);
         if displays > 1 {
             settings.stage_on = !ticked;
         } else if ticked {
+            // Off, not the other form.
             settings.stage_here = false;
+            settings.stage_window = false;
         } else {
             settings.stage_on = true;
-            settings.stage_here = true;
+            settings.stage_here = id == FILL_ID;
+            settings.stage_window = id == WINDOW_ID;
         }
     });
+}
+
+/// Shows the big screen for the user, who asked for it: switched on if it is
+/// off (in a window over the only monitor), and its window brought up.
+pub fn bring_up(app: &AppHandle) {
+    let displays = overlays::connected_displays(app).len();
+    let on = app.state::<SettingsState>().0.lock().map(|settings| switched_on(&settings, displays)).unwrap_or(false);
+    if !on {
+        flip(app, if displays > 1 { FILL_ID } else { WINDOW_ID });
+    }
+    overlays::raise_stage_window(app);
+}
+
+/// How long the window is left still before where it is is kept.
+const SETTLE: Duration = Duration::from_millis(600);
+static MOVES: AtomicU64 = AtomicU64::new(0);
+
+/// The big screen's window was moved or resized: once it is left still, where
+/// it is is kept for the next time it opens. Not while minimised or maximised.
+pub fn window_moved(app: &AppHandle, window: &WebviewWindow) {
+    if window.is_minimized().unwrap_or(true) || window.is_maximized().unwrap_or(true) {
+        return;
+    }
+    let (Ok(at), Ok(size)) = (window.outer_position(), window.outer_size()) else {
+        return;
+    };
+    let place = WindowPlace { x: at.x, y: at.y, width: size.width, height: size.height };
+    let turn = MOVES.fetch_add(1, Ordering::SeqCst) + 1;
+    let app = app.clone();
+    std::thread::spawn(move || {
+        std::thread::sleep(SETTLE);
+        if MOVES.load(Ordering::SeqCst) == turn {
+            keep_place(&app, place);
+        }
+    });
+}
+
+/// Saves the window's place, and nothing else: no window needs to change for it.
+fn keep_place(app: &AppHandle, place: WindowPlace) {
+    let snapshot = app.state::<SettingsState>().0.lock().ok().and_then(|mut settings| {
+        (settings.stage_window_place != Some(place)).then(|| {
+            settings.stage_window_place = Some(place);
+            settings.clone()
+        })
+    });
+    if let (Some(snapshot), Ok(dir)) = (snapshot, app.path().app_config_dir()) {
+        if let Err(error) = app_core::settings::save(&dir.join("settings.json"), &snapshot) {
+            eprintln!("could not keep where the big screen's window is: {error}");
+        }
+    }
 }
 
 /// The last song asked about and its videos, so a page that opens again does

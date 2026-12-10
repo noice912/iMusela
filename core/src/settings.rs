@@ -28,6 +28,11 @@ pub struct Settings {
     pub stage_on: bool,
     /// With only one monitor, the big screen covers it (only when asked).
     pub stage_here: bool,
+    /// With only one monitor, and not asked to cover it, the big screen opens
+    /// in a window of its own, as other apps do.
+    pub stage_window: bool,
+    /// Where that window was last left, in physical pixels.
+    pub stage_window_place: Option<WindowPlace>,
     /// When the exact lyrics are not found, search more ways (YouTube's names
     /// tidied, a few seconds' leeway) and settle for lyrics without times.
     pub lyrics_deeper: bool,
@@ -67,6 +72,15 @@ pub struct Settings {
 }
 
 /// How many lines the lyrics on the desktop show.
+/// Where a window of the app's own sits, in physical pixels.
+#[derive(Serialize, Deserialize, Clone, Copy, Debug, PartialEq)]
+pub struct WindowPlace {
+    pub x: i32,
+    pub y: i32,
+    pub width: u32,
+    pub height: u32,
+}
+
 #[derive(Serialize, Deserialize, Clone, Copy, Debug, Default, PartialEq)]
 #[serde(rename_all = "lowercase")]
 pub enum LyricsLines {
@@ -150,6 +164,8 @@ impl Default for Settings {
             welcomed: false,
             stage_on: true,
             stage_here: false,
+            stage_window: true,
+            stage_window_place: None,
             lyrics_deeper: true,
             tv_link: false,
             tv_link_code: None,

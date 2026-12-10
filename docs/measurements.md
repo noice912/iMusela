@@ -865,3 +865,33 @@ the end of a song still moved on?
 - The fix in the installed app with real sound and the real pool.
 - Another app built on WebView2 playing at the same time as iMusela: its
   session is left out too while iMusela plays.
+
+## 2026-12-10: The big screen in a window
+
+**Question:** with one monitor, as on a laptop, does the big screen open by
+itself in an ordinary window, and does its page fit a laptop's screen?
+
+### Covered
+
+- A test copy told to see only the main monitor (`APP_ONE_MONITOR`, debug
+  builds only), its window kept off screen at 1366 x 768 (`APP_STAGE_SIZE`):
+  the big screen opened by itself in a window with a title bar, resizable
+  edges and a taskbar button, without taking the keyboard.
+- At 911 x 512 (1366 x 768 at 150 %), the clock, the buttons, Continue
+  Playing, the cover and the bar all fit, with nothing cut off or overlapping.
+- The collapse button switched it off and brought back the small player and
+  the desktop lyrics; **Big screen in a window** brought it back. **Big screen
+  filling this monitor** replaced the window with the big screen filling the
+  monitor, and the window came back from its own switch.
+- Unit tests: which monitor gets a window (only the only one, not when asked
+  to fill it, cast to a TV or switched off); where it opens (three quarters
+  of the free screen in the middle, where it was left, brought back when left
+  off the screen or bigger than it, never under 900 x 560); the new settings
+  are on to begin with and kept.
+
+### Not covered
+
+- Keeping where the window was moved: the test copy's window stays off
+  screen, so it keeps nothing. Only the placing rules are tested.
+- A real laptop, and the window's own close button and Alt-Tab, which need
+  it on screen.

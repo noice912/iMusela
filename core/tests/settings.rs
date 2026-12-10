@@ -28,6 +28,8 @@ fn save_then_load_round_trips() {
         welcomed: true,
         stage_on: false,
         stage_here: true,
+        stage_window: false,
+        stage_window_place: Some(app_core::settings::WindowPlace { x: -8, y: 40, width: 1280, height: 720 }),
         lyrics_deeper: false,
         tv_link: true,
         tv_link_code: Some("004211".into()),
@@ -205,6 +207,18 @@ fn the_big_screen_is_on_for_a_second_monitor_but_not_over_the_only_one() {
     let fresh = load(&path);
     assert!(fresh.stage_on);
     assert!(!fresh.stage_here);
+}
+
+#[test]
+fn over_the_only_monitor_the_big_screen_is_a_window_unless_switched_off() {
+    let dir = tempfile::tempdir().unwrap();
+    let path = dir.path().join("settings.json");
+    let fresh = load(&path);
+    assert!(fresh.stage_window);
+    assert_eq!(fresh.stage_window_place, None);
+    // Settings saved before there was a window keep it on.
+    std::fs::write(&path, r#"{ "stage_here": false }"#).unwrap();
+    assert!(load(&path).stage_window);
 }
 
 #[test]

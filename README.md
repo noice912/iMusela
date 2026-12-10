@@ -10,7 +10,8 @@ iMusela gives it a stage:
 - **The big screen:** the song's music video or cover, its lyrics set big
   and moving with the song as soon as it has them (with an emoji beside the
   words that have one; lyrics that run early or late can be nudged with [
-  and ]), the clock, and the cover flow of the artist's albums.
+  and ]), the clock, and the cover flow of the artist's albums. It fills a
+  second monitor, or, on a laptop, opens in a window of its own.
 - **The light:** a glow around the app's windows in the song's colours.
 - **Lyrics on the desktop,** in step with the song, with their emojis too.
 - **The player:** a small glass window with the song, its controls, search

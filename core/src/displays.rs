@@ -1,7 +1,7 @@
 //! Which displays get a light and which one shows the lyrics. Pure logic: it
 //! decides, something else opens windows.
 
-use crate::settings::Settings;
+use crate::settings::{Settings, WindowPlace};
 
 /// One connected display, in physical pixels.
 #[derive(Clone, Debug, PartialEq)]
@@ -138,4 +138,51 @@ pub fn stage_display(
         .find(|d| d.id != main)
         .or_else(|| displays.iter().find(|d| d.id == main).filter(|_| settings.stage_here))
         .cloned()
+}
+
+/// The display the big screen opens on in a window of its own: the only
+/// monitor (the main one, whatever `_main` says), when the big screen is on
+/// and not asked to cover it, and nothing is cast to a TV.
+pub fn stage_window_display(
+    displays: &[Display],
+    settings: &Settings,
+    _main: Option<&str>,
+    cast: Option<&str>,
+) -> Option<Display> {
+    if !settings.stage_on || !settings.stage_window || settings.stage_here || displays.len() != 1 {
+        return None;
+    }
+    if cast.is_some_and(|id| displays.iter().any(|d| d.id == id)) {
+        return None;
+    }
+    Some(displays[0].clone())
+}
+
+/// The smallest window the big screen's page is made for, in logical pixels.
+const SMALLEST: (f64, f64) = (900.0, 560.0);
+
+/// Where the big screen's window opens within `free` (the part of the
+/// monitor the taskbar leaves free): where it was left, brought inside the
+/// screen, when some of it is on the screen; else three quarters of the
+/// screen in the middle, and never smaller than the page is made for.
+pub fn stage_window_place(free: &Display, left: Option<&WindowPlace>) -> Display {
+    let at = |x: i32, y: i32, width: u32, height: u32| Display { x, y, width, height, ..free.clone() };
+    let fit = |width: u32, height: u32| (width.min(free.width), height.min(free.height));
+    let right = free.x + free.width as i32;
+    let bottom = free.y + free.height as i32;
+    if let Some(left) = left {
+        let seen = left.x < right && left.x + left.width as i32 > free.x && left.y < bottom && left.y + left.height as i32 > free.y;
+        if seen && left.width > 0 && left.height > 0 {
+            let (width, height) = fit(left.width, left.height);
+            let x = left.x.clamp(free.x, right - width as i32);
+            let y = left.y.clamp(free.y, bottom - height as i32);
+            return at(x, y, width, height);
+        }
+    }
+    let smallest = |logical: f64| (logical * free.scale).round() as u32;
+    let (width, height) = fit(
+        (free.width * 3 / 4).max(smallest(SMALLEST.0)),
+        (free.height * 3 / 4).max(smallest(SMALLEST.1)),
+    );
+    at(free.x + (free.width - width) as i32 / 2, free.y + (free.height - height) as i32 / 2, width, height)
 }

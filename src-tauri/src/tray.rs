@@ -34,7 +34,6 @@ const POOL_SIGN_IN_ID: &str = "pool:sign-in";
 const POOL_SIGN_OUT_ID: &str = "pool:sign-out";
 const WALLPAPER_ID: &str = "wallpaper";
 const STARTUP_ID: &str = "startup";
-const STAGE_ID: &str = "stage";
 const CAST_ID: &str = "cast";
 const TV_LINK_ID: &str = "tv-link";
 const TV_LINK_LABEL: &str = "Big screen in a TV's browser (not encrypted)";
@@ -152,16 +151,7 @@ pub fn install(app: &App) -> tauri::Result<()> {
 /// settings showing.
 pub fn open_settings(app: &AppHandle) {
     SETTINGS_WANTED.store(true, Ordering::SeqCst);
-    let displays = overlays::connected_displays(app).len();
-    let shown = app
-        .state::<SettingsState>()
-        .0
-        .lock()
-        .map(|settings| stage::tray_item(&settings, displays).1)
-        .unwrap_or(false);
-    if !shown {
-        stage::flip(app);
-    }
+    stage::bring_up(app);
     let _ = app.emit(SETTINGS_OPEN_EVENT, ());
 }
 
@@ -221,8 +211,8 @@ fn choose(app: &AppHandle, id: &str) {
     } else if id == POOL_SIGN_OUT_ID {
         let app = app.clone();
         std::thread::spawn(move || crate::pool::sign_out(&app));
-    } else if id == STAGE_ID {
-        stage::flip(app);
+    } else if id == stage::FILL_ID || id == stage::WINDOW_ID {
+        stage::flip(app, id);
     } else if id == SOUND_ID {
         let _ = app.emit(crate::sound::OPEN_EVENT, ());
     } else if id == CAST_ID {
@@ -354,7 +344,7 @@ fn menu(app: &AppHandle) -> Vec<Entry> {
     let settings = app.state::<SettingsState>().0.lock().map(|s| s.clone()).unwrap_or_default();
     let displays = overlays::connected_displays(app);
 
-    let (stage_label, stage_ticked) = stage::tray_item(&settings, displays.len());
+    let stage_items = stage::tray_items(&settings, displays.len());
     // Or the TV's own browser shows it, at the TV's own resolution. Plain
     // HTTP on the home network for now, so it says so before it is switched on.
     let tv_lines = match crate::link::status() {
@@ -369,12 +359,12 @@ fn menu(app: &AppHandle) -> Vec<Entry> {
         crate::link::Status::Failed(why) => vec![format!("Could not start: {why}")],
         crate::link::Status::Off => Vec::new(),
     };
-    let mut screens = vec![
-        check(STAGE_ID, stage_label, true, stage_ticked),
+    let mut screens: Vec<Entry> = stage_items.into_iter().map(|(id, label, ticked)| check(id, label, true, ticked)).collect();
+    screens.extend([
         // Opens Windows' list of TVs nearby; the big screen goes to the one picked.
         action(CAST_ID, "Cast big screen to a TV...", true),
         check(TV_LINK_ID, TV_LINK_LABEL, true, settings.tv_link),
-    ];
+    ]);
     screens.extend(tv_lines.into_iter().map(text));
 
     let mut items = vec![following, listen_to, light_menu(&settings), lyrics_menu(app, &settings, &displays)];

@@ -7,6 +7,11 @@ after that: 2.1.0 to 2.82.0, its fixes 2.82.1 to 2.82.4, and 2.83.0 to
 runs), and the app updates itself only from its own computer's updates
 folder; both are still to come.
 
+## 3.27.0 (2026-12-10)
+
+### Added
+- **The big screen in a window, for laptops.** With one monitor, the big screen now opens in a window of its own, on to begin with: move it, resize it, maximise or minimise it, and find it in the taskbar and Alt-Tab. It opens where you left it (the first time, in the middle of the screen), never smaller than 900 by 560, and without taking the keyboard from what you are doing. Its close button switches it off; **Big screen in a window** in the settings brings it back. **Big screen filling this monitor** (once "Big screen on this monitor") still fills the screen under your windows instead. With two monitors nothing changes.
+
 ## 3.26.1 (2026-12-08)
 
 ### Fixed

@@ -7,9 +7,10 @@ use std::sync::Mutex;
 use std::sync::atomic::{AtomicBool, Ordering};
 
 use app_core::displays::{
-    lyrics_display, player_display, reconcile_wanted, stage_display,
-    Display, WindowAction,
+    lyrics_display, player_display, reconcile_wanted, stage_display, stage_window_display,
+    stage_window_place, Display, WindowAction,
 };
+use app_core::settings::WindowPlace;
 use app_core::power::showing;
 use tauri::{
     AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow,
@@ -77,6 +78,20 @@ const STAGE: Kind = Kind {
     full: true,
 };
 
+/// The big screen in a window of its own, over the only monitor: an app's
+/// window like any other, with a title bar, moved and sized by the user.
+const STAGE_WINDOW: Kind = Kind {
+    name: "big screen's window",
+    page: "stage/index.html",
+    label_prefix: "stagewindow-",
+    one_short: false,
+    takes_clicks: true,
+    behind_icons: false,
+    full: false,
+};
+/// The smallest the big screen's window may be made, in logical pixels.
+const STAGE_WINDOW_SMALLEST: (f64, f64) = (900.0, 560.0);
+
 /// Whether the big screen is open: it needs the lyrics even with their own window off.
 static STAGE_SHOWING: AtomicBool = AtomicBool::new(false);
 
@@ -100,11 +115,22 @@ struct Open {
     wallpapers: Vec<Display>,
     /// The display the big screen fills; one at most.
     stage: Vec<Display>,
+    /// The free part of the display the big screen's window is on; one at most.
+    stage_window: Vec<Display>,
 }
 
 /// Every connected display, in the system's order.
 pub fn connected_displays(app: &AppHandle) -> Vec<Display> {
     let monitors = app.available_monitors().unwrap_or_default();
+    // A debug build can be told to see only the main monitor, to try what a
+    // laptop does on a desk with two.
+    #[cfg(debug_assertions)]
+    let monitors: Vec<_> = if std::env::var_os("APP_ONE_MONITOR").is_some() {
+        let main = app.primary_monitor().ok().flatten().and_then(|monitor| monitor.name().cloned());
+        monitors.into_iter().filter(|monitor| monitor.name() == main.as_ref()).collect()
+    } else {
+        monitors
+    };
     monitors
         .iter()
         .enumerate()
@@ -151,13 +177,18 @@ fn sync_now(app: &AppHandle) {
 
     // The big screen stays while it is switched on, playing or not: it is the clock then.
     let main = app.primary_monitor().ok().flatten().and_then(|monitor| monitor.name().cloned());
+    let tv = crate::cast::tv_id();
     // On the only monitor it leaves the taskbar free, for the user's other apps.
-    let stage = stage_display(&connected, &settings, main.as_deref(), crate::cast::tv_id().as_deref())
+    let stage = stage_display(&connected, &settings, main.as_deref(), tv.as_deref())
         .map(|display| if Some(&display.id) == main.as_ref() { free_part(app, display) } else { display });
-    let stage_id = stage.as_ref().map(|d| d.id.clone());
+    // Or it is in a window there, wherever the user puts it.
+    let windowed = stage_window_display(&connected, &settings, main.as_deref(), tv.as_deref()).map(|display| free_part(app, display));
+    let stage_id = stage.as_ref().or(windowed.as_ref()).map(|d| d.id.clone());
     let actions = reconcile_wanted(&stage.into_iter().collect::<Vec<_>>(), &open.stage);
     apply(app, &STAGE, actions, &mut open.stage);
-    let showing_now = !open.stage.is_empty();
+    let actions = reconcile_wanted(&windowed.into_iter().collect::<Vec<_>>(), &open.stage_window);
+    apply_stage_window(app, settings.stage_window_place.as_ref(), actions, &mut open.stage_window);
+    let showing_now = !open.stage.is_empty() || !open.stage_window.is_empty();
     if STAGE_SHOWING.swap(showing_now, Ordering::Relaxed) != showing_now {
         // The lyrics are wanted, or not, from now on.
         if let Ok(waker) = app.state::<Waker>().0.lock() {
@@ -285,6 +316,101 @@ fn dress_player(app: &AppHandle, settings: &app_core::settings::Settings, open: 
     }
 }
 
+/// Opens and closes the big screen's window. Where it is stays the user's: a
+/// change to the display's free part leaves it where it is.
+fn apply_stage_window(app: &AppHandle, left: Option<&WindowPlace>, actions: Vec<WindowAction>, open: &mut Vec<Display>) {
+    for action in actions {
+        match action {
+            WindowAction::Open(free) => match open_stage_window(app, &free, left) {
+                Ok(()) => open.push(free),
+                Err(error) => eprintln!("could not open the {} on {}: {error}", STAGE_WINDOW.name, free.id),
+            },
+            WindowAction::Move(free) => {
+                if let Some(current) = open.iter_mut().find(|d| d.id == free.id) {
+                    *current = free;
+                }
+            }
+            WindowAction::Close(id) => {
+                if let Some(window) = app.get_webview_window(&label_for(&STAGE_WINDOW, &id)) {
+                    let _ = window.destroy();
+                }
+                open.retain(|d| d.id != id);
+            }
+        }
+    }
+}
+
+/// The big screen in a window of its own, where it was left (else in the
+/// middle of `free`), shown without taking the keyboard from what the user
+/// is doing. Its close button switches it off; where it is moved is kept.
+fn open_stage_window(app: &AppHandle, free: &Display, left: Option<&WindowPlace>) -> tauri::Result<()> {
+    let window = WebviewWindowBuilder::new(app, label_for(&STAGE_WINDOW, &free.id), WebviewUrl::App(STAGE_WINDOW.page.into()))
+        .title("iMusela")
+        .min_inner_size(STAGE_WINDOW_SMALLEST.0, STAGE_WINDOW_SMALLEST.1)
+        .focused(false)
+        .visible(false)
+        .additional_browser_args(crate::BROWSER_ARGS)
+        .build()?;
+    let place = stage_window_place(free, left);
+    // The place is the whole window, title bar and edges too; the size Tauri
+    // sets is the part inside them.
+    let (outer, inner) = (window.outer_size()?, window.inner_size()?);
+    let edges = (outer.width.saturating_sub(inner.width), outer.height.saturating_sub(inner.height));
+    let mut at = PhysicalPosition::new(place.x, place.y);
+    let mut size = PhysicalSize::new(place.width.saturating_sub(edges.0), place.height.saturating_sub(edges.1));
+    // For testing: off every monitor, at the size asked for (APP_STAGE_SIZE,
+    // as 1366x768), so it never covers the user's screen.
+    #[cfg(debug_assertions)]
+    if std::env::var_os("APP_STAGE_OFFSCREEN").is_some() {
+        at = PhysicalPosition::new(-12000, 0);
+        if let Some((width, height)) = std::env::var("APP_STAGE_SIZE").ok().and_then(|asked| {
+            let (width, height) = asked.split_once('x')?;
+            Some((width.parse().ok()?, height.parse().ok()?))
+        }) {
+            size = PhysicalSize::new(width, height);
+        }
+    }
+    window.set_position(at)?;
+    window.set_size(size)?;
+    let handle = app.clone();
+    let moved = window.clone();
+    window.on_window_event(move |event| match event {
+        tauri::WindowEvent::CloseRequested { api, .. } => {
+            api.prevent_close();
+            let app = handle.clone();
+            std::thread::spawn(move || crate::stage::stage_close(app));
+        }
+        tauri::WindowEvent::Moved(_) | tauri::WindowEvent::Resized(_) => {
+            #[cfg(debug_assertions)]
+            if std::env::var_os("APP_STAGE_OFFSCREEN").is_some() {
+                return;
+            }
+            crate::stage::window_moved(&handle, &moved);
+        }
+        _ => {}
+    });
+    show_quietly(&window)
+}
+
+/// Brings the big screen's window up for the user, who asked for it:
+/// restored if minimised, and in front. Safe to call from any thread; a
+/// window still to open comes up by itself.
+pub fn raise_stage_window(app: &AppHandle) {
+    let handle = app.clone();
+    let _ = app.run_on_main_thread(move || {
+        let labels: Vec<String> = handle
+            .state::<Overlays>()
+            .0
+            .try_lock()
+            .map(|open| open.stage_window.iter().map(|at| label_for(&STAGE_WINDOW, &at.id)).collect())
+            .unwrap_or_default();
+        for window in labels.iter().filter_map(|label| handle.get_webview_window(label)) {
+            let _ = window.unminimize();
+            let _ = window.set_focus();
+        }
+    });
+}
+
 /// Opens, moves and closes windows of one kind, and keeps `open` in step.
 fn apply(app: &AppHandle, kind: &Kind, actions: Vec<WindowAction>, open: &mut Vec<Display>) {
     for action in actions {
@@ -402,6 +528,18 @@ fn place(window: &WebviewWindow, kind: &Kind, area: &Display) -> tauri::Result<(
     window.set_position(PhysicalPosition::new(area.x, area.y))?;
     let height = if kind.one_short { area.height.saturating_sub(1) } else { area.height };
     window.set_size(PhysicalSize::new(area.width, height))
+}
+
+/// Shows an app's window without taking the keyboard, keeping its place in
+/// the taskbar and in Alt-Tab.
+#[cfg(windows)]
+fn show_quietly(window: &WebviewWindow) -> tauri::Result<()> {
+    windows::show_quietly(window)
+}
+
+#[cfg(not(windows))]
+fn show_quietly(window: &WebviewWindow) -> tauri::Result<()> {
+    window.show()
 }
 
 #[cfg(windows)]

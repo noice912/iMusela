@@ -30,6 +30,16 @@ pub fn show_passive(window: &WebviewWindow) -> tauri::Result<()> {
     Ok(())
 }
 
+/// Shows an ordinary app window without giving it keyboard focus: it keeps
+/// its button in the taskbar and its place in Alt-Tab.
+pub fn show_quietly(window: &WebviewWindow) -> tauri::Result<()> {
+    let hwnd = HWND(window.hwnd()?.0 as _);
+    unsafe {
+        let _ = ShowWindow(hwnd, SW_SHOWNOACTIVATE);
+    }
+    Ok(())
+}
+
 /// Keeps the window under every other window, just over the desktop, however
 /// it is asked to come up: when it opens, when it is clicked or when it takes
 /// the keyboard. Whatever the user has open stays over it. Must be called on
