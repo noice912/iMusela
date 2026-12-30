@@ -4,6 +4,8 @@
 'use strict';
 globalThis.companionSite = {
   key: 'youtube-music',
+  // Playing, pausing and seeking are asked of the page's <video> itself.
+  buttons: { next: 'ytmusic-player-bar .next-button', previous: 'ytmusic-player-bar .previous-button' },
   read() {
     const bar = document.querySelector('ytmusic-player-bar');
     if (!bar) return null;

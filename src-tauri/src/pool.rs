@@ -9,6 +9,7 @@ use std::sync::Mutex;
 use std::time::{Duration, Instant};
 
 use app_core::pool::{session_cookie, Pool, PoolError};
+use crate::ForThisSystem as _;
 use tauri::{AppHandle, Manager, Url, WebviewUrl, WebviewWindowBuilder};
 
 const LABEL: &str = "pool";
@@ -110,6 +111,7 @@ pub fn sign_in(app: &AppHandle) {
         // A test build that must leave the keyboard alone shows it without taking focus.
         .focused(!(cfg!(debug_assertions) && std::env::var_os("APP_NO_KEYBOARD").is_some()))
         .additional_browser_args(crate::BROWSER_ARGS)
+        .for_this_system()
         .build();
     if let Err(error) = built {
         eprintln!("could not open the pool: {error}");

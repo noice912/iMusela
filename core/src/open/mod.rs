@@ -12,6 +12,10 @@ pub mod windows;
 /// Hands a link, or a folder, to the system; a Mac build adds `macos.rs` with the same names.
 #[cfg(windows)]
 pub use windows::{open, show_folder};
+#[cfg(target_os = "macos")]
+pub mod macos;
+#[cfg(target_os = "macos")]
+pub use macos::{open, show_displays, show_folder};
 /// Presses a button in another program's window, through the system's
 /// accessibility interface: nothing is clicked, typed or brought to the front.
 #[cfg(windows)]

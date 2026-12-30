@@ -5,7 +5,7 @@ use std::sync::atomic::{AtomicBool, AtomicU64, Ordering};
 use std::sync::Mutex;
 use std::time::Duration;
 
-use app_core::media::{Command, MediaControl, SystemMediaControl};
+use app_core::media::Command;
 use app_core::sleep::{SleepChoice, SleepTimer, MORE_MS};
 use tauri::{AppHandle, Manager};
 
@@ -151,8 +151,9 @@ pub fn sync(app: &AppHandle) {
     }
     // Asking waits for the system's answer: on a thread of its own.
     if let Some(id) = playing.filter(|id| !crate::engine::is_engine(id)) {
+        let app = app.clone();
         std::thread::spawn(move || {
-            if let Err(error) = SystemMediaControl.send(&id, Command::Pause) {
+            if let Err(error) = crate::companion::press(&app, &id, Command::Pause) {
                 eprintln!("the sleep timer could not pause: {error}");
             }
         });

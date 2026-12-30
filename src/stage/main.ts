@@ -108,7 +108,9 @@ import { pieces, progress, revealed, sungBefore } from "./words";
 import { starting } from "./starting";
 import { albumSaid, stepRow } from "./album";
 import { paced, speakerGlyph, VOLUME_ASK_MS, VOLUME_SEND_MS, volumeText, wheelVolume } from "./volume";
+import { videoFrame, videoHome, videoOrigin } from "../lib/youtube";
 import { soundSheet } from "./sound-sheet";
+import { keyName, mainKey, nameKeys, onMac, otherKey } from "../lib/system";
 import { loadPlayOn, onPlayOnChanged, PLAY_ON, playOnName, savePlayOn, searchHint } from "../lib/playon";
 
 const byId = <T extends HTMLElement = HTMLElement>(id: string) => document.getElementById(id) as T;
@@ -201,7 +203,8 @@ function showBackground(cover: string | null) {
 
 const video = (() => {
   const layer = byId("video");
-  const HOME = "https://www.youtube-nocookie.com";
+  const YOUTUBE = "https://www.youtube-nocookie.com";
+  const HOME = videoHome();
   /** The song the videos are for, and the ones still to try. */
   let songKey = "";
   let candidates: StageVideo[] = [];
@@ -268,10 +271,10 @@ const video = (() => {
       // has the last word.
       vq: "highres",
       start: String(start),
-      origin: location.origin,
+      origin: videoOrigin(location.origin),
     });
     frame = document.createElement("iframe");
-    frame.src = `${HOME}/embed/${id}?${query}`;
+    frame.src = videoFrame(`${YOUTUBE}/embed/${id}?${query}`);
     frame.allow = "autoplay; encrypted-media";
     frame.referrerPolicy = "strict-origin-when-cross-origin";
     frame.tabIndex = -1;
@@ -2081,6 +2084,9 @@ byId("search-button").addEventListener("click", () =>
 );
 byId("collapse").addEventListener("click", () => void stageClose());
 
+nameKeys(document);
+if (onMac) byId("sound-button").hidden = true;
+
 /** How long the pointer rests before it hides (and, on a TV, the full-screen button fades). */
 const IDLE_AFTER_MS = 3000;
 
@@ -2124,15 +2130,16 @@ if (onTv && (document.fullscreenEnabled || page.webkitFullscreenEnabled)) {
 
 // Cast: Windows' own list of TVs opens; the big screen moves to the one picked.
 // Lit while it is on a TV, breathing while a TV is being picked and connects.
+const CAST_LIST = onMac ? "System Settings, Displays" : "Windows' Cast list";
 const castButton = byId("cast-button");
 function showCast(cast: StageCast): void {
   castButton.classList.toggle("on", cast.state === "on");
   castButton.classList.toggle("looking", cast.state === "looking");
   castButton.title =
     cast.state === "on"
-      ? `On ${cast.tv}. Disconnect it in Windows' Cast list to come back`
+      ? `On ${cast.tv}. Disconnect it in ${CAST_LIST} to come back`
       : cast.state === "looking"
-        ? "Pick your TV in Windows' Cast list"
+        ? `Pick your TV in ${CAST_LIST}`
         : "Cast to a TV";
 }
 castButton.addEventListener("click", () => void stageCast());
@@ -2368,7 +2375,11 @@ async function nudge(byMs: number, reset = false) {
 function showKeys(on: boolean) {
   const keys = byId("keys");
   if (on && keys.childElementCount === 0) {
-    for (const [key, what] of KEY_HELP) {
+    for (const [name, what] of KEY_HELP) {
+      // The Sound sheet works through a program that only Windows has.
+      if (onMac && what.startsWith("The Sound sheet")) continue;
+      if (onMac && name.includes("Sound curve")) continue;
+      const key = keyName(name);
       const kbd = document.createElement("kbd");
       kbd.textContent = key;
       const text = document.createElement("span");
@@ -2385,7 +2396,7 @@ addEventListener("keydown", (event) => {
   if (onTv || arranger.arranging) return;
   if (document.body.classList.contains("searching") || event.target instanceof HTMLInputElement) return;
   // Ctrl+C with nothing selected copies the song's name, "Title - Artist".
-  if (event.key.toLowerCase() === "c" && event.ctrlKey && !event.altKey && !event.metaKey && !event.shiftKey) {
+  if (event.key.toLowerCase() === "c" && mainKey(event) && !event.altKey && !otherKey(event) && !event.shiftKey) {
     const name = songName(song);
     if (name && (getSelection()?.toString() ?? "") === "") {
       event.preventDefault();
@@ -2427,7 +2438,7 @@ addEventListener("keydown", (event) => {
     return;
   }
   // Ctrl+F with Caps Lock on says "F".
-  if (event.key === "/" || (event.key.toLowerCase() === "f" && event.ctrlKey)) {
+  if (event.key === "/" || (event.key.toLowerCase() === "f" && mainKey(event))) {
     event.preventDefault();
     openSearch(true);
   } else if (event.key === "Escape") {
@@ -2460,6 +2471,8 @@ addEventListener("keydown", (event) => {
     if (event.key === " " && event.target instanceof HTMLButtonElement) return;
     const key = event.key.toLowerCase();
     if (!Object.prototype.hasOwnProperty.call(SHORTCUTS, key)) return;
+    // The equaliser works through a program that only Windows has.
+    if (onMac && SHORTCUTS[key] === "sound-button") return;
     const button = SHORTCUTS[key];
     event.preventDefault();
     byId(button).click();

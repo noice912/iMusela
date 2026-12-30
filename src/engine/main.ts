@@ -4,8 +4,10 @@
 // song is.
 
 import { engineReady, engineReport, engineSkipped, onEngineCommand, onEnginePlay, type EngineCommand, type EngineSong } from "../lib/events";
-import { embedAddress, hear, HOME, START, worthTelling, type Heard, type Now } from "./now";
+import { videoFrame, videoHome, videoOrigin } from "../lib/youtube";
+import { embedAddress, hear, START, worthTelling, type Heard, type Now } from "./now";
 
+const HOME = videoHome();
 const place = document.getElementById("player")!;
 let song: EngineSong | null = null;
 /** The videos still to try, should the one playing refuse. */
@@ -51,7 +53,7 @@ function tryNext() {
     return;
   }
   frame = document.createElement("iframe");
-  frame.src = embedAddress(id, { muted: song.muted, origin: location.origin });
+  frame.src = videoFrame(embedAddress(id, { muted: song.muted, origin: videoOrigin(location.origin) }));
   frame.allow = "autoplay; encrypted-media";
   frame.referrerPolicy = "strict-origin-when-cross-origin";
   frame.addEventListener("load", () => {

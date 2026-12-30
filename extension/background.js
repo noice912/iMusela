@@ -127,6 +127,11 @@ function fromApp(message) {
     open(message).catch(() => {});
   } else if (message.type === 'play') {
     play(message).catch(() => {});
+  } else if (message.type === 'press' && current !== null) {
+    // A button of the app's player, for the tab whose song it shows. Only a
+    // Mac asks this: Windows presses the browser's own media buttons.
+    const { name, position_ms } = message;
+    chrome.tabs.sendMessage(current, { type: 'press', name, position_ms }).catch(() => {});
   }
 }
 

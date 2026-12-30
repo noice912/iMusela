@@ -1,10 +1,10 @@
-#![cfg(windows)]
+#![cfg(any(windows, target_os = "macos"))]
 
 use std::sync::Arc;
 use std::thread;
 use std::time::Duration;
 
-use app_core::companion::windows::{Door, Listener};
+use app_core::companion::{Door, Listener};
 use app_core::companion::{read_frame, write_frame};
 
 /// Each test has its own channel, so they can run side by side and never

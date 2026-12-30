@@ -49,7 +49,7 @@ left without, so "ask" never gets a Turkish heart. See
 [the emojis](emojis.md).
 
 **Does it work on a Mac?**
-Not yet: iMusela is for Windows 10 and 11.
+Yes, built from the source, with a few things missing: see [mac.md](mac.md).
 
 **Can I show the big screen on my TV?**
 Yes, two ways: cast it (tray: Cast big screen to a TV...), or open it in the

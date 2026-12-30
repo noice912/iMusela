@@ -1,19 +1,27 @@
 #![cfg_attr(not(debug_assertions), windows_subsystem = "windows")]
 
 mod cache;
+#[cfg_attr(not(windows), allow(dead_code, unused_imports, unused_variables))]
 mod cast;
+#[cfg_attr(not(windows), allow(dead_code, unused_imports, unused_variables))]
 mod dj;
 mod companion;
 mod engine;
 mod feed;
+#[cfg(target_os = "macos")]
+mod frame;
 mod icon;
 mod link;
 mod lyrics;
+#[cfg(target_os = "macos")]
+mod menu;
 mod overlays;
 mod player;
 mod pool;
+#[cfg_attr(not(windows), allow(dead_code, unused_imports, unused_variables))]
 mod search;
 mod sleep;
+#[cfg_attr(not(windows), allow(dead_code, unused_imports, unused_variables))]
 mod sound;
 mod stage;
 mod tray;
@@ -66,6 +74,29 @@ pub const BROWSER_ARGS: &str = concat!(
     " --disable-background-timer-throttling",
 );
 
+/// What every window's page needs on this system beyond `BROWSER_ARGS`.
+pub trait ForThisSystem {
+    fn for_this_system(self) -> Self;
+}
+
+impl ForThisSystem for tauri::WebviewWindowBuilder<'_, tauri::Wry, AppHandle> {
+    /// On a Mac: timers on time also in a page out of sight, and where the
+    /// page for YouTube's player is. Nothing elsewhere.
+    #[cfg(target_os = "macos")]
+    fn for_this_system(self) -> Self {
+        let builder = self.background_throttling(tauri::utils::config::BackgroundThrottlingPolicy::Disabled);
+        match frame::home() {
+            Some(home) => builder.initialization_script(format!("window.__VIDEO_HOME__ = \"{home}\";")),
+            None => builder,
+        }
+    }
+
+    #[cfg(not(target_os = "macos"))]
+    fn for_this_system(self) -> Self {
+        self
+    }
+}
+
 /// Milliseconds since the app started.
 pub fn now_ms(app: &AppHandle) -> u64 {
     app.state::<Clock>().0.elapsed().as_millis() as u64
@@ -96,7 +127,10 @@ fn main() {
     if let Ok(id) = std::env::var("APP_TEST_ID") {
         context.config_mut().identifier = id;
     }
-    let app = tauri::Builder::default()
+    let builder = tauri::Builder::default();
+    #[cfg(target_os = "macos")]
+    let builder = builder.menu(menu::build).on_menu_event(menu::chosen);
+    let app = builder
         // A second launch does nothing visible.
         .plugin(tauri_plugin_single_instance::init(|_app, _args, _cwd| {}))
         .invoke_handler(tauri::generate_handler![
@@ -216,6 +250,8 @@ fn main() {
         // The app lives in the tray with zero windows; only an explicit exit
         // (code is Some) from the Quit item may end it.
         RunEvent::ExitRequested { code: None, api, .. } => api.prevent_exit(),
+        #[cfg(target_os = "macos")]
+        RunEvent::Reopen { .. } => menu::dock_clicked(app),
         RunEvent::WindowEvent { event: WindowEvent::ScaleFactorChanged { .. }, .. } => {
             overlays::sync(app)
         }

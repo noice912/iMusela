@@ -1,0 +1,8 @@
+{
+  "$schema": "../gen/schemas/desktop-schema.json",
+  "identifier": "stage-window-mac",
+  "description": "The big screen in a window of its own (its label is stagewindow-..., which stage-* does not cover) may listen for events, as the big screen may. Mac only for now: the Windows version is left as it is.",
+  "platforms": ["macOS"],
+  "windows": ["stagewindow-*"],
+  "permissions": ["core:event:allow-listen", "core:event:allow-unlisten"]
+}

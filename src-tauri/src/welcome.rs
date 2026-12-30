@@ -6,6 +6,7 @@ use std::path::PathBuf;
 use serde::Serialize;
 use tauri::{path::BaseDirectory, AppHandle, Manager, WebviewUrl, WebviewWindowBuilder};
 
+use crate::ForThisSystem as _;
 use crate::{tray, SettingsState};
 
 const LABEL: &str = "welcome";
@@ -26,12 +27,14 @@ pub fn open_if_first_run(app: &AppHandle) {
     tray::change_settings(app, |s| s.welcomed = true);
     let built = WebviewWindowBuilder::new(app, LABEL, WebviewUrl::App("welcome/index.html".into()))
         .title("Welcome to iMusela")
-        .inner_size(520.0, 600.0)
+        // A Mac draws the text larger, and "Got it" has to be in sight.
+        .inner_size(520.0, if cfg!(target_os = "macos") { 780.0 } else { 600.0 })
         .resizable(false)
         .center()
         // A test build that must leave the keyboard alone shows it without taking focus.
         .focused(!(cfg!(debug_assertions) && std::env::var_os("APP_NO_KEYBOARD").is_some()))
         .additional_browser_args(crate::BROWSER_ARGS)
+        .for_this_system()
         .build();
     if let Err(error) = built {
         eprintln!("could not show the welcome: {error}");
@@ -44,7 +47,7 @@ fn exe() -> Option<PathBuf> {
 }
 
 pub fn starts_with_windows() -> bool {
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "macos"))]
     if let Some(exe) = exe() {
         return app_core::startup::enabled(&exe);
     }
@@ -53,7 +56,7 @@ pub fn starts_with_windows() -> bool {
 
 /// Switches starting with Windows; gives back whether it is on now.
 pub fn set_start_with_windows(on: bool) -> bool {
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "macos"))]
     if let Some(exe) = exe() {
         if let Err(error) = app_core::startup::set(&exe, on) {
             eprintln!("could not change starting with Windows: {error}");
@@ -93,4 +96,10 @@ pub fn welcome_close(app: AppHandle) {
     if let Some(window) = app.get_webview_window(LABEL) {
         let _ = window.destroy();
     }
+}
+
+/// Brings the welcome up if it is open. False when it is not.
+#[cfg(target_os = "macos")]
+pub fn raise(app: &AppHandle) -> bool {
+    app.get_webview_window(LABEL).is_some_and(|window| window.set_focus().is_ok())
 }

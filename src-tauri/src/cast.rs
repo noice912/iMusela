@@ -285,9 +285,39 @@ fn extend() {
     }
 }
 
-#[cfg(not(windows))]
+/// The displays that were there before the TV was asked for.
+#[cfg(target_os = "macos")]
+static BEFORE: Mutex<Vec<String>> = Mutex::new(Vec::new());
+
+/// A Mac lets no app open its list of TVs; the Displays page of System
+/// Settings has it (AirPlay), and is where the TV is disconnected.
+#[cfg(target_os = "macos")]
+fn open_cast_list() {
+    if tv_id().is_none() {
+        let there = app_core::mac::screens().into_iter().map(|screen| screen.id).collect();
+        *BEFORE.lock().unwrap_or_else(|e| e.into_inner()) = there;
+    }
+    // On a thread of its own: System Settings can take a moment to come up.
+    std::thread::spawn(|| {
+        if let Err(error) = app_core::open::show_displays() {
+            eprintln!("could not open the Displays settings: {error}");
+        }
+    });
+}
+
+/// A display that came after the TV was asked for is the TV.
+#[cfg(target_os = "macos")]
+fn outputs() -> Vec<Output> {
+    let before = BEFORE.lock().unwrap_or_else(|e| e.into_inner());
+    app_core::mac::screens()
+        .into_iter()
+        .map(|screen| Output { wireless: !before.contains(&screen.id), source: screen.id, name: String::new() })
+        .collect()
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 fn open_cast_list() {}
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 fn outputs() -> Vec<Output> {
     Vec::new()
 }

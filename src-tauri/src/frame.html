@@ -1,0 +1,27 @@
+<!doctype html>
+<meta charset="utf-8" />
+<title>Video</title>
+<style>
+  html, body { margin: 0; height: 100%; overflow: hidden; background: #000; }
+  iframe { display: block; width: 100%; height: 100%; border: 0; }
+</style>
+<script>
+  "use strict";
+  const YOUTUBE = "https://www.youtube-nocookie.com";
+  const address = decodeURIComponent(location.hash.slice(1));
+  if (address.startsWith(YOUTUBE + "/embed/")) {
+    const frame = document.createElement("iframe");
+    frame.allow = "autoplay; encrypted-media";
+    frame.referrerPolicy = "strict-origin-when-cross-origin";
+    frame.tabIndex = -1;
+    addEventListener("message", (event) => {
+      if (event.source === parent) frame.contentWindow.postMessage(event.data, YOUTUBE);
+      else if (event.source === frame.contentWindow && event.origin === YOUTUBE) parent.postMessage(event.data, "*");
+    });
+    // The app's page says "listening" once this page has loaded, which is
+    // once the player inside has.
+    frame.src = address;
+    addEventListener("DOMContentLoaded", () => document.body.append(frame));
+  }
+</script>
+<body></body>

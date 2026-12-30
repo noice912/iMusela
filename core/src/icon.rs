@@ -142,6 +142,39 @@ fn shrink(bytes: &[u8]) -> Option<image::RgbImage> {
     Some(imageops::thumbnail(&square, COVER_SIZE, COVER_SIZE))
 }
 
+/// The Dock's picture is this wide, the cover in it this wide, with corners
+/// this round: the shape every icon in a Mac's Dock has.
+const DOCK_SIZE: u32 = 256;
+const DOCK_COVER: u32 = 206;
+const DOCK_CORNER: f32 = 46.0;
+
+/// The cover as a picture (PNG) for the Dock of a Mac. Nothing for a cover
+/// that cannot be read.
+pub fn dock_picture(cover: &[u8]) -> Option<Vec<u8>> {
+    let picture = image::load_from_memory(cover).ok()?.to_rgb8();
+    let side = picture.width().min(picture.height());
+    if side == 0 {
+        return None;
+    }
+    let square = imageops::crop_imm(&picture, (picture.width() - side) / 2, (picture.height() - side) / 2, side, side);
+    let small = imageops::thumbnail(&square.to_image(), DOCK_COVER, DOCK_COVER);
+    let edge = (DOCK_SIZE - DOCK_COVER) / 2;
+    // How far a pixel is into the corner's square, on either axis.
+    let into = |at: u32| {
+        let at = at as f32 + 0.5;
+        (DOCK_CORNER - at).max(at - (DOCK_COVER as f32 - DOCK_CORNER)).max(0.0)
+    };
+    let mut icon = image::RgbaImage::new(DOCK_SIZE, DOCK_SIZE);
+    for (x, y, pixel) in small.enumerate_pixels() {
+        let shown = (DOCK_CORNER - into(x).hypot(into(y)) + 0.5).clamp(0.0, 1.0);
+        let [r, g, b] = pixel.0;
+        icon.put_pixel(x + edge, y + edge, image::Rgba([r, g, b, (shown * 255.0) as u8]));
+    }
+    let mut png = std::io::Cursor::new(Vec::new());
+    icon.write_to(&mut png, image::ImageFormat::Png).ok()?;
+    Some(png.into_inner())
+}
+
 /// How far a pixel's middle is from the icon's middle.
 fn from_middle(x: u32, y: u32) -> f32 {
     let middle = (ICON_SIZE as f32 - 1.0) / 2.0;

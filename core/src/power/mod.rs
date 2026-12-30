@@ -9,6 +9,10 @@ pub mod windows;
 /// This system's power notices; a Mac build adds `macos.rs` with the same name.
 #[cfg(windows)]
 pub use windows::WindowsPowerSource as SystemPowerSource;
+#[cfg(target_os = "macos")]
+pub mod macos;
+#[cfg(target_os = "macos")]
+pub use macos::MacPowerSource as SystemPowerSource;
 
 use std::sync::mpsc::Sender;
 

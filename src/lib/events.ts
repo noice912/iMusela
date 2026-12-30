@@ -310,6 +310,12 @@ export function playerSetting(name: PlayerSwitch, on: boolean): Promise<void> {
   return invoke("player_setting", { name, on });
 }
 
+/** The mouse came over this window or left it. Only a Mac says so, where a
+ * page does not notice by itself while another app is in front. */
+export function onHover(handler: (inside: boolean) => void): Promise<UnlistenFn> {
+  return listen<boolean>("hover", (event) => handler(event.payload));
+}
+
 export function onPlayerSong(handler: (song: PlayerSong | null) => void): Promise<UnlistenFn> {
   return listen<PlayerSong | null>("player:song", (event) => handler(event.payload));
 }

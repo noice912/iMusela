@@ -15,7 +15,7 @@ use tauri::{
 use crate::{now_ms, overlays, stage, welcome, MediaState, SettingsState, Wake, Waker};
 
 pub const TRAY_ID: &str = "main";
-const QUIT_ID: &str = "quit";
+pub const QUIT_ID: &str = "quit";
 const AUTOMATIC_ID: &str = "auto";
 const SOURCE_PREFIX: &str = "src:";
 const LIGHT_ID: &str = "light";
@@ -34,6 +34,7 @@ const POOL_SIGN_IN_ID: &str = "pool:sign-in";
 const POOL_SIGN_OUT_ID: &str = "pool:sign-out";
 const WALLPAPER_ID: &str = "wallpaper";
 const STARTUP_ID: &str = "startup";
+const STARTUP_LABEL: &str = if cfg!(target_os = "macos") { "Open when I sign in" } else { "Start with Windows" };
 const CAST_ID: &str = "cast";
 const TV_LINK_ID: &str = "tv-link";
 const TV_LINK_LABEL: &str = "Big screen in a TV's browser (not encrypted)";
@@ -45,7 +46,7 @@ const SAFE_ID: &str = "safe-mode";
 /// Opens the Sound sheet on the big screen.
 const SOUND_ID: &str = "sound";
 /// The About menu's pages, each opened in the browser: (id, label, page).
-const ABOUT_PAGES: [(&str, &str, &str); 7] = [
+pub const ABOUT_PAGES: [(&str, &str, &str); 7] = [
     ("about-help", "Help", app_core::open::HELP_PAGE),
     ("about-keys", "Keyboard shortcuts", app_core::open::KEYS_PAGE),
     ("about-project", "iMusela on GitHub", app_core::open::PROJECT_PAGE),
@@ -179,7 +180,7 @@ pub fn settings_choose(app: AppHandle, id: String) {
 }
 
 /// Does what the line `id` of the settings says.
-fn choose(app: &AppHandle, id: &str) {
+pub fn choose(app: &AppHandle, id: &str) {
     if id == QUIT_ID {
         app.exit(0);
     } else if id == AUTOMATIC_ID {
@@ -368,6 +369,10 @@ fn menu(app: &AppHandle) -> Vec<Entry> {
     screens.extend(tv_lines.into_iter().map(text));
 
     let mut items = vec![following, listen_to, light_menu(&settings), lyrics_menu(app, &settings, &displays)];
+    #[cfg(target_os = "macos")]
+    if app_core::mac::refused() {
+        items.insert(1, text("macOS does not let iMusela see the player: allow it in System Settings, Privacy & Security, Automation"));
+    }
     items.push(lyrics_size_menu(&settings));
     // Takes effect from the next song.
     items.push(check(DEEPER_ID, "Deeper lyrics search", settings.lyrics_on || settings.stage_on, settings.lyrics_deeper));
@@ -400,7 +405,7 @@ fn menu(app: &AppHandle) -> Vec<Entry> {
         about_menu(app),
         Entry::Gap,
         // Read from the registry each time, so a change made elsewhere shows.
-        check(STARTUP_ID, "Start with Windows", true, welcome::starts_with_windows()),
+        check(STARTUP_ID, STARTUP_LABEL, true, welcome::starts_with_windows()),
         action(CLEAR_CACHE_ID, "Clear saved lyrics and covers", true),
         action(CLEAR_HISTORY_ID, "Clear Continue Playing", true),
         // In a group of its own, so one stray click does not undo every choice.
@@ -479,7 +484,7 @@ fn lyrics_menu(app: &AppHandle, settings: &Settings, displays: &[Display]) -> En
         return check(LYRICS_ID, "Lyrics", true, settings.lyrics_on);
     }
     // The tick is on the screen the lyrics would be on right now.
-    let main = app.primary_monitor().ok().flatten().and_then(|monitor| monitor.name().cloned());
+    let main = app.primary_monitor().ok().flatten().and_then(|monitor| overlays::monitor_id(&monitor));
     let always = Settings { lyrics_on: true, ..settings.clone() };
     let current = lyrics_display(displays, &always, main.as_deref(), true, true).map(|d| d.id);
     let mut items = vec![check(LYRICS_ID, "On", true, settings.lyrics_on), Entry::Gap];

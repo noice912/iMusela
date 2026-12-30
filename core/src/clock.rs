@@ -49,6 +49,8 @@ pub fn windows_time_format() -> Option<String> {
 pub fn uses_24_hours() -> bool {
     #[cfg(windows)]
     return windows_time_format().is_some_and(|format| is_24_hour(&format));
-    #[cfg(not(windows))]
+    #[cfg(target_os = "macos")]
+    return crate::mac::uses_24_hours();
+    #[cfg(not(any(windows, target_os = "macos")))]
     false
 }

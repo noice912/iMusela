@@ -1,3 +1,4 @@
+import { mainKey, nameKeys, otherKey } from "../lib/system";
 import {
   lightState,
   onPalette,
@@ -6,6 +7,7 @@ import {
   onPlayerDj,
   onPlayerHistory,
   onPlayerSettings,
+  onHover,
   onPlayerSong,
   onPlayerSources,
   playerCommand,
@@ -119,18 +121,20 @@ function openPanel(wanted: Panel): void {
   else setShape("card", wanted);
 }
 
-document.documentElement.addEventListener("mouseenter", () => {
+function mouseCame(): void {
   window.clearTimeout(restTimer);
   if (shape === "handle") setShape("bar");
-});
-document.documentElement.addEventListener("mouseleave", () => {
+}
+function mouseLeft(): void {
   window.clearTimeout(restTimer);
   // Someone typing a search is not done because the mouse moved away; the
   // search closes when they click somewhere else instead. Nor is someone
   // arranging the player.
   if (searching() || arranger.arranging) return;
   restTimer = window.setTimeout(() => setShape("handle", "flow"), REST_MS);
-});
+}
+document.documentElement.addEventListener("mouseenter", mouseCame);
+document.documentElement.addEventListener("mouseleave", mouseLeft);
 window.addEventListener("blur", () => {
   if (searching()) setShape("handle", "flow");
 });
@@ -157,7 +161,7 @@ const COMMAND_KEYS: Record<string, string> = { " ": "toggle", n: "next", p: "pre
  *  lyrics on the desktop, G the light. */
 const SETTING_KEYS: Record<string, string> = { l: "lyrics", g: "light" };
 addEventListener("keydown", (event) => {
-  const ctrlF = event.key.toLowerCase() === "f" && event.ctrlKey && !event.altKey && !event.metaKey;
+  const ctrlF = event.key.toLowerCase() === "f" && mainKey(event) && !event.altKey && !otherKey(event);
   // While arranging, the keys move the parts instead (lib/arrange.ts).
   if (event.defaultPrevented || arranger.arranging) return;
   if (copySongKey(event)) return;
@@ -227,7 +231,7 @@ addEventListener("keydown", (event) => {
  *  name ("Title - Artist"); the artist's line says "Copied" for a moment. */
 let copiedTimer = 0;
 function copySongKey(event: KeyboardEvent): boolean {
-  if (event.key.toLowerCase() !== "c" || !event.ctrlKey || event.altKey || event.metaKey || event.shiftKey) return false;
+  if (event.key.toLowerCase() !== "c" || !mainKey(event) || event.altKey || otherKey(event) || event.shiftKey) return false;
   if (event.target instanceof HTMLInputElement || (getSelection()?.toString() ?? "") !== "") return false;
   const name = songName(song);
   if (!name) return false;
@@ -745,6 +749,7 @@ function setPalette(palette: Palette): void {
 async function start(): Promise<void> {
   // Listen first, then ask, so nothing that happens in between is missed.
   await Promise.all([
+    onHover((inside) => (inside ? mouseCame() : mouseLeft())),
     onPlayerSong(setSong),
     onPlayerClock(setClock),
     onPlayerAlbums(setAlbums),
@@ -790,3 +795,4 @@ const arranger = new Arranger({
   barAt: "top",
 });
 find("arrange-button").addEventListener("click", () => arranger.start());
+nameKeys(document);

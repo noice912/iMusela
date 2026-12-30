@@ -39,7 +39,7 @@ fn to_browser(link: Link) {
     // The app sits beside this program; nothing else is talked to.
     let app = std::env::current_exe()
         .ok()
-        .and_then(|me| Some(me.parent()?.join("app-name.exe")));
+        .and_then(|me| Some(me.parent()?.join(format!("app-name{}", std::env::consts::EXE_SUFFIX))));
     let Some(Ok(door)) = app.map(|app| Door::new(MAIN, &app)) else {
         return;
     };

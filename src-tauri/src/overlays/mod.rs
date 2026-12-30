@@ -12,6 +12,7 @@ use app_core::displays::{
 };
 use app_core::settings::WindowPlace;
 use app_core::power::showing;
+use crate::ForThisSystem as _;
 use tauri::{
     AppHandle, Emitter, Manager, PhysicalPosition, PhysicalSize, WebviewUrl, WebviewWindow,
     WebviewWindowBuilder,
@@ -21,6 +22,8 @@ use crate::{lyrics, now_ms, player, power_facts, wallpaper, MediaState, Settings
 
 #[cfg(windows)]
 mod windows;
+#[cfg(target_os = "macos")]
+mod macos;
 
 /// One sort of window that sits over the desktop.
 struct Kind {
@@ -119,6 +122,23 @@ struct Open {
     stage_window: Vec<Display>,
 }
 
+/// What the display is known by, here and in the settings.
+#[cfg(not(target_os = "macos"))]
+pub fn monitor_id(monitor: &tauri::Monitor) -> Option<String> {
+    monitor.name().cloned()
+}
+
+/// On a Mac the window library gives two displays of one make the same name,
+/// so the system is asked, by where the display is.
+#[cfg(target_os = "macos")]
+pub fn monitor_id(monitor: &tauri::Monitor) -> Option<String> {
+    let at = monitor.position().to_logical::<f64>(monitor.scale_factor());
+    app_core::mac::screens()
+        .into_iter()
+        .find(|screen| (screen.x - at.x).abs() < 1.0 && (screen.y - at.y).abs() < 1.0)
+        .map(|screen| screen.id)
+}
+
 /// Every connected display, in the system's order.
 pub fn connected_displays(app: &AppHandle) -> Vec<Display> {
     let monitors = app.available_monitors().unwrap_or_default();
@@ -126,8 +146,8 @@ pub fn connected_displays(app: &AppHandle) -> Vec<Display> {
     // laptop does on a desk with two.
     #[cfg(debug_assertions)]
     let monitors: Vec<_> = if std::env::var_os("APP_ONE_MONITOR").is_some() {
-        let main = app.primary_monitor().ok().flatten().and_then(|monitor| monitor.name().cloned());
-        monitors.into_iter().filter(|monitor| monitor.name() == main.as_ref()).collect()
+        let main = app.primary_monitor().ok().flatten().and_then(|monitor| monitor_id(&monitor));
+        monitors.into_iter().filter(|monitor| monitor_id(monitor) == main).collect()
     } else {
         monitors
     };
@@ -135,7 +155,7 @@ pub fn connected_displays(app: &AppHandle) -> Vec<Display> {
         .iter()
         .enumerate()
         .map(|(index, monitor)| Display {
-            id: monitor.name().cloned().unwrap_or_else(|| format!("display-{index}")),
+            id: monitor_id(monitor).unwrap_or_else(|| format!("display-{index}")),
             x: monitor.position().x,
             y: monitor.position().y,
             width: monitor.size().width,
@@ -176,11 +196,12 @@ fn sync_now(app: &AppHandle) {
     let displays = showing(&connected, &power_facts(app), &settings);
 
     // The big screen stays while it is switched on, playing or not: it is the clock then.
-    let main = app.primary_monitor().ok().flatten().and_then(|monitor| monitor.name().cloned());
+    let main = app.primary_monitor().ok().flatten().and_then(|monitor| monitor_id(&monitor));
     let tv = crate::cast::tv_id();
-    // On the only monitor it leaves the taskbar free, for the user's other apps.
+    // On the only monitor it leaves the taskbar free, for the user's other apps
+    // (on a Mac on any: the menu bar is on every display).
     let stage = stage_display(&connected, &settings, main.as_deref(), tv.as_deref())
-        .map(|display| if Some(&display.id) == main.as_ref() { free_part(app, display) } else { display });
+        .map(|display| if cfg!(target_os = "macos") || Some(&display.id) == main.as_ref() { free_part(app, display) } else { display });
     // Or it is in a window there, wherever the user puts it.
     let windowed = stage_window_display(&connected, &settings, main.as_deref(), tv.as_deref()).map(|display| free_part(app, display));
     let stage_id = stage.as_ref().or(windowed.as_ref()).map(|d| d.id.clone());
@@ -350,6 +371,7 @@ fn open_stage_window(app: &AppHandle, free: &Display, left: Option<&WindowPlace>
         .focused(false)
         .visible(false)
         .additional_browser_args(crate::BROWSER_ARGS)
+        .for_this_system()
         .build()?;
     let place = stage_window_place(free, left);
     // The place is the whole window, title bar and edges too; the size Tauri
@@ -450,7 +472,7 @@ fn apply(app: &AppHandle, kind: &Kind, actions: Vec<WindowAction>, open: &mut Ve
 /// the system does not say.
 fn free_part(app: &AppHandle, display: Display) -> Display {
     let monitors = app.available_monitors().unwrap_or_default();
-    match monitors.iter().find(|monitor| monitor.name() == Some(&display.id)) {
+    match monitors.iter().find(|monitor| monitor_id(monitor).as_ref() == Some(&display.id)) {
         Some(monitor) => {
             let free = monitor.work_area();
             Display {
@@ -484,7 +506,10 @@ fn open_window(app: &AppHandle, kind: &Kind, area: &Display) -> tauri::Result<()
             .focused(false)
             .resizable(false)
             .visible(false)
+            // Only a Mac asks: a click on a window in the background counts at once.
+            .accept_first_mouse(true)
             .additional_browser_args(crate::BROWSER_ARGS)
+            .for_this_system()
             .build()?;
     if kind.behind_icons {
         if let Err(error) = behind_icons(&window, area) {
@@ -504,18 +529,19 @@ fn open_window(app: &AppHandle, kind: &Kind, area: &Display) -> tauri::Result<()
         if std::env::var_os("APP_STAGE_OFFSCREEN").is_some() {
             window.set_position(PhysicalPosition::new(-12000, 0))?;
             window.set_size(PhysicalSize::new(1920, 1080))?;
-            return show(&window);
+            return show(&window, kind);
         }
         // Full screen over a whole monitor; over the part the taskbar leaves
         // free it is only placed there.
-        if whole_monitor(app, area) {
+        // (On a Mac that would be a Space of its own, over the user's other apps.)
+        if !cfg!(target_os = "macos") && whole_monitor(app, area) {
             window.set_fullscreen(true)?;
         }
     }
     if !kind.takes_clicks {
         window.set_ignore_cursor_events(true)?;
     }
-    show(&window)
+    show(&window, kind)
 }
 
 /// Whether `area` is all of one of the connected monitors.
@@ -525,9 +551,14 @@ fn whole_monitor(app: &AppHandle, area: &Display) -> bool {
 }
 
 fn place(window: &WebviewWindow, kind: &Kind, area: &Display) -> tauri::Result<()> {
-    window.set_position(PhysicalPosition::new(area.x, area.y))?;
     let height = if kind.one_short { area.height.saturating_sub(1) } else { area.height };
-    window.set_size(PhysicalSize::new(area.width, height))
+    #[cfg(target_os = "macos")]
+    return macos::put(window, area, height);
+    #[cfg(not(target_os = "macos"))]
+    {
+        window.set_position(PhysicalPosition::new(area.x, area.y))?;
+        window.set_size(PhysicalSize::new(area.width, height))
+    }
 }
 
 /// Shows an app's window without taking the keyboard, keeping its place in
@@ -537,19 +568,33 @@ fn show_quietly(window: &WebviewWindow) -> tauri::Result<()> {
     windows::show_quietly(window)
 }
 
-#[cfg(not(windows))]
+#[cfg(not(any(windows, target_os = "macos")))]
 fn show_quietly(window: &WebviewWindow) -> tauri::Result<()> {
     window.show()
 }
 
+#[cfg(target_os = "macos")]
+fn show_quietly(window: &WebviewWindow) -> tauri::Result<()> {
+    macos::show(window, app_core::mac::Place::Ordinary)
+}
+
 #[cfg(windows)]
-fn show(window: &WebviewWindow) -> tauri::Result<()> {
+fn show(window: &WebviewWindow, _kind: &Kind) -> tauri::Result<()> {
     windows::show_passive(window)
 }
 
-#[cfg(not(windows))]
-fn show(window: &WebviewWindow) -> tauri::Result<()> {
+#[cfg(not(any(windows, target_os = "macos")))]
+fn show(window: &WebviewWindow, _kind: &Kind) -> tauri::Result<()> {
     window.show()
+}
+
+#[cfg(target_os = "macos")]
+fn show(window: &WebviewWindow, kind: &Kind) -> tauri::Result<()> {
+    use app_core::mac::Place;
+    if kind.takes_clicks && !kind.full {
+        macos::hover(window);
+    }
+    macos::show(window, if kind.full { Place::Under } else { Place::Over })
 }
 
 /// Puts the window behind the desktop icons, over `area`, and shows it.
@@ -558,7 +603,13 @@ fn behind_icons(window: &WebviewWindow, area: &Display) -> tauri::Result<()> {
     windows::behind_icons(window, area)
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
+fn behind_icons(window: &WebviewWindow, area: &Display) -> tauri::Result<()> {
+    macos::put(window, area, area.height)?;
+    macos::show(window, app_core::mac::Place::Desktop)
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 fn behind_icons(_window: &WebviewWindow, _area: &Display) -> tauri::Result<()> {
     Err(tauri::Error::WindowNotFound)
 }
@@ -580,7 +631,12 @@ fn glass(window: &WebviewWindow, on: bool) -> bool {
     windows::glass(window, on)
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
+fn glass(window: &WebviewWindow, on: bool) -> bool {
+    macos::glass(window, on)
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 fn glass(_window: &WebviewWindow, _on: bool) -> bool {
     false
 }
@@ -590,7 +646,12 @@ fn typing(window: &WebviewWindow, on: bool) {
     windows::typing(window, on);
 }
 
-#[cfg(not(windows))]
+#[cfg(target_os = "macos")]
+fn typing(window: &WebviewWindow, on: bool) {
+    macos::typing(window, on);
+}
+
+#[cfg(not(any(windows, target_os = "macos")))]
 fn typing(window: &WebviewWindow, on: bool) {
     if on {
         let _ = window.set_focus();

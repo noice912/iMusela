@@ -11,6 +11,8 @@ pub mod icon;
 pub mod inapp;
 pub mod link;
 pub mod lyrics;
+#[cfg(target_os = "macos")]
+pub mod mac;
 pub mod media;
 pub mod net;
 pub mod once;

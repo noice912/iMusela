@@ -69,6 +69,13 @@
 
   globalThis.companionSite = {
     key: 'bandcamp',
+    // An artist's page has these; bandcamp.com's bar only its play button.
+    buttons: {
+      play: '.inline_player .playbutton, .player-bar .play-pause-button',
+      pause: '.inline_player .playbutton, .player-bar .play-pause-button',
+      next: '.inline_player .nextbutton',
+      previous: '.inline_player .prevbutton',
+    },
     read() {
       let title = text('.inline_player .title');
       if (!title) return fromBar();

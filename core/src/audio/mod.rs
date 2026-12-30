@@ -14,6 +14,10 @@ pub mod windows;
 /// This system's tap; a Mac build adds `macos.rs` with the same name.
 #[cfg(windows)]
 pub use windows::WindowsAudioTap as SystemAudioTap;
+#[cfg(target_os = "macos")]
+pub mod macos;
+#[cfg(target_os = "macos")]
+pub use macos::MacAudioTap as SystemAudioTap;
 
 pub use beat::BeatDetector;
 

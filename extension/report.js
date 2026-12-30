@@ -102,6 +102,25 @@
   if (heading) new MutationObserver(nudge).observe(heading, { childList: true, characterData: true, subtree: true });
   if (typeof site.watch === 'function') site.watch(nudge);
 
+  // Presses one of the player's buttons for the app: the site's own where the
+  // site's file knows it, else the page's player directly.
+  function press(name, position) {
+    const playing = (look() || {}).playing === true;
+    const wanted = name === 'toggle' ? (playing ? 'pause' : 'play') : name;
+    if ((wanted === 'play' && playing) || (wanted === 'pause' && !playing)) return;
+    const selector = (site.buttons || {})[wanted];
+    const button = selector ? document.querySelector(selector) : null;
+    if (button) {
+      button.click();
+      return;
+    }
+    const media = player();
+    if (!media) return;
+    if (wanted === 'play') media.play().catch(() => {});
+    else if (wanted === 'pause') media.pause();
+    else if (wanted === 'seek' && Number.isFinite(position) && position >= 0) media.currentTime = position / 1000;
+  }
+
   chrome.runtime.onMessage.addListener((message, sender) => {
     if (sender.id !== chrome.runtime.id) return;
     if (message && message.type === 'ask') {
@@ -110,6 +129,8 @@
     } else if (message && message.type === 'play-first' && typeof site.playFirst === 'function') {
       // The app asked for a song: this page is its search, so its first song is it.
       site.playFirst();
+    } else if (message && message.type === 'press') {
+      press(message.name, message.position_ms);
     }
   });
   addEventListener('pagehide', () => {

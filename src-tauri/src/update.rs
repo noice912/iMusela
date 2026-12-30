@@ -28,6 +28,10 @@ pub fn folder(app: &AppHandle) -> Option<PathBuf> {
 
 /// Starts looking for updates in the background.
 pub fn start(app: &AppHandle) {
+    // The new builds are Windows installers.
+    if cfg!(target_os = "macos") {
+        return;
+    }
     let app = app.clone();
     std::thread::spawn(move || {
         std::thread::sleep(FIRST_LOOK);

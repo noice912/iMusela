@@ -9,6 +9,10 @@ pub mod windows;
 /// This system's source and buttons; a Mac build adds `macos.rs` with the same names.
 #[cfg(windows)]
 pub use windows::{WindowsMediaControl as SystemMediaControl, WindowsMediaSource as SystemMediaSource};
+#[cfg(target_os = "macos")]
+pub mod macos;
+#[cfg(target_os = "macos")]
+pub use macos::{MacMediaControl as SystemMediaControl, MacMediaSource as SystemMediaSource};
 
 #[derive(Clone, Debug, PartialEq)]
 pub struct Track {
@@ -142,7 +146,7 @@ pub fn source_app_from_id(id: &str) -> SourceApp {
     if lower.contains("spotify") {
         return SourceApp::Spotify;
     }
-    if lower.contains("applemusic") {
+    if lower.contains("applemusic") || lower == "com.apple.music" {
         return SourceApp::AppleMusic;
     }
     for (needle, name) in BROWSERS {

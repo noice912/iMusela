@@ -49,7 +49,7 @@ pub fn mode_now(app: &AppHandle) -> IconMode {
         .unwrap_or((false, false));
     let settings = app.state::<SettingsState>().0.lock().map(|s| s.clone()).unwrap_or_default();
     // The icon lives on the display that carries the taskbar.
-    let primary = app.primary_monitor().ok().flatten().and_then(|monitor| monitor.name().cloned());
+    let primary = app.primary_monitor().ok().flatten().and_then(|monitor| crate::overlays::monitor_id(&monitor));
     icon_mode(&power_facts(app), &settings, active, playing, primary.as_deref())
 }
 
@@ -71,6 +71,8 @@ pub fn sync(app: &AppHandle) {
             shown.made_from = None;
             shown.drawings = 0;
             let _ = tray.set_icon(app.default_window_icon().cloned());
+            #[cfg(target_os = "macos")]
+            app_core::mac::dock_icon(None);
         }
         set_tooltip(&tray, &mut shown, app, app.config().product_name.clone());
         return;
@@ -87,6 +89,10 @@ pub fn sync(app: &AppHandle) {
     if new_art {
         shown.art = Some(IconArt::new(cover, made_from.1));
         shown.made_from = Some(made_from);
+        // On a Mac the cover is the picture in the Dock too, without the ring:
+        // the Dock is no place for something that moves all the time.
+        #[cfg(target_os = "macos")]
+        app_core::mac::dock_icon(cover.and_then(app_core::icon::dock_picture).as_deref());
     }
     if shown.mode != mode {
         log_change(&shown, mode);

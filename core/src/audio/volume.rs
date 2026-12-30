@@ -23,6 +23,32 @@ pub fn together(sounds: &[AppVolume]) -> Option<AppVolume> {
 
 #[cfg(windows)]
 pub use self::windows::{app_volume, set_app_volume};
+#[cfg(target_os = "macos")]
+pub use self::macos::{app_volume, set_app_volume};
+
+/// A Mac has no volume of its own for each app, but Music and Spotify have
+/// one, which they let others read and set. Neither knows "muted": it is put
+/// at nothing, and what it was is kept.
+#[cfg(target_os = "macos")]
+mod macos {
+    use super::AppVolume;
+    use crate::media::macos::{remember_volume, remembered_volume, set_volume, volume};
+
+    /// `id` is the player's session (its bundle id).
+    pub fn app_volume(id: &str) -> Result<Option<AppVolume>, String> {
+        Ok(volume(id)?.map(|now| match now {
+            0 => AppVolume { level: f32::from(remembered_volume(id).unwrap_or(0)) / 100.0, muted: true },
+            now => AppVolume { level: f32::from(now) / 100.0, muted: false },
+        }))
+    }
+
+    pub fn set_app_volume(id: &str, wanted: AppVolume) -> Result<Option<AppVolume>, String> {
+        let level = (wanted.level * 100.0).round() as u8;
+        remember_volume(id, level);
+        set_volume(id, if wanted.muted { 0 } else { level })?;
+        app_volume(id)
+    }
+}
 
 #[cfg(windows)]
 mod windows {

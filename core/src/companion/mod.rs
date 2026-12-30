@@ -5,7 +5,7 @@ use std::io::{self, ErrorKind, Read, Write};
 
 use serde_json::{json, Value};
 
-use crate::media::{Session, SourceApp};
+use crate::media::{Command, Session, SourceApp};
 use crate::open::encoded;
 
 #[cfg(windows)]
@@ -14,6 +14,10 @@ pub mod windows;
 /// build adds `macos.rs` with the same names.
 #[cfg(windows)]
 pub use windows::{register, unregister, Door, Listener, Pipe, MAIN};
+#[cfg(target_os = "macos")]
+pub mod macos;
+#[cfg(target_os = "macos")]
+pub use macos::{register, unregister, Door, Listener, Pipe, MAIN};
 
 /// The name browsers know the host program by.
 pub const HOST_NAME: &str = "dev.appname.companion";
@@ -252,6 +256,43 @@ pub fn merge(mut sessions: Vec<Session>, report: Option<&Report>) -> Vec<Session
         }
     }
     sessions
+}
+
+/// The site's song as a session of its own, for a system that does not list
+/// what browsers play (a Mac): the extension's word is all there is.
+pub fn standing(report: &Report) -> Session {
+    Session {
+        id: format!("{HOST_NAME}.{}", report.site.key()),
+        app: SourceApp::Browser(report.site.name().to_string()),
+        track: Some(crate::media::Track {
+            title: report.title.clone(),
+            artist: report.artist.clone(),
+            album: report.album.clone(),
+            duration_ms: report.duration_ms,
+            artwork: None,
+        }),
+        playing: report.playing,
+        position_ms: report.position_ms.unwrap_or(0),
+        position_stamp_ms: report.position_ms.map(|_| report.stamp_ms),
+    }
+}
+
+/// The site behind a session that `standing` made.
+pub fn standing_site(session_id: &str) -> Option<Site> {
+    Site::from_key(session_id.strip_prefix(HOST_NAME)?.strip_prefix('.')?)
+}
+
+/// Asks the tab whose song the app has to press one of its player's buttons.
+pub fn press_message(command: Command) -> String {
+    let (name, position_ms) = match command {
+        Command::Play => ("play", None),
+        Command::Pause => ("pause", None),
+        Command::Toggle => ("toggle", None),
+        Command::Next => ("next", None),
+        Command::Previous => ("previous", None),
+        Command::Seek(at) => ("seek", Some(at)),
+    };
+    json!({ "type": "press", "name": name, "position_ms": position_ms }).to_string()
 }
 
 /// A title with case and spacing taken out of the comparison.

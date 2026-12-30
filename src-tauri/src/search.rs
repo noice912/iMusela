@@ -599,6 +599,10 @@ fn play_on_spotify(app: &AppHandle, id: &str, title: &str, artist: &str) -> Open
     let Some(link) = spotify_track(id) else {
         return OpenAnswer { opened: false, said: "That song cannot be opened.".into() };
     };
+    #[cfg(target_os = "macos")]
+    if ask_spotify(&link) && starts_playing(app, title, START_WITHIN) {
+        return OpenAnswer { opened: true, said: "Playing in Spotify.".into() };
+    }
     let before = Before::note(SPOTIFY_PROGRAM);
     if let Err(error) = hand_over(&link) {
         eprintln!("could not open the song: {error}");
@@ -621,6 +625,20 @@ fn play_on_spotify(app: &AppHandle, id: &str, title: &str, artist: &str) -> Open
     }
 }
 
+/// On a Mac Spotify plays a link when asked by script; no button has to be
+/// pressed. False when it would not. A test copy that writes its links down
+/// (`APP_OPEN_LOG`) asks nothing.
+#[cfg(target_os = "macos")]
+fn ask_spotify(link: &str) -> bool {
+    #[cfg(debug_assertions)]
+    if std::env::var_os("APP_OPEN_LOG").is_some() {
+        return false;
+    }
+    app_core::media::macos::play_in_spotify(link)
+        .inspect_err(|error| eprintln!("Spotify would not play the link: {error}"))
+        .is_ok()
+}
+
 /// How long Spotify has to come up and show the DJ once its link is opened (it
 /// may not have been running).
 const DJ_PRESS_WITHIN: Duration = Duration::from_secs(10);
@@ -633,6 +651,10 @@ const DJ_PRESS_WITHIN: Duration = Duration::from_secs(10);
 #[tauri::command(async)]
 pub fn player_dj(app: AppHandle) -> OpenAnswer {
     let was = playing_now(&app);
+    #[cfg(target_os = "macos")]
+    if ask_spotify(&spotify_dj()) && dj_starts(&app, was.as_deref(), START_WITHIN) {
+        return OpenAnswer { opened: true, said: "DJ X is on in Spotify.".into() };
+    }
     let before = Before::note(SPOTIFY_PROGRAM);
     let mut pressed = press(Press::Dj, Duration::ZERO);
     if !matches!(pressed, Ok(true)) {

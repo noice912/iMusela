@@ -7,6 +7,10 @@ pub mod windows;
 /// Read and switch starting with the system; a Mac build adds `macos.rs` with the same names.
 #[cfg(windows)]
 pub use windows::{enabled, set};
+#[cfg(target_os = "macos")]
+pub mod macos;
+#[cfg(target_os = "macos")]
+pub use macos::{enabled, set};
 
 /// The entry's name in the user's list of programs that start with Windows.
 pub const RUN_NAME: &str = "iMusela";

@@ -14,6 +14,7 @@ use app_core::video::song_videos;
 use serde::Serialize;
 use tauri::{AppHandle, Emitter, Manager, WebviewUrl, WebviewWindowBuilder};
 
+use crate::ForThisSystem as _;
 use crate::{lyrics::wall_ms, Wake, Waker};
 
 const LABEL: &str = "engine";
@@ -163,6 +164,7 @@ fn build(app: &AppHandle) -> Result<(), String> {
         .focused(false)
         .skip_taskbar(true)
         .additional_browser_args(crate::BROWSER_ARGS)
+        .for_this_system()
         .build()
         .map(|_| ())
         .map_err(|error| {

@@ -17,6 +17,12 @@
 
   globalThis.companionSite = {
     key: 'soundcloud',
+    buttons: {
+      play: '.playControls__play',
+      pause: '.playControls__play',
+      next: '.playControls__next',
+      previous: '.playControls__prev',
+    },
     // Presses play on the first song found, once the search has shown it.
     playFirst() {
       const started = performance.now();

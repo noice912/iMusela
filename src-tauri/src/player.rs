@@ -10,7 +10,7 @@ use std::time::Duration;
 use app_core::{
     catalog::{arrange, bigger_cover, itunes::Itunes, lead_artist, Album, Catalog},
     lyrics::clock::PlayClock,
-    media::{Command, MediaControl, Session, SourceApp, SystemMediaControl},
+    media::{Command, Session, SourceApp},
     once::{AskOnce, Want},
     picture::data_url,
     player::Shape,
@@ -347,7 +347,7 @@ pub fn player_command(app: AppHandle, name: String, position_ms: Option<u64>) {
     // Asking waits for the system's answer; a thread of its own keeps that
     // away from everything else.
     std::thread::spawn(move || {
-        if let Err(error) = SystemMediaControl.send(&id, command) {
+        if let Err(error) = crate::companion::press(&app, &id, command) {
             eprintln!("could not press {name}: {error}");
         }
     });
@@ -362,11 +362,19 @@ fn followed_exe(app: &AppHandle) -> Option<String> {
     app_core::audio::exe_name_for(&session.app, &session.id)
 }
 
+/// On a Mac, the player's session: Music and Spotify each have a volume.
+#[cfg(target_os = "macos")]
+fn followed_exe(app: &AppHandle) -> Option<String> {
+    let state = app.state::<MediaState>();
+    let state = state.0.lock().ok()?;
+    state.current().map(|session| session.id.clone())
+}
+
 /// How loud the followed app is in the Windows mixer; none when it has no
 /// sound there to change (it has not played yet, or it is not on Windows).
 #[tauri::command(async)]
 pub fn player_volume(app: AppHandle) -> Option<app_core::audio::volume::AppVolume> {
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "macos"))]
     {
         let exe = followed_exe(&app)?;
         app_core::audio::volume::app_volume(&exe).unwrap_or_else(|error| {
@@ -374,7 +382,7 @@ pub fn player_volume(app: AppHandle) -> Option<app_core::audio::volume::AppVolum
             None
         })
     }
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, target_os = "macos")))]
     {
         let _ = app;
         None
@@ -393,7 +401,7 @@ pub fn player_set_volume(app: AppHandle, level: f64, muted: bool) -> Option<app_
         eprintln!("volume asked: {level} muted {muted}");
         return Some(app_core::audio::volume::AppVolume { level, muted });
     }
-    #[cfg(windows)]
+    #[cfg(any(windows, target_os = "macos"))]
     {
         let exe = followed_exe(&app)?;
         let wanted = app_core::audio::volume::AppVolume { level, muted };
@@ -402,7 +410,7 @@ pub fn player_set_volume(app: AppHandle, level: f64, muted: bool) -> Option<app_
             None
         })
     }
-    #[cfg(not(windows))]
+    #[cfg(not(any(windows, target_os = "macos")))]
     {
         let _ = (app, muted);
         None

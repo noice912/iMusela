@@ -1,6 +1,6 @@
 # Phase 9: Mac Version
 
-> **For agentic workers:** to be executed on a Mac, task by task, with tests first. Steps use checkbox (`- [ ]`) syntax for tracking. Nothing below the "Done here" section has been started.
+> **For agentic workers:** to be executed on a Mac, task by task, with tests first. Steps use checkbox (`- [ ]`) syntax for tracking. The tasks below have since been carried out on a Mac (2026-12-30); what was built, and what is not there, is in `docs/mac.md`. The boxes are left as they were.
 
 **Goal:** the same app on macOS, with the Dock icon as the album cover circled by a ring that beats along, the light, lyrics, player and wallpaper, and Low Power Mode respected.
 
